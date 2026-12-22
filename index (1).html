@@ -1,0 +1,2573 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0b0f14" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="mobile-web-app-capable" content="yes" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EVT%3C/text%3E%3C/svg%3E" />
+<title>Vinícius TAF &amp; Treino</title>
+<style>
+:root {
+  --bg: #0b0f14;
+  --card: #131a22;
+  --card-2: #1a232e;
+  --border: #222d3a;
+  --border-hi: #314052;
+  --text: #f3f6fa;
+  --muted: #8b9bb0;
+  --accent: #a3e635;
+  --accent-dim: rgba(163, 230, 53, 0.14);
+  --blue: #38bdf8;
+  --blue-dim: rgba(56, 189, 248, 0.14);
+  --orange: #fb923c;
+  --orange-dim: rgba(251, 146, 60, 0.14);
+  --red: #f87171;
+  --red-dim: rgba(248, 113, 113, 0.14);
+  --green: #4ade80;
+  --radius: 16px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.4; min-height: 100vh;
+  overscroll-behavior-y: none;
+}
+button, input, select, textarea { font-family: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: none; }
+
+.app-header {
+  position: sticky; top: 0; z-index: 30;
+  background: rgba(11, 15, 20, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.logo {
+  width: 38px; height: 38px; border-radius: 11px;
+  background: var(--accent); color: #0b0f14;
+  font-weight: 900; font-size: 16px;
+  display: grid; place-items: center; flex-shrink: 0;
+}
+.brand-title { font-size: 16px; font-weight: 800; line-height: 1.15; }
+.brand-sub { font-size: 11px; color: var(--muted); }
+.header-actions { display: flex; align-items: center; gap: 6px; }
+.pill-btn {
+  padding: 6px 11px; border-radius: 999px;
+  font-size: 12px; font-weight: 700;
+  border: 1px solid var(--border-hi);
+  background: var(--card-2); color: var(--text);
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.pill-btn.accent {
+  background: var(--accent-dim); color: var(--accent);
+  border-color: rgba(163, 230, 53, 0.4);
+}
+.pill-btn.blue {
+  background: var(--blue-dim); color: var(--blue);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+main {
+  max-width: 680px; margin: 0 auto;
+  padding: 14px 14px 96px;
+}
+.page { display: none; }
+.page.active { display: block; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.card.taf-box {
+  border-color: rgba(251, 146, 60, 0.4);
+  background: linear-gradient(180deg, rgba(251, 146, 60, 0.06), var(--card));
+}
+.card.bt-box {
+  border-color: rgba(56, 189, 248, 0.35);
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.07), var(--card));
+}
+
+.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.row-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.section-label {
+  font-size: 11px; font-weight: 800; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--muted);
+}
+.section-label.orange { color: var(--orange); }
+.section-label.accent { color: var(--accent); }
+.section-label.blue { color: var(--blue); }
+
+/* Horizontal scrollers */
+.h-scroll {
+  display: flex; gap: 8px; overflow-x: auto;
+  padding-bottom: 4px; margin-bottom: 12px;
+  scrollbar-width: none;
+}
+.h-scroll::-webkit-scrollbar { display: none; }
+
+.chip {
+  flex: 0 0 auto;
+  padding: 8px 13px; border-radius: 12px;
+  background: var(--card); border: 1px solid var(--border);
+  color: var(--muted); font-size: 13px; font-weight: 700;
+  transition: all 0.15s ease;
+}
+.chip.active {
+  background: var(--accent); color: #0b0f14;
+  border-color: var(--accent);
+}
+.chip.taf-chip.active {
+  background: var(--orange); color: #0b0f14;
+  border-color: var(--orange);
+}
+.chip.blue-chip.active {
+  background: var(--blue); color: #0b0f14;
+  border-color: var(--blue);
+}
+
+.day-pill {
+  flex: 1 0 54px; text-align: center;
+  padding: 9px 6px; border-radius: 13px;
+  background: var(--card); border: 1px solid var(--border);
+  color: var(--muted); font-size: 12px; font-weight: 700;
+}
+.day-pill span { display: block; font-size: 10px; font-weight: 600; opacity: 0.75; margin-top: 2px; }
+.day-pill.active {
+  background: var(--accent); color: #0b0f14; border-color: var(--accent);
+}
+.day-pill.done-day { border-color: rgba(163, 230, 53, 0.45); }
+
+/* Progress bar */
+.prog-track {
+  width: 100%; height: 9px; border-radius: 999px;
+  background: var(--card-2); overflow: hidden; margin-top: 8px;
+}
+.prog-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, #84cc16, #a3e635);
+  border-radius: 999px; transition: width 0.25s ease;
+}
+
+/* Quick rest bar */
+.rest-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; flex-wrap: wrap;
+}
+.rest-chip {
+  padding: 6px 10px; border-radius: 9px;
+  background: var(--card-2); border: 1px solid var(--border-hi);
+  color: var(--text); font-size: 12px; font-weight: 700;
+}
+.rest-chip:active { background: var(--accent); color: #0b0f14; }
+.rest-live {
+  display: none; align-items: center; justify-content: space-between;
+  margin-top: 10px; padding: 9px 12px; border-radius: 12px;
+  background: var(--accent-dim); border: 1px solid rgba(163,230,53,0.4);
+}
+.rest-live.show { display: flex; }
+
+/* Exercise cards */
+.ex-group-title {
+  font-size: 12px; font-weight: 800; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--muted);
+  margin: 14px 2px 8px; display: flex; align-items: center; justify-content: space-between;
+}
+.ex-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 15px; padding: 12px; margin-bottom: 9px;
+  display: flex; gap: 11px; align-items: flex-start;
+  transition: border-color 0.15s ease, opacity 0.15s ease;
+}
+.ex-card.taf-item { border-left: 3px solid var(--orange); }
+.ex-card.checked { opacity: 0.62; border-color: rgba(163, 230, 53, 0.35); }
+.ex-card.checked .ex-name { text-decoration: line-through; color: var(--muted); }
+
+.check-btn {
+  width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
+  border: 2px solid var(--border-hi); background: var(--card-2);
+  display: grid; place-items: center; margin-top: 2px;
+  color: #0b0f14; font-weight: 900; font-size: 14px;
+}
+.ex-card.checked .check-btn {
+  background: var(--accent); border-color: var(--accent);
+}
+.ex-body { flex: 1; min-width: 0; }
+.ex-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.ex-name {
+  font-size: 15px; font-weight: 700; color: var(--text);
+  cursor: pointer; word-break: break-word;
+}
+.ex-meta {
+  font-size: 12px; color: var(--accent); font-weight: 700; margin-top: 2px;
+}
+.ex-card.taf-item .ex-meta { color: var(--orange); }
+.ex-note { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.ex-bottom {
+  display: flex; align-items: center; gap: 6px; margin-top: 9px; flex-wrap: wrap;
+}
+.load-input {
+  width: 82px; padding: 5px 8px; border-radius: 8px;
+  background: var(--card-2); border: 1px solid var(--border);
+  color: var(--text); font-size: 12px; font-weight: 600;
+}
+.mini-btn {
+  padding: 5px 9px; border-radius: 8px;
+  background: var(--card-2); border: 1px solid var(--border-hi);
+  color: var(--text); font-size: 11px; font-weight: 700;
+}
+.mini-btn.swap { color: var(--blue); border-color: rgba(56, 189, 248, 0.35); background: var(--blue-dim); }
+.mini-btn.danger { color: var(--red); border-color: rgba(248, 113, 113, 0.35); }
+.tag-swapped {
+  display: inline-block; font-size: 10px; font-weight: 800;
+  padding: 2px 6px; border-radius: 6px; margin-left: 6px;
+  background: var(--blue-dim); color: var(--blue); vertical-align: middle;
+}
+
+.add-ex-btn {
+  width: 100%; padding: 13px; border-radius: 14px;
+  border: 1.5px dashed rgba(163, 230, 53, 0.45);
+  background: rgba(163, 230, 53, 0.05);
+  color: var(--accent); font-weight: 800; font-size: 14px;
+  margin-top: 6px;
+}
+
+/* Primary action buttons */
+.btn-primary {
+  width: 100%; padding: 12px 16px; border-radius: 12px;
+  background: var(--accent); color: #0b0f14;
+  font-weight: 800; font-size: 14px;
+}
+.btn-secondary {
+  width: 100%; padding: 11px 14px; border-radius: 12px;
+  background: var(--card-2); border: 1px solid var(--border-hi);
+  color: var(--text); font-weight: 700; font-size: 13px;
+}
+.btn-blue {
+  width: 100%; padding: 12px 16px; border-radius: 12px;
+  background: var(--blue); color: #0b0f14;
+  font-weight: 800; font-size: 14px;
+}
+.btn-orange {
+  width: 100%; padding: 12px 16px; border-radius: 12px;
+  background: var(--orange); color: #0b0f14;
+  font-weight: 800; font-size: 14px;
+}
+
+/* Metrics grid */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.metric-box {
+  background: var(--card-2); border: 1px solid var(--border);
+  border-radius: 13px; padding: 11px; text-align: center;
+}
+.metric-val { font-size: 24px; font-weight: 900; line-height: 1.1; }
+.metric-lbl { font-size: 11px; color: var(--muted); margin-top: 3px; font-weight: 600; }
+
+/* Timer big display */
+.timer-display {
+  text-align: center; padding: 18px 10px;
+  background: var(--card-2); border-radius: 16px;
+  border: 1px solid var(--border); margin: 10px 0;
+}
+.timer-clock {
+  font-size: 48px; font-weight: 900; letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.timer-sub { font-size: 13px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+
+/* Badges */
+.badge {
+  display: inline-block; padding: 3px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 800;
+}
+.badge.apto { background: rgba(74, 222, 128, 0.16); color: var(--green); }
+.badge.falta { background: var(--red-dim); color: var(--red); }
+.badge.info { background: var(--blue-dim); color: var(--blue); }
+
+/* Inputs */
+.field { margin-bottom: 10px; }
+.field label { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+.input {
+  width: 100%; padding: 10px 12px; border-radius: 11px;
+  background: var(--card-2); border: 1px solid var(--border-hi);
+  color: var(--text); font-size: 14px;
+}
+
+/* Routine check */
+.routine-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px; border-radius: 13px;
+  background: var(--card-2); border: 1px solid var(--border);
+  margin-bottom: 8px; cursor: pointer;
+}
+.routine-item.done { border-color: rgba(163, 230, 53, 0.45); opacity: 0.72; }
+.routine-item.done .r-title { text-decoration: line-through; color: var(--muted); }
+
+/* Bottom Nav */
+.bottom-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  background: rgba(11, 15, 20, 0.96);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  padding: 6px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+}
+.nav-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; padding: 6px 2px; border-radius: 10px;
+  color: var(--muted); font-size: 11px; font-weight: 700;
+}
+.nav-btn.active { color: var(--accent); }
+.nav-icon { font-size: 18px; line-height: 1; }
+
+/* Bottom Sheet Modal */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 60;
+  background: rgba(0, 0, 0, 0.72);
+  display: none; align-items: flex-end; justify-content: center;
+}
+.modal-backdrop.open { display: flex; }
+.modal-sheet {
+  width: 100%; max-width: 680px; max-height: 86vh;
+  background: var(--card); border-top: 1px solid var(--border-hi);
+  border-radius: 22px 22px 0 0;
+  padding: 14px 16px 24px;
+  overflow-y: auto;
+}
+.sheet-handle {
+  width: 44px; height: 5px; border-radius: 999px;
+  background: var(--border-hi); margin: 0 auto 12px;
+}
+.alt-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 11px 12px; border-radius: 12px;
+  background: var(--card-2); border: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+.alt-item.current { border-color: var(--accent); background: var(--accent-dim); }
+.cat-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 12px; border-radius: 12px;
+  background: var(--card-2); border: 1px solid var(--border);
+  margin-bottom: 7px;
+}
+.log-box {
+  background: #070a0e; border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px; color: #93c5fd;
+  max-height: 160px; overflow-y: auto; white-space: pre-wrap; word-break: break-all;
+}
+.toast {
+  position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%);
+  background: #1f2937; color: #f9fafb; border: 1px solid var(--accent);
+  padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 700;
+  z-index: 80; display: none; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+  max-width: 92vw; text-align: center;
+}
+.toast.show { display: block; }
+.svg-chart { width: 100%; height: 150px; display: block; }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand">
+    <div class="logo">VT</div>
+    <div>
+      <div class="brand-title">Vinícius TAF</div>
+      <div class="brand-sub">Smart Fit &bull; Itabaiana</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="pill-btn accent" id="btnModeBadge" type="button">TAF &#9662;</button>
+    <button class="pill-btn blue" id="btnHeaderInstall" type="button">Instalar</button>
+  </div>
+</header>
+
+<main>
+  <!-- PAGE 1: TREINO -->
+  <section class="page active" id="page-treino">
+    <!-- Model Selector -->
+    <div class="h-scroll" id="modelTabs"></div>
+
+    <!-- TAF Multi-Edital Box -->
+    <div class="card taf-box" id="tafSelectorCard">
+      <div class="row" style="margin-bottom:8px;">
+        <div>
+          <div class="section-label orange">Editais TAF Ativos</div>
+          <div style="font-size:12px;color:var(--muted);">Marque 1, 2 ou os 3 concursos para adaptar o treino</div>
+        </div>
+        <button class="pill-btn" id="btnToggleMetas" type="button">Metas &#9662;</button>
+      </div>
+      <div class="row-wrap" id="editalChips"></div>
+      <div id="editalSummary" style="margin-top:10px;font-size:12px;color:var(--text);"></div>
+      <div id="editalDetails" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:12px;"></div>
+    </div>
+
+    <!-- Mode Guide Banner -->
+    <div class="card" id="modeGuideCard" style="display:none;"></div>
+
+    <!-- Day Selector -->
+    <div class="h-scroll" id="dayTabs"></div>
+
+    <!-- Day Progress -->
+    <div class="card">
+      <div class="row">
+        <div>
+          <div style="font-size:16px;font-weight:800;" id="dayTitle">Treino do dia</div>
+          <div style="font-size:12px;color:var(--muted);" id="daySubtitle">Foco do dia</div>
+        </div>
+        <button class="mini-btn" id="btnResetDay" type="button">Limpar</button>
+      </div>
+      <div class="row" style="margin-top:10px;font-size:12px;">
+        <span style="color:var(--muted);font-weight:700;">Progresso do dia</span>
+        <span style="color:var(--accent);font-weight:800;" id="progText">0/0</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+    </div>
+
+    <!-- Quick Rest Bar -->
+    <div class="card">
+      <div class="rest-bar">
+        <span style="font-size:12px;font-weight:700;color:var(--muted);">Descanso r&aacute;pido:</span>
+        <div class="row-wrap" style="gap:6px;">
+          <button class="rest-chip" data-rest="30" type="button">30s</button>
+          <button class="rest-chip" data-rest="45" type="button">45s</button>
+          <button class="rest-chip" data-rest="60" type="button">60s</button>
+          <button class="rest-chip" data-rest="90" type="button">90s</button>
+          <button class="rest-chip" data-rest="120" type="button">120s</button>
+        </div>
+      </div>
+      <div class="rest-live" id="quickRestBox">
+        <div>
+          <span style="font-size:12px;color:var(--muted);font-weight:700;">Descansando: </span>
+          <strong style="font-size:18px;color:var(--accent);" id="quickRestClock">00:45</strong>
+        </div>
+        <button class="mini-btn danger" id="btnStopQuickRest" type="button">Parar</button>
+      </div>
+    </div>
+
+    <!-- Exercise List -->
+    <div id="exerciseList"></div>
+
+    <button class="add-ex-btn" id="btnOpenCatalog" type="button">+ Adicionar exerc&iacute;cio (Cat&aacute;logo Smart Fit &amp; TAF)</button>
+  </section>
+
+  <!-- PAGE 2: ESTEIRA & TIMER -->
+  <section class="page" id="page-timer">
+    <!-- Bluetooth Treadmill Card -->
+    <div class="card bt-box">
+      <div class="row" style="margin-bottom:8px;">
+        <div>
+          <div class="section-label blue">Esteira Bluetooth (FTMS / RSC)</div>
+          <div style="font-size:12px;color:var(--muted);" id="btStatusText">Desconectada &bull; Smart Fit Matrix</div>
+        </div>
+        <span class="badge info" id="btBadge">Offline</span>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:10px;">
+        <button class="btn-blue" id="btnBtConnect" type="button">Conectar Esteira</button>
+        <button class="btn-secondary" id="btnBtSim" type="button">Simular 12 km/h</button>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:10px;">
+        <div class="metric-box">
+          <div class="metric-val" id="btSpeed" style="color:var(--blue);">0.0</div>
+          <div class="metric-lbl">km/h</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val" id="btDist" style="color:var(--accent);">0</div>
+          <div class="metric-lbl">metros</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val" id="btIncline">0.0%</div>
+          <div class="metric-lbl">inclina&ccedil;&atilde;o</div>
+        </div>
+      </div>
+
+      <div class="row-wrap" style="gap:8px;">
+        <button class="mini-btn" id="btnSaveRunFromBt" type="button" style="flex:1;padding:9px;">Salvar dist&acirc;ncia no TAF</button>
+        <button class="mini-btn" id="btnResetBtDist" type="button" style="padding:9px;">Zerar dist.</button>
+        <button class="mini-btn swap" id="btnToggleDiag" type="button" style="padding:9px;">Diagn&oacute;stico Matrix</button>
+      </div>
+
+      <div id="diagPanel" style="display:none;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
+          Na esteira Matrix (LED), segure o bot&atilde;o Bluetooth por 5s sem parear antes nas configura&ccedil;&otilde;es do celular.
+        </div>
+        <div class="row-wrap" style="margin-bottom:8px;">
+          <button class="mini-btn swap" id="btnBtScanAll" type="button" style="padding:8px 10px;">Scanner Amplo Matrix</button>
+          <button class="mini-btn" id="btnCopyDiag" type="button" style="padding:8px 10px;">Copiar Log</button>
+          <button class="mini-btn danger" id="btnClearDiag" type="button" style="padding:8px 10px;">Limpar</button>
+        </div>
+        <div class="log-box" id="btLogBox">Pronto para diagn&oacute;stico Bluetooth...</div>
+      </div>
+    </div>
+
+    <!-- Timer Modes -->
+    <div class="card">
+      <div class="section-label accent" style="margin-bottom:8px;">Cron&ocirc;metro TAF &amp; Treino</div>
+      <div class="h-scroll" id="timerModeTabs" style="margin-bottom:6px;">
+        <button class="chip active" data-tmode="tiros" type="button">Tiros 6x 400m</button>
+        <button class="chip" data-tmode="taf12" type="button">Simulado 12 min</button>
+        <button class="chip" data-tmode="rest" type="button">Descanso</button>
+      </div>
+
+      <div class="timer-display">
+        <div class="timer-clock" id="mainClock">02:00</div>
+        <div class="timer-sub" id="mainClockSub">Tiro 1 de 6 &bull; Meta: 12.0 km/h (400m em 2:00)</div>
+      </div>
+
+      <div id="restPresetsBox" style="display:none;margin-bottom:10px;">
+        <div class="row-wrap" style="justify-content:center;">
+          <button class="rest-chip" data-tpreset="30" type="button">30s</button>
+          <button class="rest-chip" data-tpreset="45" type="button">45s</button>
+          <button class="rest-chip" data-tpreset="60" type="button">60s</button>
+          <button class="rest-chip" data-tpreset="90" type="button">90s</button>
+          <button class="rest-chip" data-tpreset="120" type="button">2m</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <button class="btn-primary" id="btnTimerStart" type="button">Iniciar</button>
+        <button class="btn-secondary" id="btnTimerReset" type="button">Reiniciar</button>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:8px;text-align:center;" id="timerTargetInfo">
+        Velocidade alvo ajustada pelos editais ativos.
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 3: EVOLUCAO TAF -->
+  <section class="page" id="page-evolucao">
+    <div class="card taf-box">
+      <div class="section-label orange" style="margin-bottom:6px;">Painel de Editais &amp; Status APTO</div>
+      <div class="row-wrap" id="editalChipsEvo" style="margin-bottom:10px;"></div>
+      <div id="tafStatusCards"></div>
+    </div>
+
+    <!-- Register TAF Result -->
+    <div class="card">
+      <div class="section-label accent" style="margin-bottom:10px;">Registrar Teste / Simulado TAF</div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="inpBarra">Barra Fixa (reps)</label>
+          <input class="input" id="inpBarra" type="number" min="0" placeholder="Ex: 5" />
+        </div>
+        <div class="field">
+          <label for="inpAbd">Abdominal (1 min)</label>
+          <input class="input" id="inpAbd" type="number" min="0" placeholder="Ex: 42" />
+        </div>
+        <div class="field">
+          <label for="inpCorrida">Corrida (metros)</label>
+          <input class="input" id="inpCorrida" type="number" min="0" placeholder="Ex: 2400" />
+        </div>
+        <div class="field">
+          <label for="inpTempoCorrida">Tempo Corrida (mm:ss)</label>
+          <input class="input" id="inpTempoCorrida" type="text" placeholder="Ex: 11:20" />
+        </div>
+        <div class="field" id="wrapShuttle">
+          <label for="inpShuttle">Shuttle Run (seg)</label>
+          <input class="input" id="inpShuttle" type="number" step="0.1" placeholder="Ex: 10.6" />
+        </div>
+        <div class="field" id="wrapSalto">
+          <label for="inpSalto">Salto Dist&acirc;ncia (m)</label>
+          <input class="input" id="inpSalto" type="number" step="0.05" placeholder="Ex: 3.65" />
+        </div>
+        <div class="field" id="wrapFlexao">
+          <label for="inpFlexao">Flex&atilde;o Bra&ccedil;os (reps)</label>
+          <input class="input" id="inpFlexao" type="number" min="0" placeholder="Ex: 32" />
+        </div>
+        <div class="field">
+          <label for="inpNatacao">Nata&ccedil;&atilde;o 50m (seg)</label>
+          <input class="input" id="inpNatacao" type="number" step="1" placeholder="Ex: 58" />
+        </div>
+      </div>
+      <button class="btn-orange" id="btnSaveTaf" type="button">Salvar Resultados TAF</button>
+    </div>
+
+    <!-- Weight Tracker -->
+    <div class="card">
+      <div class="row" style="margin-bottom:8px;">
+        <div>
+          <div class="section-label accent">Evolu&ccedil;&atilde;o de Peso (1,68 m)</div>
+          <div style="font-size:12px;color:var(--muted);" id="weightSummary">Atual: 89,0 kg</div>
+        </div>
+      </div>
+      <svg class="svg-chart" id="weightChart" viewBox="0 0 320 140"></svg>
+      <div class="row" style="margin-top:10px;">
+        <input class="input" id="inpWeight" type="number" step="0.1" placeholder="Novo peso (kg)" style="flex:1;" />
+        <button class="btn-primary" id="btnAddWeight" type="button" style="width:auto;padding:10px 16px;">Salvar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 4: ROTINA & APP -->
+  <section class="page" id="page-rotina">
+    <div class="card">
+      <div class="row" style="margin-bottom:10px;">
+        <div>
+          <div class="section-label accent">Checklist Di&aacute;rio &amp; P&oacute;s-Treino</div>
+          <div style="font-size:12px;color:var(--muted);">Base limpa pra secar e bater o TAF</div>
+        </div>
+        <button class="mini-btn" id="btnResetRoutine" type="button">Zerar hoje</button>
+      </div>
+      <div id="routineList"></div>
+    </div>
+
+    <div class="card bt-box">
+      <div class="section-label blue" style="margin-bottom:6px;">Instalar no Celular (PWA)</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">
+        Abra no <strong>Google Chrome</strong>, toque nos <strong>3 pontinhos (&vellip;) &rarr; Instalar aplicativo</strong> ou <strong>Adicionar &agrave; tela inicial</strong>.
+      </div>
+      <button class="btn-blue" id="btnInstallPwa" type="button">Instalar App na Tela Inicial</button>
+      <div style="font-size:12px;color:var(--muted);margin-top:10px;">
+        <strong>Dica Esteira Matrix:</strong> n&atilde;o pareie nas configura&ccedil;&otilde;es do Android. Segure o bot&atilde;o Bluetooth da esteira por 5s e clique em <em>Conectar Esteira</em> aqui dentro do app.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label" style="margin-bottom:8px;">Backup &amp; Restaura&ccedil;&atilde;o</div>
+      <div class="grid-2">
+        <button class="btn-secondary" id="btnExportData" type="button">Copiar Backup</button>
+        <button class="btn-secondary" id="btnImportData" type="button">Restaurar Backup</button>
+      </div>
+      <button class="mini-btn danger" id="btnFactoryReset" type="button" style="width:100%;margin-top:10px;padding:10px;">Resetar tudo de f&aacute;brica</button>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-page="treino" type="button">
+    <span class="nav-icon">&#127947;</span><span>Treino</span>
+  </button>
+  <button class="nav-btn" data-page="timer" type="button">
+    <span class="nav-icon">&#9201;</span><span>Esteira &amp; Timer</span>
+  </button>
+  <button class="nav-btn" data-page="evolucao" type="button">
+    <span class="nav-icon">&#128200;</span><span>Evolu&ccedil;&atilde;o TAF</span>
+  </button>
+  <button class="nav-btn" data-page="rotina" type="button">
+    <span class="nav-icon">&#9989;</span><span>Rotina &amp; App</span>
+  </button>
+</nav>
+
+<!-- MODAL: TROCAR / EDITAR EXERCICIO -->
+<div class="modal-backdrop" id="modalExercise">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="row" style="margin-bottom:10px;">
+      <div style="font-size:16px;font-weight:800;" id="modalExTitle">Exerc&iacute;cio</div>
+      <button class="mini-btn" id="btnCloseExModal" type="button">Fechar</button>
+    </div>
+    <div class="h-scroll" style="margin-bottom:10px;">
+      <button class="chip active" id="tabExSwap" type="button">Trocar M&aacute;quina</button>
+      <button class="chip" id="tabExEdit" type="button">Editar Exerc&iacute;cio</button>
+    </div>
+    <div id="paneExSwap"></div>
+    <div id="paneExEdit" style="display:none;">
+      <div class="field">
+        <label for="editExName">Nome do exerc&iacute;cio</label>
+        <input class="input" id="editExName" type="text" />
+      </div>
+      <div class="field">
+        <label for="editExSets">S&eacute;ries / Repeti&ccedil;&otilde;es</label>
+        <input class="input" id="editExSets" type="text" />
+      </div>
+      <div class="field">
+        <label for="editExNote">Observa&ccedil;&atilde;o / Dica</label>
+        <input class="input" id="editExNote" type="text" />
+      </div>
+      <div class="field">
+        <label for="editExNewAlt">Adicionar alternativa (opcional)</label>
+        <input class="input" id="editExNewAlt" type="text" placeholder="Ex: Supino articulado m&aacute;quina" />
+      </div>
+      <div class="grid-2" style="margin-top:10px;">
+        <button class="btn-primary" id="btnSaveExEdit" type="button">Salvar Altera&ccedil;&otilde;es</button>
+        <button class="mini-btn danger" id="btnDeleteEx" type="button" style="padding:12px;">Remover do dia</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CATALOGO DE EXERCICIOS -->
+<div class="modal-backdrop" id="modalCatalog">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="row" style="margin-bottom:10px;">
+      <div style="font-size:16px;font-weight:800;">Adicionar Exerc&iacute;cio</div>
+      <button class="mini-btn" id="btnCloseCatModal" type="button">Fechar</button>
+    </div>
+    <div class="h-scroll" style="margin-bottom:10px;">
+      <button class="chip active" id="tabCatList" type="button">Cat&aacute;logo Smart Fit</button>
+      <button class="chip" id="tabCatCustom" type="button">Personalizado</button>
+    </div>
+
+    <div id="paneCatList">
+      <div class="section-label" style="margin-bottom:6px;">Padr&atilde;o de s&eacute;ries</div>
+      <div class="h-scroll" id="catPresetSets"></div>
+      <div class="section-label" style="margin-bottom:6px;">Grupo muscular</div>
+      <div class="h-scroll" id="catGroups"></div>
+      <div id="catItemsList"></div>
+    </div>
+
+    <div id="paneCatCustom" style="display:none;">
+      <div class="field">
+        <label for="custName">Nome do exerc&iacute;cio</label>
+        <input class="input" id="custName" type="text" placeholder="Ex: Remada unilateral halter" />
+      </div>
+      <div class="field">
+        <label for="custSets">S&eacute;ries / Reps</label>
+        <input class="input" id="custSets" type="text" value="3x 12 reps" />
+      </div>
+      <div class="field">
+        <label for="custNote">Observa&ccedil;&atilde;o</label>
+        <input class="input" id="custNote" type="text" placeholder="Opcional" />
+      </div>
+      <button class="btn-primary" id="btnAddCustomEx" type="button">Adicionar ao treino</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: MODELOS DE TREINO -->
+<div class="modal-backdrop" id="modalModels">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="row" style="margin-bottom:10px;">
+      <div style="font-size:16px;font-weight:800;">Escolher Objetivo de Treino</div>
+      <button class="mini-btn" id="btnCloseModelsModal" type="button">Fechar</button>
+    </div>
+    <div id="modelsModalList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "vinicius_taf_v7";
+
+  var EDITAIS = {
+    PMAL: {
+      id: "PMAL",
+      name: "PM-AL",
+      full: "Pol\u00edcia Militar de Alagoas",
+      barra: 4,
+      abd: 40,
+      abdType: "Abdominal Supra",
+      corridaDist: 2000,
+      corridaSec: 660,
+      natacaoSec: 65,
+      shuttleSec: 11.0,
+      saltoM: null,
+      flexao: null,
+      summary: "Barra 4 reps | Supra 40/1m | Shuttle \u226411s | 2000m \u226411m | Nata\u00e7\u00e3o 50m \u22641m05s"
+    },
+    PMPE: {
+      id: "PMPE",
+      name: "PM-PE",
+      full: "Pol\u00edcia Militar de Pernambuco",
+      barra: 5,
+      abd: 40,
+      abdType: "Abdominal Remador",
+      corridaDist: 2400,
+      corridaSec: 690,
+      natacaoSec: 60,
+      shuttleSec: null,
+      saltoM: 3.60,
+      flexao: null,
+      summary: "Barra 5 reps | Remador 40/1m | Salto \u22653,60m | 2400m \u226411m30s | Nata\u00e7\u00e3o 50m \u22641m00s"
+    },
+    PMSE: {
+      id: "PMSE",
+      name: "PM-SE",
+      full: "Pol\u00edcia Militar de Sergipe",
+      barra: 5,
+      abd: 40,
+      abdType: "Abdominal Curl-Up",
+      corridaDist: 2200,
+      corridaSec: 720,
+      natacaoSec: 999,
+      shuttleSec: null,
+      saltoM: null,
+      flexao: 30,
+      summary: "Barra 5 reps | Curl-Up 40/1m | Flex\u00e3o 30 reps | 2200m em 12m | Nata\u00e7\u00e3o 50m livre"
+    }
+  };
+
+  var MODELS_META = {
+    taf: {
+      id: "taf",
+      name: "TAF",
+      title: "TAF (PM-AL / PM-PE / PM-SE)",
+      rest: "45 a 60s",
+      desc: "Ficha oficial Smart Fit Itabaiana + bloco TAF sincronizado com seus editais ativos."
+    },
+    emagrecer: {
+      id: "emagrecer",
+      name: "Emagrecer",
+      title: "Emagrecer (Queima Intensa)",
+      rest: "30 a 45s",
+      desc: "Compostos, bi-sets metab\u00f3licos, descansos curtos e HIIT p\u00f3s-muscula\u00e7\u00e3o nos dias de superiores."
+    },
+    fortificar: {
+      id: "fortificar",
+      name: "Fortificar",
+      title: "Fortificar (For\u00e7a & Hipertrofia)",
+      rest: "90 a 120s",
+      desc: "Sobrecarga progressiva (6 a 10 reps) e descansos mais longos para subir carga com qualidade."
+    },
+    trincar: {
+      id: "trincar",
+      name: "Trincar",
+      title: "Trincar (Defini\u00e7\u00e3o / Cutting)",
+      rest: "45 a 60s",
+      desc: "Mant\u00e9m carga firme, aplica drop-sets e bi-sets, refor\u00e7a o core e fecha com Zona 2."
+    }
+  };
+
+  var DAYS = [
+    { id: "seg", short: "Seg", label: "Segunda" },
+    { id: "ter", short: "Ter", label: "Ter\u00e7a" },
+    { id: "qua", short: "Qua", label: "Quarta" },
+    { id: "qui", short: "Qui", label: "Quinta" },
+    { id: "sex", short: "Sex", label: "Sexta" },
+    { id: "sab", short: "S\u00e1b", label: "S\u00e1bado" },
+    { id: "dom", short: "Dom", label: "Domingo" }
+  ];
+
+  function mkEx(id, name, sets, note, alts, isTaf) {
+    return {
+      id: id,
+      name: name,
+      originalName: name,
+      sets: sets,
+      note: note || "",
+      alts: alts || [],
+      load: "",
+      done: false,
+      isTaf: !!isTaf
+    };
+  }
+
+  function buildBaseModels() {
+    return {
+      taf: {
+        seg: {
+          title: "Treino A: Peito, Tr\u00edceps + TAF",
+          sub: "Descanso 45-60s \u2022 Sem flex\u00e3o na muscula\u00e7\u00e3o",
+          items: [
+            mkEx("t_seg_1", "Supino reto (barra ou m\u00e1quina)", "4x 10-12 reps", "Controle bem a descida", ["Supino articulado m\u00e1quina", "Supino reto com halteres", "Chest Press Smart Fit"]),
+            mkEx("t_seg_2", "Supino inclinado", "3x 10-12 reps", "Foco por\u00e7\u00e3o superior do peito", ["Supino inclinado halteres", "Supino inclinado m\u00e1quina", "Supino inclinado no Smith"]),
+            mkEx("t_seg_3", "Peck deck (voador)", "3x 12-15 reps", "Segure 1s contraindo no meio", ["Crucifixo com halteres", "Crossover polia m\u00e9dia", "Peck deck unilateral"]),
+            mkEx("t_seg_4", "Crossover na polia", "3x 12 reps", "Polia alta fechando embaixo", ["Crossover polia m\u00e9dia", "Crucifixo inclinado halteres", "Peck deck"]),
+            mkEx("t_seg_5", "Tr\u00edceps pulley / corda", "3x 12 reps", "Cotovelos colados no tronco", ["Tr\u00edceps barra reta polia", "Tr\u00edceps barra W polia", "Tr\u00edceps m\u00e1quina"]),
+            mkEx("t_seg_6", "Tr\u00edceps testa ou franc\u00eas", "3x 10-12 reps", "Alongamento m\u00e1ximo do tr\u00edceps", ["Tr\u00edceps franc\u00eas na corda", "Tr\u00edceps coice na polia", "Mergulho na m\u00e1quina"])
+          ]
+        },
+        ter: {
+          title: "Treino B: Costas, Trap\u00e9zio, B\u00edceps + TAF",
+          sub: "Descanso 45-60s \u2022 Foco na barra fixa",
+          items: [
+            mkEx("t_ter_1", "Barra fixa no Graviton", "4x at\u00e9 a falha", "Ou 8-10 reps descendo devagar (foco TAF)", ["Barra fixa livre", "Isometria na barra fixa", "Puxada frontal pegada pronada"]),
+            mkEx("t_ter_2", "Puxada alta (pegada aberta)", "3x 10-12 reps", "Drop set na \u00faltima s\u00e9rie", ["Puxada alta m\u00e1quina articulada", "Puxada pegada neutra", "Pulldown na polia"]),
+            mkEx("t_ter_3", "Remada baixa (tri\u00e2ngulo)", "3x 12 reps", "Peito estufado, puxa no umbigo", ["Remada m\u00e1quina pegada neutra", "Remada curvada halteres", "Remada unilateral serrote"]),
+            mkEx("t_ter_4", "Remada cavalinho", "3x 10-12 reps", "Esprema as esc\u00e1pulas", ["Remada baixa barra aberta", "Remada articulada m\u00e1quina", "Remada curvada barra"]),
+            mkEx("t_ter_5", "Puxada alta no cabo (Trap\u00e9zio)", "3x 12 reps", "Cable High Pull controlado", ["Encolhimento com halteres", "Encolhimento no Smith", "Face pull na corda"]),
+            mkEx("t_ter_6", "Rosca 21", "3 s\u00e9ries", "7 inferiores + 7 superiores + 7 completas", ["Rosca direta barra W", "Rosca direta na polia", "Rosca alternada halteres"]),
+            mkEx("t_ter_7", "Rosca martelo", "3x 12 reps", "Fortalece antebra\u00e7o pra barra", ["Rosca martelo na corda", "Rosca inversa barra", "Rosca concentrada"])
+          ]
+        },
+        qua: {
+          title: "Treino C: Pernas (1x na semana)",
+          sub: "Descanso 60s \u2022 Base forte pra corrida e salto",
+          items: [
+            mkEx("t_qua_1", "Agachamento ou Leg Press 45\u00b0", "4x 10-12 reps", "Amplitude firme sem tirar lombar", ["Agachamento no Smith", "Hack Machine", "Leg Press horizontal"]),
+            mkEx("t_qua_2", "Cadeira extensora", "3x 12-15 reps", "Segure 1s no topo", ["Agachamento b\u00falgaro", "Afundo com halteres", "Sissy squat apoiado"]),
+            mkEx("t_qua_3", "Stiff", "4x 10-12 reps", "Coluna reta, foco posterior", ["Levantamento terra romeno", "Mesa flexora", "Cadeira flexora"]),
+            mkEx("t_qua_4", "Mesa ou cadeira flexora", "3x 12 reps", "Movimento controlado", ["Flexora em p\u00e9 unilateral", "Stiff com halteres", "Eleva\u00e7\u00e3o p\u00e9lvica"]),
+            mkEx("t_qua_5", "Cadeira abdutora (gl\u00fateos)", "3x 15 reps", "Tronco levemente inclinado", ["Eleva\u00e7\u00e3o p\u00e9lvica m\u00e1quina", "Gl\u00fateo na polia", "Passada com halteres"]),
+            mkEx("t_qua_6", "Panturrilha", "4x 15-20 reps", "Previne canelite nos tiros", ["Panturrilha no Leg Press", "Panturrilha sentado m\u00e1quina", "Panturrilha no Smith"]),
+            mkEx("t_qua_7", "Caminhada inclinada leve (opcional)", "15 min", "Soltar as pernas p\u00f3s-treino", ["Bicicleta ergom\u00e9trica leve", "El\u00edptico leve"])
+          ]
+        },
+        qui: {
+          title: "Treino D: Ombros, Antebra\u00e7o + TAF",
+          sub: "Descanso 45-60s \u2022 Ombros blindados e pegada firme",
+          items: [
+            mkEx("t_qui_1", "Desenvolvimento (halteres ou m\u00e1quina)", "4x 10-12 reps", "Sem arquear a lombar", ["Desenvolvimento m\u00e1quina Smart Fit", "Desenvolvimento no Smith", "Desenvolvimento Arnold"]),
+            mkEx("t_qui_2", "Eleva\u00e7\u00e3o lateral", "4x 12-15 reps", "At\u00e9 a linha dos ombros", ["Eleva\u00e7\u00e3o lateral na polia", "Eleva\u00e7\u00e3o lateral m\u00e1quina", "Eleva\u00e7\u00e3o lateral sentado"]),
+            mkEx("t_qui_3", "Eleva\u00e7\u00e3o frontal", "3x 12 reps", "Com halteres, anilha ou polia", ["Eleva\u00e7\u00e3o frontal na corda", "Desenvolvimento halteres"]),
+            mkEx("t_qui_4", "Crucifixo inverso (posterior)", "3x 12-15 reps", "Peck deck invertido ou polia", ["Face pull na corda", "Crucifixo inverso halteres", "Remada alta aberta"]),
+            mkEx("t_qui_5", "Rosca punho / flex\u00e3o de punho", "3x 15 reps", "Pegada de a\u00e7o pra barra fixa", ["Sustenta\u00e7\u00e3o pendurado na barra", "Rosca inversa na polia", "Caminhada do fazendeiro"])
+          ]
+        },
+        sex: {
+          title: "Treino E: Superior Complemento + TAF Completo",
+          sub: "Descanso 45-60s \u2022 Simulado de ritmo TAF",
+          items: [
+            mkEx("t_sex_1", "Peck deck ou supino m\u00e1quina", "3x 12 reps", "Volume moderado", ["Supino reto halteres", "Crossover polia"]),
+            mkEx("t_sex_2", "Puxada alta ou remada baixa", "3x 12 reps", "Ativa\u00e7\u00e3o de dorsais", ["Barra no Graviton", "Remada articulada"]),
+            mkEx("t_sex_3", "Eleva\u00e7\u00e3o lateral", "3x 12-15 reps", "Controle total", ["Eleva\u00e7\u00e3o lateral polia", "Desenvolvimento m\u00e1quina"]),
+            mkEx("t_sex_4", "Bi-set B\u00edceps + Tr\u00edceps polia", "3x 12 reps cada", "Sem descanso entre os dois", ["Rosca direta + Tr\u00edceps corda", "Rosca martelo + Tr\u00edceps franc\u00eas"]),
+            mkEx("t_sex_5", "Antebra\u00e7o (sustenta\u00e7\u00e3o na barra)", "3x at\u00e9 a falha", "Segurar firme na barra fixa", ["Rosca punho", "Farmer walk com halteres"])
+          ]
+        },
+        sab: { title: "Descanso Total", sub: "Recupera\u00e7\u00e3o muscular, sono, \u00e1gua e creatina", items: [] },
+        dom: { title: "Descanso Total", sub: "Recarrega as energias pra segunda-feira", items: [] }
+      },
+      emagrecer: {
+        seg: {
+          title: "Upper Metab\u00f3lico + HIIT",
+          sub: "Descanso 30-45s \u2022 Alta queima cal\u00f3rica",
+          items: [
+            mkEx("e_seg_1", "Supino m\u00e1quina + Remada baixa (Bi-set)", "4x 12-15 reps", "Alterna peito e costas sem pausa", ["Supino halteres + Remada articulada"]),
+            mkEx("e_seg_2", "Puxada alta + Desenvolvimento halteres", "3x 12-15 reps", "Ritmo constante", ["Graviton + Desenvolvimento m\u00e1quina"]),
+            mkEx("e_seg_3", "Peck deck + Crucifixo inverso", "3x 15 reps", "Foco metab\u00f3lico", ["Crossover + Face pull"]),
+            mkEx("e_seg_4", "Tr\u00edceps corda + Rosca polia", "3x 15 reps", "Bra\u00e7os em bi-set", ["Tr\u00edceps barra + Rosca martelo"]),
+            mkEx("e_seg_5", "HIIT Esteira (1 min forte / 1 min leve)", "10 rounds (20 min)", "11 a 13 km/h nos tiros", ["Bike HIIT 20 min", "Escada simulador 15 min"])
+          ]
+        },
+        ter: {
+          title: "Lower Intenso + Core",
+          sub: "Descanso 45s \u2022 Grandes grupos musculares",
+          items: [
+            mkEx("e_ter_1", "Leg Press 45\u00b0", "4x 15 reps", "Cad\u00eancia controlada", ["Agachamento Smith", "Hack Machine"]),
+            mkEx("e_ter_2", "Stiff com halteres", "4x 12-15 reps", "Posterior e gl\u00fateo", ["Mesa flexora", "Cadeira flexora"]),
+            mkEx("e_ter_3", "Cadeira extensora + Flexora (Bi-set)", "3x 15 reps", "Queima\u00e7\u00e3o total", ["Afundo + Stiff"]),
+            mkEx("e_ter_4", "Cadeira abdutora", "3x 20 reps", "Ritmo firme", ["Eleva\u00e7\u00e3o p\u00e9lvica"]),
+            mkEx("e_ter_5", "Prancha + Abdominal Remador", "4x 45s + 20 reps", "Core firme", ["Abdominal infra + supra"])
+          ]
+        },
+        qua: {
+          title: "Cardio Zona 2 + Core",
+          sub: "Recupera\u00e7\u00e3o ativa e oxida\u00e7\u00e3o de gordura",
+          items: [
+            mkEx("e_qua_1", "Caminhada inclinada ou trote leve", "35 min", "Inclina\u00e7\u00e3o 8-10% a 5.5 km/h", ["Bicicleta 35 min", "El\u00edptico 35 min"]),
+            mkEx("e_qua_2", "Abdominal na polia (Crunch)", "4x 15 reps", "Carga moderada", ["Abdominal remador", "Prancha lateral"])
+          ]
+        },
+        qui: {
+          title: "Upper Circuito + HIIT",
+          sub: "Descanso 30-45s",
+          items: [
+            mkEx("e_qui_1", "Supino inclinado + Puxada neutra", "4x 12 reps", "Bi-set direto", ["Supino m\u00e1quina + Remada cavalinho"]),
+            mkEx("e_qui_2", "Eleva\u00e7\u00e3o lateral + Remada alta", "3x 15 reps", "Ombros", ["Desenvolvimento + Eleva\u00e7\u00e3o frontal"]),
+            mkEx("e_qui_3", "Barra no Graviton", "3x 10 reps", "Mant\u00e9m for\u00e7a relativa", ["Puxada aberta"]),
+            mkEx("e_qui_4", "HIIT Esteira (8x 45s forte / 45s leve)", "12-15 min", "G\u00e1s m\u00e1ximo", ["Bike sprint", "El\u00edptico HIIT"])
+          ]
+        },
+        sex: {
+          title: "Full Body Metab\u00f3lico",
+          sub: "Fechar a semana em d\u00e9ficit alto",
+          items: [
+            mkEx("e_sex_1", "Agachamento goblet / Smith", "4x 15 reps", "Ritmo firme", ["Leg Press 45\u00b0"]),
+            mkEx("e_sex_2", "Supino reto m\u00e1quina", "3x 15 reps", "Descanso 35s", ["Peck deck"]),
+            mkEx("e_sex_3", "Remada baixa", "3x 15 reps", "Descanso 35s", ["Puxada alta"]),
+            mkEx("e_sex_4", "Desenvolvimento halteres", "3x 15 reps", "Descanso 35s", ["Eleva\u00e7\u00e3o lateral"]),
+            mkEx("e_sex_5", "Esteira cont\u00ednua forte", "20 min", "Ritmo moderado-alto", ["Escada 15 min", "Bike 25 min"])
+          ]
+        },
+        sab: { title: "Descanso Total", sub: "Dieta limpa e hidrata\u00e7\u00e3o", items: [] },
+        dom: { title: "Descanso Total", sub: "Descanso e creatina", items: [] }
+      },
+      fortificar: {
+        seg: {
+          title: "Peito & Tr\u00edceps (For\u00e7a)",
+          sub: "Descanso 90-120s \u2022 Progress\u00e3o de carga",
+          items: [
+            mkEx("f_seg_1", "Supino reto", "4x 6-8 reps", "Carga pesada, t\u00e9cnica limpa", ["Supino articulado m\u00e1quina", "Supino reto halteres"]),
+            mkEx("f_seg_2", "Supino inclinado halteres", "4x 8-10 reps", "Amplitude completa", ["Supino inclinado Smith", "Supino inclinado m\u00e1quina"]),
+            mkEx("f_seg_3", "Peck deck", "3x 10-12 reps", "Foco hipertrofia", ["Crossover polia m\u00e9dia"]),
+            mkEx("f_seg_4", "Tr\u00edceps testa barra W", "4x 8-10 reps", "Carga firme", ["Tr\u00edceps franc\u00eas", "Mergulho m\u00e1quina"]),
+            mkEx("f_seg_5", "Tr\u00edceps pulley barra reta", "3x 10-12 reps", "Extens\u00e3o completa", ["Tr\u00edceps corda"])
+          ]
+        },
+        ter: {
+          title: "Costas & B\u00edceps (For\u00e7a)",
+          sub: "Descanso 90-120s \u2022 Dorsais densas",
+          items: [
+            mkEx("f_ter_1", "Barra fixa (livre ou Graviton pesado)", "4x 6-8 reps", "Menos contrapeso poss\u00edvel", ["Puxada alta pesada"]),
+            mkEx("f_ter_2", "Remada cavalinho", "4x 8-10 reps", "Carga progressiva", ["Remada curvada barra", "Remada articulada"]),
+            mkEx("f_ter_3", "Puxada alta pegada neutra", "3x 8-10 reps", "Alonga bem em cima", ["Puxada aberta"]),
+            mkEx("f_ter_4", "Remada baixa tri\u00e2ngulo", "3x 10 reps", "Segura 1s atr\u00e1s", ["Remada unilateral halter"]),
+            mkEx("f_ter_5", "Rosca direta barra W", "4x 8-10 reps", "Sem roubar com lombar", ["Rosca alternada halteres"]),
+            mkEx("f_ter_6", "Rosca martelo", "3x 10 reps", "Carga firme", ["Rosca Scott m\u00e1quina"])
+          ]
+        },
+        qua: {
+          title: "Pernas Pesado",
+          sub: "Descanso 2 min nos compostos",
+          items: [
+            mkEx("f_qua_1", "Agachamento livre ou Smith", "4x 6-8 reps", "Base de for\u00e7a", ["Leg Press 45\u00b0", "Hack Machine"]),
+            mkEx("f_qua_2", "Leg Press 45\u00b0", "4x 8-10 reps", "Carga alta controlada", ["Hack Machine"]),
+            mkEx("f_qua_3", "Stiff", "4x 8-10 reps", "Posterior forte", ["Terra romeno"]),
+            mkEx("f_qua_4", "Cadeira extensora", "3x 10-12 reps", "Isometria 1s no topo", ["Agachamento b\u00falgaro"]),
+            mkEx("f_qua_5", "Mesa flexora", "3x 10-12 reps", "Exc\u00eantrica lenta", ["Cadeira flexora"]),
+            mkEx("f_qua_6", "Panturrilha pesado", "4x 12-15 reps", "Amplitude total", ["Panturrilha sentado"])
+          ]
+        },
+        qui: {
+          title: "Ombros & Trap\u00e9zio",
+          sub: "Descanso 90s",
+          items: [
+            mkEx("f_qui_1", "Desenvolvimento halteres", "4x 8-10 reps", "Carga progressiva", ["Desenvolvimento m\u00e1quina", "Desenvolvimento Smith"]),
+            mkEx("f_qui_2", "Eleva\u00e7\u00e3o lateral", "4x 10-12 reps", "Sem balan\u00e7ar", ["Eleva\u00e7\u00e3o lateral polia"]),
+            mkEx("f_qui_3", "Crucifixo inverso", "4x 12 reps", "Posterior de ombro", ["Face pull"]),
+            mkEx("f_qui_4", "Encolhimento com halteres", "4x 10-12 reps", "Segura 2s no topo", ["Puxada alta no cabo"]),
+            mkEx("f_qui_5", "Rosca punho", "3x 12-15 reps", "Antebra\u00e7o", ["Rosca inversa"])
+          ]
+        },
+        sex: {
+          title: "Bra\u00e7os & Pontos Fracos",
+          sub: "Descanso 60-90s",
+          items: [
+            mkEx("f_sex_1", "Supino fechado ou m\u00e1quina", "3x 8-10 reps", "For\u00e7a de empurrar", ["Mergulho m\u00e1quina"]),
+            mkEx("f_sex_2", "Barra fixa supinada (Graviton)", "3x 8-10 reps", "B\u00edceps e dorsal", ["Puxada supinada"]),
+            mkEx("f_sex_3", "Rosca Scott m\u00e1quina", "3x 10 reps", "Isolamento total", ["Rosca direta polia"]),
+            mkEx("f_sex_4", "Tr\u00edceps franc\u00eas corda", "3x 10-12 reps", "Cabe\u00e7a longa", ["Tr\u00edceps testa"]),
+            mkEx("f_sex_5", "Abdominal polia com carga", "4x 12 reps", "Core espesso", ["Eleva\u00e7\u00e3o de pernas"])
+          ]
+        },
+        sab: { title: "Descanso Total", sub: "Crescimento acontece no descanso", items: [] },
+        dom: { title: "Descanso Total", sub: "Sono + prote\u00edna + creatina", items: [] }
+      },
+      trincar: {
+        seg: {
+          title: "Peito, Tr\u00edceps + Zona 2",
+          sub: "Descanso 45-60s \u2022 T\u00e9cnicas de intensidade",
+          items: [
+            mkEx("c_seg_1", "Supino reto", "4x 10 reps", "Mant\u00e9m carga alta do cutting", ["Supino m\u00e1quina"]),
+            mkEx("c_seg_2", "Supino inclinado halteres", "3x 10-12 reps", "Rest-pause na \u00faltima", ["Supino inclinado m\u00e1quina"]),
+            mkEx("c_seg_3", "Peck deck + Crossover (Bi-set)", "3x 12+12 reps", "M\u00e1xima defini\u00e7\u00e3o", ["Crucifixo halteres"]),
+            mkEx("c_seg_4", "Tr\u00edceps corda (Drop set)", "3x 12 reps", "Drop na \u00faltima s\u00e9rie", ["Tr\u00edceps barra reta"]),
+            mkEx("c_seg_5", "Cardio Zona 2 (Esteira inclinada)", "25 min", "5.5-6.0 km/h com inclina\u00e7\u00e3o", ["Bike Zona 2", "El\u00edptico"])
+          ]
+        },
+        ter: {
+          title: "Costas, B\u00edceps + Zona 2",
+          sub: "Descanso 45-60s \u2022 Detalhe de dorsal",
+          items: [
+            mkEx("c_ter_1", "Barra fixa / Graviton", "4x 8-10 reps", "Descida lenta", ["Puxada alta aberta"]),
+            mkEx("c_ter_2", "Puxada alta (Drop set)", "3x 12 reps", "Drop na \u00faltima", ["Pulldown corda"]),
+            mkEx("c_ter_3", "Remada baixa + Remada cavalinho", "3x 12 reps", "Dorsal espessa", ["Remada articulada"]),
+            mkEx("c_ter_4", "Rosca 21 + Rosca martelo", "3 s\u00e9ries", "Pump m\u00e1ximo", ["Rosca polia + martelo"]),
+            mkEx("c_ter_5", "Cardio Zona 2", "25 min", "Ritmo constante queima gordura", ["Escada 20 min"])
+          ]
+        },
+        qua: {
+          title: "Pernas + Core",
+          sub: "Descanso 60s",
+          items: [
+            mkEx("c_qua_1", "Agachamento ou Leg Press", "4x 12 reps", "Carga firme", ["Hack Machine"]),
+            mkEx("c_qua_2", "Extensora (Drop set na \u00faltima)", "3x 15 reps", "Defini\u00e7\u00e3o de quadr\u00edceps", ["Afundo"]),
+            mkEx("c_qua_3", "Stiff + Mesa flexora", "4x 12 reps", "Posterior marcado", ["Cadeira flexora"]),
+            mkEx("c_qua_4", "Panturrilha", "4x 20 reps", "Queima total", ["Panturrilha sentado"]),
+            mkEx("c_qua_5", "Abdominal polia + Infra", "4x 15+15 reps", "Abd\u00f4men definido", ["Prancha + Remador"])
+          ]
+        },
+        qui: {
+          title: "Ombros 3D + Zona 2",
+          sub: "Descanso 45s",
+          items: [
+            mkEx("c_qui_1", "Desenvolvimento halteres", "4x 10-12 reps", "For\u00e7a preservada", ["Desenvolvimento m\u00e1quina"]),
+            mkEx("c_qui_2", "Eleva\u00e7\u00e3o lateral (Drop set)", "4x 15 reps", "Ombro largo", ["Eleva\u00e7\u00e3o lateral polia"]),
+            mkEx("c_qui_3", "Crucifixo inverso + Face pull", "3x 15 reps", "Recorte posterior", ["Remada alta"]),
+            mkEx("c_qui_4", "Cardio Zona 2", "25 min", "Caminhada inclinada ou trote leve", ["Bike 25 min"])
+          ]
+        },
+        sex: {
+          title: "Superior Densidade + Core + Cardio",
+          sub: "Fechamento de cutting",
+          items: [
+            mkEx("c_sex_1", "Peck deck + Puxada alta (Bi-set)", "3x 12 reps", "Alternado", ["Supino + Remada"]),
+            mkEx("c_sex_2", "Eleva\u00e7\u00e3o lateral + B\u00edceps + Tr\u00edceps", "3x 12 reps", "Tri-set", ["Polia alta/baixa"]),
+            mkEx("c_sex_3", "Abdominal Remador + Prancha", "4x 25 + 60s", "Core trincado", ["Abdominal polia"]),
+            mkEx("c_sex_4", "Cardio Zona 2", "30 min", "Oxida\u00e7\u00e3o m\u00e1xima", ["Esteira inclinada"])
+          ]
+        },
+        sab: { title: "Descanso Total", sub: "Mant\u00e9m o d\u00e9ficit limpo", items: [] },
+        dom: { title: "Descanso Total", sub: "Hidrata\u00e7\u00e3o e descanso", items: [] }
+      }
+    };
+  }
+
+  var CATALOG = {
+    "Peito": [
+      { n: "Supino reto barra", s: "4x 10-12 reps", a: ["Supino articulado m\u00e1quina", "Supino reto halteres"] },
+      { n: "Supino reto com halteres", s: "4x 10-12 reps", a: ["Supino reto barra", "Chest Press m\u00e1quina"] },
+      { n: "Supino articulado m\u00e1quina", s: "4x 10-12 reps", a: ["Supino reto barra", "Supino reto halteres"] },
+      { n: "Supino inclinado barra", s: "3x 10-12 reps", a: ["Supino inclinado halteres", "Supino inclinado Smith"] },
+      { n: "Supino inclinado halteres", s: "3x 10-12 reps", a: ["Supino inclinado m\u00e1quina", "Supino inclinado Smith"] },
+      { n: "Supino inclinado m\u00e1quina", s: "3x 10-12 reps", a: ["Supino inclinado halteres", "Supino inclinado barra"] },
+      { n: "Peck deck (voador)", s: "3x 12-15 reps", a: ["Crucifixo halteres", "Crossover polia m\u00e9dia"] },
+      { n: "Crossover polia alta", s: "3x 12 reps", a: ["Peck deck", "Crossover polia m\u00e9dia"] },
+      { n: "Crossover polia baixa", s: "3x 12 reps", a: ["Supino inclinado", "Crucifixo inclinado"] },
+      { n: "Crucifixo com halteres", s: "3x 12 reps", a: ["Peck deck", "Crossover"] }
+    ],
+    "Costas": [
+      { n: "Barra fixa no Graviton", s: "4x at\u00e9 a falha", a: ["Barra fixa livre", "Puxada frontal aberta"] },
+      { n: "Barra fixa livre (pronada)", s: "4x at\u00e9 a falha", a: ["Barra fixa no Graviton", "Isometria na barra"] },
+      { n: "Puxada alta pegada aberta", s: "3x 10-12 reps", a: ["Puxada alta m\u00e1quina", "Pulldown polia"] },
+      { n: "Puxada alta pegada neutra", s: "3x 10-12 reps", a: ["Puxada aberta", "Barra fixa neutra"] },
+      { n: "Remada baixa tri\u00e2ngulo", s: "3x 12 reps", a: ["Remada m\u00e1quina neutra", "Remada serrote"] },
+      { n: "Remada cavalinho", s: "3x 10-12 reps", a: ["Remada curvada barra", "Remada articulada"] },
+      { n: "Remada unilateral halter (serrote)", s: "3x 12 reps", a: ["Remada baixa", "Remada articulada"] },
+      { n: "Remada curvada barra", s: "4x 8-10 reps", a: ["Remada cavalinho", "Remada baixa"] },
+      { n: "Pulldown na corda", s: "3x 12-15 reps", a: ["Puxada alta", "Pullover halter"] },
+      { n: "Puxada alta no cabo (Trap\u00e9zio)", s: "3x 12 reps", a: ["Encolhimento halteres", "Face pull"] },
+      { n: "Encolhimento com halteres", s: "4x 12 reps", a: ["Encolhimento Smith", "Puxada alta no cabo"] }
+    ],
+    "Pernas": [
+      { n: "Agachamento livre", s: "4x 10 reps", a: ["Agachamento Smith", "Leg Press 45\u00b0"] },
+      { n: "Agachamento no Smith", s: "4x 10-12 reps", a: ["Leg Press 45\u00b0", "Hack Machine"] },
+      { n: "Leg Press 45\u00b0", s: "4x 10-12 reps", a: ["Leg Press horizontal", "Hack Machine"] },
+      { n: "Hack Machine", s: "4x 10-12 reps", a: ["Leg Press 45\u00b0", "Agachamento Smith"] },
+      { n: "Cadeira extensora", s: "3x 12-15 reps", a: ["Agachamento b\u00falgaro", "Afundo halteres"] },
+      { n: "Stiff com barra", s: "4x 10-12 reps", a: ["Stiff halteres", "Mesa flexora"] },
+      { n: "Mesa flexora", s: "3x 12 reps", a: ["Cadeira flexora", "Stiff"] },
+      { n: "Cadeira flexora", s: "3x 12 reps", a: ["Mesa flexora", "Flexora em p\u00e9"] },
+      { n: "Agachamento b\u00falgaro", s: "3x 10 reps", a: ["Afundo halteres", "Leg Press unilateral"] },
+      { n: "Cadeira adutora", s: "3x 15 reps", a: ["Agachamento sum\u00f4"] },
+      { n: "Panturrilha em p\u00e9 / Smith", s: "4x 15-20 reps", a: ["Panturrilha Leg Press", "Panturrilha sentado"] },
+      { n: "Panturrilha sentado m\u00e1quina", s: "4x 15-20 reps", a: ["Panturrilha em p\u00e9", "Panturrilha Leg Press"] }
+    ],
+    "Gl\u00fateos": [
+      { n: "Cadeira abdutora", s: "3x 15 reps", a: ["Eleva\u00e7\u00e3o p\u00e9lvica", "Gl\u00fateo polia"] },
+      { n: "Eleva\u00e7\u00e3o p\u00e9lvica m\u00e1quina", s: "4x 12 reps", a: ["Eleva\u00e7\u00e3o p\u00e9lvica barra", "Cadeira abdutora"] },
+      { n: "Gl\u00fateo coice na polia", s: "3x 15 reps", a: ["Cadeira abdutora", "Gl\u00fateo m\u00e1quina"] },
+      { n: "Passada com halteres", s: "3x 12 cada", a: ["Agachamento b\u00falgaro", "Leg Press"] }
+    ],
+    "Ombros": [
+      { n: "Desenvolvimento halteres", s: "4x 10-12 reps", a: ["Desenvolvimento m\u00e1quina", "Desenvolvimento Smith"] },
+      { n: "Desenvolvimento m\u00e1quina", s: "4x 10-12 reps", a: ["Desenvolvimento halteres", "Desenvolvimento Smith"] },
+      { n: "Eleva\u00e7\u00e3o lateral halteres", s: "4x 12-15 reps", a: ["Eleva\u00e7\u00e3o lateral polia", "Eleva\u00e7\u00e3o lateral m\u00e1quina"] },
+      { n: "Eleva\u00e7\u00e3o lateral na polia", s: "4x 12-15 reps", a: ["Eleva\u00e7\u00e3o lateral halteres", "Eleva\u00e7\u00e3o lateral m\u00e1quina"] },
+      { n: "Eleva\u00e7\u00e3o frontal", s: "3x 12 reps", a: ["Eleva\u00e7\u00e3o frontal corda", "Desenvolvimento"] },
+      { n: "Crucifixo inverso m\u00e1quina", s: "3x 12-15 reps", a: ["Face pull corda", "Crucifixo inverso halteres"] },
+      { n: "Face pull na corda", s: "3x 15 reps", a: ["Crucifixo inverso", "Remada alta"] }
+    ],
+    "B\u00edceps": [
+      { n: "Rosca 21", s: "3 s\u00e9ries", a: ["Rosca direta barra W", "Rosca polia"] },
+      { n: "Rosca direta barra W", s: "3x 10-12 reps", a: ["Rosca direta polia", "Rosca alternada halteres"] },
+      { n: "Rosca martelo halteres", s: "3x 12 reps", a: ["Rosca martelo corda", "Rosca inversa"] },
+      { n: "Rosca Scott m\u00e1quina", s: "3x 10-12 reps", a: ["Rosca concentrada", "Rosca barra W"] },
+      { n: "Rosca inclinada banco 45\u00b0", s: "3x 10-12 reps", a: ["Rosca alternada", "Rosca na polia"] },
+      { n: "Rosca direta na polia", s: "3x 12 reps", a: ["Rosca barra W", "Rosca 21"] }
+    ],
+    "Tr\u00edceps": [
+      { n: "Tr\u00edceps pulley corda", s: "3x 12 reps", a: ["Tr\u00edceps barra reta", "Tr\u00edceps barra W"] },
+      { n: "Tr\u00edceps pulley barra reta", s: "3x 12 reps", a: ["Tr\u00edceps corda", "Tr\u00edceps m\u00e1quina"] },
+      { n: "Tr\u00edceps testa barra W", s: "3x 10-12 reps", a: ["Tr\u00edceps franc\u00eas", "Tr\u00edceps corda"] },
+      { n: "Tr\u00edceps franc\u00eas halter/corda", s: "3x 12 reps", a: ["Tr\u00edceps testa", "Tr\u00edceps coice"] },
+      { n: "Mergulho na m\u00e1quina", s: "3x 10-12 reps", a: ["Tr\u00edceps pulley", "Tr\u00edceps banco"] }
+    ],
+    "Antebra\u00e7o": [
+      { n: "Rosca punho", s: "3x 15 reps", a: ["Sustenta\u00e7\u00e3o na barra", "Rosca inversa"] },
+      { n: "Rosca inversa barra/polia", s: "3x 12-15 reps", a: ["Rosca martelo", "Rosca punho"] },
+      { n: "Sustenta\u00e7\u00e3o pendurado na barra", s: "3x at\u00e9 a falha", a: ["Caminhada do fazendeiro", "Rosca punho"] },
+      { n: "Caminhada do fazendeiro (Farmer Walk)", s: "3x 40s", a: ["Sustenta\u00e7\u00e3o na barra"] }
+    ],
+    "Abd\u00f4men": [
+      { n: "Abdominal Remador (TAF PM-PE)", s: "3x 25 reps", a: ["Abdominal Supra", "Abdominal Curl-Up"] },
+      { n: "Abdominal Supra (TAF PM-AL)", s: "3x 25 reps", a: ["Abdominal Remador", "Abdominal m\u00e1quina"] },
+      { n: "Abdominal Curl-Up (TAF PM-SE)", s: "3x 25 reps", a: ["Abdominal Supra", "Abdominal Remador"] },
+      { n: "Abdominal na polia (Crunch)", s: "4x 15 reps", a: ["Abdominal m\u00e1quina", "Prancha"] },
+      { n: "Prancha isom\u00e9trica", s: "3x 60s", a: ["Abdominal roda", "Infra na paralela"] },
+      { n: "Eleva\u00e7\u00e3o de pernas (Infra)", s: "3x 15 reps", a: ["Infra no solo", "Prancha"] }
+    ],
+    "TAF": [
+      { n: "Barra fixa pronada (Simulado TAF)", s: "4x m\u00e1ximo", a: ["Barra no Graviton", "Isometria barra fixa"] },
+      { n: "Isometria na barra fixa", s: "3x m\u00e1ximo", a: ["Barra no Graviton", "Negativa na barra"] },
+      { n: "Tiros na Esteira 6x 400m (12 km/h)", s: "6x 400m", a: ["Tiros 8x 300m a 13 km/h", "Simulado 12 min"] },
+      { n: "Simulado Corrida 12 min", s: "1x 12 min", a: ["Tiros 6x 400m", "Corrida cont\u00ednua 2400m"] },
+      { n: "Shuttle Run (Corrida de ir e vir)", s: "4x 2x 9,14m", a: ["Tiros curtos 15m com freada", "Escada de agilidade"] },
+      { n: "Salto em dist\u00e2ncia parado / impuls\u00e3o", s: "5x 3 saltos", a: ["Salto na caixa (Box Jump)", "Agachamento com salto"] },
+      { n: "Flex\u00e3o de bra\u00e7os (TAF PM-SE)", s: "4x 15-20 reps", a: ["Flex\u00e3o inclinada", "Supino reto"] },
+      { n: "Treino Nata\u00e7\u00e3o 50m (Piscina)", s: "6x 50m", a: ["100m ritmo moderado"] }
+    ],
+    "Cardio": [
+      { n: "Caminhada inclinada Zona 2", s: "20-30 min", a: ["Bicicleta ergom\u00e9trica", "El\u00edptico"] },
+      { n: "HIIT Esteira (1m forte / 1m leve)", s: "15-20 min", a: ["Bike HIIT", "Escada simulador"] },
+      { n: "Escada simulador", s: "15 min", a: ["Caminhada inclinada", "El\u00edptico"] },
+      { n: "Bicicleta ergom\u00e9trica", s: "25 min", a: ["Esteira", "El\u00edptico"] }
+    ]
+  };
+
+  var DEFAULT_ROUTINE = [
+    { id: "r1", title: "Creatina (dose di\u00e1ria)", sub: "Tomar todos os dias, inclusive fim de semana", done: false },
+    { id: "r2", title: "Hidrata\u00e7\u00e3o (3L+ de \u00e1gua)", sub: "Essencial para tiros na esteira e creatina", done: false },
+    { id: "r3", title: "Base proteica limpa", sub: "Frango, carne magra, ovos na gordura de boi e cuscuz com queijo", done: false },
+    { id: "r4", title: "Sono & Recupera\u00e7\u00e3o", sub: "Dormir bem pra baixar peso e ganhar for\u00e7a na barra", done: false }
+  ];
+
+  function getTodayDayId() {
+    var map = ["dom", "seg", "ter", "qua", "qui", "sex", "sab"];
+    return map[new Date().getDay()] || "ter";
+  }
+
+  function createDefaultState() {
+    return {
+      activeModel: "taf",
+      activeDay: getTodayDayId(),
+      activeEditais: ["PMAL", "PMPE"],
+      models: buildBaseModels(),
+      tafResults: {
+        barra: 0,
+        abd: 0,
+        corrida: 0,
+        tempoCorrida: "",
+        shuttle: 0,
+        salto: 0,
+        flexao: 0,
+        natacao: 0
+      },
+      weights: [
+        { date: "In\u00edcio", val: 89.0 }
+      ],
+      routine: JSON.parse(JSON.stringify(DEFAULT_ROUTINE))
+    };
+  }
+
+  var state = loadState();
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return createDefaultState();
+      var parsed = JSON.parse(raw);
+      if (!parsed || !parsed.models || !parsed.models.taf) return createDefaultState();
+      if (!Array.isArray(parsed.activeEditais) || parsed.activeEditais.length === 0) {
+        parsed.activeEditais = ["PMAL", "PMPE"];
+      }
+      return parsed;
+    } catch (e) {
+      return createDefaultState();
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  // Toast helper
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.classList.remove("show");
+    }, 2400);
+  }
+
+  // Compute combined TAF goals from selected editais
+  function getCombinedTafGoals() {
+    var list = state.activeEditais.map(function (id) { return EDITAIS[id]; }).filter(Boolean);
+    if (list.length === 0) list = [EDITAIS.PMAL];
+
+    var barra = Math.max.apply(null, list.map(function (e) { return e.barra; }));
+    var abd = Math.max.apply(null, list.map(function (e) { return e.abd; }));
+    var abdTypes = list.map(function (e) { return e.abdType; });
+
+    // Strictest run speed (km/h)
+    var maxDist = Math.max.apply(null, list.map(function (e) { return e.corridaDist; }));
+    var bestSpeed = 0;
+    var bestRunDesc = "";
+    list.forEach(function (e) {
+      var kmh = (e.corridaDist / 1000) / (e.corridaSec / 3600);
+      if (kmh > bestSpeed) {
+        bestSpeed = kmh;
+        var m = Math.floor(e.corridaSec / 60);
+        var s = e.corridaSec % 60;
+        bestRunDesc = e.corridaDist + "m em " + m + "m" + (s < 10 ? "0" + s : s) + "s (" + e.name + ")";
+      }
+    });
+    var targetKmh = Math.max(12.0, Math.ceil(bestSpeed * 10) / 10);
+
+    var shuttleVals = list.map(function (e) { return e.shuttleSec; }).filter(function (v) { return v !== null; });
+    var saltoVals = list.map(function (e) { return e.saltoM; }).filter(function (v) { return v !== null; });
+    var flexVals = list.map(function (e) { return e.flexao; }).filter(function (v) { return v !== null; });
+    var natVals = list.map(function (e) { return e.natacaoSec; }).filter(function (v) { return v < 900; });
+
+    return {
+      list: list,
+      barra: barra,
+      abd: abd,
+      abdLabel: abdTypes.join(" / "),
+      maxDist: maxDist,
+      targetKmh: targetKmh,
+      runDesc: bestRunDesc,
+      shuttle: shuttleVals.length ? Math.min.apply(null, shuttleVals) : null,
+      salto: saltoVals.length ? Math.max.apply(null, saltoVals) : null,
+      flexao: flexVals.length ? Math.max.apply(null, flexVals) : null,
+      natacao: natVals.length ? Math.min.apply(null, natVals) : null,
+      hasNatacaoLivre: list.some(function (e) { return e.natacaoSec >= 900; })
+    };
+  }
+
+  // Sync dynamic TAF block exercises into TAF model days without erasing gym exercises
+  function syncTafBlockIntoWorkouts() {
+    var goals = getCombinedTafGoals();
+    var tafModel = state.models.taf;
+    var targetDays = ["seg", "ter", "qui", "sex"];
+
+    targetDays.forEach(function (dKey) {
+      var dayObj = tafModel[dKey];
+      if (!dayObj) return;
+      var oldMap = {};
+      dayObj.items.forEach(function (it) {
+        if (it.isTaf) oldMap[it.id] = it;
+      });
+      var gymOnly = dayObj.items.filter(function (it) { return !it.isTaf; });
+      var tafItems = [];
+
+      // 1. Abdominal adapted to selected editais
+      var abdId = "taf_abd_" + dKey;
+      var abdEx = mkEx(
+        abdId,
+        "TAF: " + goals.abdLabel,
+        "3x 20-25 reps",
+        "Meta oficial: " + goals.abd + " reps em 1 min",
+        ["Abdominal Remador", "Abdominal Supra", "Abdominal Curl-Up"],
+        true
+      );
+      if (oldMap[abdId]) { abdEx.done = oldMap[abdId].done; abdEx.load = oldMap[abdId].load; }
+      tafItems.push(abdEx);
+
+      // 2. Barra fixa extra on Qui & Sex
+      if (dKey === "qui" || dKey === "sex") {
+        var barId = "taf_bar_" + dKey;
+        var barEx = mkEx(
+          barId,
+          "TAF: Barra Fixa (Graviton ou Livre)",
+          "3x at\u00e9 a falha",
+          "Meta oficial: " + goals.barra + " reps completas",
+          ["Isometria na barra fixa", "Barra fixa livre pronada", "Puxada frontal pesada"],
+          true
+        );
+        if (oldMap[barId]) { barEx.done = oldMap[barId].done; barEx.load = oldMap[barId].load; }
+        tafItems.push(barEx);
+      }
+
+      // 3. Specific tests by edital
+      if (goals.shuttle !== null && (dKey === "ter" || dKey === "sex")) {
+        var shId = "taf_shuttle_" + dKey;
+        var shEx = mkEx(
+          shId,
+          "TAF PM-AL: Shuttle Run (Ir e Vir)",
+          "4x 2x 9,14m",
+          "Meta PM-AL: \u2264 " + goals.shuttle.toFixed(1) + "s (agilidade e freada)",
+          ["Tiros curtos 15m", "Escada de agilidade"],
+          true
+        );
+        if (oldMap[shId]) { shEx.done = oldMap[shId].done; }
+        tafItems.push(shEx);
+      }
+
+      if (goals.salto !== null && (dKey === "qui" || dKey === "sex")) {
+        var slId = "taf_salto_" + dKey;
+        var slEx = mkEx(
+          slId,
+          "TAF PM-PE: Salto em Dist\u00e2ncia",
+          "4x 3 saltos explosivos",
+          "Meta PM-PE: \u2265 " + goals.salto.toFixed(2) + "m",
+          ["Salto na caixa (Box Jump)", "Agachamento com salto"],
+          true
+        );
+        if (oldMap[slId]) { slEx.done = oldMap[slId].done; }
+        tafItems.push(slEx);
+      }
+
+      if (goals.flexao !== null && (dKey === "seg" || dKey === "sex")) {
+        var flId = "taf_flex_" + dKey;
+        var flEx = mkEx(
+          flId,
+          "TAF PM-SE: Flex\u00e3o de Bra\u00e7os",
+          "3x 15-20 reps",
+          "Meta PM-SE: " + goals.flexao + " reps no edital",
+          ["Flex\u00e3o inclinada", "Supino reto m\u00e1quina"],
+          true
+        );
+        if (oldMap[flId]) { flEx.done = oldMap[flId].done; }
+        tafItems.push(flEx);
+      }
+
+      // 4. Treadmill / Run
+      var runId = "taf_run_" + dKey;
+      var runName = dKey === "sex"
+        ? "TAF: Simulado Corrida ou 6x 400m (" + goals.targetKmh.toFixed(1) + " km/h)"
+        : "TAF: Tiros Esteira 6x 400m a " + goals.targetKmh.toFixed(1) + " km/h";
+      var runEx = mkEx(
+        runId,
+        runName,
+        dKey === "sex" ? "12 min cont\u00ednuos ou 6 tiros" : "6x 400m (1m-1m30 pausa ativa)",
+        "Alvo edital: " + goals.runDesc,
+        ["Tiros 8x 300m a 13 km/h", "Corrida cont\u00ednua 12 min"],
+        true
+      );
+      if (oldMap[runId]) { runEx.done = oldMap[runId].done; runEx.load = oldMap[runId].load; }
+      tafItems.push(runEx);
+
+      dayObj.items = gymOnly.concat(tafItems);
+    });
+  }
+
+  // ==================== RENDERING ====================
+
+  function renderAll() {
+    syncTafBlockIntoWorkouts();
+    renderHeader();
+    renderModelTabs();
+    renderEditalSection();
+    renderDayTabs();
+    renderExercises();
+    renderEvolution();
+    renderRoutine();
+    updateTimerTargetText();
+    saveState();
+  }
+
+  function renderHeader() {
+    var meta = MODELS_META[state.activeModel] || MODELS_META.taf;
+    var badge = document.getElementById("btnModeBadge");
+    if (badge) badge.textContent = meta.name + " \u25BE";
+  }
+
+  function renderModelTabs() {
+    var cont = document.getElementById("modelTabs");
+    if (!cont) return;
+    cont.innerHTML = "";
+    Object.keys(MODELS_META).forEach(function (k) {
+      var m = MODELS_META[k];
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (state.activeModel === k ? " active" : "");
+      b.textContent = m.name;
+      b.onclick = function () {
+        state.activeModel = k;
+        renderAll();
+        showToast("Modelo: " + m.title);
+      };
+      cont.appendChild(b);
+    });
+
+    var tafCard = document.getElementById("tafSelectorCard");
+    var guideCard = document.getElementById("modeGuideCard");
+    if (state.activeModel === "taf") {
+      tafCard.style.display = "block";
+      guideCard.style.display = "none";
+    } else {
+      tafCard.style.display = "none";
+      var meta = MODELS_META[state.activeModel];
+      guideCard.style.display = "block";
+      guideCard.innerHTML =
+        '<div class="section-label accent">' + meta.title + '</div>' +
+        '<div style="font-size:13px;color:var(--text);margin-top:4px;">' + meta.desc + '</div>' +
+        '<div style="font-size:12px;color:var(--muted);margin-top:4px;">Descanso recomendado: <strong>' + meta.rest + '</strong></div>';
+    }
+  }
+
+  function renderEditalChipsInto(containerId) {
+    var cont = document.getElementById(containerId);
+    if (!cont) return;
+    cont.innerHTML = "";
+    ["PMAL", "PMPE", "PMSE"].forEach(function (id) {
+      var ed = EDITAIS[id];
+      var isOn = state.activeEditais.indexOf(id) !== -1;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip taf-chip" + (isOn ? " active" : "");
+      btn.textContent = (isOn ? "\u2713 " : "+ ") + ed.name;
+      btn.onclick = function () {
+        var idx = state.activeEditais.indexOf(id);
+        if (idx !== -1) {
+          if (state.activeEditais.length === 1) {
+            showToast("Mantenha pelo menos 1 edital ativo!");
+            return;
+          }
+          state.activeEditais.splice(idx, 1);
+        } else {
+          state.activeEditais.push(id);
+        }
+        renderAll();
+        showToast("Treino TAF sincronizado: " + state.activeEditais.join(" + "));
+      };
+      cont.appendChild(btn);
+    });
+  }
+
+  function renderEditalSection() {
+    renderEditalChipsInto("editalChips");
+    renderEditalChipsInto("editalChipsEvo");
+
+    var goals = getCombinedTafGoals();
+    var sumEl = document.getElementById("editalSummary");
+    if (sumEl) {
+      var extras = [];
+      if (goals.shuttle !== null) extras.push("Shuttle \u2264" + goals.shuttle + "s");
+      if (goals.salto !== null) extras.push("Salto \u2265" + goals.salto.toFixed(2) + "m");
+      if (goals.flexao !== null) extras.push("Flex\u00e3o " + goals.flexao);
+      var extraTxt = extras.length ? " \u2022 " + extras.join(" \u2022 ") : "";
+      sumEl.innerHTML =
+        "<strong>Meta unificada:</strong> Barra <strong>" + goals.barra + "</strong> \u2022 Abd <strong>" +
+        goals.abd + "</strong> \u2022 Corrida <strong>" + goals.targetKmh.toFixed(1) + " km/h</strong>" + extraTxt;
+    }
+
+    var detEl = document.getElementById("editalDetails");
+    if (detEl) {
+      detEl.innerHTML = goals.list.map(function (ed) {
+        return '<div style="margin-bottom:6px;"><strong style="color:var(--orange);">' + ed.name + ':</strong> ' + ed.summary + '</div>';
+      }).join("");
+    }
+  }
+
+  function renderDayTabs() {
+    var cont = document.getElementById("dayTabs");
+    if (!cont) return;
+    cont.innerHTML = "";
+    var modelObj = state.models[state.activeModel];
+    DAYS.forEach(function (d) {
+      var dayData = modelObj[d.id];
+      var total = dayData ? dayData.items.length : 0;
+      var done = dayData ? dayData.items.filter(function (i) { return i.done; }).length : 0;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "day-pill" +
+        (state.activeDay === d.id ? " active" : "") +
+        (total > 0 && done === total ? " done-day" : "");
+      btn.innerHTML = d.short + "<span>" + (total === 0 ? "Off" : done + "/" + total) + "</span>";
+      btn.onclick = function () {
+        state.activeDay = d.id;
+        renderDayTabs();
+        renderExercises();
+        saveState();
+      };
+      cont.appendChild(btn);
+    });
+  }
+
+  function renderExercises() {
+    var modelObj = state.models[state.activeModel];
+    var dayData = modelObj[state.activeDay] || { title: "Treino", sub: "", items: [] };
+
+    document.getElementById("dayTitle").textContent = dayData.title;
+    document.getElementById("daySubtitle").textContent = dayData.sub;
+
+    var total = dayData.items.length;
+    var done = dayData.items.filter(function (x) { return x.done; }).length;
+    document.getElementById("progText").textContent = done + "/" + total;
+    document.getElementById("progFill").style.width = total > 0 ? Math.round((done / total) * 100) + "%" : "0%";
+
+    var listEl = document.getElementById("exerciseList");
+    listEl.innerHTML = "";
+
+    if (total === 0) {
+      listEl.innerHTML =
+        '<div class="card" style="text-align:center;padding:24px 14px;">' +
+        '<div style="font-size:28px;margin-bottom:6px;">&#128564;</div>' +
+        '<div style="font-weight:800;font-size:15px;">Dia de Descanso Total</div>' +
+        '<div style="font-size:12px;color:var(--muted);margin-top:4px;">Recupera\u00e7\u00e3o muscular, sono, \u00e1gua, prote\u00edna e creatina. Se quiser treinar hoje, use o bot\u00e3o abaixo.</div>' +
+        '</div>';
+      return;
+    }
+
+    var gymItems = dayData.items.filter(function (x) { return !x.isTaf; });
+    var tafItems = dayData.items.filter(function (x) { return x.isTaf; });
+
+    function appendGroup(label, items, isTafGroup) {
+      if (!items.length) return;
+      var h = document.createElement("div");
+      h.className = "ex-group-title";
+      h.innerHTML = '<span style="color:' + (isTafGroup ? 'var(--orange)' : 'var(--muted)') + ';">' + label + '</span><span>' + items.length + ' itens</span>';
+      listEl.appendChild(h);
+
+      items.forEach(function (ex) {
+        var card = document.createElement("div");
+        card.className = "ex-card" + (ex.isTaf ? " taf-item" : "") + (ex.done ? " checked" : "");
+
+        var chk = document.createElement("button");
+        chk.type = "button";
+        chk.className = "check-btn";
+        chk.innerHTML = ex.done ? "&#10003;" : "";
+        chk.onclick = function () {
+          ex.done = !ex.done;
+          renderDayTabs();
+          renderExercises();
+          saveState();
+        };
+
+        var body = document.createElement("div");
+        body.className = "ex-body";
+
+        var top = document.createElement("div");
+        top.className = "ex-top";
+
+        var nameEl = document.createElement("div");
+        nameEl.className = "ex-name";
+        nameEl.textContent = ex.name;
+        if (ex.originalName && ex.name !== ex.originalName) {
+          var tg = document.createElement("span");
+          tg.className = "tag-swapped";
+          tg.textContent = "Trocado";
+          nameEl.appendChild(tg);
+        }
+        nameEl.onclick = function () { openExerciseModal(ex.id); };
+
+        var swapBtn = document.createElement("button");
+        swapBtn.type = "button";
+        swapBtn.className = "mini-btn swap";
+        swapBtn.textContent = "Trocar";
+        swapBtn.onclick = function () { openExerciseModal(ex.id); };
+
+        top.appendChild(nameEl);
+        top.appendChild(swapBtn);
+
+        var metaEl = document.createElement("div");
+        metaEl.className = "ex-meta";
+        metaEl.textContent = ex.sets;
+
+        body.appendChild(top);
+        body.appendChild(metaEl);
+
+        if (ex.note) {
+          var noteEl = document.createElement("div");
+          noteEl.className = "ex-note";
+          noteEl.textContent = ex.note;
+          body.appendChild(noteEl);
+        }
+
+        var bottom = document.createElement("div");
+        bottom.className = "ex-bottom";
+
+        var loadInp = document.createElement("input");
+        loadInp.type = "text";
+        loadInp.className = "load-input";
+        loadInp.placeholder = ex.isTaf ? "Marca" : "Carga (kg)";
+        loadInp.value = ex.load || "";
+        loadInp.oninput = function () {
+          ex.load = loadInp.value;
+          saveState();
+        };
+
+        var restBtn = document.createElement("button");
+        restBtn.type = "button";
+        restBtn.className = "mini-btn";
+        var defSec = state.activeModel === "fortificar" ? 90 : (state.activeModel === "emagrecer" ? 45 : 60);
+        restBtn.textContent = "Descanso " + defSec + "s";
+        restBtn.onclick = function () { startQuickRest(defSec); };
+
+        bottom.appendChild(loadInp);
+        bottom.appendChild(restBtn);
+        body.appendChild(bottom);
+
+        card.appendChild(chk);
+        card.appendChild(body);
+        listEl.appendChild(card);
+      });
+    }
+
+    appendGroup("Muscula\u00e7\u00e3o", gymItems, false);
+    appendGroup("Bloco TAF (Sincronizado)", tafItems, true);
+  }
+
+  // ==================== EXERCISE SWAP / EDIT MODAL ====================
+  var editingExId = null;
+
+  function findExById(exId) {
+    var items = state.models[state.activeModel][state.activeDay].items;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].id === exId) return { ex: items[i], idx: i, list: items };
+    }
+    return null;
+  }
+
+  function openExerciseModal(exId) {
+    var found = findExById(exId);
+    if (!found) return;
+    editingExId = exId;
+    var ex = found.ex;
+
+    document.getElementById("modalExTitle").textContent = ex.name;
+    document.getElementById("editExName").value = ex.name;
+    document.getElementById("editExSets").value = ex.sets;
+    document.getElementById("editExNote").value = ex.note || "";
+    document.getElementById("editExNewAlt").value = "";
+
+    setExModalTab("swap");
+    renderExSwapPane(ex);
+    document.getElementById("modalExercise").classList.add("open");
+  }
+
+  function setExModalTab(tab) {
+    document.getElementById("tabExSwap").classList.toggle("active", tab === "swap");
+    document.getElementById("tabExEdit").classList.toggle("active", tab === "edit");
+    document.getElementById("paneExSwap").style.display = tab === "swap" ? "block" : "none";
+    document.getElementById("paneExEdit").style.display = tab === "edit" ? "block" : "none";
+  }
+
+  function renderExSwapPane(ex) {
+    var pane = document.getElementById("paneExSwap");
+    pane.innerHTML = "";
+
+    var info = document.createElement("div");
+    info.style.cssText = "font-size:12px;color:var(--muted);margin-bottom:10px;";
+    info.textContent = "M\u00e1quina ocupada na Smart Fit? Toque em uma alternativa equivalente:";
+    pane.appendChild(info);
+
+    var options = [];
+    if (ex.originalName) options.push(ex.originalName);
+    (ex.alts || []).forEach(function (a) {
+      if (options.indexOf(a) === -1) options.push(a);
+    });
+
+    options.forEach(function (optName) {
+      var row = document.createElement("div");
+      row.className = "alt-item" + (ex.name === optName ? " current" : "");
+      var isOrig = optName === ex.originalName;
+      row.innerHTML =
+        '<div><div style="font-size:14px;font-weight:700;">' + optName + '</div>' +
+        '<div style="font-size:11px;color:var(--muted);">' + (isOrig ? 'Exerc\u00edcio original da ficha' : 'Alternativa equivalente') + '</div></div>';
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = ex.name === optName ? "pill-btn accent" : "mini-btn swap";
+      btn.textContent = ex.name === optName ? "Em uso" : "Usar este";
+      btn.onclick = function () {
+        ex.name = optName;
+        closeModals();
+        renderExercises();
+        saveState();
+        showToast("Trocado para: " + optName);
+      };
+      row.appendChild(btn);
+      pane.appendChild(row);
+    });
+  }
+
+  // ==================== CATALOG MODAL ====================
+  var catPreset = "Padr\u00e3o";
+  var catGroup = "Peito";
+  var CAT_PRESETS = ["Padr\u00e3o", "3x 12 reps", "4x 10-12 reps", "3x 15 reps", "4x 8 reps", "At\u00e9 a falha"];
+
+  function openCatalogModal() {
+    setCatTab("list");
+    renderCatPresets();
+    renderCatGroups();
+    renderCatItems();
+    document.getElementById("modalCatalog").classList.add("open");
+  }
+
+  function setCatTab(tab) {
+    document.getElementById("tabCatList").classList.toggle("active", tab === "list");
+    document.getElementById("tabCatCustom").classList.toggle("active", tab === "custom");
+    document.getElementById("paneCatList").style.display = tab === "list" ? "block" : "none";
+    document.getElementById("paneCatCustom").style.display = tab === "custom" ? "block" : "none";
+  }
+
+  function renderCatPresets() {
+    var cont = document.getElementById("catPresetSets");
+    cont.innerHTML = "";
+    CAT_PRESETS.forEach(function (p) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip blue-chip" + (catPreset === p ? " active" : "");
+      b.textContent = p;
+      b.onclick = function () { catPreset = p; renderCatPresets(); };
+      cont.appendChild(b);
+    });
+  }
+
+  function renderCatGroups() {
+    var cont = document.getElementById("catGroups");
+    cont.innerHTML = "";
+    Object.keys(CATALOG).forEach(function (g) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (catGroup === g ? " active" : "");
+      b.textContent = g;
+      b.onclick = function () { catGroup = g; renderCatGroups(); renderCatItems(); };
+      cont.appendChild(b);
+    });
+  }
+
+  function renderCatItems() {
+    var cont = document.getElementById("catItemsList");
+    cont.innerHTML = "";
+    var list = CATALOG[catGroup] || [];
+    list.forEach(function (item) {
+      var row = document.createElement("div");
+      row.className = "cat-item";
+      var setsVal = catPreset === "Padr\u00e3o" ? item.s : catPreset;
+      row.innerHTML =
+        '<div><div style="font-size:14px;font-weight:700;">' + item.n + '</div>' +
+        '<div style="font-size:11px;color:var(--muted);">' + setsVal + ' \u2022 ' + item.a.length + ' alternativas</div></div>';
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pill-btn accent";
+      btn.textContent = "+ Selecionar";
+      btn.onclick = function () {
+        var newEx = mkEx("u_" + Date.now() + "_" + Math.floor(Math.random() * 999), item.n, setsVal, "", item.a.slice(), false);
+        state.models[state.activeModel][state.activeDay].items.push(newEx);
+        renderDayTabs();
+        renderExercises();
+        saveState();
+        showToast("Adicionado: " + item.n);
+      };
+      row.appendChild(btn);
+      cont.appendChild(row);
+    });
+  }
+
+  // ==================== MODELS MODAL ====================
+  function openModelsModal() {
+    var cont = document.getElementById("modelsModalList");
+    cont.innerHTML = "";
+    Object.keys(MODELS_META).forEach(function (k) {
+      var m = MODELS_META[k];
+      var isAct = state.activeModel === k;
+      var card = document.createElement("div");
+      card.className = "alt-item" + (isAct ? " current" : "");
+      card.innerHTML =
+        '<div><div style="font-size:15px;font-weight:800;">' + m.title + '</div>' +
+        '<div style="font-size:12px;color:var(--muted);margin-top:2px;">' + m.desc + '</div>' +
+        '<div style="font-size:11px;color:var(--accent);margin-top:4px;font-weight:700;">Descanso: ' + m.rest + '</div></div>';
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = isAct ? "pill-btn accent" : "mini-btn swap";
+      btn.textContent = isAct ? "Ativo" : "Usar";
+      btn.onclick = function () {
+        state.activeModel = k;
+        closeModals();
+        renderAll();
+        showToast("Objetivo alterado para " + m.name);
+      };
+      card.appendChild(btn);
+      cont.appendChild(card);
+    });
+    document.getElementById("modalModels").classList.add("open");
+  }
+
+  function closeModals() {
+    document.querySelectorAll(".modal-backdrop").forEach(function (m) {
+      m.classList.remove("open");
+    });
+  }
+
+  // ==================== WEB AUDIO BEEP ====================
+  function playBeep(times) {
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      var ctx = new Ctx();
+      var count = times || 1;
+      for (var i = 0; i < count; i++) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = i === count - 1 ? 880 : 660;
+        gain.gain.value = 0.2;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        var t = ctx.currentTime + i * 0.22;
+        osc.start(t);
+        osc.stop(t + 0.16);
+      }
+    } catch (e) {}
+  }
+
+  // ==================== QUICK REST TIMER ====================
+  var quickRestInterval = null;
+  var quickRestSec = 0;
+
+  function fmtSec(sec) {
+    var s = Math.max(0, Math.floor(sec));
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
+  }
+
+  function startQuickRest(seconds) {
+    clearInterval(quickRestInterval);
+    quickRestSec = seconds;
+    var box = document.getElementById("quickRestBox");
+    var clk = document.getElementById("quickRestClock");
+    box.classList.add("show");
+    clk.textContent = fmtSec(quickRestSec);
+    quickRestInterval = setInterval(function () {
+      quickRestSec--;
+      clk.textContent = fmtSec(quickRestSec);
+      if (quickRestSec <= 0) {
+        clearInterval(quickRestInterval);
+        box.classList.remove("show");
+        playBeep(3);
+        showToast("Descanso encerrado! Bora pra s\u00e9rie!");
+      }
+    }, 1000);
+  }
+
+  // ==================== MAIN TIMER (TIROS / 12MIN / REST) ====================
+  var timerMode = "tiros";
+  var timerRunning = false;
+  var timerHandle = null;
+  var timerSec = 120;
+  var tiroRound = 1;
+  var tiroPhase = "run"; // run or rest
+  var restPresetSec = 60;
+
+  function updateTimerTargetText() {
+    var goals = getCombinedTafGoals();
+    var el = document.getElementById("timerTargetInfo");
+    if (el) {
+      el.textContent = "Meta ativa (" + state.activeEditais.join("+") + "): " + goals.runDesc + " \u2022 Alvo: " + goals.targetKmh.toFixed(1) + " km/h";
+    }
+    if (!timerRunning && timerMode === "tiros") {
+      renderMainTimer();
+    }
+  }
+
+  function setTimerMode(mode) {
+    clearInterval(timerHandle);
+    timerRunning = false;
+    timerMode = mode;
+    document.querySelectorAll("#timerModeTabs .chip").forEach(function (c) {
+      c.classList.toggle("active", c.getAttribute("data-tmode") === mode);
+    });
+    document.getElementById("restPresetsBox").style.display = mode === "rest" ? "block" : "none";
+    document.getElementById("btnTimerStart").textContent = "Iniciar";
+    if (mode === "tiros") {
+      tiroRound = 1;
+      tiroPhase = "run";
+      timerSec = 120;
+    } else if (mode === "taf12") {
+      timerSec = 720;
+    } else {
+      timerSec = restPresetSec;
+    }
+    renderMainTimer();
+  }
+
+  function renderMainTimer() {
+    var goals = getCombinedTafGoals();
+    document.getElementById("mainClock").textContent = fmtSec(timerSec);
+    var sub = "";
+    if (timerMode === "tiros") {
+      sub = tiroPhase === "run"
+        ? "Tiro " + tiroRound + " de 6 \u2022 Corra a " + goals.targetKmh.toFixed(1) + " km/h (400m)"
+        : "Recupera\u00e7\u00e3o ativa " + tiroRound + "/6 \u2022 Caminhe 1:15";
+    } else if (timerMode === "taf12") {
+      sub = "Simulado TAF 12 min \u2022 Meta: " + goals.maxDist + "m";
+    } else {
+      sub = "Cron\u00f4metro de descanso";
+    }
+    document.getElementById("mainClockSub").textContent = sub;
+  }
+
+  function toggleMainTimer() {
+    if (timerRunning) {
+      clearInterval(timerHandle);
+      timerRunning = false;
+      document.getElementById("btnTimerStart").textContent = "Continuar";
+      return;
+    }
+    timerRunning = true;
+    document.getElementById("btnTimerStart").textContent = "Pausar";
+    timerHandle = setInterval(function () {
+      timerSec--;
+      if (timerSec <= 0) {
+        if (timerMode === "tiros") {
+          playBeep(2);
+          if (tiroPhase === "run") {
+            if (tiroRound >= 6) {
+              clearInterval(timerHandle);
+              timerRunning = false;
+              document.getElementById("btnTimerStart").textContent = "Iniciar";
+              showToast("6x 400m conclu\u00eddos! Arretado demais!");
+              timerSec = 0;
+            } else {
+              tiroPhase = "rest";
+              timerSec = 75;
+            }
+          } else {
+            tiroRound++;
+            tiroPhase = "run";
+            timerSec = 120;
+          }
+        } else {
+          clearInterval(timerHandle);
+          timerRunning = false;
+          timerSec = 0;
+          document.getElementById("btnTimerStart").textContent = "Iniciar";
+          playBeep(3);
+          showToast(timerMode === "taf12" ? "Simulado 12 min finalizado!" : "Tempo encerrado!");
+        }
+      }
+      renderMainTimer();
+    }, 1000);
+  }
+
+  // ==================== BLUETOOTH TREADMILL (FTMS + RSC + SIM) ====================
+  var btDevice = null;
+  var btSimInterval = null;
+  var btState = { speedKmh: 0, distM: 0, incline: 0, lastTs: 0 };
+
+  function btLog(line) {
+    var box = document.getElementById("btLogBox");
+    if (!box) return;
+    var ts = new Date().toTimeString().slice(0, 8);
+    box.textContent += "\n[" + ts + "] " + line;
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function updateBtUI() {
+    document.getElementById("btSpeed").textContent = btState.speedKmh.toFixed(1);
+    document.getElementById("btDist").textContent = Math.round(btState.distM);
+    document.getElementById("btIncline").textContent = btState.incline.toFixed(1) + "%";
+  }
+
+  function parseFtmsTreadmill(dv) {
+    if (dv.byteLength < 4) return;
+    var flags = dv.getUint16(0, true);
+    var offset = 2;
+    var speedKmh = 0;
+
+    // Bit 0 === 0 means Instantaneous Speed IS present (uint16, 0.01 km/h)
+    if ((flags & 0x0001) === 0 && offset + 2 <= dv.byteLength) {
+      speedKmh = dv.getUint16(offset, true) / 100.0;
+      offset += 2;
+    }
+    // Bit 1: Average Speed (uint16)
+    if ((flags & 0x0002) && offset + 2 <= dv.byteLength) offset += 2;
+    // Bit 2: Total Distance (uint24, meters)
+    var hasDist = false;
+    if ((flags & 0x0004) && offset + 3 <= dv.byteLength) {
+      var d = dv.getUint8(offset) | (dv.getUint8(offset + 1) << 8) | (dv.getUint8(offset + 2) << 16);
+      btState.distM = d;
+      hasDist = true;
+      offset += 3;
+    }
+    // Bit 3: Inclination (sint16 0.1%) & Ramp Angle (sint16)
+    if ((flags & 0x0008) && offset + 4 <= dv.byteLength) {
+      btState.incline = dv.getInt16(offset, true) / 10.0;
+      offset += 4;
+    }
+
+    var now = Date.now();
+    if (!hasDist && btState.lastTs > 0 && speedKmh > 0) {
+      var dt = (now - btState.lastTs) / 1000.0;
+      btState.distM += (speedKmh / 3.6) * dt;
+    }
+    btState.lastTs = now;
+    btState.speedKmh = speedKmh;
+    updateBtUI();
+  }
+
+  function parseRsc(dv) {
+    if (dv.byteLength < 4) return;
+    var speedMs = dv.getUint16(1, true) / 256.0;
+    var speedKmh = speedMs * 3.6;
+    var now = Date.now();
+    if (btState.lastTs > 0 && speedMs > 0) {
+      btState.distM += speedMs * ((now - btState.lastTs) / 1000.0);
+    }
+    btState.lastTs = now;
+    btState.speedKmh = speedKmh;
+    updateBtUI();
+  }
+
+  function bytesToHex(dv) {
+    var out = [];
+    for (var i = 0; i < dv.byteLength; i++) {
+      var h = dv.getUint8(i).toString(16).toUpperCase();
+      out.push(h.length < 2 ? "0" + h : h);
+    }
+    return out.join(" ");
+  }
+
+  function connectTreadmill(acceptAll) {
+    if (!navigator.bluetooth) {
+      showToast("Use o Google Chrome no Android em HTTPS para Bluetooth.");
+      btLog("ERRO: navigator.bluetooth indispon\u00edvel neste navegador.");
+      return;
+    }
+    stopBtSim();
+    btLog(acceptAll ? "Iniciando Scanner Amplo..." : "Procurando esteira FTMS / RSC...");
+
+    var reqOpts = acceptAll
+      ? { acceptAllDevices: true, optionalServices: [0x1826, 0x1814, 0x180D, 0x180A] }
+      : { filters: [{ services: [0x1826] }, { services: [0x1814] }], optionalServices: [0x1826, 0x1814, 0x180A] };
+
+    navigator.bluetooth.requestDevice(reqOpts).then(function (device) {
+      btDevice = device;
+      btLog("Dispositivo selecionado: " + (device.name || "Sem nome"));
+      document.getElementById("btStatusText").textContent = "Conectando a " + (device.name || "Esteira") + "...";
+      device.addEventListener("gattserverdisconnected", function () {
+        document.getElementById("btStatusText").textContent = "Esteira desconectada";
+        document.getElementById("btBadge").textContent = "Offline";
+        btLog("Conex\u00e3o encerrada.");
+      });
+      return device.gatt.connect();
+    }).then(function (server) {
+      btLog("GATT conectado! Lendo servi\u00e7os...");
+      document.getElementById("btBadge").textContent = "Conectada";
+      document.getElementById("btStatusText").textContent = "Conectada: " + (btDevice.name || "Esteira Matrix");
+
+      return server.getPrimaryService(0x1826).then(function (svc) {
+        btLog("Servi\u00e7o FTMS (0x1826) encontrado!");
+        return svc.getCharacteristic(0x2ACD).then(function (ch) {
+          btLog("Caracter\u00edstica Treadmill Data (0x2ACD) pronta!");
+          ch.addEventListener("characteristicvaluechanged", function (ev) {
+            var dv = ev.target.value;
+            btLog("FTMS HEX: " + bytesToHex(dv));
+            parseFtmsTreadmill(dv);
+          });
+          return ch.startNotifications();
+        });
+      }).catch(function () {
+        btLog("FTMS n\u00e3o encontrado, tentando RSC (0x1814)...");
+        return server.getPrimaryService(0x1814).then(function (svc) {
+          btLog("Servi\u00e7o RSC (0x1814) encontrado!");
+          return svc.getCharacteristic(0x2A53).then(function (ch) {
+            ch.addEventListener("characteristicvaluechanged", function (ev) {
+              var dv = ev.target.value;
+              btLog("RSC HEX: " + bytesToHex(dv));
+              parseRsc(dv);
+            });
+            return ch.startNotifications();
+          });
+        });
+      });
+    }).then(function () {
+      showToast("Esteira conectada com sucesso!");
+    }).catch(function (err) {
+      btLog("Falha: " + (err && err.message ? err.message : err));
+      showToast("N\u00e3o conectou. Veja o Diagn\u00f3stico Matrix.");
+    });
+  }
+
+  function stopBtSim() {
+    if (btSimInterval) {
+      clearInterval(btSimInterval);
+      btSimInterval = null;
+      document.getElementById("btnBtSim").textContent = "Simular 12 km/h";
+    }
+  }
+
+  function toggleBtSim() {
+    if (btSimInterval) {
+      stopBtSim();
+      btState.speedKmh = 0;
+      document.getElementById("btBadge").textContent = "Offline";
+      document.getElementById("btStatusText").textContent = "Simulador parado";
+      updateBtUI();
+      return;
+    }
+    var goals = getCombinedTafGoals();
+    btState.speedKmh = goals.targetKmh;
+    btState.incline = 1.0;
+    document.getElementById("btBadge").textContent = "Simulando";
+    document.getElementById("btStatusText").textContent = "Modo Simulador (" + goals.targetKmh.toFixed(1) + " km/h)";
+    document.getElementById("btnBtSim").textContent = "Parar Simula\u00e7\u00e3o";
+    btSimInterval = setInterval(function () {
+      btState.distM += btState.speedKmh / 3.6;
+      updateBtUI();
+    }, 1000);
+  }
+
+  // ==================== EVOLUTION & WEIGHT SVG CHART ====================
+  function renderEvolution() {
+    var goals = getCombinedTafGoals();
+    var r = state.tafResults;
+
+    document.getElementById("inpBarra").value = r.barra || "";
+    document.getElementById("inpAbd").value = r.abd || "";
+    document.getElementById("inpCorrida").value = r.corrida || "";
+    document.getElementById("inpTempoCorrida").value = r.tempoCorrida || "";
+    document.getElementById("inpShuttle").value = r.shuttle || "";
+    document.getElementById("inpSalto").value = r.salto || "";
+    document.getElementById("inpFlexao").value = r.flexao || "";
+    document.getElementById("inpNatacao").value = r.natacao || "";
+
+    document.getElementById("wrapShuttle").style.display = goals.shuttle !== null ? "block" : "none";
+    document.getElementById("wrapSalto").style.display = goals.salto !== null ? "block" : "none";
+    document.getElementById("wrapFlexao").style.display = goals.flexao !== null ? "block" : "none";
+
+    var rows = [];
+    rows.push({
+      name: "Barra Fixa",
+      cur: (r.barra || 0) + " reps",
+      meta: "\u2265 " + goals.barra + " reps",
+      apto: (r.barra || 0) >= goals.barra
+    });
+    rows.push({
+      name: goals.abdLabel,
+      cur: (r.abd || 0) + " reps",
+      meta: "\u2265 " + goals.abd + " reps / 1m",
+      apto: (r.abd || 0) >= goals.abd
+    });
+    rows.push({
+      name: "Corrida",
+      cur: (r.corrida || 0) + "m" + (r.tempoCorrida ? " (" + r.tempoCorrida + ")" : ""),
+      meta: goals.runDesc,
+      apto: (r.corrida || 0) >= goals.maxDist
+    });
+    if (goals.shuttle !== null) {
+      rows.push({
+        name: "Shuttle Run (PM-AL)",
+        cur: r.shuttle ? r.shuttle + "s" : "--",
+        meta: "\u2264 " + goals.shuttle.toFixed(1) + "s",
+        apto: r.shuttle > 0 && r.shuttle <= goals.shuttle
+      });
+    }
+    if (goals.salto !== null) {
+      rows.push({
+        name: "Salto em Dist\u00e2ncia (PM-PE)",
+        cur: r.salto ? r.salto + "m" : "--",
+        meta: "\u2265 " + goals.salto.toFixed(2) + "m",
+        apto: r.salto >= goals.salto
+      });
+    }
+    if (goals.flexao !== null) {
+      rows.push({
+        name: "Flex\u00e3o de Bra\u00e7os (PM-SE)",
+        cur: (r.flexao || 0) + " reps",
+        meta: "\u2265 " + goals.flexao + " reps",
+        apto: (r.flexao || 0) >= goals.flexao
+      });
+    }
+    rows.push({
+      name: "Nata\u00e7\u00e3o 50m",
+      cur: r.natacao ? r.natacao + "s" : "--",
+      meta: goals.natacao ? "\u2264 " + goals.natacao + "s" : "Tempo livre (PM-SE)",
+      apto: goals.natacao ? (r.natacao > 0 && r.natacao <= goals.natacao) : (r.natacao > 0)
+    });
+
+    var cont = document.getElementById("tafStatusCards");
+    cont.innerHTML = rows.map(function (it) {
+      return '<div class="alt-item" style="margin-bottom:7px;">' +
+        '<div><div style="font-size:13px;font-weight:800;">' + it.name + '</div>' +
+        '<div style="font-size:11px;color:var(--muted);">Atual: <strong>' + it.cur + '</strong> &bull; Meta: ' + it.meta + '</div></div>' +
+        '<span class="badge ' + (it.apto ? 'apto' : 'falta') + '">' + (it.apto ? 'APTO \u2713' : 'FALTA') + '</span>' +
+        '</div>';
+    }).join("");
+
+    renderWeightChart();
+  }
+
+  function renderWeightChart() {
+    var weights = state.weights && state.weights.length ? state.weights : [{ date: "In\u00edcio", val: 89.0 }];
+    var last = weights[weights.length - 1].val;
+    var first = weights[0].val;
+    var diff = last - first;
+    var diffTxt = diff === 0 ? "Est\u00e1vel" : (diff < 0 ? diff.toFixed(1) + " kg" : "+" + diff.toFixed(1) + " kg");
+    document.getElementById("weightSummary").textContent = "Atual: " + last.toFixed(1) + " kg (" + diffTxt + ")";
+
+    var svg = document.getElementById("weightChart");
+    var W = 320, H = 140, padX = 28, padY = 22;
+    var vals = weights.map(function (w) { return w.val; });
+    var minV = Math.min.apply(null, vals) - 1;
+    var maxV = Math.max.apply(null, vals) + 1;
+    if (maxV === minV) { maxV += 1; minV -= 1; }
+
+    var pts = weights.map(function (w, i) {
+      var x = weights.length === 1 ? W / 2 : padX + (i / (weights.length - 1)) * (W - padX * 2);
+      var y = H - padY - ((w.val - minV) / (maxV - minV)) * (H - padY * 2);
+      return { x: x, y: y, w: w };
+    });
+
+    var poly = pts.map(function (p) { return p.x.toFixed(1) + "," + p.y.toFixed(1); }).join(" ");
+    var circles = pts.map(function (p) {
+      return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="4.5" fill="#a3e635" />' +
+        '<text x="' + p.x.toFixed(1) + '" y="' + (p.y - 9).toFixed(1) + '" fill="#f3f6fa" font-size="10" font-weight="700" text-anchor="middle">' + p.w.val.toFixed(1) + '</text>' +
+        '<text x="' + p.x.toFixed(1) + '" y="' + (H - 5) + '" fill="#8b9bb0" font-size="9" text-anchor="middle">' + p.w.date + '</text>';
+    }).join("");
+
+    svg.innerHTML =
+      '<line x1="' + padX + '" y1="' + (H - padY) + '" x2="' + (W - padX) + '" y2="' + (H - padY) + '" stroke="#222d3a" stroke-width="1" />' +
+      (pts.length > 1 ? '<polyline fill="none" stroke="#a3e635" stroke-width="2.5" points="' + poly + '" />' : '') +
+      circles;
+  }
+
+  // ==================== ROUTINE ====================
+  function renderRoutine() {
+    var cont = document.getElementById("routineList");
+    if (!cont) return;
+    cont.innerHTML = "";
+    state.routine.forEach(function (item) {
+      var div = document.createElement("div");
+      div.className = "routine-item" + (item.done ? " done" : "");
+      div.innerHTML =
+        '<div class="check-btn" style="margin:0;' + (item.done ? 'background:var(--accent);border-color:var(--accent);' : '') + '">' + (item.done ? '&#10003;' : '') + '</div>' +
+        '<div><div class="r-title" style="font-size:14px;font-weight:700;">' + item.title + '</div>' +
+        '<div style="font-size:12px;color:var(--muted);">' + item.sub + '</div></div>';
+      div.onclick = function () {
+        item.done = !item.done;
+        renderRoutine();
+        saveState();
+      };
+      cont.appendChild(div);
+    });
+  }
+
+  // ==================== PWA INSTALL PROMPT ====================
+  var deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+
+  function triggerInstall() {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function () { deferredPrompt = null; });
+    } else {
+      showToast("No Chrome, toque nos 3 pontinhos (\u22EE) \u2192 Instalar aplicativo!");
+    }
+  }
+
+  // ==================== NAVIGATION & EVENTS ====================
+  function switchPage(pageId) {
+    document.querySelectorAll(".page").forEach(function (p) {
+      p.classList.toggle("active", p.id === "page-" + pageId);
+    });
+    document.querySelectorAll(".nav-btn").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-page") === pageId);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function bindEvents() {
+    document.querySelectorAll(".nav-btn").forEach(function (btn) {
+      btn.onclick = function () { switchPage(btn.getAttribute("data-page")); };
+    });
+
+    document.getElementById("btnModeBadge").onclick = openModelsModal;
+    document.getElementById("btnHeaderInstall").onclick = triggerInstall;
+    document.getElementById("btnInstallPwa").onclick = triggerInstall;
+
+    document.getElementById("btnToggleMetas").onclick = function () {
+      var el = document.getElementById("editalDetails");
+      el.style.display = el.style.display === "none" ? "block" : "none";
+    };
+
+    document.getElementById("btnResetDay").onclick = function () {
+      var items = state.models[state.activeModel][state.activeDay].items;
+      items.forEach(function (x) { x.done = false; });
+      renderDayTabs();
+      renderExercises();
+      saveState();
+      showToast("Marca\u00e7\u00f5es do dia limpas!");
+    };
+
+    document.querySelectorAll("[data-rest]").forEach(function (b) {
+      b.onclick = function () { startQuickRest(parseInt(b.getAttribute("data-rest"), 10)); };
+    });
+
+    document.getElementById("btnStopQuickRest").onclick = function () {
+      clearInterval(quickRestInterval);
+      document.getElementById("quickRestBox").classList.remove("show");
+    };
+
+    // Exercise modal
+    document.getElementById("btnCloseExModal").onclick = closeModals;
+    document.getElementById("tabExSwap").onclick = function () { setExModalTab("swap"); };
+    document.getElementById("tabExEdit").onclick = function () { setExModalTab("edit"); };
+
+    document.getElementById("btnSaveExEdit").onclick = function () {
+      var found = findExById(editingExId);
+      if (!found) return;
+      var n = document.getElementById("editExName").value.trim();
+      var s = document.getElementById("editExSets").value.trim();
+      var nt = document.getElementById("editExNote").value.trim();
+      var na = document.getElementById("editExNewAlt").value.trim();
+      if (n) found.ex.name = n;
+      if (s) found.ex.sets = s;
+      found.ex.note = nt;
+      if (na && found.ex.alts.indexOf(na) === -1) found.ex.alts.push(na);
+      closeModals();
+      renderExercises();
+      saveState();
+      showToast("Exerc\u00edcio atualizado!");
+    };
+
+    document.getElementById("btnDeleteEx").onclick = function () {
+      var found = findExById(editingExId);
+      if (!found) return;
+      found.list.splice(found.idx, 1);
+      closeModals();
+      renderDayTabs();
+      renderExercises();
+      saveState();
+      showToast("Exerc\u00edcio removido!");
+    };
+
+    // Catalog modal
+    document.getElementById("btnOpenCatalog").onclick = openCatalogModal;
+    document.getElementById("btnCloseCatModal").onclick = closeModals;
+    document.getElementById("tabCatList").onclick = function () { setCatTab("list"); };
+    document.getElementById("tabCatCustom").onclick = function () { setCatTab("custom"); };
+
+    document.getElementById("btnAddCustomEx").onclick = function () {
+      var n = document.getElementById("custName").value.trim();
+      var s = document.getElementById("custSets").value.trim() || "3x 12 reps";
+      var nt = document.getElementById("custNote").value.trim();
+      if (!n) { showToast("Digite o nome do exerc\u00edcio."); return; }
+      state.models[state.activeModel][state.activeDay].items.push(
+        mkEx("c_" + Date.now(), n, s, nt, [], false)
+      );
+      document.getElementById("custName").value = "";
+      document.getElementById("custNote").value = "";
+      closeModals();
+      renderDayTabs();
+      renderExercises();
+      saveState();
+      showToast("Adicionado: " + n);
+    };
+
+    document.getElementById("btnCloseModelsModal").onclick = closeModals;
+
+    document.querySelectorAll(".modal-backdrop").forEach(function (bg) {
+      bg.onclick = function (ev) {
+        if (ev.target === bg) closeModals();
+      };
+    });
+
+    // Timer page
+    document.querySelectorAll("#timerModeTabs .chip").forEach(function (c) {
+      c.onclick = function () { setTimerMode(c.getAttribute("data-tmode")); };
+    });
+    document.querySelectorAll("[data-tpreset]").forEach(function (b) {
+      b.onclick = function () {
+        restPresetSec = parseInt(b.getAttribute("data-tpreset"), 10);
+        setTimerMode("rest");
+      };
+    });
+    document.getElementById("btnTimerStart").onclick = toggleMainTimer;
+    document.getElementById("btnTimerReset").onclick = function () { setTimerMode(timerMode); };
+
+    // Bluetooth
+    document.getElementById("btnBtConnect").onclick = function () { connectTreadmill(false); };
+    document.getElementById("btnBtScanAll").onclick = function () { connectTreadmill(true); };
+    document.getElementById("btnBtSim").onclick = toggleBtSim;
+    document.getElementById("btnResetBtDist").onclick = function () {
+      btState.distM = 0;
+      updateBtUI();
+      showToast("Dist\u00e2ncia zerada.");
+    };
+    document.getElementById("btnSaveRunFromBt").onclick = function () {
+      var m = Math.round(btState.distM);
+      if (m <= 0) { showToast("Corra ou simule primeiro para registrar metros."); return; }
+      state.tafResults.corrida = m;
+      renderEvolution();
+      saveState();
+      showToast(m + "m salvos na Evolu\u00e7\u00e3o TAF!");
+    };
+    document.getElementById("btnToggleDiag").onclick = function () {
+      var p = document.getElementById("diagPanel");
+      p.style.display = p.style.display === "none" ? "block" : "none";
+    };
+    document.getElementById("btnClearDiag").onclick = function () {
+      document.getElementById("btLogBox").textContent = "Log limpo.";
+    };
+    document.getElementById("btnCopyDiag").onclick = function () {
+      var txt = document.getElementById("btLogBox").textContent;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(txt).then(function () { showToast("Log copiado!"); });
+      }
+    };
+
+    // Evolution
+    document.getElementById("btnSaveTaf").onclick = function () {
+      state.tafResults.barra = parseInt(document.getElementById("inpBarra").value, 10) || 0;
+      state.tafResults.abd = parseInt(document.getElementById("inpAbd").value, 10) || 0;
+      state.tafResults.corrida = parseInt(document.getElementById("inpCorrida").value, 10) || 0;
+      state.tafResults.tempoCorrida = document.getElementById("inpTempoCorrida").value.trim();
+      state.tafResults.shuttle = parseFloat(document.getElementById("inpShuttle").value) || 0;
+      state.tafResults.salto = parseFloat(document.getElementById("inpSalto").value) || 0;
+      state.tafResults.flexao = parseInt(document.getElementById("inpFlexao").value, 10) || 0;
+      state.tafResults.natacao = parseFloat(document.getElementById("inpNatacao").value) || 0;
+      renderEvolution();
+      saveState();
+      showToast("Resultados do TAF salvos!");
+    };
+
+    document.getElementById("btnAddWeight").onclick = function () {
+      var v = parseFloat(document.getElementById("inpWeight").value);
+      if (!v || v < 30 || v > 250) { showToast("Informe um peso v\u00e1lido."); return; }
+      var d = new Date();
+      var lbl = (d.getDate() < 10 ? "0" : "") + d.getDate() + "/" + (d.getMonth() + 1 < 10 ? "0" : "") + (d.getMonth() + 1);
+      state.weights.push({ date: lbl, val: v });
+      if (state.weights.length > 10) state.weights.shift();
+      document.getElementById("inpWeight").value = "";
+      renderWeightChart();
+      saveState();
+      showToast("Peso " + v.toFixed(1) + " kg registrado!");
+    };
+
+    // Routine & Backup
+    document.getElementById("btnResetRoutine").onclick = function () {
+      state.routine.forEach(function (r) { r.done = false; });
+      renderRoutine();
+      saveState();
+      showToast("Checklist zerado para hoje!");
+    };
+
+    document.getElementById("btnExportData").onclick = function () {
+      var data = JSON.stringify(state);
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(data).then(function () {
+          showToast("Backup copiado! Cole em uma nota para guardar.");
+        });
+      } else {
+        window.prompt("Copie seu backup:", data);
+      }
+    };
+
+    document.getElementById("btnImportData").onclick = function () {
+      var raw = window.prompt("Cole aqui o texto do backup salvo:");
+      if (!raw) return;
+      try {
+        var parsed = JSON.parse(raw);
+        if (!parsed.models) throw new Error("inv\u00e1lido");
+        state = parsed;
+        renderAll();
+        showToast("Backup restaurado com sucesso!");
+      } catch (e) {
+        showToast("Texto de backup inv\u00e1lido.");
+      }
+    };
+
+    document.getElementById("btnFactoryReset").onclick = function () {
+      if (!window.confirm("Resetar todas as cargas e hist\u00f3rico para o padr\u00e3o?")) return;
+      state = createDefaultState();
+      renderAll();
+      showToast("App restaurado para o padr\u00e3o!");
+    };
+  }
+
+  // Init safely
+  bindEvents();
+  renderAll();
+  setTimerMode("tiros");
+})();
+</script>
+</body>
+</html>
