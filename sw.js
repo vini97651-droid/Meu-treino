@@ -1,4 +1,4 @@
-const CACHE_NAME = "apexfit-pwa-v14-1-img2";
+const CACHE_NAME = "apexfit-pwa-v14-2-vid2";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -53,11 +53,15 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Ícones e demais arquivos locais: cache primeiro, rede como reserva.
+  // Ícones, vídeos dos exercícios e demais arquivos locais: cache primeiro,
+  // rede como reserva. Vídeo baixa sob demanda e fica em cache para offline.
+  // Só guarda resposta completa (200): requisições Range de vídeo retornam 206.
   event.respondWith(
-    caches.match(request).then((cached) => cached || fetch(request).then((response) => {
-      const copy = response.clone();
-      caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+    caches.match(request, { ignoreSearch: true }).then((cached) => cached || fetch(request).then((response) => {
+      if (response.status === 200) {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+      }
       return response;
     }))
   );
