@@ -1,8 +1,9 @@
-const CACHE_NAME = "apexfit-pwa-v14-1-img";
+const CACHE_NAME = "apexfit-pwa-v14-1-img2";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.json",
+  "./exercicios-imagens.js",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/maskable-512.png"
