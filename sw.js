@@ -1,4 +1,4 @@
-const CACHE_NAME = "apexfit-pwa-v14-7";
+const CACHE_NAME = "apexfit-pwa-v14-8";
 const APP_SHELL = [
   "./index.html",
   "./manifest.json",

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit TAF Weekly Rotation v14.7 -->
+<!-- ApexFit TAF Weekly Rotation v14.8 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.7</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.8</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -413,6 +413,13 @@ main { max-width: 680px; margin: 0 auto; padding: 14px 14px 96px; }
   display: none; align-items: flex-end; justify-content: center;
 }
 .modal-backdrop.open { display: flex; }
+/* v14.8: trava o scroll do fundo com modal/overlay aberto */
+body:has(.modal-backdrop.open, .detail-overlay.open, .ob-overlay.open, .initial-login-overlay.open) { overflow: hidden; }
+/* v14.8: consistência visual — foco visível e alvos de toque */
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chip, .rest-chip, .pill-btn { min-height: 36px; }
+.nav-btn { min-height: 52px; }
+.section-label { letter-spacing: 0.04em; }
 .modal-sheet {
   width: 100%; max-width: 680px; max-height: 88vh;
   background: var(--card); border-top: 1px solid var(--border-hi);
@@ -2306,7 +2313,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.7</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.8</div>
       <div id="cfgAdminSlot"></div>
     </div>
 
@@ -4189,6 +4196,11 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
     out.customTafs = out.customTafs.filter(function(t){ return t && typeof t === "object" && t.name; });
     if (!out.aiConfig || typeof out.aiConfig !== "object") out.aiConfig = { webhookUrl: "", geminiKey: "" };
     if (!Array.isArray(out.activeEditais) || !out.activeEditais.length) out.activeEditais = ["PF"];
+    if (!out.tafActGoals || typeof out.tafActGoals !== "object" || Array.isArray(out.tafActGoals)) out.tafActGoals = {};
+    ["natTarget","barMeta","abdMeta","flexMeta","saltoMeta","shuttleMeta","tiro50Meta"].forEach(function(k){ var v = Number(out.tafActGoals[k]); if (!isFinite(v) || v <= 0) delete out.tafActGoals[k]; else out.tafActGoals[k] = v; });
+    if (["reps","iso"].indexOf(out.tafActGoals.barMode) === -1) delete out.tafActGoals.barMode;
+    if (["Remador","Supra","Curl-Up"].indexOf(out.tafActGoals.abdType) === -1) delete out.tafActGoals.abdType;
+    if (["Horizontal","Vertical"].indexOf(out.tafActGoals.saltoTipo) === -1) delete out.tafActGoals.saltoTipo;
     if (!Array.isArray(out.workoutHistory)) out.workoutHistory = [];
     if (!Array.isArray(out.runHistory)) out.runHistory = [];
     if (!Array.isArray(out.weights)) out.weights = def.weights;
@@ -4306,56 +4318,88 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
     else if (t.indexOf("curl") !== -1) out.abdType = "Abdominal Curl-Up";
     else if (t.indexOf("supra") !== -1 || t.indexOf("abdominal") !== -1) out.abdType = "Abdominal Supra";
 
-    // Barra
-    var mBar = t.match(/barra[^0-9]{0,35}(\d+)\s*(rep|flex|seg|s\b)/);
-    if (mBar) {
-      out.barra = parseInt(mBar[1], 10);
-      if (mBar[2].indexOf("seg") !== -1 || mBar[2] === "s") out.barraUnit = "seg";
-      else out.barraUnit = "reps";
-    } else if (t.indexOf("barra fixa") !== -1) {
-      out.barra = sex === "F" ? 15 : 5;
+    // Número de repetições perto de uma palavra-chave, ignorando tempos
+    // ("em 1 minuto: 40 repetições" -> 40, não 1).
+    function repsNear(keywordRe, min, max) {
+      var m = t.match(keywordRe);
+      if (!m) return null;
+      var tail = t.slice(m.index, m.index + 140);
+      var nums = tail.match(/\d+(?:[.,]\d+)?/g) || [];
+      for (var i = 0; i < nums.length; i++) {
+        var v = parseFloat(nums[i].replace(",", "."));
+        var after = tail.slice(tail.indexOf(nums[i]) + nums[i].length, tail.indexOf(nums[i]) + nums[i].length + 12);
+        if (/^\s*(min|minuto|seg|segundo|s\b)/.test(after)) continue; // é tempo, não reps
+        if (v >= min && v <= max) return Math.round(v);
+      }
+      return null;
     }
 
-    // Flexao de bracos / solo
-    var mFlex = t.match(/flex[a-z]*\s*(de\s*)?(braco|solo)[^0-9]{0,25}(\d+)/);
-    if (mFlex) out.flexao = parseInt(mFlex[3], 10);
+    // Barra (reps ou isometria em segundos)
+    var mBarIso = t.match(/barra[^0-9]{0,60}?(\d+)\s*(seg|segundos|s\b)/);
+    var mBarRep = t.match(/barra[^0-9]{0,60}?(\d+)\s*(rep|repeticoes|flexoes|execucoes)/);
+    if (sex === "F" && mBarIso) { out.barra = parseInt(mBarIso[1], 10); out.barraUnit = "seg"; }
+    else if (mBarRep) { out.barra = parseInt(mBarRep[1], 10); out.barraUnit = "reps"; }
+    else if (mBarIso) { out.barra = parseInt(mBarIso[1], 10); out.barraUnit = "seg"; }
+    else if (t.indexOf("barra fixa") !== -1 || t.indexOf("barra") !== -1) out.barra = sex === "F" ? 15 : 5;
+
+    // Flexão de braços / solo
+    out.flexao = repsNear(/flex[a-z]*\s*(de\s*)?(braco|solo)/, 5, 100);
 
     // Abdominal
-    var mAbd = t.match(/abdomin[a-z]*[^0-9]{0,35}(\d+)\s*(rep|exec|vez)?/);
-    if (mAbd) {
-      var valAbd = parseInt(mAbd[1], 10);
-      if (valAbd >= 15 && valAbd <= 80) out.abd = valAbd;
-    }
+    out.abd = repsNear(/abdomin[a-z]*/, 15, 80);
 
-    // Corrida distancia (1.600 a 3.500 m)
-    var mDist = t.match(/(\d[\.,]?\d{3})\s*(m\b|metros)/);
+    // Corrida: distância e tempo ancorados perto de "corrida" (não pega
+    // descanso de 10 minutos nem distância de outra prova).
+    var runIdx = t.search(/corrida|correr|cooper/);
+    var runZone = runIdx >= 0 ? t.slice(Math.max(0, runIdx - 40), runIdx + 220) : t;
+    var mDist = runZone.match(/(\d[.,]?\d{3})\s*(m\b|metros)/) || t.match(/(\d[.,]?\d{3})\s*(m\b|metros)/);
     if (mDist) {
-      out.corridaDist = parseInt(mDist[1].replace(/[.,]/g, ""), 10);
+      var dist = parseInt(mDist[1].replace(/[.,]/g, ""), 10);
+      if (dist >= 800 && dist <= 5000) out.corridaDist = dist;
     }
-    var mMin = t.match(/(\d{1,2})\s*(min|minutos)/);
+    var mMin = runZone.match(/(\d{1,2})\s*(min|minutos)/);
     if (mMin) {
       var mn = parseInt(mMin[1], 10);
       if (mn >= 6 && mn <= 25) out.corridaSec = mn * 60;
     }
+    var mRunTime = runZone.match(/(\d{1,2})[:'](\d{2})\s*(min|s|seg)?/);
+    if (mRunTime && !mMin) {
+      var totalSec = parseInt(mRunTime[1], 10) * 60 + parseInt(mRunTime[2], 10);
+      if (totalSec >= 360 && totalSec <= 1500) out.corridaSec = totalSec;
+    }
 
-    // Shuttle run
-    var mShut = t.match(/(shuttle|ir e vir)[^0-9]{0,30}(\d{1,2}[\.,]?\d{0,2})/);
-    if (mShut) out.shuttleSec = parseFloat(mShut[2].replace(",", "."));
-    else if (t.indexOf("shuttle") !== -1 || t.indexOf("ir e vir") !== -1) out.shuttleSec = sex === "F" ? 12.5 : 11.5;
+    // Shuttle run: tempo em segundos, ignorando o percurso (4x 9,14m).
+    if (t.indexOf("shuttle") !== -1 || t.indexOf("ir e vir") !== -1) {
+      var shIdx = Math.max(t.indexOf("shuttle"), t.indexOf("ir e vir"));
+      var shZone = t.slice(shIdx, shIdx + 160).replace(/9[.,]14\s*m?/g, " ").replace(/4\s*x/g, " ");
+      var mShut = shZone.match(/(\d{1,2}[.,]\d{1,2})\s*(s\b|seg|segundos)/) || shZone.match(/(\d{1,2}[.,]\d{1,2})/);
+      var shVal = mShut ? parseFloat(mShut[1].replace(",", ".")) : null;
+      out.shuttleSec = (shVal && shVal >= 7 && shVal <= 20) ? shVal : (sex === "F" ? 12.5 : 11.5);
+    }
 
-    // Salto / Impulsao horizontal
-    var mSalto = t.match(/(impulsao|salto)[^0-9]{0,35}(\d[\.,]\d{2})/);
-    if (mSalto) out.saltoM = parseFloat(mSalto[2].replace(",", "."));
-    else if (t.indexOf("impulsao") !== -1 || t.indexOf("salto") !== -1) out.saltoM = sex === "F" ? 1.60 : 2.05;
+    // Salto / impulsão horizontal
+    var mSalto = t.match(/(impulsao|salto)[^0-9]{0,60}?(\d[.,]\d{2})\s*m?\b/);
+    if (mSalto) {
+      var saltoVal = parseFloat(mSalto[2].replace(",", "."));
+      if (saltoVal >= 1 && saltoVal <= 3.5) out.saltoM = saltoVal;
+    }
+    if (out.saltoM === null && (t.indexOf("impulsao") !== -1 || t.indexOf("salto") !== -1)) out.saltoM = sex === "F" ? 1.60 : 2.05;
 
-    // Tiro 50m
-    var mTiro = t.match(/(50\s*m|velocidade)[^0-9]{0,25}(\d[\.,]\d{1,2})\s*s/);
-    if (mTiro && t.indexOf("natacao") === -1) out.tiro50Sec = parseFloat(mTiro[2].replace(",", "."));
+    // Tiro de velocidade (50m): ancorado em tiro/velocidade, mesmo se houver natação.
+    var mTiro = t.match(/(tiro|velocidade)[\s\S]{0,80}?(\d[.,]\d{1,2})\s*(s\b|seg|segundos)/);
+    if (mTiro) {
+      var tiroVal = parseFloat(mTiro[2].replace(",", "."));
+      if (tiroVal >= 5 && tiroVal <= 15) out.tiro50Sec = tiroVal;
+    }
 
-    // Natacao
-    var mNat = t.match(/natacao[^0-9]{0,40}(\d{2,3})\s*(seg|s\b)/);
-    if (mNat) out.natacaoSec = parseInt(mNat[1], 10);
-    else if (t.indexOf("natacao") !== -1) out.natacaoSec = 60;
+    // Natação: tempo em segundos depois da distância (50m em 55 segundos -> 55).
+    if (t.indexOf("natacao") !== -1) {
+      var natIdx = t.indexOf("natacao");
+      var natZone = t.slice(natIdx, natIdx + 160);
+      var mNat = natZone.match(/(\d{2,3})\s*(seg|segundos|s\b)/);
+      var natVal = mNat ? parseInt(mNat[1], 10) : null;
+      out.natacaoSec = (natVal && natVal >= 20 && natVal <= 300) ? natVal : 60;
+    }
 
     return out;
   }
@@ -4481,10 +4525,12 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
     list.forEach(function (e) { if (e.abd && e.abdType && abdTypes.indexOf(e.abdType) === -1) abdTypes.push(e.abdType); });
 
     var maxDist = 0;
+    var runReqs = [];
     var bestSpeed = 0;
     var bestRunDesc = "2400m em 12m";
     list.forEach(function (e) {
       if (e.corridaDist && e.corridaSec) {
+        runReqs.push({ name: e.name, dist: e.corridaDist, sec: e.corridaSec });
         if (e.corridaDist > maxDist) maxDist = e.corridaDist;
         var kmh = (e.corridaDist / 1000) / (e.corridaSec / 3600);
         if (kmh > bestSpeed) {
@@ -4510,7 +4556,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
       barraUnit: sex === "F" ? "seg" : "reps",
       abd: abdVals.length ? Math.max.apply(null, abdVals) : null,
       abdLabel: abdTypes.length ? abdTypes.join(" / ") : "Abdominal",
-      maxDist: maxDist, targetKmh: targetKmh, runDesc: bestRunDesc,
+      maxDist: maxDist, runReqs: runReqs, targetKmh: targetKmh, runDesc: bestRunDesc,
       shuttle: shuttleVals.length ? Math.min.apply(null, shuttleVals) : null,
       salto: saltoVals.length ? Math.max.apply(null, saltoVals) : null,
       flexao: flexVals.length ? Math.max.apply(null, flexVals) : null,
@@ -4520,6 +4566,42 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
     };
   }
 
+
+  // APTO da corrida pareando distância + tempo de cada edital ativo.
+  function parseTempoCorridaSec(v) {
+    if (v === null || v === undefined || v === "") return null;
+    if (typeof v === "number") return v > 0 ? v : null;
+    var t = String(v).trim();
+    var m = t.match(/^(\d{1,2})[:'](\d{1,2})(?:[.,](\d+))?$/);
+    if (m) return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+    var n = parseFloat(t.replace(",", "."));
+    return isFinite(n) && n > 0 ? n : null;
+  }
+  function runAptoInfo(r, goals) {
+    var dist = Number(r && r.corrida) || 0;
+    var sec = parseTempoCorridaSec(r && r.tempoCorrida);
+    var reqs = (goals && goals.runReqs && goals.runReqs.length) ? goals.runReqs
+      : (goals && goals.maxDist ? [{ name: "", dist: goals.maxDist, sec: null }] : []);
+    if (!reqs.length) return { apto: false, pct: 0, detail: "" };
+    // Sem tempo registrado: critério antigo (só distância), sem inventar pace.
+    if (!sec || !dist) {
+      var need = Math.max.apply(null, reqs.map(function (x) { return x.dist; }));
+      return { apto: dist >= need, pct: Math.min(100, Math.round(dist / need * 100)), detail: "" };
+    }
+    // Com tempo: o pace precisa cobrir cada par distância/tempo dos editais.
+    var pace = sec / dist; // seg por metro
+    var worstPct = 100, apto = true, worst = null;
+    reqs.forEach(function (req) {
+      if (!req.sec) { if (dist < req.dist) apto = false; return; }
+      var projected = pace * req.dist;
+      var pct = Math.min(100, Math.round(req.sec / projected * 100));
+      if (pct < worstPct) { worstPct = pct; worst = req; }
+      if (projected > req.sec) apto = false;
+    });
+    var paceKm = pace * 1000;
+    var paceStr = Math.floor(paceKm / 60) + ":" + ("0" + Math.round(paceKm % 60)).slice(-2) + "/km";
+    return { apto: apto, pct: worstPct, detail: "pace " + paceStr + (worst && worst.name ? " • edital mais exigente: " + worst.name : "") };
+  }
 
   var CHECKIN_EXTRAS = {
     seg: [
@@ -5324,6 +5406,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
     if (state.ranking.consent !== true) return;
     if (!fbDb || rankingUnsubscribe) return;
     try {
+      // Sem orderBy: where(consent)+orderBy exigiria índice composto no console do Firebase; ordenação é feita no cliente.
       rankingUnsubscribe = fbDb.collection("ranking").where("consent", "==", true).limit(100).onSnapshot(function (snap) {
         var arr = [];
         snap.forEach(function (doc) {
@@ -6477,7 +6560,8 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
     if (goals.barra !== null) rows.push({ name: goals.sex === "F" ? "Isometria Barra" : "Barra Fixa", cur: (r.barra || 0) + " " + goals.barraUnit, meta: "\u2265 " + goals.barra + " " + goals.barraUnit, apto: (r.barra || 0) >= goals.barra });
     if (goals.flexao !== null) rows.push({ name: "Flex\u00e3o de Bra\u00e7os", cur: (r.flexao || 0) + " reps", meta: "\u2265 " + goals.flexao + " reps", apto: (r.flexao || 0) >= goals.flexao });
     if (goals.abd !== null) rows.push({ name: goals.abdLabel, cur: (r.abd || 0) + " reps", meta: "\u2265 " + goals.abd + " / 1m", apto: (r.abd || 0) >= goals.abd });
-    rows.push({ name: "Corrida", cur: (r.corrida || 0) + "m" + (r.tempoCorrida ? " (" + r.tempoCorrida + ")" : ""), meta: goals.runDesc, apto: (r.corrida || 0) >= goals.maxDist });
+    var runInfo = runAptoInfo(r, goals);
+    rows.push({ name: "Corrida", cur: (r.corrida || 0) + "m" + (r.tempoCorrida ? " (" + r.tempoCorrida + ")" : "") + (runInfo.detail ? " \u2022 " + runInfo.detail : ""), meta: goals.runDesc, apto: runInfo.apto });
     if (goals.shuttle !== null) rows.push({ name: "Shuttle Run", cur: r.shuttle ? r.shuttle + "s" : "--", meta: "\u2264 " + goals.shuttle + "s", apto: r.shuttle > 0 && r.shuttle <= goals.shuttle });
     if (goals.salto !== null) rows.push({ name: "Impuls\u00e3o / Salto", cur: r.salto ? r.salto + "m" : "--", meta: "\u2265 " + goals.salto.toFixed(2) + "m", apto: r.salto >= goals.salto });
     if (goals.tiro50 !== null) rows.push({ name: "Tiro 50m", cur: r.tiro50 ? r.tiro50 + "s" : "--", meta: "\u2264 " + goals.tiro50 + "s", apto: r.tiro50 > 0 && r.tiro50 <= goals.tiro50 });
@@ -6624,7 +6708,8 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
     if (goals.barra !== null) items.push({ lbl: "Barra", pct: Math.min(100, Math.round(((r.barra || 0) / goals.barra) * 100)), apto: (r.barra || 0) >= goals.barra });
     if (goals.flexao !== null) items.push({ lbl: "Flex.", pct: Math.min(100, Math.round(((r.flexao || 0) / goals.flexao) * 100)), apto: (r.flexao || 0) >= goals.flexao });
     if (goals.abd !== null) items.push({ lbl: "Abd.", pct: Math.min(100, Math.round(((r.abd || 0) / goals.abd) * 100)), apto: (r.abd || 0) >= goals.abd });
-    items.push({ lbl: "Corr.", pct: Math.min(100, Math.round(((r.corrida || 0) / (goals.maxDist || 2400)) * 100)), apto: (r.corrida || 0) >= goals.maxDist });
+    var runInfoC = runAptoInfo(r, goals);
+    items.push({ lbl: "Corr.", pct: runInfoC.pct, apto: runInfoC.apto });
     if (goals.shuttle !== null) items.push({ lbl: "Shutt.", pct: r.shuttle > 0 ? Math.min(100, Math.round((goals.shuttle / r.shuttle) * 100)) : 0, apto: r.shuttle > 0 && r.shuttle <= goals.shuttle });
     if (goals.salto !== null) items.push({ lbl: "Salto", pct: r.salto > 0 ? Math.min(100, Math.round((r.salto / goals.salto) * 100)) : 0, apto: r.salto >= goals.salto });
     if (goals.tiro50 !== null) items.push({ lbl: "50m", pct: r.tiro50 > 0 ? Math.min(100, Math.round((goals.tiro50 / r.tiro50) * 100)) : 0, apto: r.tiro50 > 0 && r.tiro50 <= goals.tiro50 });
@@ -6972,7 +7057,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
       state.tafResults.salto = v;
       pushTafHistory("salto", v);
       renderEvolution(); saveState();
-      showToast("Salto de " + v.toFixed(2) + "m salvo no TAF!");
+      showToast(metaFeedback("Salto " + tafActGoals().saltoTipo.toLowerCase(), v.toFixed(2), Number(tafActGoals().saltoMeta).toFixed(2), false, "m"));
     };
 
     // Shuttle Run stopwatch (0.1s)
@@ -7018,6 +7103,64 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
       c.onclick = function () { renderTafIndividualChart(c.getAttribute("data-ichart")); };
     });
 
+    // Metas/tipos das atividades TAF: persistem em state.tafActGoals,
+    // pré-preenchidos com o edital ativo e usados no retorno ao salvar.
+    function tafActGoalDefaults() {
+      var g = getCombinedTafGoals();
+      return {
+        natTarget: g.natacao || 60,
+        barMode: g.sex === "F" ? "iso" : "reps",
+        barMeta: g.barra || (g.sex === "F" ? 15 : 5),
+        abdType: /curl/i.test(g.abdLabel || "") ? "Curl-Up" : (/supra/i.test(g.abdLabel || "") ? "Supra" : "Remador"),
+        abdMeta: g.abd || 40,
+        flexMeta: g.flexao || 30,
+        saltoTipo: "Horizontal",
+        saltoMeta: g.salto || 2.05,
+        shuttleMeta: g.shuttle || 11.0,
+        tiro50Meta: g.tiro50 || 8.0
+      };
+    }
+    function tafActGoals() {
+      if (!state.tafActGoals || typeof state.tafActGoals !== "object") state.tafActGoals = {};
+      var def = tafActGoalDefaults(), out = {};
+      Object.keys(def).forEach(function (k) { out[k] = state.tafActGoals[k] !== undefined ? state.tafActGoals[k] : def[k]; });
+      return out;
+    }
+    var TAF_GOAL_INPUTS = { inpNatTarget: "natTarget", inpBarMode: "barMode", inpBarMeta: "barMeta", inpAbdType: "abdType", inpAbdMeta: "abdMeta", inpFlexMeta: "flexMeta", inpSaltoTipo: "saltoTipo", inpSaltoMeta: "saltoMeta", inpShuttleMeta: "shuttleMeta", inpTiro50Meta: "tiro50Meta" };
+    function syncTafGoalInputs() {
+      var goals = tafActGoals();
+      Object.keys(TAF_GOAL_INPUTS).forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el && document.activeElement !== el) el.value = goals[TAF_GOAL_INPUTS[id]];
+      });
+      var sub = document.getElementById("abdSub");
+      if (sub) sub.textContent = "Abdominal " + goals.abdType + " \u2022 meta " + goals.abdMeta + " reps em 1 minuto";
+      var bsub = document.getElementById("barSub");
+      if (bsub) bsub.textContent = goals.barMode === "iso" ? "Isometria \u2022 meta " + goals.barMeta + " seg" : "Repeti\u00e7\u00f5es \u2022 meta " + goals.barMeta + " reps";
+      var ssub = document.getElementById("saltoSub");
+      if (ssub) ssub.textContent = "Salto " + goals.saltoTipo.toLowerCase() + " \u2022 meta " + Number(goals.saltoMeta).toFixed(2) + "m \u2022 intervalo entre tentativas";
+    }
+    Object.keys(TAF_GOAL_INPUTS).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("change", function () {
+        var key = TAF_GOAL_INPUTS[id];
+        var v = el.value;
+        if (el.type === "number") { v = parseFloat(String(v).replace(",", ".")); if (!isFinite(v) || v <= 0) { syncTafGoalInputs(); return; } }
+        if (!state.tafActGoals || typeof state.tafActGoals !== "object") state.tafActGoals = {};
+        state.tafActGoals[key] = v;
+        saveState(); syncTafGoalInputs();
+        showToast("Meta salva.");
+      });
+    });
+    syncTafGoalInputs();
+    window.__apexSyncTafGoalInputs = syncTafGoalInputs;
+    function metaFeedback(label, val, meta, lower, unit) {
+      if (!meta) return label + " (" + val + unit + ") salvo na Evolu\u00e7\u00e3o!";
+      var ok = lower ? val <= meta : val >= meta;
+      return label + " (" + val + unit + ") salvo \u2014 " + (ok ? "APTO \u2713 (meta " + meta + unit + ")" : "meta " + meta + unit + ", continue treinando");
+    }
+
     var bSaveCorr = document.getElementById("btnSaveActCorrida");
     if (bSaveCorr) bSaveCorr.onclick = function () {
       var v = parseInt((document.getElementById("inpCorridaSaveDist").value || "").trim(), 10) || Math.round(btState.distM || 0);
@@ -7035,7 +7178,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
       if (!sec || sec <= 0) { showToast("Use o cronômetro de natação primeiro."); return; }
       state.tafResults.natacao = sec;
       pushTafHistory("natacao", sec);
-      renderEvolution(); saveState(); showToast("Natação (" + sec + "s) salva na Evolução!");
+      renderEvolution(); saveState(); showToast(metaFeedback("Natação", sec, tafActGoals().natTarget, true, "s"));
     };
 
     var bSaveBar = document.getElementById("btnSaveActBarra");
@@ -7046,7 +7189,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
       state.tafResults.barra = v;
       pushTafHistory("barra", v);
       inp.value = "";
-      renderEvolution(); saveState(); showToast("Barra (" + v + ") salva na Evolução!");
+      renderEvolution(); saveState(); showToast(metaFeedback("Barra", v, tafActGoals().barMeta, false, tafActGoals().barMode === "iso" ? " seg" : " reps"));
     };
 
     var bSaveAbd = document.getElementById("btnSaveActAbd");
@@ -7057,7 +7200,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
       state.tafResults.abd = v;
       pushTafHistory("abdominal", v);
       inp.value = "";
-      renderEvolution(); saveState(); showToast("Abdominal (" + v + ") salvo na Evolução!");
+      renderEvolution(); saveState(); showToast(metaFeedback("Abdominal " + tafActGoals().abdType, v, tafActGoals().abdMeta, false, " reps"));
     };
 
     var bSaveFlex = document.getElementById("btnSaveActFlex");
@@ -7068,7 +7211,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
       state.tafResults.flexao = v;
       pushTafHistory("flexao", v);
       inp.value = "";
-      renderEvolution(); saveState(); showToast("Flexão (" + v + ") salva na Evolução!");
+      renderEvolution(); saveState(); showToast(metaFeedback("Flexão", v, tafActGoals().flexMeta, false, " reps"));
     };
 
     var bSaveSh = document.getElementById("btnSaveActShuttle");
@@ -7078,7 +7221,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
       if (!sec || sec <= 0) { showToast("Use o cronômetro do Shuttle primeiro."); return; }
       state.tafResults.shuttle = sec;
       pushTafHistory("shuttle", sec);
-      renderEvolution(); saveState(); showToast("Shuttle (" + sec + "s) salvo na Evolução!");
+      renderEvolution(); saveState(); showToast(metaFeedback("Shuttle", sec, tafActGoals().shuttleMeta, true, "s"));
     };
 
     var bSaveT50 = document.getElementById("btnSaveActTiro50");
@@ -7088,7 +7231,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
       if (!sec || sec <= 0) { showToast("Use o cronômetro do Tiro 50m primeiro."); return; }
       state.tafResults.tiro50 = sec;
       pushTafHistory("tiro50", sec);
-      renderEvolution(); saveState(); showToast("Tiro 50m (" + sec + "s) salvo na Evolução!");
+      renderEvolution(); saveState(); showToast(metaFeedback("Tiro 50m", sec, tafActGoals().tiro50Meta, true, "s"));
     };
   }
 
@@ -7857,11 +8000,21 @@ var ANIM_TARGET = {
     if(state.workoutHistory.length>365)state.workoutHistory=state.workoutHistory.slice(-365);
     saveState();
   }
+  function isPlannedRestDate(d){
+    var ids=["dom","seg","ter","qua","qui","sex","sab"];
+    var plan=state.models&&state.models[state.activeModel]&&state.models[state.activeModel][ids[d.getDay()]];
+    return !plan||!Array.isArray(plan.items)||plan.items.length===0;
+  }
   function workoutStreak(){
     ensureV14();var dates={};state.workoutHistory.forEach(function(h){dates[h.date]=true;});
     var streak=0;var d=new Date();
+    // Hoje ainda sem treino não quebra a sequência (o dia não acabou).
     if(!dates[dateStrOf(d)])d.setDate(d.getDate()-1);
-    while(dates[dateStrOf(d)]){streak++;d.setDate(d.getDate()-1);}
+    for(var guard=0;guard<400;guard++){
+      if(dates[dateStrOf(d)])streak++;
+      else if(!isPlannedRestDate(d))break; // descanso planejado não quebra
+      d.setDate(d.getDate()-1);
+    }
     var weekCount=0;var monday=new Date();var off=(monday.getDay()+6)%7;monday.setDate(monday.getDate()-off);
     for(var i=0;i<7;i++){var dd=new Date(monday);dd.setDate(monday.getDate()+i);if(dates[dateStrOf(dd)])weekCount++;}
     return{streak:streak,week:weekCount};
@@ -7934,7 +8087,7 @@ var ANIM_TARGET = {
     var pcts=[];
     function addPct(name,cur,goal,lower){if(goal===null||goal===undefined||!goal)return;var pct=lower?(cur>0?Math.min(100,Math.round(goal/cur*100)):0):Math.min(100,Math.round((cur||0)/goal*100));pcts.push({name:name,pct:pct});}
     addPct("Barra",r.barra,goals.barra,false);addPct("Flexão",r.flexao,goals.flexao,false);addPct("Abdominal",r.abd,goals.abd,false);
-    addPct("Corrida",r.corrida,goals.maxDist,false);addPct("Shuttle",r.shuttle,goals.shuttle,true);addPct("Salto",r.salto,goals.salto,false);
+    pcts.push({name:"Corrida",pct:runAptoInfo(r,goals).pct});addPct("Shuttle",r.shuttle,goals.shuttle,true);addPct("Salto",r.salto,goals.salto,false);
     addPct("Tiro 50m",r.tiro50,goals.tiro50,true);if(goals.hasNatacao)addPct("Natação",r.natacao,goals.natacao,true);
     pcts.sort(function(a,b){return a.pct-b.pct;});
     var weak=pcts.length?pcts[0]:null;
@@ -8807,7 +8960,8 @@ var ANIM_TARGET = {
 
     function isInteractiveTarget(target) {
       if (!target) return false;
-      return !!target.closest("input, textarea, select, button, a, .ex-card, .routine-item, .h-scroll, .svg-chart, iframe, video, .modal-backdrop.open, .ob-overlay.open");
+      if (document.querySelector(".modal-backdrop.open, .detail-overlay.open, .ob-overlay.open, .initial-login-overlay.open")) return true;
+      return !!target.closest("input, textarea, select, button, a, .ex-card, .routine-item, .h-scroll, .svg-chart, iframe, video, .modal-backdrop.open, .ob-overlay.open, .detail-overlay.open, table");
     }
 
     mainEl.addEventListener("touchstart", function (e) {
