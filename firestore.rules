@@ -17,6 +17,12 @@ service cloud.firestore {
     function validText(v, max) {
       return v is string && v.size() > 0 && v.size() <= max;
     }
+    // Foto da comunidade (v14.19): JPEG comprimido no aparelho, em data URL.
+    // String vazia = sem foto (remoção).
+    function validPhoto(v, max) {
+      return v is string && v.size() <= max
+        && (v == "" || v.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+'));
+    }
 
     match /users/{userId} {
       allow read, write: if signedIn() && request.auth.uid == userId;
@@ -31,7 +37,7 @@ service cloud.firestore {
       allow write: if signedIn() && request.auth.uid == userId;
     }
 
-    // ===== Comunidade (v14.18) =====
+    // ===== Comunidade (v14.19) =====
     match /communityProfiles/{userId} {
       // Perfil só é visível para logados se o dono ativou a participação.
       allow read: if signedIn()
@@ -41,7 +47,9 @@ service cloud.firestore {
       allow create, update: if signedIn() && request.auth.uid == userId
         && request.resource.data.uid == userId
         && request.resource.data.optIn is bool
-        && validText(request.resource.data.displayName, 40);
+        && validText(request.resource.data.displayName, 40)
+        && (!('photoDataUrl' in request.resource.data)
+            || validPhoto(request.resource.data.photoDataUrl, 130000));
       allow delete: if signedIn() && (request.auth.uid == userId || isAdmin());
     }
 
@@ -57,6 +65,10 @@ service cloud.firestore {
         && validText(request.resource.data.title, 80)
         && request.resource.data.summary is string
         && request.resource.data.summary.size() <= 1200
+        && (!('photoDataUrl' in request.resource.data)
+            || validPhoto(request.resource.data.photoDataUrl, 340000))
+        && (!('authorPhotoDataUrl' in request.resource.data)
+            || validPhoto(request.resource.data.authorPhotoDataUrl, 130000))
         && request.resource.data.likeCount == 0
         && request.resource.data.commentCount == 0
         && request.resource.data.createdAtMs is number;
@@ -68,6 +80,15 @@ service cloud.firestore {
         && request.resource.data.commentCount >= 0
         && (request.resource.data.likeCount - resource.data.likeCount) in [-1, 0, 1]
         && (request.resource.data.commentCount - resource.data.commentCount) in [-1, 0, 1];
+      // Foto do próprio post (v14.19): dono opt-in só mexe nos campos de foto.
+      allow update: if signedIn() && communityOptIn(request.auth.uid)
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(["photoDataUrl", "authorPhotoDataUrl", "photoUpdatedAtMs"])
+        && (!('photoDataUrl' in request.resource.data)
+            || validPhoto(request.resource.data.photoDataUrl, 340000))
+        && (!('authorPhotoDataUrl' in request.resource.data)
+            || validPhoto(request.resource.data.authorPhotoDataUrl, 130000));
       allow delete: if signedIn()
         && (resource.data.uid == request.auth.uid || isAdmin());
 
