@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit TAF Weekly Rotation v14.12 -->
+<!-- ApexFit TAF Weekly Rotation v14.13 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.12</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.13</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -414,7 +414,14 @@ main { max-width: 680px; margin: 0 auto; padding: 14px 14px 96px; }
 }
 .modal-backdrop.open { display: flex; }
 /* v14.8: trava o scroll do fundo com modal/overlay aberto */
-body:has(.modal-backdrop.open, .detail-overlay.open, .ob-overlay.open, .initial-login-overlay.open) { overflow: hidden; }
+body:has(.modal-backdrop.open, .detail-overlay.open, .ob-overlay.open, .initial-login-overlay.open, .card-editor-overlay.open) { overflow: hidden; }
+.card-editor-overlay{position:fixed;inset:0;z-index:400;background:rgba(3,6,10,.92);display:none;overflow-y:auto;padding:14px 12px 28px}
+.card-editor-overlay.open{display:block}
+.card-editor-box{max-width:560px;margin:0 auto;background:var(--card,#121a24);border:1px solid var(--border,#263242);border-radius:18px;padding:16px}
+.card-editor-preview{width:100%;border-radius:14px;display:block;background:#0b0f14;box-shadow:0 10px 34px rgba(0,0,0,.45)}
+.card-chip{padding:9px 13px;border-radius:999px;border:1px solid var(--border,#263242);background:transparent;color:var(--text,#e5edf5);font-weight:700;font-size:13px;cursor:pointer}
+.card-chip.active{background:var(--accent,#a3e635);color:#0b1206;border-color:var(--accent,#a3e635)}
+.card-editor-label{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#8b9bb0);margin:16px 0 8px}
 /* v14.8: consistência visual — foco visível e alvos de toque */
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .chip, .rest-chip, .pill-btn { min-height: 36px; }
@@ -1625,7 +1632,8 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
         </div>
       </div>
       <div class="grid-2" style="gap:8px;">
-        <button class="btn-primary" id="btnDownloadRunImg" type="button" style="padding:10px;font-size:12.5px;">&#128229; Baixar Print (Imagem)</button>
+        <button class="btn-primary" id="btnShareRunCard" type="button" style="padding:12px;font-size:13.5px;">&#128248; Compartilhar corrida</button>
+        <button class="btn-secondary" id="btnDownloadRunImg" type="button" style="padding:10px;font-size:12.5px;">&#128229; Baixar Print (Imagem)</button>
         <button class="mini-btn danger" id="btnClearLastRun" type="button" style="padding:10px;font-size:12.5px;">Limpar resumo</button>
       </div>
     </div>
@@ -2039,6 +2047,11 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
         </div>
       </div>
       <div class="card" id="runStatsCard" style="margin-top:10px;"></div>
+      <div class="card" id="runShareCard" style="margin-top:10px;">
+        <div class="section-label accent" style="margin-bottom:6px;">&#128248; Postar corrida</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Monte o card da corrida com sua foto, quilometragem, pace e hora — pronto pra Stories ou Feed.</div>
+        <div id="runShareList"></div>
+      </div>
     </div>
 
     <!-- SUB-ABA: PESO -->
@@ -2366,7 +2379,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.12</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.13</div>
       <div id="cfgAdminSlot"></div>
     </div>
 
@@ -2771,6 +2784,44 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
   </div>
 </div>
 
+
+<div class="card-editor-overlay" id="cardEditorOverlay" role="dialog" aria-modal="true" aria-label="Editor de card para postar">
+  <div class="card-editor-box">
+    <div class="row" style="margin-bottom:4px;">
+      <div style="font-size:18px;font-weight:900;" id="cardEditorTitle">Card para postar</div>
+      <button class="mini-btn" id="btnCardEditorClose" type="button" aria-label="Fechar">✕ Fechar</button>
+    </div>
+    <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">Sua foto fica só no aparelho — nada é enviado. Ajuste formato, tema e o que aparece.</div>
+    <canvas class="card-editor-preview" id="cardEditorCanvas" width="1080" height="1920"></canvas>
+    <div class="card-editor-label">Formato</div>
+    <div class="row-wrap" style="gap:8px;">
+      <button class="card-chip active" data-card-format="stories" type="button">📱 Stories 9:16</button>
+      <button class="card-chip" data-card-format="feed" type="button">⬛ Feed 1:1</button>
+    </div>
+    <div class="card-editor-label">Tema</div>
+    <div class="row-wrap" style="gap:8px;">
+      <button class="card-chip active" data-card-theme="neon" type="button">🖤 Escuro neon</button>
+      <button class="card-chip" data-card-theme="laranja" type="button">🧡 Laranja ApexFit</button>
+      <button class="card-chip" data-card-theme="claro" type="button">🤍 Claro minimalista</button>
+      <button class="card-chip" data-card-theme="foto" type="button">📸 Foto cheia</button>
+    </div>
+    <div class="card-editor-label">Sua foto de fundo</div>
+    <div class="row-wrap" style="gap:8px;">
+      <button class="btn-primary" id="btnCardPhoto" type="button" style="flex:1;padding:12px;">📷 Adicionar minha foto</button>
+      <button class="btn-secondary" id="btnCardPhotoRemove" type="button" style="padding:12px;display:none;">Remover foto</button>
+      <input type="file" id="cardPhotoInput" accept="image/*" style="display:none;" />
+    </div>
+    <div class="card-editor-label">O que aparece no card</div>
+    <div class="row-wrap" id="cardEditorToggles" style="gap:10px;font-size:13.5px;"></div>
+    <div class="card-editor-label">Legenda do post</div>
+    <textarea class="input" id="cardCaption" rows="4" style="width:100%;resize:vertical;"></textarea>
+    <div class="row-wrap" style="gap:8px;margin-top:14px;">
+      <button class="btn-primary" id="btnCardShare" type="button" style="flex:1;padding:14px;font-size:15px;">Compartilhar</button>
+      <button class="btn-secondary" id="btnCardDownload" type="button" style="padding:14px;">Baixar PNG</button>
+      <button class="btn-secondary" id="btnCardCopyCaption" type="button" style="padding:14px;">Copiar legenda</button>
+    </div>
+  </div>
+</div>
 <div class="detail-overlay" id="exDetailOverlay">
   <div class="detail-head">
     <button class="mini-btn" id="btnExDetailBack" type="button">&larr; Voltar</button>
@@ -6437,7 +6488,10 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
     var d = new Date();
     var pad = function (n) { return (n < 10 ? "0" : "") + n; };
     var dateStr = pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + d.getFullYear() + " \u00e0s " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+    var trackPts = (typeof simplifyTrack === "function") ? simplifyTrack(gpsTrackPoints, 200) : [];
     state.lastRunSummary = {
+      ts: Date.now() - elapsedSec * 1000,
+      track: trackPts.length >= 2 ? trackPts : undefined,
       distM: distM,
       elapsedSec: elapsedSec,
       avgKmh: Math.round(avgKmh * 10) / 10,
@@ -6457,7 +6511,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
     ensureV14();
     var lastHist = state.runHistory[state.runHistory.length - 1];
     if (!lastHist || Math.abs((lastHist.ts || 0) - Date.now()) > 120000 || lastHist.distM !== distM) {
-      state.runHistory.push({ ts: Date.now(), date: getTodayDateStr(), distM: distM, elapsedSec: elapsedSec, avgKmh: Math.round(avgKmh * 10) / 10, avgPace: calcPaceStr(avgKmh), reason: reason || "" });
+      state.runHistory.push({ ts: Date.now() - elapsedSec * 1000, date: getTodayDateStr(), distM: distM, elapsedSec: elapsedSec, avgKmh: Math.round(avgKmh * 10) / 10, avgPace: calcPaceStr(avgKmh), reason: reason || "", track: trackPts.length >= 2 ? trackPts : undefined });
       if (state.runHistory.length > 500) state.runHistory = state.runHistory.slice(-500);
     }
     runSplits = [];
@@ -6467,6 +6521,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
     if (deltaM > 0) { btState._rankingRecordedM = distM; recordRankingRunDistance(deltaM); }
     renderLastRunCard();
     renderRunChart();
+    try{renderRunShareList();}catch(e){}
   }
 
   function renderLastRunCard() {
@@ -6699,6 +6754,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
   var gpsLastPos = null;
   var gpsElapsedInterval = null;
   var gpsWakeLock = null;
+  var gpsTrackPoints = [];
 
   function haversineMeters(lat1, lon1, lat2, lon2) {
     var R = 6371000;
@@ -6765,6 +6821,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
     btState.incline = 0;
     btState.lastTs = Date.now();
     gpsLastPos = null;
+    gpsTrackPoints = [];
     updateBtUI();
 
     setBtBadgeState(true, "GPS Ativo");
@@ -6818,6 +6875,10 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
       }
 
       gpsLastPos = { lat: c.latitude, lon: c.longitude, ts: now };
+      var lastPt = gpsTrackPoints[gpsTrackPoints.length - 1];
+      if (!lastPt || haversineMeters(lastPt[0], lastPt[1], c.latitude, c.longitude) >= 10)
+        gpsTrackPoints.push([Math.round(c.latitude*1e5)/1e5, Math.round(c.longitude*1e5)/1e5]);
+      if (gpsTrackPoints.length > 600) gpsTrackPoints = gpsTrackPoints.filter(function(_,i){return i%2===0;});
       btState.speedKmh = speedKmh;
       btState.lastTs = now;
       updateBtUI();
@@ -9106,8 +9167,8 @@ var ANIM_TARGET = {
     showToast(replace?"Treino substituído pelo do link! 💪":"Treino do link adicionado à sua ficha! 💪");
   }
   function initShareRoutine(){
-    var b1=document.getElementById("btnShareProgress");if(b1)b1.onclick=shareProgressImage;
-    var b2=document.getElementById("btnDownloadProgress");if(b2)b2.onclick=downloadProgressImage;
+    var b1=document.getElementById("btnShareProgress");if(b1)b1.onclick=function(){openCardEditor("progresso",null);};
+    var b2=document.getElementById("btnDownloadProgress");if(b2)b2.onclick=function(){openCardEditor("progresso",null);};
     var b3=document.getElementById("btnCopyProgress");if(b3)b3.onclick=function(){copyTextToClipboard(progressShareText(),"Progresso copiado! Cole onde quiser.");};
     var b4=document.getElementById("btnShareRoutine");if(b4)b4.onclick=shareRoutineLink;
     var b5=document.getElementById("btnCopyRoutine");if(b5)b5.onclick=function(){
@@ -9122,7 +9183,7 @@ var ANIM_TARGET = {
     getState:function(){return state;}};
 
 
-  // ==================== v14.12: importar CSV/GPX + exportar CSV ====================
+  // ==================== v14.13: importar CSV/GPX + exportar CSV ====================
   function parseCsvRows(text){
     var rows=[],row=[],cur="",inQ=false,i,c;
     text=String(text||"").replace(/^\uFEFF/,"");
@@ -9199,7 +9260,7 @@ var ANIM_TARGET = {
     var pts=doc.getElementsByTagName("trkpt");
     if(!pts.length)pts=doc.getElementsByTagName("rtept");
     if(pts.length<2)throw new Error("GPX sem pontos de trajeto suficientes.");
-    var dist=0,first=null,last=null,prev=null;
+    var dist=0,first=null,last=null,prev=null,track=[],eleGain=0,prevEle=null;
     for(var i=0;i<pts.length;i++){
       var lat=parseFloat(pts[i].getAttribute("lat")),lon=parseFloat(pts[i].getAttribute("lon"));
       if(!isFinite(lat)||!isFinite(lon))continue;
@@ -9208,6 +9269,10 @@ var ANIM_TARGET = {
       if(t&&!isNaN(t)){if(!first)first=t;last=t;}
       if(prev)dist+=haversineM(prev.lat,prev.lon,lat,lon);
       prev={lat:lat,lon:lon};
+      track.push([Math.round(lat*1e5)/1e5,Math.round(lon*1e5)/1e5]);
+      var eEl=pts[i].getElementsByTagName("ele")[0];
+      var ele=eEl?parseFloat(eEl.textContent):NaN;
+      if(isFinite(ele)){if(prevEle!==null&&ele>prevEle)eleGain+=ele-prevEle;prevEle=ele;}
     }
     if(dist<10)throw new Error("Distância do GPX muito curta ou sem coordenadas válidas.");
     var elapsed=(first&&last)?Math.round((last-first)/1000):0;
@@ -9215,7 +9280,8 @@ var ANIM_TARGET = {
     var avgKmh=elapsed>0?(dist/1000)/(elapsed/3600):0;
     return {kind:"gpx",date:date,ts:first?first.getTime():Date.now(),
       distM:Math.round(dist),elapsedSec:elapsed,avgKmh:Math.round(avgKmh*10)/10,
-      avgPace:typeof calcPaceStr==="function"?calcPaceStr(avgKmh):"--:--",points:pts.length};
+      avgPace:typeof calcPaceStr==="function"?calcPaceStr(avgKmh):"--:--",points:pts.length,
+      track:(typeof simplifyTrack==="function"?simplifyTrack(track,200):track.slice(0,200)),eleGainM:Math.round(eleGain)};
   }
   var pendingImport=null;
   function handleImportFile(file){
@@ -9282,7 +9348,7 @@ var ANIM_TARGET = {
     }else{
       var exists=state.runHistory.some(function(r){return r.date===d.date&&Math.abs((r.distM||0)-d.distM)<50;});
       if(exists){pendingImport=null;renderImportPreview();showToast("Essa corrida já está no seu histórico.");return;}
-      state.runHistory.push({ts:d.ts,date:d.date,distM:d.distM,elapsedSec:d.elapsedSec,avgKmh:d.avgKmh,avgPace:d.avgPace,reason:"GPX importado"});
+      state.runHistory.push({ts:d.ts,date:d.date,distM:d.distM,elapsedSec:d.elapsedSec,avgKmh:d.avgKmh,avgPace:d.avgPace,reason:"GPX importado",track:(d.track&&d.track.length>=2)?d.track:undefined,eleGainM:d.eleGainM||0});
       state.runHistory.sort(function(a,b){return (a.ts||0)-(b.ts||0);});
       if(state.runHistory.length>500)state.runHistory=state.runHistory.slice(-500);
       // Ranking: soma só nos períodos atuais que contêm a data, e só publica com consentimento.
@@ -9299,6 +9365,7 @@ var ANIM_TARGET = {
       pendingImport=null;renderImportPreview();
       try{renderRunChart();}catch(e){}
       showToast("Corrida importada: "+(d.distM/1000).toFixed(2).replace(".",",")+" km! 🏃");
+      try{renderRunShareList();openRunCardEditor(state.runHistory[state.runHistory.length-1]);}catch(e){}
     }
   }
   function exportHistoryCsv(){
@@ -9331,6 +9398,384 @@ var ANIM_TARGET = {
     setPending:function(d){pendingImport=d;},getPending:function(){return pendingImport;},
     getState:function(){return state;}};
 
+
+  // ==================== v14.13: cards para postar (corrida + progresso) ====================
+  var CARD_FORMATS={stories:{w:1080,h:1920,label:"Stories"},feed:{w:1080,h:1080,label:"Feed"}};
+  var CARD_THEMES={
+    neon:{name:"Escuro neon",bg1:"#05080c",bg2:"#0e1a12",accent:"#a3e635",accent2:"#38bdf8",text:"#ffffff",sub:"rgba(255,255,255,.78)",panel:"rgba(8,14,10,.55)",line:"rgba(163,230,53,.55)"},
+    laranja:{name:"Laranja ApexFit",bg1:"#1a0d04",bg2:"#431407",accent:"#fb923c",accent2:"#facc15",text:"#ffffff",sub:"rgba(255,255,255,.82)",panel:"rgba(30,14,4,.55)",line:"rgba(251,146,60,.6)"},
+    claro:{name:"Claro minimalista",bg1:"#f8fafc",bg2:"#e2e8f0",accent:"#65a30d",accent2:"#0284c7",text:"#0f172a",sub:"rgba(15,23,42,.68)",panel:"rgba(255,255,255,.72)",line:"rgba(101,163,13,.5)"},
+    foto:{name:"Foto cheia",bg1:"#111827",bg2:"#7c2d12",accent:"#ffffff",accent2:"#a3e635",text:"#ffffff",sub:"rgba(255,255,255,.88)",panel:"rgba(0,0,0,.38)",line:"rgba(255,255,255,.65)"}
+  };
+  function simplifyTrack(pts,maxPts){
+    if(!Array.isArray(pts))return [];
+    var clean=pts.filter(function(p){return Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1]);});
+    if(clean.length<=maxPts)return clean.slice();
+    var out=[],step=(clean.length-1)/(maxPts-1);
+    for(var i=0;i<maxPts;i++)out.push(clean[Math.round(i*step)]);
+    return out;
+  }
+  function fmtKmBR(distM){
+    var km=(distM||0)/1000;
+    return (km>=100?km.toFixed(1):km.toFixed(2)).replace(".",",");
+  }
+  function fmtDurationCard(sec){
+    sec=Math.max(0,Math.round(sec||0));
+    var h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
+    var pad=function(n){return (n<10?"0":"")+n;};
+    return h>0?(h+":"+pad(m)+":"+pad(s)):(pad(m)+":"+pad(s));
+  }
+  function fmtPaceCard(run){
+    if(run&&run.distM>0&&run.elapsedSec>0){
+      var p=run.elapsedSec/(run.distM/1000),m=Math.floor(p/60),s=Math.round(p%60);
+      if(s===60){m++;s=0;}
+      return m+"'"+(s<10?"0":"")+s+'"';
+    }
+    return (run&&run.avgPace&&run.avgPace!=="--:--")?String(run.avgPace).replace(":",'\'')+'"':"--";
+  }
+  function fmtRunWhen(run){
+    var ts=run&&(run.ts||(run.date?new Date(run.date+"T12:00:00").getTime():0));
+    if(!ts)return (run&&run.dateStr)||"";
+    var d=new Date(ts),pad=function(n){return (n<10?"0":"")+n;};
+    var dias=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+    var base=dias[d.getDay()]+", "+pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear();
+    if(run.ts)base+=" • "+pad(d.getHours())+":"+pad(d.getMinutes());
+    return base;
+  }
+  function runCaloriesEst(run){
+    var w=state.profile&&state.profile.weight;
+    if(!w||!(run&&run.distM>0))return 0;
+    return Math.round(w*(run.distM/1000)*1.036);
+  }
+  function runCardData(run){
+    run=run||{};
+    var stats=[
+      {key:"pace",label:"PACE MÉDIO",value:fmtPaceCard(run),unit:"/km"},
+      {key:"tempo",label:"TEMPO",value:fmtDurationCard(run.elapsedSec),unit:""},
+      {key:"velocidade",label:"VELOCIDADE",value:((run.avgKmh||0)>0?Number(run.avgKmh).toFixed(1).replace(".",","):"--"),unit:"km/h"}
+    ];
+    var cal=runCaloriesEst(run);
+    if(cal>0)stats.push({key:"calorias",label:"CALORIAS (EST.)",value:String(cal),unit:"kcal"});
+    if(run.eleGainM>0)stats.push({key:"elevacao",label:"ELEVAÇÃO",value:String(Math.round(run.eleGainM)),unit:"m"});
+    return {kind:"corrida",distKm:fmtKmBR(run.distM),when:fmtRunWhen(run),
+      reason:run.reason||"",stats:stats,
+      track:Array.isArray(run.track)?run.track:[],
+      name:(state.profile&&state.profile.name)||""};
+  }
+  function roundRectPath(ctx,x,y,w,h,r){
+    r=Math.min(r,w/2,h/2);ctx.beginPath();
+    ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+  }
+  function drawCoverPhoto(ctx,img,W,H){
+    var scale=Math.max(W/img.width,H/img.height);
+    var w=img.width*scale,h=img.height*scale;
+    ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h);
+  }
+  function drawRouteMini(ctx,track,x,y,w,h,theme){
+    if(!track||track.length<2)return false;
+    var lats=track.map(function(p){return p[0];}),lons=track.map(function(p){return p[1];});
+    var minLat=Math.min.apply(null,lats),maxLat=Math.max.apply(null,lats);
+    var minLon=Math.min.apply(null,lons),maxLon=Math.max.apply(null,lons);
+    var spanLat=Math.max(maxLat-minLat,1e-5),spanLon=Math.max(maxLon-minLon,1e-5);
+    var pad=26,scale=Math.min((w-pad*2)/spanLon,(h-pad*2)/spanLat);
+    var ox=x+(w-spanLon*scale)/2,oy=y+(h-spanLat*scale)/2;
+    ctx.save();
+    ctx.fillStyle=theme.panel;roundRectPath(ctx,x,y,w,h,28);ctx.fill();
+    ctx.strokeStyle=theme.line;ctx.lineWidth=3;ctx.stroke();
+    ctx.beginPath();
+    track.forEach(function(p,i){
+      var px=ox+(p[1]-minLon)*scale,py=oy+(maxLat-p[0])*scale;
+      if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+    });
+    ctx.strokeStyle=theme.accent;ctx.lineWidth=9;ctx.lineJoin="round";ctx.lineCap="round";ctx.stroke();
+    var first=track[0],last=track[track.length-1];
+    [[first,"#ffffff"],[last,theme.accent2]].forEach(function(pt){
+      ctx.beginPath();
+      ctx.arc(ox+(pt[0][1]-minLon)*scale,oy+(maxLat-pt[0][0])*scale,13,0,Math.PI*2);
+      ctx.fillStyle=pt[1];ctx.fill();ctx.lineWidth=4;ctx.strokeStyle="rgba(0,0,0,.35)";ctx.stroke();
+    });
+    ctx.restore();
+    return true;
+  }
+  function fitFont(ctx,text,weight,size,maxW){
+    ctx.font=weight+" "+size+"px Arial, Helvetica, sans-serif";
+    while(ctx.measureText(text).width>maxW&&size>24){size-=4;ctx.font=weight+" "+size+"px Arial, Helvetica, sans-serif";}
+    return size;
+  }
+  // opts: {format, theme, photo(img|null), show:{key:bool}}
+  function drawShareCard(canvas,kind,data,opts){
+    opts=opts||{};
+    var fmt=CARD_FORMATS[opts.format]||CARD_FORMATS.stories;
+    var theme=CARD_THEMES[opts.theme]||CARD_THEMES.neon;
+    var show=opts.show||{};
+    var W=fmt.w,H=fmt.h,stories=H>W;
+    canvas.width=W;canvas.height=H;
+    var ctx=canvas.getContext("2d");
+    // fundo
+    var grad=ctx.createLinearGradient(0,0,W,H);
+    grad.addColorStop(0,theme.bg1);grad.addColorStop(1,theme.bg2);
+    ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+    var hasPhoto=!!(opts.photo&&opts.photo.width);
+    if(hasPhoto){
+      drawCoverPhoto(ctx,opts.photo,W,H);
+      var ov=ctx.createLinearGradient(0,0,0,H);
+      var dark=opts.theme==="claro"?"255,255,255":"0,0,0";
+      ov.addColorStop(0,"rgba("+dark+",.42)");
+      ov.addColorStop(.45,"rgba("+dark+",.10)");
+      ov.addColorStop(1,"rgba("+dark+",.78)");
+      ctx.fillStyle=ov;ctx.fillRect(0,0,W,H);
+    }else{
+      // brilho decorativo
+      var rg=ctx.createRadialGradient(W*.85,H*.12,40,W*.85,H*.12,W*.75);
+      rg.addColorStop(0,theme.line);rg.addColorStop(1,"rgba(0,0,0,0)");
+      ctx.globalAlpha=.5;ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;
+    }
+    var M=72; // margem segura
+    // topo: marca + data
+    ctx.textBaseline="alphabetic";
+    ctx.fillStyle=theme.accent;fitFont(ctx,"⚡ APEXFIT","900",54,W-M*2);
+    ctx.fillText("⚡ APEXFIT",M,stories?170:120);
+    ctx.fillStyle=theme.sub;ctx.font="700 34px Arial, Helvetica, sans-serif";
+    var topLine=kind==="corrida"?(show.hora===false?"":data.when):data.date;
+    if(show.nome&&data.name)topLine=(topLine?topLine+"  •  ":"")+data.name;
+    if(topLine){fitFont(ctx,topLine,"700",34,W-M*2);ctx.fillText(topLine,M,stories?226:172);}
+    // rodapé assinatura
+    ctx.fillStyle=theme.sub;ctx.font="700 30px Arial, Helvetica, sans-serif";
+    ctx.fillText("Treino • Academia • TAF",M,H-(stories?110:64));
+    ctx.fillStyle=theme.accent;ctx.font="900 30px Arial, Helvetica, sans-serif";
+    var tag="apexfit";ctx.fillText(tag,W-M-ctx.measureText(tag).width,H-(stories?110:64));
+
+    if(kind==="corrida"){
+      var stats=data.stats.filter(function(s){return show[s.key]!==false;}).slice(0,4);
+      var showRoute=show.rota!==false&&data.track&&data.track.length>=2;
+      var baseY=stories?H-300:H-190; // base do bloco de stats
+      var statH=stories?190:164;
+      // grade de stats 2 colunas
+      var cols=2,cellW=(W-M*2-24)/2;
+      var rows=Math.ceil(stats.length/cols);
+      var gridTop=baseY-rows*statH;
+      stats.forEach(function(s,i){
+        var cx=M+(i%cols)*(cellW+24),cy=gridTop+Math.floor(i/cols)*statH;
+        ctx.fillStyle=theme.panel;roundRectPath(ctx,cx,cy,cellW,statH-22,26);ctx.fill();
+        ctx.strokeStyle=theme.line;ctx.lineWidth=2;ctx.stroke();
+        ctx.fillStyle=theme.sub;ctx.font="800 27px Arial, Helvetica, sans-serif";
+        ctx.fillText(s.label,cx+30,cy+(stories?52:46));
+        ctx.fillStyle=theme.text;
+        var val=s.value+(s.unit?" "+s.unit:"");
+        fitFont(ctx,val,"900",stories?72:56,cellW-56);
+        ctx.fillText(val,cx+30,cy+statH-(stories?52:40));
+      });
+      // distância gigante acima da grade
+      var distY=gridTop-(stories?70:44);
+      ctx.fillStyle=theme.sub;ctx.font="800 36px Arial, Helvetica, sans-serif";
+      ctx.fillText("🏃 CORRIDA",M,distY-(stories?250:196));
+      ctx.fillStyle=theme.text;
+      fitFont(ctx,data.distKm,"900",stories?250:190,W-M*2-190);
+      ctx.fillText(data.distKm,M,distY);
+      var dw=ctx.measureText(data.distKm).width;
+      ctx.fillStyle=theme.accent;ctx.font="900 84px Arial, Helvetica, sans-serif";
+      ctx.fillText("km",M+dw+22,distY);
+      // rota mini-mapa
+      if(showRoute){
+        var routeH=stories?430:300;
+        var routeY=(stories?330:250);
+        if(routeY+routeH<distY-(stories?300:240))
+          drawRouteMini(ctx,data.track,M,routeY,W-M*2,routeH,theme);
+      }
+    }else{
+      // progresso: título + linhas grandes
+      var titleY=stories?470:330;
+      ctx.fillStyle=theme.text;fitFont(ctx,"Meu progresso","900",stories?104:84,W-M*2);
+      ctx.fillText("Meu progresso",M,titleY);
+      ctx.fillStyle=theme.accent;ctx.fillRect(M,titleY+36,150,10);
+      var lines=data.lines.slice(0,stories?6:4);
+      var y=titleY+(stories?190:140),step=stories?196:138;
+      lines.forEach(function(l){
+        ctx.fillStyle=theme.panel;roundRectPath(ctx,M,y-64,W-M*2,step-26,26);ctx.fill();
+        ctx.strokeStyle=theme.line;ctx.lineWidth=2;ctx.stroke();
+        ctx.fillStyle=theme.sub;ctx.font="800 28px Arial, Helvetica, sans-serif";
+        ctx.fillText(String(l.label).toUpperCase(),M+34,y-16);
+        ctx.fillStyle=theme.text;fitFont(ctx,String(l.value),"900",stories?66:54,W-M*2-68);
+        ctx.fillText(String(l.value),M+34,y+(stories?62:44));
+        y+=step;
+      });
+    }
+    return canvas;
+  }
+  function cardCaption(kind,data){
+    if(kind==="corrida"){
+      var pace=data.stats.filter(function(s){return s.key==="pace";})[0];
+      var tempo=data.stats.filter(function(s){return s.key==="tempo";})[0];
+      return "🏃 "+data.distKm+" km pra conta!"
+        +(pace?" Pace "+pace.value+"/km":"")+(tempo?" • "+tempo.value:"")
+        +(data.when?"\n"+data.when:"")
+        +"\nTreinando com o ApexFit ⚡\n#corrida #corridaderua #running #treino #apexfit #taf";
+    }
+    var out=["💪 Meu progresso no ApexFit ("+data.date+")"];
+    data.lines.forEach(function(l){out.push("• "+l.label+": "+l.value);});
+    out.push("#treino #academia #musculacao #apexfit #taf");
+    return out.join("\n");
+  }
+
+  // ---- editor ----
+  var cardEditor={kind:"corrida",run:null,format:"stories",theme:"neon",photo:null,photoUrl:null,show:{}};
+  var RUN_TOGGLES=[["pace","Pace"],["tempo","Tempo"],["hora","Data e hora"],["velocidade","Velocidade"],["calorias","Calorias"],["elevacao","Elevação"],["rota","Rota (mapa)"],["nome","Meu nome"]];
+  var PROGRESS_TOGGLES=[["streak","Sequência"],["week","Treinos/corrida"],["taf","Índice TAF"],["load","Maior carga"],["weight","Peso"],["name","Meu nome"]];
+  function cardEditorData(){
+    if(cardEditor.kind==="corrida")return runCardData(cardEditor.run);
+    var o=shareOptsFromUI();
+    PROGRESS_TOGGLES.forEach(function(t){o[t[0]]=cardEditor.show[t[0]]!==false&&!!cardEditor.show[t[0]];});
+    return progressShareData(o);
+  }
+  function renderCardEditor(){
+    var canvas=document.getElementById("cardEditorCanvas");if(!canvas)return;
+    var data=cardEditorData();
+    drawShareCard(canvas,cardEditor.kind,data,{format:cardEditor.format,theme:cardEditor.theme,photo:cardEditor.photo,show:cardEditor.show});
+    canvas.style.aspectRatio=cardEditor.format==="stories"?"9/16":"1/1";
+    canvas.style.maxHeight=cardEditor.format==="stories"?"62vh":"none";
+    canvas.style.width=cardEditor.format==="stories"?"auto":"100%";
+    canvas.style.margin="0 auto";
+    document.querySelectorAll("[data-card-format]").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-card-format")===cardEditor.format);});
+    document.querySelectorAll("[data-card-theme]").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-card-theme")===cardEditor.theme);});
+    var cap=document.getElementById("cardCaption");
+    if(cap&&!cap.dataset.touched)cap.value=cardCaption(cardEditor.kind,data);
+  }
+  function renderCardToggles(){
+    var host=document.getElementById("cardEditorToggles");if(!host)return;
+    var list=cardEditor.kind==="corrida"?RUN_TOGGLES:PROGRESS_TOGGLES;
+    host.innerHTML=list.map(function(t){
+      return '<label><input type="checkbox" data-card-toggle="'+t[0]+'"'+(cardEditor.show[t[0]]?" checked":"")+' /> '+t[1]+'</label>';
+    }).join("");
+    host.querySelectorAll("[data-card-toggle]").forEach(function(cb){
+      cb.onchange=function(){cardEditor.show[cb.getAttribute("data-card-toggle")]=cb.checked;renderCardEditor();};
+    });
+  }
+  function openCardEditor(kind,run){
+    cardEditor.kind=kind;cardEditor.run=run||null;
+    if(kind==="corrida"){
+      cardEditor.show={pace:true,tempo:true,hora:true,velocidade:true,calorias:true,elevacao:true,rota:true,nome:false};
+    }else{
+      var o=shareOptsFromUI();
+      cardEditor.show={streak:o.streak,week:o.week,taf:o.taf,load:o.load,weight:o.weight,name:o.name};
+    }
+    var title=document.getElementById("cardEditorTitle");
+    if(title)title.textContent=kind==="corrida"?"📸 Card da corrida":"📸 Card de progresso";
+    var cap=document.getElementById("cardCaption");if(cap)delete cap.dataset.touched;
+    renderCardToggles();renderCardEditor();
+    var ov=document.getElementById("cardEditorOverlay");
+    if(ov){ov.classList.add("open");ov.scrollTop=0;}
+  }
+  function openRunCardEditor(run){
+    if(!run||!(run.distM>0)){showToast("Nenhuma corrida registrada ainda para montar o card.");return;}
+    openCardEditor("corrida",run);
+  }
+  function closeCardEditor(){
+    var ov=document.getElementById("cardEditorOverlay");if(ov)ov.classList.remove("open");
+  }
+  function cardEditorCanvasFinal(){
+    var canvas=document.createElement("canvas");
+    drawShareCard(canvas,cardEditor.kind,cardEditorData(),
+      {format:cardEditor.format,theme:cardEditor.theme,photo:cardEditor.photo,show:cardEditor.show});
+    return canvas;
+  }
+  function shareCardImage(){
+    var canvas=cardEditorCanvasFinal();
+    var cap=document.getElementById("cardCaption");
+    var txt=cap?cap.value:cardCaption(cardEditor.kind,cardEditorData());
+    var fname=cardEditor.kind==="corrida"?"apexfit-corrida.png":"apexfit-progresso.png";
+    if(canvas.toBlob&&navigator.share){
+      canvas.toBlob(function(blob){
+        if(!blob){downloadCardImage();return;}
+        var file=null;try{file=new File([blob],fname,{type:"image/png"});}catch(e){}
+        if(file&&navigator.canShare&&navigator.canShare({files:[file]}))
+          navigator.share({title:"ApexFit",text:txt,files:[file]}).catch(function(){});
+        else if(navigator.share)navigator.share({title:"ApexFit",text:txt}).catch(function(){});
+        else downloadCardImage();
+      },"image/png");
+      return;
+    }
+    downloadCardImage();
+  }
+  function downloadCardImage(){
+    var canvas=cardEditorCanvasFinal();
+    var a=document.createElement("a");
+    a.download=(cardEditor.kind==="corrida"?"apexfit-corrida-":"apexfit-progresso-")+cardEditor.format+".png";
+    a.href=canvas.toDataURL("image/png");
+    document.body.appendChild(a);a.click();a.remove();
+    showToast("Card baixado! Pronto pra postar 📸");
+  }
+  function renderRunShareList(){
+    var host=document.getElementById("runShareList");if(!host)return;
+    ensureV14();
+    var runs=state.runHistory.slice(-5).reverse();
+    if(!runs.length){
+      host.innerHTML='<div style="font-size:13px;color:var(--muted);">Nenhuma corrida registrada ainda. Corra no GPS, na esteira ou importe um GPX e o card aparece aqui.</div>';
+      return;
+    }
+    host.innerHTML=runs.map(function(r,i){
+      return '<div class="row" style="gap:8px;padding:8px 0;border-bottom:1px solid var(--border);">'
+        +'<div style="flex:1;min-width:0;"><strong>'+fmtKmBR(r.distM)+' km</strong> <span style="color:var(--muted);font-size:12.5px;">pace '+fmtPaceCard(r)+'/km • '+fmtDurationCard(r.elapsedSec)+'</span>'
+        +'<div style="font-size:12px;color:var(--muted);">'+escHtml(fmtRunWhen(r))+'</div></div>'
+        +'<button class="btn-primary" data-share-run="'+i+'" type="button" style="padding:10px 14px;">📸 Postar</button></div>';
+    }).join("");
+    host.querySelectorAll("[data-share-run]").forEach(function(b){
+      b.onclick=function(){openRunCardEditor(runs[Number(b.getAttribute("data-share-run"))]);};
+    });
+  }
+  function initCardEditor(){
+    var close=document.getElementById("btnCardEditorClose");if(close)close.onclick=closeCardEditor;
+    document.querySelectorAll("[data-card-format]").forEach(function(b){
+      b.onclick=function(){cardEditor.format=b.getAttribute("data-card-format");renderCardEditor();};
+    });
+    document.querySelectorAll("[data-card-theme]").forEach(function(b){
+      b.onclick=function(){cardEditor.theme=b.getAttribute("data-card-theme");renderCardEditor();};
+    });
+    var photoBtn=document.getElementById("btnCardPhoto"),photoInput=document.getElementById("cardPhotoInput");
+    var photoRemove=document.getElementById("btnCardPhotoRemove");
+    if(photoBtn&&photoInput)photoBtn.onclick=function(){photoInput.click();};
+    if(photoInput)photoInput.onchange=function(){
+      var file=photoInput.files&&photoInput.files[0];photoInput.value="";
+      if(!file)return;
+      if(file.size>25*1024*1024){showToast("Foto grande demais (máx. 25 MB).");return;}
+      var url=URL.createObjectURL(file);
+      var img=new Image();
+      img.onload=function(){
+        if(cardEditor.photoUrl)URL.revokeObjectURL(cardEditor.photoUrl);
+        cardEditor.photo=img;cardEditor.photoUrl=url;
+        if(cardEditor.theme!=="foto")cardEditor.theme="foto";
+        if(photoRemove)photoRemove.style.display="";
+        renderCardEditor();
+        showToast("Foto aplicada ao card 📸");
+      };
+      img.onerror=function(){URL.revokeObjectURL(url);showToast("Não consegui abrir essa foto.");};
+      img.src=url;
+    };
+    if(photoRemove)photoRemove.onclick=function(){
+      cardEditor.photo=null;
+      if(cardEditor.photoUrl)URL.revokeObjectURL(cardEditor.photoUrl);
+      cardEditor.photoUrl=null;photoRemove.style.display="none";
+      if(cardEditor.theme==="foto")cardEditor.theme="neon";
+      renderCardEditor();
+    };
+    var cap=document.getElementById("cardCaption");
+    if(cap)cap.oninput=function(){cap.dataset.touched="1";};
+    var share=document.getElementById("btnCardShare");if(share)share.onclick=shareCardImage;
+    var dl=document.getElementById("btnCardDownload");if(dl)dl.onclick=downloadCardImage;
+    var copy=document.getElementById("btnCardCopyCaption");
+    if(copy)copy.onclick=function(){copyTextToClipboard(cap?cap.value:"","Legenda copiada! Cole no post.");};
+    var runBtn=document.getElementById("btnShareRunCard");
+    if(runBtn)runBtn.onclick=function(){openRunCardEditor(state.lastRunSummary);};
+    renderRunShareList();
+  }
+  window.__apexCards={CARD_FORMATS:CARD_FORMATS,CARD_THEMES:CARD_THEMES,fmtKmBR:fmtKmBR,
+    fmtDurationCard:fmtDurationCard,fmtPaceCard:fmtPaceCard,fmtRunWhen:fmtRunWhen,
+    runCardData:runCardData,drawShareCard:drawShareCard,cardCaption:cardCaption,
+    simplifyTrack:simplifyTrack,openRunCardEditor:openRunCardEditor,
+    openProgressCardEditor:function(){openCardEditor("progresso",null);},
+    getEditor:function(){return cardEditor;},getState:function(){return state;}};
+
+
   function initV14(){
     ensureV14();
     var undoBtn=document.getElementById("btnUndo");
@@ -9343,7 +9788,7 @@ var ANIM_TARGET = {
     var calToday=document.getElementById("btnCalToday");if(calToday)calToday.onclick=function(){calSelected=getTodayDateStr();calCursor=new Date();calCursor.setDate(1);renderCalendar();};
     var prev=document.getElementById("btnCalPrev");if(prev)prev.onclick=function(){calCursor.setMonth(calCursor.getMonth()-1);renderCalendar();};
     var next=document.getElementById("btnCalNext");if(next)next.onclick=function(){calCursor.setMonth(calCursor.getMonth()+1);renderCalendar();};
-    initAccountV14();initRunV14();try{initShareRoutine();}catch(e){console.warn("shareRoutine",e);}try{initImport();}catch(e){console.warn("import",e);}renderDayTabs();renderWarmup();
+    initAccountV14();initRunV14();try{initShareRoutine();}catch(e){console.warn("shareRoutine",e);}try{initImport();}catch(e){console.warn("import",e);}try{initCardEditor();}catch(e){console.warn("cardEditor",e);}renderDayTabs();renderWarmup();
   }
 
   function bindEvents() {
