@@ -3,12 +3,14 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="description" content="ApexFit: treino, corrida e preparação para TAF no Brasil." />
 <meta name="theme-color" content="#0b0f14" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="mobile-web-app-capable" content="yes" />
 <link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
 <title>ApexFit &bull; Treino &amp; TAF Brasil</title>
 <style>
@@ -991,6 +993,78 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
   flex-shrink: 0;
   border: 1px solid rgba(255,255,255,0.25);
 }
+
+/* ==================== INITIAL LOGIN / SPLASH SCREEN ==================== */
+.initial-login-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: radial-gradient(circle at top right, rgba(163, 230, 53, 0.16), transparent 48%),
+              radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.12), transparent 48%),
+              var(--bg);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 18px;
+  overflow-y: auto;
+}
+.initial-login-overlay.open {
+  display: flex;
+}
+.initial-login-card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--card);
+  border: 1px solid var(--border-hi);
+  border-radius: 24px;
+  padding: 28px 22px 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  text-align: center;
+  animation: obFadeIn 0.28s ease;
+}
+.initial-login-logo {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  background: var(--accent);
+  color: #0b0f14;
+  font-weight: 900;
+  font-size: 30px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 14px;
+  box-shadow: 0 12px 30px rgba(163, 230, 53, 0.28);
+  letter-spacing: -0.02em;
+}
+.initial-login-title {
+  font-size: 24px;
+  font-weight: 900;
+  margin: 0 0 6px;
+  letter-spacing: -0.02em;
+}
+.initial-login-sub {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 0 22px;
+  line-height: 1.45;
+}
+.initial-login-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.btn-anon {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 13px;
+  background: var(--card-2);
+  border: 1.5px solid var(--border-hi);
+  color: var(--text);
+  font-weight: 800;
+  font-size: 14px;
+}
+
 </style>
 <!-- Firebase SDK (Auth + Firestore) - compat v10.14.1 -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -998,6 +1072,23 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body>
+
+
+<!-- ==================== INITIAL LOGIN / SPLASH SCREEN ==================== -->
+<div class="initial-login-overlay" id="initialLoginOverlay">
+  <div class="initial-login-card">
+    <div class="initial-login-logo">AF</div>
+    <h1 class="initial-login-title">ApexFit</h1>
+    <p class="initial-login-sub">Treino, corrida e TAF no seu ritmo.<br/>Entre na sua conta para sincronizar seus dados ou continue sem login.</p>
+    <div class="initial-login-actions">
+      <button class="btn-primary" id="btnInitialOpenLogin" type="button" style="padding:14px 16px;font-size:15px;">Entrar / Criar Conta</button>
+      <button class="btn-anon" id="btnInitialContinueAnon" type="button">Entrar como an&ocirc;nimo</button>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-top:14px;">
+      No modo an&ocirc;nimo, seus dados ficam salvos apenas neste aparelho.
+    </div>
+  </div>
+</div>
 
 <!-- ==================== INTERACTIVE ONBOARDING WIZARD ==================== -->
 <div class="ob-overlay" id="onboardingOverlay">
@@ -2969,6 +3060,14 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
         currentUser = user || null;
         updateCloudStatusUI();
         if (currentUser) {
+          var initOv = document.getElementById("initialLoginOverlay");
+          if (initOv && initOv.classList.contains("open")) {
+            try { localStorage.setItem("apexfit_initial_auth_done", "1"); } catch (e) {}
+            initOv.classList.remove("open");
+            if (!state.onboarded) {
+              openOnboarding(false);
+            }
+          }
           pullStateFromCloud(currentUser);
           if (state.ranking && state.ranking.consent === true) {
             publishRankingToCloud();
@@ -7192,8 +7291,43 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
       }
     } catch (e) {}
   });
-  try {
+  var INITIAL_AUTH_KEY = "apexfit_initial_auth_done";
+  function showInitialLogin() {
+    var ov = document.getElementById("initialLoginOverlay");
+    if (ov) ov.classList.add("open");
+  }
+  function hideInitialLogin() {
+    var ov = document.getElementById("initialLoginOverlay");
+    if (ov) ov.classList.remove("open");
+  }
+  window.__proceedAfterInitialLogin = function () {
+    try { localStorage.setItem(INITIAL_AUTH_KEY, "1"); } catch (e) {}
+    hideInitialLogin();
     if (!state.onboarded) {
+      openOnboarding(false);
+    } else if (state.checkinDoneDate !== getTodayDateStr()) {
+      setTimeout(openDailyCheckinModal, 450);
+    }
+  };
+  var btnInitLogin = document.getElementById("btnInitialOpenLogin");
+  if (btnInitLogin) {
+    btnInitLogin.onclick = function () {
+      openAuthModal();
+    };
+  }
+  var btnInitAnon = document.getElementById("btnInitialContinueAnon");
+  if (btnInitAnon) {
+    btnInitAnon.onclick = function () {
+      showToast("Entrando no modo anônimo...");
+      window.__proceedAfterInitialLogin();
+    };
+  }
+  try {
+    var authDone = false;
+    try { authDone = localStorage.getItem(INITIAL_AUTH_KEY) === "1"; } catch (e) {}
+    if (!state.onboarded && !currentUser && !authDone) {
+      showInitialLogin();
+    } else if (!state.onboarded) {
       openOnboarding(false);
     } else if (state.checkinDoneDate !== getTodayDateStr()) {
       setTimeout(openDailyCheckinModal, 450);
@@ -7332,27 +7466,64 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     });
   }
 
-  // --- D. Botão Alterar nome da conta na aba Perfil ---
+  // --- D. Botão Alterar nome da conta EXCLUSIVAMENTE na aba Perfil ---
   function injectProfileRenameButton() {
-    var host = document.getElementById("page-rotina") || document.body;
-    if (document.getElementById("btnRenameAccountCustom")) return;
+    var host = document.getElementById("asub-perfil");
+    if (!host || document.getElementById("btnRenameAccountCustom")) return;
     var wrap = document.createElement("div");
     wrap.className = "card";
     wrap.style.marginTop = "12px";
     wrap.innerHTML =
       '<div class="section-label blue" style="margin-bottom:6px;">Conta &amp; Perfil</div>' +
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
-        '<span style="font-size:13px;">Nome: <strong id="customProfileNameDisplay">' + (localStorage.getItem("custom_account_name") || "Vinícius") + '</strong></span>' +
+        '<span style="font-size:13px;">Nome da conta: <strong id="customProfileNameDisplay">' + (localStorage.getItem("custom_account_name") || "Vinícius") + '</strong></span>' +
         '<button type="button" class="mini-btn" id="btnRenameAccountCustom" style="padding:8px 12px;">Alterar nome da conta</button>' +
       '</div>';
     host.appendChild(wrap);
     document.getElementById("btnRenameAccountCustom").addEventListener("click", function () {
       var cur = localStorage.getItem("custom_account_name") || "";
       var next = prompt("Digite o novo nome da conta:", cur);
-      if (next && next.trim()) {
-        localStorage.setItem("custom_account_name", next.trim());
-        document.getElementById("customProfileNameDisplay").textContent = next.trim();
+      if (!next || !next.trim()) return;
+      var cleanName = next.trim();
+      localStorage.setItem("custom_account_name", cleanName);
+      var disp = document.getElementById("customProfileNameDisplay");
+      if (disp) disp.textContent = cleanName;
+
+      // Atualiza o nome real no state (localStorage apexfit_taf_v12)
+      try {
+        var stRaw = localStorage.getItem("apexfit_taf_v12");
+        if (stRaw) {
+          var st = JSON.parse(stRaw);
+          if (st && st.profile) {
+            st.profile.name = cleanName;
+            localStorage.setItem("apexfit_taf_v12", JSON.stringify(st));
+          }
+        }
+      } catch (e) {}
+
+      // Atualiza cabeçalho, logo e ficha do perfil na tela
+      var hTitle = document.getElementById("headerTitle");
+      if (hTitle) hTitle.textContent = "Olá, " + cleanName;
+      var hLogo = document.getElementById("headerLogo");
+      if (hLogo) hLogo.textContent = cleanName.slice(0, 2).toUpperCase();
+      var pCard = document.getElementById("profileCardName");
+      if (pCard) {
+        pCard.textContent = pCard.textContent.replace(/^[^ (]+/, cleanName);
       }
+
+      // Se houver Firebase Auth ativo, tenta atualizar displayName e Firestore
+      try {
+        if (window.firebase && firebase.auth && firebase.auth().currentUser) {
+          var user = firebase.auth().currentUser;
+          user.updateProfile({ displayName: cleanName }).catch(function () {});
+          if (firebase.firestore) {
+            firebase.firestore().collection("users").doc(user.uid).set({
+              displayName: cleanName,
+              updatedAt: Date.now()
+            }, { merge: true }).catch(function () {});
+          }
+        }
+      } catch (e) {}
     });
   }
 
@@ -7476,6 +7647,14 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
   });
 })();
 </script>
-
+<script>
+  if ("serviceWorker" in navigator && window.isSecureContext) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js").catch(function (err) {
+        console.warn("ApexFit: service worker não registrado.", err);
+      });
+    });
+  }
+</script>
 </body>
 </html>
