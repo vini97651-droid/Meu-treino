@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit TAF Weekly Rotation v14.9 -->
+<!-- ApexFit TAF Weekly Rotation v14.10 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.9</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.10</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -1129,7 +1129,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
 .ex-errors{margin:0;padding-left:18px;font-size:12.5px;color:var(--muted);line-height:1.5}
 .set-check{width:38px;height:38px;flex:0 0 38px;border-radius:12px;border:2px solid var(--border);background:transparent;color:var(--muted);font-size:18px;font-weight:900;cursor:pointer}
 .set-check.on{background:var(--accent);border-color:var(--accent);color:#0b0f14}
-/* v14.9: registro rápido + progressão guiada */
+/* v14.10: registro rápido + progressão guiada */
 .set-block{padding:8px 0;border-bottom:1px solid var(--border)}
 .set-block:last-of-type{border-bottom:none}
 .set-block.set-done .set-load-inp,.set-block.set-done .set-reps-inp{border-color:rgba(163,230,53,.55)}
@@ -1480,6 +1480,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
 
     <div class="row" style="margin-bottom:12px;align-items:center;"><div style="font-size:13px;color:var(--muted);font-weight:700;" id="todayLineLabel">Treino de hoje</div><button class="today-btn" id="btnTodayCal" type="button">Hoje</button></div>
     <div id="warmupCard"></div>
+    <div id="jornadaCard"></div>
 
     <div class="card">
       <div class="row">
@@ -1908,6 +1909,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
 
     <!-- SUB-ABA: TAF -->
     <div class="evo-subpane active" id="esub-taf">
+      <div id="modoEditalCard"></div>
       <div class="card taf-box" id="tafChartCard">
         <div class="row" style="margin-bottom:6px;">
           <div>
@@ -2334,7 +2336,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.9</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.10</div>
       <div id="cfgAdminSlot"></div>
     </div>
 
@@ -2705,6 +2707,14 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
     </div>
     <div class="section-label" style="margin-bottom:6px;">Atividades, S&eacute;ries e Pesos</div>
     <div id="wsList" style="max-height:46vh;overflow-y:auto;margin-bottom:12px;"></div>
+    <div class="section-label" style="margin-bottom:6px;">Como foi o treino?</div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+      <button class="chip" data-fb="facil" type="button">&#128578; F&aacute;cil</button>
+      <button class="chip" data-fb="medida" type="button">&#128170; Na medida</button>
+      <button class="chip" data-fb="pesado" type="button">&#129397; Pesado</button>
+      <button class="chip" id="btnFbPain" type="button">&#9888;&#65039; Senti dor</button>
+    </div>
+    <div id="wsFeedbackMsg" style="font-size:12.5px;color:var(--blue);font-weight:700;margin-bottom:10px;"></div>
     <button class="btn-primary" id="btnWsOk" type="button">Concluir &amp; Fechar</button>
   </div>
 </div>
@@ -4146,6 +4156,11 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
       weights: [{ date: "In\u00edcio", val: 70.0 }],
       workoutHistory: [],
       exerciseLog: {},
+      tafProvaDate: "",
+      tafSimulados: [],
+      jornada: null,
+      workoutFeedback: [],
+      feedbackAdjust: null,
       runHistory: [],
       routine: buildRoutineForProfile(p)
     };
@@ -4246,6 +4261,14 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
     if (!out.weeklyRuns || typeof out.weeklyRuns !== "object") out.weeklyRuns = {};
     if (!out.ranking || typeof out.ranking !== "object") out.ranking = { consent: null, updatedAt: 0 };
     if (out.rankingTotals && (typeof out.rankingTotals !== "object" || Array.isArray(out.rankingTotals))) out.rankingTotals = null;
+    if (typeof out.tafProvaDate !== "string" || (out.tafProvaDate && !/^\d{4}-\d{2}-\d{2}$/.test(out.tafProvaDate))) out.tafProvaDate = "";
+    if (!Array.isArray(out.tafSimulados)) out.tafSimulados = [];
+    out.tafSimulados = out.tafSimulados.filter(function(x){ return x && typeof x === "object" && typeof x.date === "string" && isFinite(Number(x.pct)); }).slice(-30);
+    if (!out.jornada || typeof out.jornada !== "object" || ["taf","emagrecer","fortificar","trincar"].indexOf(out.jornada.model) === -1 || typeof out.jornada.startDate !== "string") out.jornada = null;
+    else { out.jornada.weeks = Math.min(12, Math.max(6, Number(out.jornada.weeks) || 8)); out.jornada.pausedDays = Math.max(0, Number(out.jornada.pausedDays) || 0); if (["active","paused"].indexOf(out.jornada.status) === -1) out.jornada.status = "active"; if (typeof out.jornada.pausedAt !== "string") out.jornada.pausedAt = ""; }
+    if (!Array.isArray(out.workoutFeedback)) out.workoutFeedback = [];
+    out.workoutFeedback = out.workoutFeedback.filter(function(f){ return f && typeof f === "object" && ["facil","medida","pesado"].indexOf(f.level) !== -1; }).slice(-90);
+    if (!out.feedbackAdjust || typeof out.feedbackAdjust !== "object" || typeof out.feedbackAdjust.msg !== "string") out.feedbackAdjust = null;
     if (typeof out.dailyCheckin !== "number" || !isFinite(out.dailyCheckin)) out.dailyCheckin = 8;
     if (["seg","ter","qua","qui","sex","sab","dom"].indexOf(out.activeDay) === -1) out.activeDay = getTodayDayId();
     return out;
@@ -5590,6 +5613,282 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
       (rankingStatusMsg ? '<div style="margin-top:8px;font-size:11.5px;color:var(--yellow);text-align:center;">' + rankingStatusMsg + '</div>' : '');
   }
 
+
+  // ==================== v14.10: Modo Edital TAF + Jornadas + feedback ====================
+  function parseDateLocal(s){ if(!s||typeof s!=="string")return null; var m=s.match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m)return null; var d=new Date(+m[1],+m[2]-1,+m[3]); return isNaN(d.getTime())?null:d; }
+  function daysUntilDate(s){ var d=parseDateLocal(s); if(!d)return null; var t=new Date(); t.setHours(0,0,0,0); return Math.round((d-t)/86400000); }
+  function fmtNumBR(v,dec){ var n=Number(v)||0; return n.toFixed(dec==null?0:dec).replace(".",","); }
+  function fmtMinSec(sec){ sec=Math.max(0,Math.round(sec)); return Math.floor(sec/60)+":"+("0"+(sec%60)).slice(-2); }
+
+  // Semáforo por prova a partir dos índices combinados dos editais ativos.
+  function tafProvasStatus(goals,r){
+    goals=goals||getCombinedTafGoals(); r=r||state.tafResults||{};
+    var out=[];
+    function higher(key,name,cur,meta,unit,dec){
+      if(meta===null||meta===undefined)return;
+      cur=Number(cur)||0; var has=cur>0;
+      var pct=has?Math.min(100,Math.round(cur/meta*100)):0;
+      out.push({key:key,name:name,has:has,pct:pct,apto:has&&cur>=meta,
+        curTxt:has?fmtNumBR(cur,dec)+" "+unit:"sem registro",
+        metaTxt:"≥ "+fmtNumBR(meta,dec)+" "+unit,
+        falta:has&&cur<meta?("faltam "+fmtNumBR(meta-cur,dec)+" "+unit):"",
+        gap:has?Math.max(0,meta-cur):null,unit:unit,dec:dec||0,lower:false,cur:cur,meta:meta});
+    }
+    function lower(key,name,cur,meta,unit,dec){
+      if(meta===null||meta===undefined)return;
+      cur=Number(cur)||0; var has=cur>0;
+      var pct=has?Math.min(100,Math.round(meta/cur*100)):0;
+      out.push({key:key,name:name,has:has,pct:pct,apto:has&&cur<=meta,
+        curTxt:has?fmtNumBR(cur,dec)+" "+unit:"sem registro",
+        metaTxt:"≤ "+fmtNumBR(meta,dec)+" "+unit,
+        falta:has&&cur>meta?("faltam baixar "+fmtNumBR(cur-meta,dec)+" "+unit):"",
+        gap:has?Math.max(0,cur-meta):null,unit:unit,dec:dec||0,lower:true,cur:cur,meta:meta});
+    }
+    higher("barra",goals.sex==="F"?"Isometria na barra":"Barra fixa",r.barra,goals.barra,goals.barraUnit==="seg"?"s":"reps",0);
+    higher("flexao","Flexão de braços",r.flexao,goals.flexao,"reps",0);
+    higher("abd",goals.abdLabel||"Abdominal",r.abd,goals.abd,"reps/1min",0);
+    // Corrida: pareia distância + tempo de cada edital (runAptoInfo).
+    var runInfo=runAptoInfo(r,goals);
+    var dist=Number(r.corrida)||0, sec=parseTempoCorridaSec(r.tempoCorrida);
+    var faltaRun="",gapRun=null,gapRunUnit="m";
+    if(dist>0&&sec&&goals.runReqs&&goals.runReqs.length){
+      var pace=sec/dist,worstGap=0,worstReq=null;
+      goals.runReqs.forEach(function(req){ if(req.sec){ var g=pace*req.dist-req.sec; if(g>worstGap){worstGap=g;worstReq=req;} } });
+      if(worstGap>0&&worstReq){ faltaRun="faltam baixar "+Math.ceil(worstGap)+"s no ritmo (pace atual projeta "+fmtMinSec(pace*worstReq.dist)+" p/ "+worstReq.dist+"m; índice "+fmtMinSec(worstReq.sec)+")"; gapRun=worstGap; gapRunUnit="s de ritmo"; }
+    } else if(dist>0&&goals.maxDist&&dist<goals.maxDist){
+      faltaRun="faltam "+(goals.maxDist-dist)+"m na distância do índice"; gapRun=goals.maxDist-dist;
+    }
+    out.push({key:"corrida",name:"Corrida",has:dist>0,pct:runInfo.pct,apto:runInfo.apto,
+      curTxt:dist>0?(dist+"m"+(r.tempoCorrida?" em "+r.tempoCorrida:"")+(runInfo.detail?" • "+runInfo.detail:"")):"sem registro",
+      metaTxt:goals.runDesc,falta:faltaRun,gap:gapRun,unit:gapRunUnit,dec:0,lower:gapRunUnit!=="m",cur:dist,meta:goals.maxDist});
+    lower("shuttle","Shuttle run",r.shuttle,goals.shuttle,"s",1);
+    higher("salto","Impulsão / salto",r.salto,goals.salto,"m",2);
+    lower("tiro50","Tiro 50m",r.tiro50,goals.tiro50,"s",1);
+    if(goals.hasNatacao){
+      if(goals.natacao) lower("natacao","Natação 50m",r.natacao,goals.natacao,"s",0);
+      else { var nc=Number(r.natacao)||0;
+        out.push({key:"natacao",name:"Natação 50m",has:nc>0,pct:nc>0?100:0,apto:nc>0,
+          curTxt:nc>0?nc+"s":"sem registro",metaTxt:"tempo livre",falta:nc>0?"":"registre uma travessia",
+          gap:null,unit:"s",dec:0,lower:true,cur:nc,meta:null}); }
+    }
+    out.forEach(function(p){
+      p.status=!p.has?"sem":(p.apto?"verde":(p.pct>=85?"amarelo":"vermelho"));
+    });
+    return out;
+  }
+  function tafOverallPct(provas){
+    if(!provas||!provas.length)return 0;
+    return Math.round(provas.reduce(function(a,p){return a+p.pct;},0)/provas.length);
+  }
+  // Meta da semana: fecha o gap em parcelas iguais até a prova, com tetos sãos.
+  function tafWeeklyTarget(p,weeksLeft){
+    if(!p||p.apto||!p.has||p.gap===null||p.gap<=0)return "";
+    var w=Math.max(1,weeksLeft||1), step=p.gap/w, txt="";
+    if(p.key==="corrida"&&p.unit==="m"){ step=Math.min(300,Math.max(10,Math.ceil(step/10)*10)); txt="+"+step+"m esta semana (mirar "+(p.cur+step)+"m)"; }
+    else if(p.key==="corrida"){ step=Math.max(1,Math.ceil(step)); txt="baixar "+step+"s no ritmo esta semana"; }
+    else if(p.key==="salto"){ step=Math.min(0.1,Math.max(0.01,step)); txt="+"+fmtNumBR(step,2)+"m esta semana (mirar "+fmtNumBR(p.cur+step,2)+"m)"; }
+    else if(p.lower){ step=p.dec?Math.max(0.1,Math.round(step*10)/10):Math.max(1,Math.ceil(step)); txt="baixar "+fmtNumBR(step,p.dec)+" "+p.unit+" esta semana (mirar "+fmtNumBR(Math.max(p.meta,p.cur-step),p.dec)+" "+p.unit+")"; }
+    else { step=Math.max(1,Math.ceil(step)); txt="+"+step+" "+p.unit+" esta semana (mirar "+(p.cur+step)+" "+p.unit+")"; }
+    return txt;
+  }
+  function tafPhaseForDays(days){
+    if(days===null)return "";
+    if(days<0)return "Prova já passou — atualize a data";
+    if(days<=7)return "Polimento: leve, técnica e descanso";
+    if(days<=28)return "Pico: simulados no ritmo da prova";
+    if(days<=56)return "Desenvolvimento: subir volume e ritmo";
+    return "Base: construir resistência e força";
+  }
+  function tafShareText(){
+    var goals=getCombinedTafGoals(),provas=tafProvasStatus(goals),pct=tafOverallPct(provas);
+    var names=goals.list.map(function(e){return e.name;}).join(" + ");
+    var apto=provas.filter(function(p){return p.apto;}).length;
+    var lines=["🏃 Meu diagnóstico TAF no ApexFit: estou a "+pct+"% do índice de "+names+" ("+apto+"/"+provas.length+" provas APTO)."];
+    provas.forEach(function(p){ lines.push((p.apto?"✅":(p.status==="amarelo"?"🟡":(p.has?"🔴":"⚪")))+" "+p.name+": "+p.curTxt+" (índice "+p.metaTxt+")"+(p.falta?" — "+p.falta:"")); });
+    var days=daysUntilDate(state.tafProvaDate);
+    if(days!==null&&days>=0)lines.push("⏳ Faltam "+days+" dias para a prova.");
+    lines.push("Treinando com o ApexFit 💪");
+    return lines.join("\n");
+  }
+  function shareTafDiagnosis(){
+    var txt=tafShareText();
+    var box=document.getElementById("tafShareText");
+    if(box){ box.style.display="block"; box.value=txt; }
+    if(navigator.share){ navigator.share({title:"Meu diagnóstico TAF",text:txt}).catch(function(){}); return; }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){showToast("Diagnóstico copiado! Cole onde quiser compartilhar.");},function(){showToast("Texto pronto abaixo para copiar.");});
+    } else showToast("Texto pronto abaixo para copiar.");
+  }
+  function saveTafSimulado(){
+    // Se há campos preenchidos no formulário, salva primeiro como resultado atual.
+    var anyInput=["inpBarra","inpAbd","inpCorrida","inpTempoCorrida","inpShuttle","inpSalto","inpFlexao","inpTiro50","inpNatacao"].some(function(id){var el=document.getElementById(id);return el&&el.value!=="";});
+    if(anyInput){ var b=document.getElementById("btnSaveTaf"); if(b)b.click(); }
+    var goals=getCombinedTafGoals(),provas=tafProvasStatus(goals);
+    if(!provas.some(function(p){return p.has;})){ showToast("Registre pelo menos uma prova antes do simulado."); return; }
+    if(!Array.isArray(state.tafSimulados))state.tafSimulados=[];
+    var snap={date:getTodayDateStr(),ts:Date.now(),editais:goals.list.map(function(e){return e.name;}),
+      pct:tafOverallPct(provas),apto:provas.filter(function(p){return p.apto;}).length,total:provas.length,
+      results:JSON.parse(JSON.stringify(state.tafResults||{}))};
+    state.tafSimulados.push(snap);
+    if(state.tafSimulados.length>30)state.tafSimulados=state.tafSimulados.slice(-30);
+    saveState(); renderModoEdital();
+    showToast("Simulado salvo: "+snap.apto+"/"+snap.total+" APTO ("+snap.pct+"% do índice).");
+  }
+  function renderModoEdital(){
+    var host=document.getElementById("modoEditalCard"); if(!host)return;
+    var goals=getCombinedTafGoals(),provas=tafProvasStatus(goals),pct=tafOverallPct(provas);
+    var days=daysUntilDate(state.tafProvaDate);
+    var weeksLeft=days!==null&&days>0?Math.max(1,Math.ceil(days/7)):null;
+    var names=goals.list.map(function(e){return escHtml(e.name);}).join(" + ");
+    var apto=provas.filter(function(p){return p.apto;}).length;
+    var anyHas=provas.some(function(p){return p.has;});
+    var dot={verde:"#4ade80",amarelo:"#facc15",vermelho:"#f87171",sem:"#64748b"};
+    var lbl={verde:"APTO ✓",amarelo:"PERTO",vermelho:"FALTA",sem:"SEM REGISTRO"};
+    var html='<div class="card taf-box"><div class="row" style="margin-bottom:6px;"><div>'+
+      '<div class="section-label orange">🎯 Modo Edital TAF</div>'+
+      '<div style="font-size:12px;color:var(--muted);">'+names+' • '+apto+'/'+provas.length+' provas APTO • <strong style="color:var(--text);">'+pct+'% do índice</strong></div></div>'+
+      '<span class="badge '+(apto===provas.length?"apto":(apto>0?"warn":"falta"))+'">'+pct+'%</span></div>';
+    html+='<div class="row" style="gap:8px;align-items:flex-end;margin-bottom:8px;"><div class="field" style="flex:1;margin:0;"><label for="inpTafProvaDate">Data da prova do TAF</label>'+
+      '<input class="input" id="inpTafProvaDate" type="date" value="'+escHtml(state.tafProvaDate||"")+'" /></div>'+
+      '<button class="mini-btn orange" id="btnSaveTafProvaDate" type="button">Salvar data</button></div>';
+    if(days!==null){
+      html+='<div style="font-size:13px;font-weight:800;margin-bottom:2px;">'+(days>0?("⏳ Faltam "+days+" dias para a prova"):days===0?"🏁 A prova é hoje! Boa sorte!":"A data da prova já passou — atualize acima.")+'</div>'+
+        '<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Fase: <strong style="color:var(--text);">'+tafPhaseForDays(days)+'</strong>'+(weeksLeft?" • plano regressivo em "+weeksLeft+" semana(s)":"")+'</div>';
+    } else {
+      html+='<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Informe a data da prova para ver a contagem regressiva e as metas de cada semana até lá.</div>';
+    }
+    if(!anyHas){
+      html+='<div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">Nenhum resultado registrado ainda. Faça um primeiro teste (barra, corrida etc.) e salve em <strong>Registrar Teste / Simulado TAF</strong> abaixo — o semáforo acende na hora.</div>';
+    }
+    html+=provas.map(function(p){
+      var weekly=weeksLeft?tafWeeklyTarget(p,weeksLeft):"";
+      return '<div class="alt-item" style="margin-bottom:7px;"><div style="flex:1;min-width:0;">'+
+        '<div style="font-size:13px;font-weight:800;"><span style="color:'+dot[p.status]+';">●</span> '+escHtml(p.name)+' <span style="color:var(--muted);font-weight:700;">'+p.pct+'%</span></div>'+
+        '<div style="font-size:11.5px;color:var(--muted);">Atual: <strong style="color:var(--text);">'+escHtml(p.curTxt)+'</strong> • Índice: '+escHtml(p.metaTxt)+(p.falta?' • <strong style="color:var(--orange);">'+escHtml(p.falta)+'</strong>':"")+'</div>'+
+        (weekly?'<div style="font-size:11.5px;color:var(--accent);font-weight:700;">Meta da semana: '+escHtml(weekly)+'</div>':"")+
+        '</div><span class="badge '+(p.status==="verde"?"apto":p.status==="amarelo"?"warn":p.status==="vermelho"?"falta":"info")+'">'+lbl[p.status]+'</span></div>';
+    }).join("");
+    html+='<div class="row" style="gap:8px;margin-top:10px;"><button class="btn-orange" id="btnSaveSimulado" type="button" style="flex:1;">🏁 Salvar simulado</button>'+
+      '<button class="pill-btn blue" id="btnShareTaf" type="button">Compartilhar diagnóstico</button></div>'+
+      '<div style="font-size:11px;color:var(--muted);margin-top:6px;">Simulado: faça as provas na ordem do edital, registre os resultados abaixo e salve aqui para acompanhar a evolução.</div>'+
+      '<textarea class="textarea" id="tafShareText" readonly style="display:none;margin-top:8px;min-height:110px;"></textarea>';
+    var sims=Array.isArray(state.tafSimulados)?state.tafSimulados:[];
+    if(sims.length){
+      html+='<div class="section-label" style="margin:12px 0 6px;">Histórico de simulados</div>'+sims.slice(-5).reverse().map(function(s,i,arr){
+        var prev=arr[i+1]; var delta=prev?(" • "+(s.pct-prev.pct>=0?"+":"")+(s.pct-prev.pct)+" pts vs. anterior"):"";
+        return '<div class="alt-item" style="margin-bottom:6px;"><div><div style="font-size:13px;font-weight:800;">'+escHtml(s.date.split("-").reverse().join("/"))+' • '+escHtml((s.editais||[]).join(" + "))+'</div>'+
+          '<div style="font-size:11.5px;color:var(--muted);">'+s.apto+'/'+s.total+' APTO'+delta+'</div></div><span class="badge '+(s.apto===s.total?"apto":"warn")+'">'+s.pct+'%</span></div>';
+      }).join("");
+    }
+    html+='</div>';
+    host.innerHTML=html;
+  }
+
+  // ==================== Jornadas nomeadas + feedback adaptativo ====================
+  var JORNADAS={
+    taf:{name:"TAF em 8 semanas",weeks:8,desc:"Da base ao ritmo de prova, com simulado no fechamento."},
+    emagrecer:{name:"Emagrecer com constância — 8 semanas",weeks:8,desc:"Treino + cardio progressivo, sem pressa e sem efeito sanfona."},
+    fortificar:{name:"Fortificar: base → força — 12 semanas",weeks:12,desc:"Progressão de carga guiada, bloco a bloco."},
+    trincar:{name:"Trincar em 8 semanas",weeks:8,desc:"Densidade e definição mantendo a massa magra."}
+  };
+  function jornadaPhase(week,weeks){
+    if(week>=weeks)return {name:"Fechamento / teste",guide:"Semana de testar suas marcas: simulado ou cargas máximas com técnica, e registrar a evolução."};
+    if(week%4===0)return {name:"Deload",guide:"Semana leve de propósito: reduza o volume ~40% e mantenha a técnica. Recuperar também é treinar."};
+    var frac=week/weeks;
+    if(frac<=0.3)return {name:"Base",guide:"Técnica e constância primeiro: volume moderado, cargas confortáveis, aprender os movimentos."};
+    if(frac<=0.65)return {name:"Construção",guide:"Suba o volume: +1 série nos compostos e progressão guiada ativa nas cargas."};
+    return {name:"Intensificação",guide:"Cargas perto do teto da faixa, descanso completo entre séries e foco total na execução."};
+  }
+  function jornadaInfo(){
+    var j=state.jornada; if(!j||!JORNADAS[j.model])return null;
+    var start=parseDateLocal(j.startDate); if(!start)return null;
+    var today=new Date(); today.setHours(0,0,0,0);
+    var pausedDays=j.pausedDays||0;
+    if(j.status==="paused"&&j.pausedAt){ var pa=parseDateLocal(j.pausedAt); if(pa)pausedDays+=Math.max(0,Math.round((today-pa)/86400000)); }
+    var elapsed=Math.max(0,Math.floor((today-start)/86400000)-pausedDays);
+    var weeks=j.weeks||JORNADAS[j.model].weeks;
+    var done=elapsed>=weeks*7;
+    var week=done?weeks:Math.floor(elapsed/7)+1;
+    return {j:j,cat:JORNADAS[j.model],weeks:weeks,week:week,elapsed:elapsed,done:done,
+      phase:jornadaPhase(week,weeks),pct:Math.min(100,Math.round(elapsed/(weeks*7)*100))};
+  }
+  function startJornada(model){
+    var cat=JORNADAS[model]; if(!cat)return;
+    state.jornada={model:model,startDate:getTodayDateStr(),weeks:cat.weeks,status:"active",pausedAt:"",pausedDays:0};
+    saveState(); renderJornadaCard();
+    showToast("Jornada iniciada: "+cat.name+" 💪");
+  }
+  function renderJornadaCard(){
+    var host=document.getElementById("jornadaCard"); if(!host)return;
+    var info=jornadaInfo();
+    var fb=state.feedbackAdjust;
+    var fbHtml=fb&&fb.msg?'<div style="font-size:12px;color:var(--blue);font-weight:700;margin-top:8px;">🧭 '+escHtml(fb.msg)+'</div>':"";
+    if(!info){
+      var cat=JORNADAS[state.activeModel]||JORNADAS.taf;
+      host.innerHTML='<div class="card"><div class="row"><div style="flex:1;min-width:0;">'+
+        '<div class="section-label accent">🗺️ Jornada: '+escHtml(cat.name)+'</div>'+
+        '<div style="font-size:12.5px;color:var(--muted);margin-top:3px;">'+escHtml(cat.desc)+' Fases visíveis (Base → Construção → Intensificação → Deload) e ajuste pelo seu feedback.</div></div>'+
+        '<button class="pill-btn accent" id="btnJornadaStart" type="button">Começar</button></div>'+fbHtml+'</div>';
+      return;
+    }
+    var j=info.j, paused=j.status==="paused";
+    var sameModel=j.model===state.activeModel;
+    host.innerHTML='<div class="card"><div class="row"><div style="flex:1;min-width:0;">'+
+      '<div class="section-label accent">🗺️ '+escHtml(info.cat.name)+(paused?' • ⏸ pausada':"")+'</div>'+
+      '<div style="font-size:14px;font-weight:900;margin-top:2px;">'+(info.done?"Jornada concluída! 🎉":"Semana "+info.week+"/"+info.weeks+" • "+escHtml(info.phase.name))+'</div>'+
+      '<div style="font-size:12.5px;color:var(--muted);margin-top:3px;">'+escHtml(info.phase.guide)+'</div>'+
+      (sameModel?"":'<div style="font-size:12px;color:var(--orange);font-weight:700;margin-top:4px;">Jornada do modo '+(MODELS_META[j.model]?MODELS_META[j.model].name:j.model)+' — você está em outro modo agora.</div>')+
+      '</div><span class="badge info">'+info.pct+'%</span></div>'+
+      '<div class="prog-track" style="margin-top:9px;"><div class="prog-fill" style="width:'+info.pct+'%;"></div></div>'+
+      '<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap;">'+
+      (info.done?'<button class="pill-btn accent" id="btnJornadaRestart" type="button">Recomeçar jornada</button>'
+        :(paused?'<button class="pill-btn accent" id="btnJornadaResume" type="button">▶ Retomar</button>'
+               :'<button class="mini-btn" id="btnJornadaPause" type="button">⏸ Pausar</button>')+
+         '<button class="mini-btn" id="btnJornadaRestart" type="button">↺ Reiniciar</button>')+
+      '<button class="mini-btn danger" id="btnJornadaEnd" type="button">Encerrar</button></div>'+fbHtml+'</div>';
+  }
+  var fbPainSelected=false;
+  function applyWorkoutFeedback(level){
+    if(!Array.isArray(state.workoutFeedback))state.workoutFeedback=[];
+    var entry={date:getTodayDateStr(),ts:Date.now(),model:state.activeModel,level:level,pain:!!fbPainSelected};
+    state.workoutFeedback.push(entry);
+    if(state.workoutFeedback.length>90)state.workoutFeedback=state.workoutFeedback.slice(-90);
+    var last2=state.workoutFeedback.slice(-2);
+    var msg,adj;
+    if(entry.pain){ adj="down"; msg="Dor registrada: no próximo treino reduza o volume ~20%, evite o exercício que doeu e troque por um equivalente sem dor. Dor que persiste pede avaliação profissional."; }
+    else if(level==="pesado"){ adj="down"; msg="Treino pesado registrado: próximo treino um pouco mais leve (volume −20% ou carga mantida) para recuperar e voltar forte."; }
+    else if(level==="facil"&&last2.length===2&&last2.every(function(f){return f.level==="facil"&&!f.pain;})){ adj="up"; msg="Dois treinos fáceis seguidos: hora de subir — use a progressão guiada para aumentar carga/reps no próximo treino."; }
+    else if(level==="facil"){ adj="hold"; msg="Treino fácil registrado. Se o próximo também for fácil, a gente sobe a carga."; }
+    else { adj="hold"; msg="Na medida: mantenha o plano e a progressão guiada cuidando das cargas."; }
+    state.feedbackAdjust={level:adj,msg:msg,date:entry.date};
+    fbPainSelected=false;
+    saveState();
+    var el=document.getElementById("wsFeedbackMsg"); if(el)el.textContent=msg;
+    document.querySelectorAll("[data-fb]").forEach(function(b){ b.classList.toggle("active",b.getAttribute("data-fb")===level); });
+    var painBtn=document.getElementById("btnFbPain"); if(painBtn)painBtn.classList.remove("active");
+    renderJornadaCard();
+    showToast("Feedback salvo. Obrigado!");
+  }
+  window.__apexEditalJornada={tafProvasStatus:tafProvasStatus,tafOverallPct:tafOverallPct,tafWeeklyTarget:tafWeeklyTarget,tafPhaseForDays:tafPhaseForDays,daysUntilDate:daysUntilDate,jornadaInfo:jornadaInfo,renderModoEdital:renderModoEdital,renderJornadaCard:renderJornadaCard,getState:function(){return state;}};
+  document.addEventListener("click",function(ev){
+    var t=ev.target; if(!t||!t.closest)return;
+    var fb=t.closest("[data-fb]"); if(fb){ applyWorkoutFeedback(fb.getAttribute("data-fb")); return; }
+    if(t.closest("#btnFbPain")){ fbPainSelected=!fbPainSelected; var pb=document.getElementById("btnFbPain"); if(pb)pb.classList.toggle("active",fbPainSelected); return; }
+    if(t.closest("#btnJornadaStart")){ startJornada(state.activeModel); return; }
+    if(t.closest("#btnJornadaRestart")){ var inf=jornadaInfo(); startJornada(inf?inf.j.model:state.activeModel); return; }
+    if(t.closest("#btnJornadaPause")&&state.jornada){ state.jornada.status="paused"; state.jornada.pausedAt=getTodayDateStr(); saveState(); renderJornadaCard(); showToast("Jornada pausada. Retome quando quiser."); return; }
+    if(t.closest("#btnJornadaResume")&&state.jornada){ var pa=parseDateLocal(state.jornada.pausedAt); var today=new Date(); today.setHours(0,0,0,0);
+      if(pa)state.jornada.pausedDays=(state.jornada.pausedDays||0)+Math.max(0,Math.round((today-pa)/86400000));
+      state.jornada.status="active"; state.jornada.pausedAt=""; saveState(); renderJornadaCard(); showToast("Jornada retomada!"); return; }
+    if(t.closest("#btnJornadaEnd")){ state.jornada=null; saveState(); renderJornadaCard(); showToast("Jornada encerrada."); return; }
+    if(t.closest("#btnSaveTafProvaDate")){ var inp=document.getElementById("inpTafProvaDate");
+      state.tafProvaDate=inp&&parseDateLocal(inp.value)?inp.value:""; saveState(); renderModoEdital();
+      showToast(state.tafProvaDate?"Data da prova salva. Bora treinar!":"Data removida."); return; }
+    if(t.closest("#btnSaveSimulado")){ saveTafSimulado(); return; }
+    if(t.closest("#btnShareTaf")){ shareTafDiagnosis(); return; }
+  });
+
+
   function renderAll() {
     syncTafBlockIntoWorkouts();
     applyWeeklyRotationToModel(state.activeModel);
@@ -5601,6 +5900,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
     renderDayTabs();
     renderExercises();
     renderEvolution();
+    try { renderJornadaCard(); } catch (e) { console.warn("jornada", e); }
     renderRankingPage();
     renderProfileAndRoutine();
     updateTimerTargetText();
@@ -6612,6 +6912,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
     renderRunChart();
     renderWeightChart();
     try { renderEvoSummaryV14(rows); renderTafHistList(); } catch (e) { console.warn("evo v14", e); }
+    try { renderModoEdital(); } catch (e) { console.warn("modo edital", e); }
   }
 
 
@@ -7301,7 +7602,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
     ensureV14();for(var i=state.workoutHistory.length-1;i>=0;i--){var h=state.workoutHistory[i];var items=h.items||[];for(var j=0;j<items.length;j++){if(items[j].name===ex.name&&items[j].done)return{date:h.date,summary:items[j].summary||""};}}return null;
   }
 
-  // ==================== v14.9: registro rápido + progressão guiada ====================
+  // ==================== v14.10: registro rápido + progressão guiada ====================
   // Histórico por exercício (nome normalizado) dentro do estado: sincroniza
   // junto com o resto, sem leitura extra no Firestore e sem mudar regras.
   function exLogKey(name){return String(name||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();}
