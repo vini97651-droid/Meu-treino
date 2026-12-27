@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit TAF Weekly Rotation v14.11 -->
+<!-- ApexFit TAF Weekly Rotation v14.12 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.11</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.12</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -1922,6 +1922,12 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
         <button class="btn-primary" id="btnShareRoutine" type="button" style="flex:1;padding:12px;">Compartilhar treino do dia por link</button>
         <button class="btn-secondary" id="btnCopyRoutine" type="button" style="padding:12px;">Copiar link</button>
       </div>
+      <div style="font-size:12.5px;color:var(--muted);margin:14px 0 8px;">Traga seu histórico: importe <strong>CSV do Strong/Hevy</strong> ou <strong>GPX de corrida</strong> (Strava, relógio). Você confere a prévia antes de importar, e nada sai do aparelho. Exportar seu histórico em CSV é sempre grátis.</div>
+      <div class="row-wrap" style="gap:8px;">
+        <button class="btn-primary" id="btnImportFile" type="button" style="flex:1;padding:12px;">Importar CSV / GPX</button>
+        <button class="btn-secondary" id="btnExportCsv" type="button" style="padding:12px;">Exportar meu histórico (CSV)</button>
+        <input type="file" id="importFileInput" accept=".csv,.gpx,text/csv,application/gpx+xml" style="display:none;" />
+      </div>
       <div id="importHost"></div>
     </div>
     <div class="h-scroll" id="evoSubTabs" style="margin-bottom:12px;">
@@ -2360,7 +2366,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.11</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.12</div>
       <div id="cfgAdminSlot"></div>
     </div>
 
@@ -9115,6 +9121,216 @@ var ANIM_TARGET = {
     b64urlEncode:b64urlEncode,b64urlDecode:b64urlDecode,currentRoutineData:currentRoutineData,
     getState:function(){return state;}};
 
+
+  // ==================== v14.12: importar CSV/GPX + exportar CSV ====================
+  function parseCsvRows(text){
+    var rows=[],row=[],cur="",inQ=false,i,c;
+    text=String(text||"").replace(/^\uFEFF/,"");
+    for(i=0;i<text.length;i++){c=text[i];
+      if(inQ){
+        if(c==='"'){if(text[i+1]==='"'){cur+='"';i++;}else inQ=false;}
+        else cur+=c;
+      }else if(c==='"')inQ=true;
+      else if(c===","||c===";"){row.push(cur);cur="";}
+      else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cur);cur="";if(row.some(function(x){return String(x).trim()!=="";}))rows.push(row);row=[];}
+      else cur+=c;
+    }
+    row.push(cur);if(row.some(function(x){return String(x).trim()!=="";}))rows.push(row);
+    return rows;
+  }
+  function normHeader(h){return String(h||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");}
+  function parseImportDate(s){
+    s=String(s||"").trim();if(!s)return null;
+    var m=s.match(/(\d{4})-(\d{2})-(\d{2})/);
+    if(m)return m[1]+"-"+m[2]+"-"+m[3];
+    m=s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+    if(m)return m[3]+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[1]).slice(-2);
+    var d=new Date(s);if(!isNaN(d))return dateStrOf(d);
+    return null;
+  }
+  // CSV do Strong/Hevy (e genéricos): detecta colunas pelo cabeçalho.
+  function parseWorkoutCsv(text){
+    var rows=parseCsvRows(text);
+    if(rows.length<2)throw new Error("Arquivo CSV vazio ou sem linhas de treino.");
+    var head=rows[0].map(normHeader);
+    function col(names){for(var n=0;n<names.length;n++){var i=head.indexOf(names[n]);if(i!==-1)return i;}return -1;}
+    var cDate=col(["date","data","starttime","workoutdate","datetime","start","inicio"]);
+    var cEx=col(["exercisename","exercisetitle","exercise","exercicio","name","nome","title"]);
+    var cWeight=col(["weight","weightkg","carga","peso","weightlbs"]);
+    var cReps=col(["reps","repetitions","repeticoes"]);
+    var cSetType=col(["settype","tipo"]);
+    var cRpe=col(["rpe"]);
+    if(cDate===-1||cEx===-1)throw new Error("Não reconheci as colunas do CSV. Exporte do Strong/Hevy ou use colunas Date, Exercise Name, Weight, Reps.");
+    var lbs=head[cWeight]==="weightlbs";
+    var sessions={};var skipped=0;
+    rows.slice(1,5001).forEach(function(r){
+      var date=parseImportDate(r[cDate]);
+      var name=String(r[cEx]||"").replace(/[<>"']/g,"").trim().slice(0,80);
+      if(!date||!name){skipped++;return;}
+      var load=cWeight>=0?parseNumBR(r[cWeight]):0;
+      if(lbs&&load)load=Math.round(load*0.453592*2)/2;
+      var reps=cReps>=0?parseNumBR(r[cReps]):0;
+      var type="normal";
+      if(cSetType>=0){var t=String(r[cSetType]||"").toLowerCase();
+        if(/warm|aquec/.test(t))type="warmup";else if(/drop/.test(t))type="drop";else if(/fail|falha/.test(t))type="failure";}
+      var rpe=cRpe>=0?(Number(r[cRpe])||0):0;if(rpe<0||rpe>10)rpe=0;
+      var key=exLogKey(name)+"|"+date;
+      if(!sessions[key])sessions[key]={name:name,date:date,sets:[]};
+      if(sessions[key].sets.length<20)
+        sessions[key].sets.push({load:load?String(load).replace(".",","):"",reps:reps?String(Math.round(reps)):"",type:type,rpe:rpe});
+    });
+    var list=Object.keys(sessions).map(function(k){return sessions[k];})
+      .filter(function(s){return s.sets.length;})
+      .sort(function(a,b){return a.date<b.date?-1:1;});
+    if(!list.length)throw new Error("Nenhuma série válida encontrada no CSV.");
+    return {kind:"csv",sessions:list,skipped:skipped,
+      exercises:Object.keys(list.reduce(function(a,s){a[exLogKey(s.name)]=1;return a;},{})).length,
+      totalSets:list.reduce(function(a,s){return a+s.sets.length;},0),
+      from:list[0].date,to:list[list.length-1].date};
+  }
+  function haversineM(lat1,lon1,lat2,lon2){
+    var R=6371000,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180;
+    var a=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);
+    return 2*R*Math.asin(Math.sqrt(a));
+  }
+  function parseGpx(text){
+    var doc=new DOMParser().parseFromString(String(text||""),"application/xml");
+    if(doc.getElementsByTagName("parsererror").length)throw new Error("Arquivo GPX inválido (XML não reconhecido).");
+    var pts=doc.getElementsByTagName("trkpt");
+    if(!pts.length)pts=doc.getElementsByTagName("rtept");
+    if(pts.length<2)throw new Error("GPX sem pontos de trajeto suficientes.");
+    var dist=0,first=null,last=null,prev=null;
+    for(var i=0;i<pts.length;i++){
+      var lat=parseFloat(pts[i].getAttribute("lat")),lon=parseFloat(pts[i].getAttribute("lon"));
+      if(!isFinite(lat)||!isFinite(lon))continue;
+      var tEl=pts[i].getElementsByTagName("time")[0];
+      var t=tEl?new Date(tEl.textContent):null;
+      if(t&&!isNaN(t)){if(!first)first=t;last=t;}
+      if(prev)dist+=haversineM(prev.lat,prev.lon,lat,lon);
+      prev={lat:lat,lon:lon};
+    }
+    if(dist<10)throw new Error("Distância do GPX muito curta ou sem coordenadas válidas.");
+    var elapsed=(first&&last)?Math.round((last-first)/1000):0;
+    var date=first?dateStrOf(first):getTodayDateStr();
+    var avgKmh=elapsed>0?(dist/1000)/(elapsed/3600):0;
+    return {kind:"gpx",date:date,ts:first?first.getTime():Date.now(),
+      distM:Math.round(dist),elapsedSec:elapsed,avgKmh:Math.round(avgKmh*10)/10,
+      avgPace:typeof calcPaceStr==="function"?calcPaceStr(avgKmh):"--:--",points:pts.length};
+  }
+  var pendingImport=null;
+  function handleImportFile(file){
+    if(!file)return;
+    if(file.size>5*1024*1024){showToast("Arquivo grande demais (máx. 5 MB).");return;}
+    var reader=new FileReader();
+    reader.onload=function(){
+      try{
+        var text=String(reader.result||"");
+        var isGpx=/\.gpx$/i.test(file.name)||/<gpx[\s>]/i.test(text.slice(0,2000));
+        pendingImport=isGpx?parseGpx(text):parseWorkoutCsv(text);
+        pendingImport.fileName=file.name;
+        renderImportPreview();
+      }catch(e){
+        pendingImport=null;renderImportPreview();
+        showToast(e.message||"Não consegui ler esse arquivo.");
+      }
+    };
+    reader.onerror=function(){showToast("Erro ao ler o arquivo.");};
+    reader.readAsText(file);
+  }
+  function renderImportPreview(){
+    var host=document.getElementById("importHost");if(!host)return;
+    if(!pendingImport){host.innerHTML="";return;}
+    var d=pendingImport,html="";
+    if(d.kind==="csv"){
+      html='<div style="border:2px solid var(--accent);border-radius:12px;padding:12px;margin-top:14px;">'
+        +'<div class="section-label accent">Prévia da importação (CSV)</div>'
+        +'<div style="font-size:13px;margin:6px 0;">'+escHtml(d.fileName||"")+' — <strong>'+d.sessions.length+' sessões</strong> de '+d.exercises+' exercícios ('+d.totalSets+' séries), de '+fmtDateBR(d.from)+' a '+fmtDateBR(d.to)+'.'
+        +(d.skipped?' '+d.skipped+' linha(s) ignorada(s).':'')
+        +' Sessões que já existem (mesmo exercício e data) não serão duplicadas.</div>'
+        +d.sessions.slice(0,6).map(function(s){return '<div style="font-size:12.5px;padding:4px 0;border-bottom:1px solid var(--border);">'+fmtDateBR(s.date)+' • <strong>'+escHtml(s.name)+'</strong> — '+s.sets.length+' série(s)</div>';}).join("")
+        +(d.sessions.length>6?'<div style="font-size:12px;color:var(--muted);">… e mais '+(d.sessions.length-6)+' sessões</div>':"")
+        +'<div class="row-wrap" style="gap:8px;margin-top:10px;"><button class="btn-primary" id="btnImportConfirm" type="button" style="flex:1;padding:12px;">Importar histórico</button>'
+        +'<button class="mini-btn" id="btnImportCancel" type="button">Cancelar</button></div></div>';
+    }else{
+      html='<div style="border:2px solid var(--accent);border-radius:12px;padding:12px;margin-top:14px;">'
+        +'<div class="section-label accent">Prévia da importação (GPX)</div>'
+        +'<div style="font-size:13px;margin:6px 0;">'+escHtml(d.fileName||"")+' — corrida de <strong>'+(d.distM/1000).toFixed(2).replace(".",",")+' km</strong> em '+fmtDateBR(d.date)
+        +(d.elapsedSec?' • '+Math.floor(d.elapsedSec/60)+'min'+(d.elapsedSec%60?' '+(d.elapsedSec%60)+'s':'')+' • pace '+escHtml(d.avgPace)+' /km':'')
+        +'. Entra no histórico de corrida'+(state.ranking&&state.ranking.consent===true?' e nos totais do ranking do período':' (ranking só soma se você participa dele)')+'.</div>'
+        +'<div class="row-wrap" style="gap:8px;margin-top:10px;"><button class="btn-primary" id="btnImportConfirm" type="button" style="flex:1;padding:12px;">Importar corrida</button>'
+        +'<button class="mini-btn" id="btnImportCancel" type="button">Cancelar</button></div></div>';
+    }
+    host.innerHTML=html;
+    document.getElementById("btnImportConfirm").onclick=applyPendingImport;
+    document.getElementById("btnImportCancel").onclick=function(){pendingImport=null;renderImportPreview();};
+  }
+  function applyPendingImport(){
+    if(!pendingImport)return;
+    var d=pendingImport;ensureV14();
+    if(d.kind==="csv"){
+      var log=ensureExerciseLog();var added=0,dup=0;
+      d.sessions.forEach(function(s){
+        var key=exLogKey(s.name);
+        var arr=log[key]||[];
+        if(arr.some(function(e){return e.date===s.date;})){dup++;return;}
+        arr.push({date:s.date,ts:new Date(s.date+"T12:00:00").getTime(),model:state.activeModel,imported:true,sets:s.sets});
+        arr.sort(function(a,b){return a.date<b.date?-1:1;});
+        log[key]=arr.slice(-40);added++;
+      });
+      saveState();pendingImport=null;renderImportPreview();
+      showToast(added?("Histórico importado: "+added+" sessão(ões)"+(dup?", "+dup+" já existia(m)":"")+"! 💪"):"Nada novo: essas sessões já estavam no app.");
+    }else{
+      var exists=state.runHistory.some(function(r){return r.date===d.date&&Math.abs((r.distM||0)-d.distM)<50;});
+      if(exists){pendingImport=null;renderImportPreview();showToast("Essa corrida já está no seu histórico.");return;}
+      state.runHistory.push({ts:d.ts,date:d.date,distM:d.distM,elapsedSec:d.elapsedSec,avgKmh:d.avgKmh,avgPace:d.avgPace,reason:"GPX importado"});
+      state.runHistory.sort(function(a,b){return (a.ts||0)-(b.ts||0);});
+      if(state.runHistory.length>500)state.runHistory=state.runHistory.slice(-500);
+      // Ranking: soma só nos períodos atuais que contêm a data, e só publica com consentimento.
+      ensureRankingState();
+      var rt=state.rankingTotals,today=getTodayDateStr();
+      if(rt){
+        if(d.date===today)rt.runDayM=(rt.runDayM||0)+d.distM;
+        if(d.date>=getRankingWeekKey()&&d.date<=today)rt.runWeekM=(rt.runWeekM||0)+d.distM;
+        if(d.date.slice(0,7)===today.slice(0,7))rt.runMonthM=(rt.runMonthM||0)+d.distM;
+        if(d.date.slice(0,4)===today.slice(0,4))rt.runYearM=(rt.runYearM||0)+d.distM;
+      }
+      saveState();
+      if(state.ranking&&state.ranking.consent===true&&typeof publishRankingToCloud==="function")publishRankingToCloud();
+      pendingImport=null;renderImportPreview();
+      try{renderRunChart();}catch(e){}
+      showToast("Corrida importada: "+(d.distM/1000).toFixed(2).replace(".",",")+" km! 🏃");
+    }
+  }
+  function exportHistoryCsv(){
+    ensureV14();var log=ensureExerciseLog();
+    var lines=["Date,Exercise Name,Set Order,Weight,Reps,Set Type,RPE"];
+    Object.keys(log).sort().forEach(function(k){
+      (log[k]||[]).forEach(function(s){
+        (s.sets||[]).forEach(function(x,i){
+          lines.push([s.date,'"'+k.replace(/"/g,'""')+'"',i+1,String(x.load||"").replace(",","."),x.reps||"",x.type||"normal",x.rpe||""].join(","));
+        });
+      });
+    });
+    if(lines.length<2){showToast("Ainda não há histórico de exercícios para exportar.");return;}
+    var blob=new Blob([lines.join("\n")],{type:"text/csv;charset=utf-8"});
+    var a=document.createElement("a");a.download="apexfit-historico.csv";
+    a.href=URL.createObjectURL(blob);document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+    showToast("Histórico exportado em CSV!");
+  }
+  function initImport(){
+    var input=document.getElementById("importFileInput");
+    var btn=document.getElementById("btnImportFile");
+    if(btn&&input){btn.onclick=function(){input.click();};
+      input.onchange=function(){handleImportFile(input.files&&input.files[0]);input.value="";};}
+    var exp=document.getElementById("btnExportCsv");
+    if(exp)exp.onclick=exportHistoryCsv;
+  }
+  window.__apexImport={parseWorkoutCsv:parseWorkoutCsv,parseGpx:parseGpx,parseCsvRows:parseCsvRows,
+    applyPendingImport:applyPendingImport,
+    setPending:function(d){pendingImport=d;},getPending:function(){return pendingImport;},
+    getState:function(){return state;}};
+
   function initV14(){
     ensureV14();
     var undoBtn=document.getElementById("btnUndo");
@@ -9127,7 +9343,7 @@ var ANIM_TARGET = {
     var calToday=document.getElementById("btnCalToday");if(calToday)calToday.onclick=function(){calSelected=getTodayDateStr();calCursor=new Date();calCursor.setDate(1);renderCalendar();};
     var prev=document.getElementById("btnCalPrev");if(prev)prev.onclick=function(){calCursor.setMonth(calCursor.getMonth()-1);renderCalendar();};
     var next=document.getElementById("btnCalNext");if(next)next.onclick=function(){calCursor.setMonth(calCursor.getMonth()+1);renderCalendar();};
-    initAccountV14();initRunV14();try{initShareRoutine();}catch(e){console.warn("shareRoutine",e);}renderDayTabs();renderWarmup();
+    initAccountV14();initRunV14();try{initShareRoutine();}catch(e){console.warn("shareRoutine",e);}try{initImport();}catch(e){console.warn("import",e);}renderDayTabs();renderWarmup();
   }
 
   function bindEvents() {
