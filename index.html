@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit TAF Weekly Rotation v14.4 -->
+<!-- ApexFit TAF Weekly Rotation v14.5 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.4</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.5</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -1128,6 +1128,35 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
 .ex-opt-btn{display:flex;align-items:center;gap:10px;padding:14px 12px;border-radius:14px;border:1px solid var(--border);background:var(--card-2,var(--card));color:var(--text);font-size:13.5px;font-weight:800;cursor:pointer;text-align:left}
 .ex-opt-btn:active{transform:scale(.98)}
 .ex-opt-icon{font-size:18px;color:var(--accent);flex:0 0 auto}
+
+/* ===== v14.5 Modo ADM: mesmo app, abas trocam no login do administrador ===== */
+#adminNav { display: none; }
+body.admin-mode #adminNav { display: grid; }
+body.admin-mode #mainNav { display: none; }
+body.admin-mode .nav-btn.active { color: var(--orange); }
+.adm-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+@media (min-width: 560px) { .adm-kpis { grid-template-columns: repeat(4, 1fr); } }
+.adm-kpi { background: var(--card-2); border: 1px solid var(--border); border-radius: 13px; padding: 11px; }
+.adm-kpi .v { font-size: 22px; font-weight: 900; line-height: 1.1; }
+.adm-kpi .l { font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+.adm-kpi .s { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.adm-bar-row { display: flex; align-items: center; gap: 8px; margin: 7px 0; font-size: 12.5px; }
+.adm-bar-row .lbl { width: 92px; flex: none; font-weight: 700; }
+.adm-bar-track { flex: 1; height: 12px; background: var(--card-2); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.adm-bar-fill { height: 100%; border-radius: 999px; }
+.adm-bar-row .num { width: 76px; flex: none; text-align: right; color: var(--muted); font-size: 11.5px; }
+.adm-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.adm-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 520px; }
+.adm-table th { text-align: left; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; padding: 8px 6px; border-bottom: 1px solid var(--border-hi); white-space: nowrap; }
+.adm-table td { padding: 9px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.adm-table tr.adm-clickable { cursor: pointer; }
+.adm-table tr.adm-clickable:active td { background: var(--card-2); }
+.adm-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.adm-tools .input { flex: 1; min-width: 160px; }
+.adm-tools select.input { flex: none; width: auto; }
+.adm-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; font-size: 12.5px; margin-top: 8px; }
+.adm-detail-grid .k { color: var(--muted); }
+.adm-empty { text-align: center; color: var(--muted); font-size: 13px; padding: 18px 10px; }
 </style>
 <!-- Firebase SDK (Auth + Firestore) - compat v10.14.1 -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -2277,7 +2306,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.4</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.5</div>
       <div id="cfgAdminSlot"></div>
     </div>
 
@@ -2307,17 +2336,79 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
         <div class="row">
           <div>
             <div class="section-label orange">&#128274; &Aacute;rea do Administrador</div>
-            <div style="font-size:14px;font-weight:800;margin-top:2px;">Gest&atilde;o de Alunos Cadastrados</div>
-            <div style="font-size:12px;color:var(--muted);">Acompanhe quem entrou no app, objetivo, TAF e evolu&ccedil;&atilde;o.</div>
+            <div style="font-size:14px;font-weight:800;margin-top:2px;">Modo Administrador</div>
+            <div style="font-size:12px;color:var(--muted);">As abas do app mudam para o painel de clientes, ranking e an&aacute;lise.</div>
           </div>
-          <button class="pill-btn orange" id="btnOpenAdminModal" type="button">Abrir Painel</button>
+          <button class="pill-btn orange" id="btnEnterAdminMode" type="button">Abrir modo ADM</button>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODO ADM (abas trocam no login do administrador) ==================== -->
+  <section class="page" id="page-adm-painel">
+    <div class="row" style="margin-bottom:4px;">
+      <div>
+        <div class="section-label orange">&#128274; Modo Administrador</div>
+        <div style="font-size:19px;font-weight:900;">Painel ApexFit</div>
+        <div style="font-size:12px;color:var(--muted);" id="admUpdatedAt">Carregando dados dos clientes...</div>
+      </div>
+      <button class="pill-btn orange" id="btnAdmRefresh" type="button">&#128260; Atualizar</button>
+    </div>
+    <div id="admPainelBody"><div class="card adm-empty">Carregando...</div></div>
+  </section>
+
+  <section class="page" id="page-adm-clientes">
+    <div class="section-label orange">&#128101; Administrador</div>
+    <div style="font-size:19px;font-weight:900;margin-bottom:10px;">Clientes</div>
+    <div class="adm-tools">
+      <input class="input" id="admClientSearch" type="text" placeholder="Buscar por nome, e-mail ou objetivo..." />
+      <select class="input" id="admClientSort">
+        <option value="recent">Mais recentes</option>
+        <option value="name">Nome (A-Z)</option>
+        <option value="model">Objetivo</option>
+        <option value="consent">Ranking: sim primeiro</option>
+      </select>
+      <button class="pill-btn blue" id="btnAdmCsv" type="button">Exportar CSV</button>
+    </div>
+    <div id="admClientDetail"></div>
+    <div class="card" style="padding:4px 10px;">
+      <div class="adm-table-wrap"><table class="adm-table">
+        <thead><tr><th>Cliente</th><th>Objetivo</th><th>N&iacute;vel</th><th>Ranking</th><th>&Uacute;ltima atividade</th></tr></thead>
+        <tbody id="admClientsBody"></tbody>
+      </table></div>
+      <div class="row" style="padding:10px 2px;">
+        <span style="font-size:12px;color:var(--muted);" id="admClientsCount"></span>
+        <span class="row" style="gap:6px;">
+          <button class="mini-btn" id="btnAdmPrev" type="button">&#8249; Anterior</button>
+          <button class="mini-btn" id="btnAdmNext" type="button">Pr&oacute;xima &#8250;</button>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-adm-ranking">
+    <div class="section-label orange">&#127942; Administrador</div>
+    <div style="font-size:19px;font-weight:900;margin-bottom:10px;">Ranking (vis&atilde;o ADM)</div>
+    <div id="admRankingBody"><div class="card adm-empty">Carregando...</div></div>
+  </section>
+
+  <section class="page" id="page-adm-saude">
+    <div class="section-label orange">&#129658; Administrador</div>
+    <div style="font-size:19px;font-weight:900;margin-bottom:10px;">Sa&uacute;de dos dados</div>
+    <div id="admHealthBody"><div class="card adm-empty">Carregando...</div></div>
+    <div class="card">
+      <div style="font-size:14px;font-weight:800;margin-bottom:6px;">Conta de administrador</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;" id="admAccountInfo"></div>
+      <div class="row" style="gap:8px;flex-wrap:wrap;">
+        <button class="pill-btn accent" id="btnAdmExitMode" type="button">&#127947; Ver app como atleta</button>
+        <button class="pill-btn" id="btnAdmLogout" type="button">Sair da conta</button>
       </div>
     </div>
   </section>
 </main>
 
-<nav class="bottom-nav" style="grid-template-columns: repeat(5, 1fr);">
+<nav class="bottom-nav" id="mainNav" style="grid-template-columns: repeat(5, 1fr);">
   <button class="nav-btn active" data-page="treino" type="button">
     <span class="nav-icon">&#127947;</span><span>Treino</span>
   </button>
@@ -2332,6 +2423,23 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
   </button>
   <button class="nav-btn" data-page="rotina" type="button">
     <span class="nav-icon">&#128100;</span><span>Conta</span>
+  </button>
+</nav>
+<nav class="bottom-nav" id="adminNav" style="grid-template-columns: repeat(5, 1fr);">
+  <button class="nav-btn active" data-page="adm-painel" type="button">
+    <span class="nav-icon">&#128202;</span><span>Painel</span>
+  </button>
+  <button class="nav-btn" data-page="adm-clientes" type="button">
+    <span class="nav-icon">&#128101;</span><span>Clientes</span>
+  </button>
+  <button class="nav-btn" data-page="adm-ranking" type="button">
+    <span class="nav-icon">&#127942;</span><span>Ranking</span>
+  </button>
+  <button class="nav-btn" data-page="adm-saude" type="button">
+    <span class="nav-icon">&#129658;</span><span>Sa&uacute;de</span>
+  </button>
+  <button class="nav-btn" id="btnAdmNavExit" type="button">
+    <span class="nav-icon">&#127947;</span><span>Atleta</span>
   </button>
 </nav>
 
@@ -2539,44 +2647,6 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
 
       <div id="authMsgBox" style="font-size:12px;margin-top:10px;text-align:center;color:var(--muted);"></div>
     </div>
-  </div>
-</div>
-
-<!-- MODAL: PAINEL ADMINISTRATIVO (EXCLUSIVO ADMIN) -->
-<div class="modal-backdrop" id="modalAdmin">
-  <div class="modal-sheet">
-    <div class="sheet-handle"></div>
-    <div class="row" style="margin-bottom:10px;">
-      <div>
-        <div style="font-size:17px;font-weight:900;">&#128274; Painel de Alunos</div>
-        <div style="font-size:11.5px;color:var(--muted);" id="adminSubtitle">Carregando...</div>
-      </div>
-      <div class="row" style="gap:6px;">
-        <button class="mini-btn swap" id="btnAdminRefresh" type="button">&#128260; Atualizar</button>
-        <button class="mini-btn" id="btnCloseAdminModal" type="button">Fechar</button>
-      </div>
-    </div>
-
-    <div class="grid-3" style="margin-bottom:12px;">
-      <div class="metric-box">
-        <div class="metric-val" id="admTotalUsers" style="color:var(--accent);">0</div>
-        <div class="metric-lbl">Total Alunos</div>
-      </div>
-      <div class="metric-box">
-        <div class="metric-val" id="admTafUsers" style="color:var(--orange);">0</div>
-        <div class="metric-lbl">Foco TAF</div>
-      </div>
-      <div class="metric-box">
-        <div class="metric-val" id="admActive7d" style="color:var(--blue);">0</div>
-        <div class="metric-lbl">Ativos 7d</div>
-      </div>
-    </div>
-
-    <div class="field">
-      <input class="input" id="adminSearchInput" type="text" placeholder="Filtrar por nome, e-mail, objetivo ou TAF..." />
-    </div>
-
-    <div id="adminUsersList"></div>
   </div>
 </div>
 
@@ -2883,132 +2953,391 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
   var AI_WEBHOOK_URL = ""; // Opcional (uso do administrador): cole aqui a URL do seu Webhook se quiser busca automatica por IA
 
   var ADMIN_EMAIL = "vini97651@gmail.com";
-  var adminUsersCache = [];
+  var adminMode = false;
+  var adminManualExit = false;
+  var adminAutoEnteredUid = null;
+  var adminData = null; // { users: [], ranking: [], loadedAt: ts }
+  var adminLoading = false;
+  var admClientPage = 0;
+  var ADM_PAGE_SIZE = 20;
+  var ADM_MODELS = { taf: "TAF", emagrecer: "Emagrecer", fortificar: "Fortificar", trincar: "Trincar" };
+  var ADM_MODEL_COLORS = { taf: "#fb923c", emagrecer: "#38bdf8", fortificar: "#a3e635", trincar: "#f472b6" };
+  var ADM_LEVELS = { iniciante: "Iniciante", intermediario: "Intermediário", avancado: "Avançado" };
 
   function isAdminUser() {
     return !!(currentUser && currentUser.email && currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
+  }
+  // Mesma exigência das regras do Firestore: e-mail do ADM + verificado.
+  function isVerifiedAdmin() {
+    return isAdminUser() && currentUser.emailVerified === true;
   }
 
   function updateAdminVisibility() {
     var card = document.getElementById("adminEntryCard");
     if (card) card.style.display = isAdminUser() ? "block" : "none";
-  }
-
-  function fmtRelativeDate(ts) {
-    if (!ts) return "Sem registro";
-    var diffMin = Math.floor((Date.now() - ts) / 60000);
-    if (diffMin < 1) return "Agora mesmo";
-    if (diffMin < 60) return diffMin + " min atr\u00e1s";
-    var diffH = Math.floor(diffMin / 60);
-    if (diffH < 24) return diffH + "h atr\u00e1s";
-    var diffD = Math.floor(diffH / 24);
-    if (diffD < 7) return diffD + "d atr\u00e1s";
-    var d = new Date(ts);
-    return (d.getDate() < 10 ? "0" : "") + d.getDate() + "/" + (d.getMonth() + 1 < 10 ? "0" : "") + (d.getMonth() + 1) + "/" + d.getFullYear();
-  }
-
-  function renderAdminUsersList() {
-    var listEl = document.getElementById("adminUsersList");
-    var q = normalizeStr((document.getElementById("adminSearchInput").value || "").trim());
-    var filtered = adminUsersCache.filter(function (u) {
-      if (!q) return true;
-      var hay = normalizeStr((u.displayName || "") + " " + (u.email || "") + " " + (u.activeModel || "") + " " + (u.activeEditais || []).join(" "));
-      return hay.indexOf(q) !== -1;
-    });
-
-    if (!filtered.length) {
-      listEl.innerHTML = '<div class="card" style="text-align:center;font-size:13px;color:var(--muted);">Nenhum aluno encontrado.</div>';
+    if (!isVerifiedAdmin()) {
+      if (adminMode) exitAdminMode(true);
+      adminAutoEnteredUid = null;
       return;
     }
+    // Login do ADM: as abas mudam sozinhas para o modo administrador.
+    if (!adminMode && !adminManualExit && adminAutoEnteredUid !== currentUser.uid) {
+      adminAutoEnteredUid = currentUser.uid;
+      enterAdminMode();
+    }
+  }
 
-    listEl.innerHTML = filtered.map(function (u) {
-      var modelName = (MODELS_META[u.activeModel] && MODELS_META[u.activeModel].name) || u.activeModel || "TAF";
-      var editaisTxt = (u.activeModel === "taf" && Array.isArray(u.activeEditais) && u.activeEditais.length)
-        ? " \u2022 " + u.activeEditais.join(", ")
-        : "";
-      var weightTxt = u.weight ? Number(u.weight).toFixed(1) + " kg" : "--";
-      return '<div class="card" style="padding:11px 12px;margin-bottom:8px;">' +
-        '<div class="row" style="margin-bottom:4px;">' +
-          '<div style="font-size:14px;font-weight:800;">' + escHtml(u.displayName || "Sem nome") + '</div>' +
-          '<div class="row" style="gap:5px;">' +
-            '<span class="badge ' + (u.rankingConsent === true ? 'apto' : 'falta') + '">' + (u.rankingConsent === true ? 'Rank: Sim' : 'Rank: Não') + '</span>' +
-            '<span class="badge info">' + escHtml(modelName) + '</span>' +
-          '</div>' +
-        '</div>' +
-        '<div style="font-size:11.5px;color:var(--muted);margin-bottom:4px;">' + escHtml(u.email || "Sem e-mail") + '</div>' +
-        '<div style="font-size:11.5px;color:var(--text);">' +
-          '<strong>Peso:</strong> ' + weightTxt + escHtml(editaisTxt) + ' &bull; <span style="color:var(--muted);">Ativo: ' + fmtRelativeDate(u.updatedAt) + '</span>' +
-        '</div>' +
-      '</div>';
+  function enterAdminMode() {
+    if (!isVerifiedAdmin()) {
+      showToast(isAdminUser() ? "Verifique seu e-mail para liberar o modo ADM." : "Acesso restrito ao administrador.");
+      return;
+    }
+    adminMode = true;
+    adminManualExit = false;
+    document.body.classList.add("admin-mode");
+    switchPage("adm-painel");
+    if (!adminData) loadAdminData();
+    else renderAdminAll();
+  }
+
+  function exitAdminMode(silent) {
+    adminMode = false;
+    if (!silent) adminManualExit = true;
+    document.body.classList.remove("admin-mode");
+    switchPage("treino");
+  }
+
+  function admTs(v) {
+    if (!v) return 0;
+    if (typeof v === "number") return v;
+    if (typeof v.toMillis === "function") return v.toMillis();
+    var t = Date.parse(v);
+    return isNaN(t) ? 0 : t;
+  }
+  function admFmtDate(ts) {
+    if (!ts) return "—";
+    var d = new Date(ts);
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    return p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear();
+  }
+  function admFmtKm(m) {
+    m = Number(m) || 0;
+    return (m / 1000).toFixed(m >= 10000 ? 0 : 1).replace(".", ",") + " km";
+  }
+  function admDayKey(ts) {
+    var d = new Date(ts);
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+
+  function loadAdminData() {
+    if (!isVerifiedAdmin() || !fbDb || adminLoading) return;
+    adminLoading = true;
+    var upd = document.getElementById("admUpdatedAt");
+    if (upd) upd.textContent = "Buscando clientes na nuvem...";
+    // Uma leitura por coleção (limite sensato p/ plano Spark), sem listeners.
+    Promise.all([
+      fbDb.collection("users").limit(1000).get(),
+      fbDb.collection("ranking").limit(1000).get()
+    ]).then(function (snaps) {
+      var rankById = {};
+      var ranking = [];
+      snaps[1].forEach(function (doc) {
+        var r = doc.data() || {};
+        r._id = doc.id;
+        ranking.push(r);
+        rankById[doc.id] = r;
+      });
+      var users = [];
+      snaps[0].forEach(function (doc) {
+        var u = doc.data() || {};
+        u._id = doc.id;
+        u._rank = rankById[doc.id] || null;
+        u._state = null;
+        u._stateError = false;
+        if (u.appStateJson) {
+          try { u._state = JSON.parse(u.appStateJson); } catch (e) { u._stateError = true; }
+        }
+        if (typeof u.rankingConsent !== "boolean") {
+          if (u._rank) u.rankingConsent = u._rank.consent === true;
+          else if (u._state && u._state.ranking) u.rankingConsent = u._state.ranking.consent === true;
+          else u.rankingConsent = null;
+        }
+        users.push(u);
+      });
+      users.sort(function (a, b) { return admTs(b.updatedAt) - admTs(a.updatedAt); });
+      adminData = { users: users, ranking: ranking, loadedAt: Date.now() };
+      adminLoading = false;
+      renderAdminAll();
+    }).catch(function (err) {
+      adminLoading = false;
+      console.warn("Admin load error:", err);
+      var body = document.getElementById("admPainelBody");
+      if (body) body.innerHTML = '<div class="card adm-empty">&#9888;&#65039; Sem permissão para ler os clientes.<br/>Confira se as regras do Firestore publicadas liberam a leitura do ADM (e-mail verificado) e toque em Atualizar.</div>';
+      if (upd) upd.textContent = "Erro ao carregar.";
+    });
+  }
+
+  function admBarChart(series, color) {
+    // series: [{label, value}] — barras SVG próprias, sem biblioteca.
+    var max = 1;
+    series.forEach(function (s) { if (s.value > max) max = s.value; });
+    var w = 640, h = 150, pad = 6, bw = (w - pad * 2) / Math.max(1, series.length);
+    var bars = series.map(function (s, i) {
+      var bh = Math.max(s.value > 0 ? 4 : 1, (s.value / max) * (h - 34));
+      var x = pad + i * bw, y = h - 18 - bh;
+      var lbl = (i % 5 === 0 || i === series.length - 1)
+        ? '<text x="' + (x + bw / 2) + '" y="' + (h - 4) + '" font-size="9" fill="var(--muted)" text-anchor="middle">' + escHtml(s.label) + '</text>' : "";
+      var val = s.value > 0
+        ? '<text x="' + (x + bw / 2) + '" y="' + (y - 3) + '" font-size="9" font-weight="700" fill="var(--text)" text-anchor="middle">' + s.value + '</text>' : "";
+      return '<rect x="' + (x + 1) + '" y="' + y + '" width="' + Math.max(2, bw - 2) + '" height="' + bh + '" rx="2" fill="' + color + '" opacity="' + (s.value > 0 ? 1 : 0.25) + '"/>' + val + lbl;
+    }).join("");
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:auto;display:block;" role="img">' + bars + '</svg>';
+  }
+
+  function admDistRows(counts, labels, colors, total) {
+    return Object.keys(labels).map(function (k) {
+      var n = counts[k] || 0;
+      var pct = total ? Math.round(n * 100 / total) : 0;
+      return '<div class="adm-bar-row"><span class="lbl">' + escHtml(labels[k]) + '</span>' +
+        '<span class="adm-bar-track"><span class="adm-bar-fill" style="display:block;width:' + pct + '%;background:' + (colors[k] || "var(--accent)") + ';"></span></span>' +
+        '<span class="num">' + n + ' (' + pct + '%)</span></div>';
     }).join("");
   }
 
-  function loadAdminUsers() {
-    if (!isAdminUser() || !fbDb) {
-      showToast("Acesso restrito ao administrador.");
-      return;
+  function renderAdminPainel() {
+    var body = document.getElementById("admPainelBody");
+    var upd = document.getElementById("admUpdatedAt");
+    if (!body || !adminData) return;
+    var users = adminData.users;
+    var now = Date.now(), DAY = 86400000;
+    if (upd) upd.textContent = users.length + " cliente(s) sincronizado(s) • atualizado às " +
+      new Date(adminData.loadedAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+
+    var withCreated = users.filter(function (u) { return admTs(u.createdAt) > 0; });
+    function newSince(days) {
+      return withCreated.filter(function (u) { return admTs(u.createdAt) >= now - days * DAY; }).length;
     }
-    var sub = document.getElementById("adminSubtitle");
-    var listEl = document.getElementById("adminUsersList");
-    sub.textContent = "Buscando alunos na nuvem...";
-    listEl.innerHTML = '<div class="card" style="text-align:center;font-size:13px;color:var(--muted);">Carregando lista...</div>';
+    function activeSince(days) {
+      return users.filter(function (u) { return admTs(u.updatedAt) >= now - days * DAY; }).length;
+    }
+    var consentYes = users.filter(function (u) { return u.rankingConsent === true; }).length;
+    var consentPct = users.length ? Math.round(consentYes * 100 / users.length) : 0;
+    var modelCounts = {}, levelCounts = {};
+    users.forEach(function (u) {
+      var m = ADM_MODELS[u.activeModel] ? u.activeModel : "taf";
+      modelCounts[m] = (modelCounts[m] || 0) + 1;
+      var lvl = u._state && u._state.profile && ADM_LEVELS[u._state.profile.level] ? u._state.profile.level : null;
+      if (lvl) levelCounts[lvl] = (levelCounts[lvl] || 0) + 1;
+    });
 
-    fbDb.collection("users").get().then(function (snap) {
-      adminUsersCache = [];
-      var tafCount = 0;
-      var active7d = 0;
-      var weekAgo = Date.now() - (7 * 24 * 60 * 60 * 1000);
+    // Série de 30 dias: cadastros (createdAt) e atividade (updatedAt).
+    function series30(field) {
+      var out = [];
+      for (var i = 29; i >= 0; i--) {
+        var dayStart = new Date(now - i * DAY); dayStart.setHours(0, 0, 0, 0);
+        var key = admDayKey(dayStart.getTime());
+        var n = users.filter(function (u) {
+          var t = admTs(u[field]);
+          return t && admDayKey(t) === key;
+        }).length;
+        out.push({ label: dayStart.getDate() + "/" + (dayStart.getMonth() + 1), value: n });
+      }
+      return out;
+    }
 
-      var rankMap = {};
-      return fbDb.collection("ranking").get().then(function (rSnap) {
-        rSnap.forEach(function (rDoc) {
-          var rd = rDoc.data() || {};
-          rankMap[rDoc.id] = rd.consent === true;
-        });
-        snap.forEach(function (doc) {
-          var d = doc.data() || {};
-          d._id = doc.id;
-          if (typeof d.rankingConsent !== "boolean") {
-            if (Object.prototype.hasOwnProperty.call(rankMap, doc.id)) {
-              d.rankingConsent = rankMap[doc.id];
-            } else if (d.appStateJson) {
-              try {
-                var parsedSt = JSON.parse(d.appStateJson);
-                d.rankingConsent = !!(parsedSt && parsedSt.ranking && parsedSt.ranking.consent === true);
-              } catch (e) { d.rankingConsent = false; }
-            } else {
-              d.rankingConsent = false;
-            }
-          }
-          adminUsersCache.push(d);
-          if (d.activeModel === "taf") tafCount++;
-          if (d.updatedAt && d.updatedAt >= weekAgo) active7d++;
-        });
+    function kpi(v, l, s, color) {
+      return '<div class="adm-kpi"><div class="v" style="color:' + color + ';">' + v + '</div>' +
+        '<div class="l">' + l + '</div>' + (s ? '<div class="s">' + s + '</div>' : "") + '</div>';
+    }
+    var novosTxt = withCreated.length
+      ? kpi(newSince(1), "Novos hoje", newSince(7) + " em 7d • " + newSince(30) + " em 30d", "var(--green)")
+      : kpi("—", "Novos cadastros", "sem data de cadastro ainda", "var(--muted)");
 
-      adminUsersCache.sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+    body.innerHTML =
+      '<div class="adm-kpis">' +
+        kpi(users.length, "Total de clientes", "", "var(--accent)") +
+        novosTxt +
+        kpi(activeSince(7), "Ativos em 7 dias", activeSince(30) + " em 30 dias", "var(--blue)") +
+        kpi(consentPct + "%", "No ranking", consentYes + " de " + users.length + " consentiram", "var(--orange)") +
+      '</div>' +
+      '<div class="card"><div style="font-size:14px;font-weight:800;margin-bottom:4px;">Clientes por objetivo</div>' +
+        admDistRows(modelCounts, ADM_MODELS, ADM_MODEL_COLORS, users.length) + '</div>' +
+      '<div class="card"><div style="font-size:14px;font-weight:800;margin-bottom:4px;">Clientes por nível</div>' +
+        (Object.keys(levelCounts).length
+          ? admDistRows(levelCounts, ADM_LEVELS, { iniciante: "#38bdf8", intermediario: "#a3e635", avancado: "#fb923c" },
+              Object.keys(levelCounts).reduce(function (a, k) { return a + levelCounts[k]; }, 0))
+          : '<div class="adm-empty">Nível ainda não informado nos cadastros.</div>') + '</div>' +
+      '<div class="card"><div style="font-size:14px;font-weight:800;">Atividade por dia</div>' +
+        '<div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;">Clientes com sincronização em cada dia (últimos 30 dias)</div>' +
+        admBarChart(series30("updatedAt"), "#38bdf8") + '</div>' +
+      (withCreated.length
+        ? '<div class="card"><div style="font-size:14px;font-weight:800;">Novos cadastros por dia</div>' +
+          '<div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;">Últimos 30 dias</div>' +
+          admBarChart(series30("createdAt"), "#a3e635") + '</div>'
+        : '<div class="card adm-empty">Gráfico de novos cadastros aparece quando os clientes sincronizarem com a versão nova do app (data de cadastro passa a ser gravada).</div>');
+  }
 
-      document.getElementById("admTotalUsers").textContent = adminUsersCache.length;
-      document.getElementById("admTafUsers").textContent = tafCount;
-      document.getElementById("admActive7d").textContent = active7d;
-      sub.textContent = adminUsersCache.length + " aluno(s) sincronizado(s)";
-      renderAdminUsersList();
-      });
-    }).catch(function (err) {
-      sub.textContent = "Permiss\u00e3o negada no Firestore";
-      listEl.innerHTML = '<div class="card health-alert-box" style="font-size:12px;">' +
-        '<strong style="color:var(--yellow);">&#9888;&#65039; Atualize as Regras do Firestore</strong><br/>' +
-        'Publique a regra de administrador no painel do Firebase para liberar a leitura da cole\u00e7\u00e3o <code>users</code> para o seu e-mail.' +
-      '</div>';
+  function admFilteredClients() {
+    if (!adminData) return [];
+    var q = normalizeStr(((document.getElementById("admClientSearch") || {}).value || "").trim());
+    var sort = (document.getElementById("admClientSort") || {}).value || "recent";
+    var list = adminData.users.filter(function (u) {
+      if (!q) return true;
+      var hay = normalizeStr((u.displayName || "") + " " + (u.email || "") + " " +
+        (ADM_MODELS[u.activeModel] || "") + " " + (u.activeEditais || []).join(" "));
+      return hay.indexOf(q) !== -1;
+    });
+    if (sort === "name") list.sort(function (a, b) { return String(a.displayName || "").localeCompare(String(b.displayName || "")); });
+    else if (sort === "model") list.sort(function (a, b) { return String(a.activeModel || "").localeCompare(String(b.activeModel || "")); });
+    else if (sort === "consent") list.sort(function (a, b) { return (b.rankingConsent === true) - (a.rankingConsent === true); });
+    else list.sort(function (a, b) { return admTs(b.updatedAt) - admTs(a.updatedAt); });
+    return list;
+  }
+
+  function renderAdminClients() {
+    var tbody = document.getElementById("admClientsBody");
+    if (!tbody || !adminData) return;
+    var list = admFilteredClients();
+    var pages = Math.max(1, Math.ceil(list.length / ADM_PAGE_SIZE));
+    if (admClientPage >= pages) admClientPage = pages - 1;
+    if (admClientPage < 0) admClientPage = 0;
+    var slice = list.slice(admClientPage * ADM_PAGE_SIZE, (admClientPage + 1) * ADM_PAGE_SIZE);
+    tbody.innerHTML = slice.length ? slice.map(function (u) {
+      var lvl = u._state && u._state.profile ? ADM_LEVELS[u._state.profile.level] : null;
+      return '<tr class="adm-clickable" data-adm-uid="' + escHtml(u._id) + '">' +
+        '<td><strong>' + escHtml(u.displayName || "Sem nome") + '</strong><br/><span style="color:var(--muted);font-size:11.5px;">' + escHtml(u.email || "sem e-mail") + '</span></td>' +
+        '<td>' + escHtml(ADM_MODELS[u.activeModel] || u.activeModel || "TAF") + '</td>' +
+        '<td>' + escHtml(lvl || "—") + '</td>' +
+        '<td>' + (u.rankingConsent === true ? '<span class="badge apto">Sim</span>' : u.rankingConsent === false ? '<span class="badge falta">Não</span>' : '<span class="badge info">?</span>') + '</td>' +
+        '<td style="white-space:nowrap;">' + admFmtDate(admTs(u.updatedAt)) + '</td></tr>';
+    }).join("") : '<tr><td colspan="5"><div class="adm-empty">Nenhum cliente encontrado.</div></td></tr>';
+    var count = document.getElementById("admClientsCount");
+    if (count) count.textContent = list.length + " cliente(s) • página " + (admClientPage + 1) + " de " + pages;
+    tbody.querySelectorAll("tr[data-adm-uid]").forEach(function (tr) {
+      tr.onclick = function () { renderAdminClientDetail(tr.getAttribute("data-adm-uid")); };
     });
   }
 
-  function openAdminModal() {
-    if (!isAdminUser()) return;
-    document.getElementById("adminSearchInput").value = "";
-    document.getElementById("modalAdmin").classList.add("open");
-    loadAdminUsers();
+  function renderAdminClientDetail(uid) {
+    var host = document.getElementById("admClientDetail");
+    if (!host || !adminData) return;
+    var u = null;
+    adminData.users.forEach(function (x) { if (x._id === uid) u = x; });
+    if (!u) { host.innerHTML = ""; return; }
+    var p = (u._state && u._state.profile) || {};
+    var r = u._rank || {};
+    var hist = u._state && Array.isArray(u._state.workoutHistory) ? u._state.workoutHistory.length : null;
+    function row(k, v) { return '<div><span class="k">' + k + ':</span> <strong>' + escHtml(String(v == null || v === "" ? "—" : v)) + '</strong></div>'; }
+    host.innerHTML = '<div class="card" style="border-color:rgba(251,146,60,.45);">' +
+      '<div class="row"><div style="font-size:15px;font-weight:900;">' + escHtml(u.displayName || "Sem nome") + '</div>' +
+      '<button class="mini-btn" id="btnAdmCloseDetail" type="button">Fechar</button></div>' +
+      '<div class="adm-detail-grid">' +
+        row("E-mail", u.email) +
+        row("Objetivo", ADM_MODELS[u.activeModel] || u.activeModel) +
+        row("Nível", ADM_LEVELS[p.level] || p.level) +
+        row("Sexo", p.sex === "F" ? "Feminino" : p.sex === "M" ? "Masculino" : p.sex) +
+        row("Idade", p.age ? p.age + " anos" : null) +
+        row("Peso", u.weight ? Number(u.weight).toFixed(1).replace(".", ",") + " kg" : null) +
+        row("Altura", p.height ? p.height + " cm" : null) +
+        row("Editais TAF", (u.activeEditais || []).join(", ")) +
+        row("Cadastro", admFmtDate(admTs(u.createdAt))) +
+        row("Última atividade", admFmtDate(admTs(u.updatedAt))) +
+        row("Ranking", u.rankingConsent === true ? "Participa" : u.rankingConsent === false ? "Não participa" : "Indefinido") +
+        row("Corrida (semana)", r.runWeekM != null ? admFmtKm(r.runWeekM) : null) +
+        row("Corrida (mês)", r.runMonthM != null ? admFmtKm(r.runMonthM) : null) +
+        row("Exercícios feitos", r.gymDone != null ? r.gymDone : null) +
+        row("Treinos no histórico", hist) +
+      '</div></div>';
+    var btn = document.getElementById("btnAdmCloseDetail");
+    if (btn) btn.onclick = function () { host.innerHTML = ""; };
+    if (host.scrollIntoView) host.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  function renderAdminRanking() {
+    var host = document.getElementById("admRankingBody");
+    if (!host || !adminData) return;
+    var rows = adminData.ranking.slice().sort(function (a, b) { return (Number(b.runWeekM) || 0) - (Number(a.runWeekM) || 0); });
+    var yes = rows.filter(function (r) { return r.consent === true; }).length;
+    host.innerHTML =
+      '<div class="adm-kpis">' +
+        '<div class="adm-kpi"><div class="v" style="color:var(--orange);">' + rows.length + '</div><div class="l">Docs no ranking</div></div>' +
+        '<div class="adm-kpi"><div class="v" style="color:var(--green);">' + yes + '</div><div class="l">Com consentimento</div></div>' +
+        '<div class="adm-kpi"><div class="v" style="color:var(--red);">' + (rows.length - yes) + '</div><div class="l">Sem consentimento</div></div>' +
+        '<div class="adm-kpi"><div class="v" style="color:var(--blue);">' + admFmtKm(rows.reduce(function (a, r) { return a + (Number(r.runWeekM) || 0); }, 0)) + '</div><div class="l">Corrida na semana (total)</div></div>' +
+      '</div>' +
+      '<div class="card" style="padding:4px 10px;"><div class="adm-table-wrap"><table class="adm-table">' +
+      '<thead><tr><th>#</th><th>Cliente</th><th>Consentiu</th><th>Hoje</th><th>Semana</th><th>Mês</th><th>Ano</th><th>Exercícios</th><th>Atualizado</th></tr></thead><tbody>' +
+      (rows.length ? rows.map(function (r, i) {
+        return '<tr><td>' + (i + 1) + '</td><td><strong>' + escHtml(r.name || "Atleta") + '</strong></td>' +
+          '<td>' + (r.consent === true ? '<span class="badge apto">Sim</span>' : '<span class="badge falta">Não</span>') + '</td>' +
+          '<td>' + admFmtKm(r.runDayM) + '</td><td>' + admFmtKm(r.runWeekM) + '</td>' +
+          '<td>' + admFmtKm(r.runMonthM) + '</td><td>' + admFmtKm(r.runYearM) + '</td>' +
+          '<td>' + (Number(r.gymDone) || 0) + '</td><td style="white-space:nowrap;">' + admFmtDate(admTs(r.updatedAt)) + '</td></tr>';
+      }).join("") : '<tr><td colspan="9"><div class="adm-empty">Nenhum documento de ranking ainda.</div></td></tr>') +
+      '</tbody></table></div></div>' +
+      '<div style="font-size:11.5px;color:var(--muted);">Visão completa do administrador: inclui quem não consentiu (esses não aparecem no ranking dos atletas).</div>';
+  }
+
+  function renderAdminHealth() {
+    var host = document.getElementById("admHealthBody");
+    if (!host || !adminData) return;
+    var users = adminData.users, ranking = adminData.ranking;
+    function count(fn) { return users.filter(fn).length; }
+    var lastSync = users.reduce(function (a, u) { return Math.max(a, admTs(u.updatedAt)); }, 0);
+    var userIds = {};
+    users.forEach(function (u) { userIds[u._id] = true; });
+    var orphanRank = ranking.filter(function (r) { return !userIds[r._id]; }).length;
+    var checks = [
+      ["Documentos em users", users.length],
+      ["Documentos em ranking", ranking.length],
+      ["Ranking sem usuário correspondente", orphanRank],
+      ["Sem e-mail", count(function (u) { return !u.email; })],
+      ["Sem nome", count(function (u) { return !u.displayName; })],
+      ["Sem objetivo (activeModel)", count(function (u) { return !ADM_MODELS[u.activeModel]; })],
+      ["Sem data de cadastro (createdAt)", count(function (u) { return !admTs(u.createdAt); })],
+      ["Sem última atividade (updatedAt)", count(function (u) { return !admTs(u.updatedAt); })],
+      ["Estado do app ilegível (appStateJson)", count(function (u) { return u._stateError; })],
+      ["Consentimento de ranking indefinido", count(function (u) { return u.rankingConsent === null; })],
+      ["Inativos há +30 dias", count(function (u) { var t = admTs(u.updatedAt); return t && t < Date.now() - 30 * 86400000; })]
+    ];
+    host.innerHTML = '<div class="card"><div style="font-size:14px;font-weight:800;margin-bottom:4px;">Conferência dos dados</div>' +
+      '<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Última sincronização de cliente: ' + admFmtDate(lastSync) + '</div>' +
+      checks.map(function (c) {
+        var warn = c[0].indexOf("Documentos") !== 0 && c[1] > 0;
+        return '<div class="adm-bar-row"><span style="flex:1;">' + escHtml(c[0]) + '</span>' +
+          '<strong style="color:' + (warn ? "var(--yellow)" : "var(--text)") + ';">' + c[1] + '</strong></div>';
+      }).join("") + '</div>';
+    var info = document.getElementById("admAccountInfo");
+    if (info && currentUser) info.textContent = "Logado como " + (currentUser.email || "") +
+      (currentUser.emailVerified ? " (e-mail verificado)" : " (e-mail NÃO verificado)");
+  }
+
+  function renderAdminAll() {
+    renderAdminPainel();
+    renderAdminClients();
+    renderAdminRanking();
+    renderAdminHealth();
+  }
+
+  function exportAdminCsv() {
+    if (!adminData) return;
+    function cell(v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }
+    var lines = [["nome", "email", "objetivo", "nivel", "ranking", "cadastro", "ultima_atividade"].join(";")];
+    admFilteredClients().forEach(function (u) {
+      var lvl = u._state && u._state.profile ? (ADM_LEVELS[u._state.profile.level] || "") : "";
+      lines.push([u.displayName || "", u.email || "", ADM_MODELS[u.activeModel] || u.activeModel || "", lvl,
+        u.rankingConsent === true ? "sim" : u.rankingConsent === false ? "nao" : "",
+        admFmtDate(admTs(u.createdAt)), admFmtDate(admTs(u.updatedAt))].map(cell).join(";"));
+    });
+    var blob = new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "apexfit-clientes.csv";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  }
 
   var fbApp = null;
   var fbAuth = null;
@@ -3078,8 +3407,10 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     var doPush = function () {
       if (!currentUser || !fbDb || currentUser.uid !== pushUid) return;
       updateCloudStatusUI("syncing");
+      if (!state.createdAt) state.createdAt = Date.now();
       var payload = {
         uid: currentUser.uid,
+        createdAt: state.createdAt,
         email: currentUser.email || "",
         displayName: (state.profile && state.profile.name) || currentUser.displayName || "Atleta",
         activeModel: state.activeModel || "taf",
@@ -6459,6 +6790,8 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
 
   var _visitedPages = {};
   function switchPage(pageId) {
+    if (!pageId) return;
+    if (pageId.indexOf("adm-") === 0 && !adminMode) pageId = "treino";
     if (focusModeActive && pageId !== "treino" && typeof setFocusMode === "function") setFocusMode(false);
     if (pageId === "evolucao" && !_visitedPages.evolucao) setEvoSubTab(state.activeModel === "taf" ? "taf" : "objetivo");
     else if (pageId === "classificacao") { fetchRankingEntries(); renderRankingPage(); }
@@ -7199,7 +7532,7 @@ var ANIM_TARGET = {
     function done(ok){if(ok)ANIM_IMAGES=window.APEXFIT_EX_IMAGES||{};var w=animImagesWaiters;animImagesWaiters=[];w.forEach(function(f){f();});}
     s.onload=function(){done(true);};s.onerror=function(){done(false);};document.head.appendChild(s);
   }
-  // v14.4: vídeos realistas por padrão (exercicios-videos/<padrao>.js, MP4 base64 sob demanda).
+  // v14.5: vídeos realistas por padrão (exercicios-videos/<padrao>.js, MP4 base64 sob demanda).
   // Padrões sem vídeo (ou se o vídeo falhar) caem para o crossfade início<->fim.
   var ANIM_VIDEO_PATTERNS={bench:1,incline:1,fly:1,overhead:1,pullup:1,pulldown:1,row:1,squat:1,curl:1,legPress:1,legExt:1,hinge:1,lunge:1,calf:1};
   function stopExAnim(){if(animState.raf)cancelAnimationFrame(animState.raf);animState.raf=0;var v=document.getElementById("exAnimVideo");if(v){try{v.pause();}catch(e){}}}
@@ -7839,11 +8172,20 @@ var ANIM_TARGET = {
     document.getElementById("btnCloseWorkoutSummary").onclick = closeModals;
     document.getElementById("btnWsOk").onclick = closeModals;
 
-    // Admin events
-    document.getElementById("btnOpenAdminModal").onclick = openAdminModal;
-    document.getElementById("btnCloseAdminModal").onclick = closeModals;
-    document.getElementById("btnAdminRefresh").onclick = loadAdminUsers;
-    document.getElementById("adminSearchInput").oninput = renderAdminUsersList;
+    // Admin events (modo ADM: abas trocam no login do administrador)
+    document.getElementById("btnEnterAdminMode").onclick = enterAdminMode;
+    document.getElementById("btnAdmNavExit").onclick = function () { exitAdminMode(false); };
+    document.getElementById("btnAdmExitMode").onclick = function () { exitAdminMode(false); };
+    document.getElementById("btnAdmRefresh").onclick = loadAdminData;
+    document.getElementById("btnAdmCsv").onclick = exportAdminCsv;
+    document.getElementById("admClientSearch").oninput = function () { admClientPage = 0; renderAdminClients(); };
+    document.getElementById("admClientSort").onchange = function () { admClientPage = 0; renderAdminClients(); };
+    document.getElementById("btnAdmPrev").onclick = function () { admClientPage--; renderAdminClients(); };
+    document.getElementById("btnAdmNext").onclick = function () { admClientPage++; renderAdminClients(); };
+    document.getElementById("btnAdmLogout").onclick = function () {
+      exitAdminMode(true);
+      if (fbAuth) fbAuth.signOut().catch(function () {});
+    };
 
     // Cloud & Auth events
     document.getElementById("btnCloudStatus").onclick = function () {
@@ -8200,7 +8542,7 @@ var ANIM_TARGET = {
     document.getElementById("btnReopenOnboarding").onclick = function () { openOnboarding(true); };
     document.getElementById("btnEditProfileQuick").onclick = function () { openOnboarding(true); };
     document.getElementById("btnHeaderProfile").onclick = function () { switchPage("rotina"); };
-    document.querySelectorAll(".nav-btn").forEach(function (btn) { btn.onclick = function () { switchPage(btn.getAttribute("data-page")); }; });
+    document.querySelectorAll(".nav-btn[data-page]").forEach(function (btn) { btn.onclick = function () { switchPage(btn.getAttribute("data-page")); }; });
     document.getElementById("btnModeBadge").onclick = openModelsModal;
     document.getElementById("btnHeaderInstall").onclick = triggerInstall;
     document.getElementById("btnInstallPwa").onclick = triggerInstall;
@@ -8411,7 +8753,7 @@ var ANIM_TARGET = {
     if (!mainEl) return;
 
     var startX = 0, startY = 0, startTime = 0, tracking = false;
-    var MAIN_ORDER = ["treino", "timer", "classificacao", "evolucao", "rotina"];
+    function mainOrder() { return adminMode ? ["adm-painel", "adm-clientes", "adm-ranking", "adm-saude"] : ["treino", "timer", "classificacao", "evolucao", "rotina"]; }
     function getEvoOrder() { return state.activeModel === "taf" ? ["taf", "corrida", "peso", "objetivo"] : ["corrida", "peso", "objetivo"]; }
     function getTimerOrder() { return state.activeModel === "taf" ? ["esteira", "taf"] : ["esteira"]; }
     function getAcctOrder() { return ["perfil", "treino", "config"]; }
@@ -8495,9 +8837,10 @@ var ANIM_TARGET = {
       }
 
       // Switch main tab
-      var iM = MAIN_ORDER.indexOf(pageId);
-      if (iM !== -1 && iM + dir >= 0 && iM + dir < MAIN_ORDER.length) {
-        switchPage(MAIN_ORDER[iM + dir]);
+      var order = mainOrder();
+      var iM = order.indexOf(pageId);
+      if (iM !== -1 && iM + dir >= 0 && iM + dir < order.length) {
+        switchPage(order[iM + dir]);
       }
     }, { passive: true });
   }
