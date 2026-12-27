@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit TAF Weekly Rotation v14.14 -->
+<!-- ApexFit TAF Weekly Rotation v14.15 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.14</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.15</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -1193,7 +1193,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
 .adm-detail-grid .k { color: var(--muted); }
 .adm-empty { text-align: center; color: var(--muted); font-size: 13px; padding: 18px 10px; }
 
-/* ==================== v14.14: limpeza visual / hierarquia ==================== */
+/* ==================== v14.15: limpeza visual / hierarquia ==================== */
 .page-head{margin:2px 2px 12px;}
 .page-head h2{font-size:20px;font-weight:900;margin:0;letter-spacing:-0.01em;}
 .page-head p{font-size:12.5px;color:var(--muted);margin:3px 0 0;}
@@ -1225,6 +1225,22 @@ details.share-import[open]>summary .si-chev{transform:rotate(180deg);}
 .opt-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
 .opt-row label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;background:var(--card-2);border:1px solid var(--border);border-radius:999px;padding:7px 11px;cursor:pointer;}
 .opt-row input{accent-color:var(--accent);width:15px;height:15px;margin:0;}
+
+/* ==================== v14.15: consistência global ==================== */
+.chip{min-height:40px;display:inline-flex;align-items:center;justify-content:center;}
+.mini-btn{min-height:32px;display:inline-flex;align-items:center;justify-content:center;}
+.pill-btn{min-height:34px;}
+.btn-primary,.btn-secondary,.btn-blue,.btn-orange{min-height:46px;}
+.ex-card{padding:13px 14px;}
+#jornadaCard .card,#warmupCard .card{margin-bottom:12px;}
+.bottom-nav{padding-top:8px;}
+.nav-btn{font-size:11px;padding:7px 2px;}
+.nav-icon{font-size:19px;}
+.modal-sheet{padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));}
+.cfg-section-title{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:18px 2px 8px;}
+.rank-gate-card{text-align:center;padding:28px 18px;}
+.adm-tools{margin-bottom:12px;}
+table{font-variant-numeric:tabular-nums;}
 </style>
 <!-- Firebase SDK (Auth + Firestore) - compat v10.14.1 -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -1547,9 +1563,10 @@ details.share-import[open]>summary .si-chev{transform:rotate(180deg);}
 
   <!-- PAGE 2: ESTEIRA & TIMER -->
   <section class="page" id="page-timer">
+    <div class="page-head"><h2>Corrida e timer</h2><p>Esteira, GPS e atividades do TAF.</p></div>
     <div class="h-scroll" id="timerSubTabs" style="margin-bottom:12px;">
-      <button class="chip blue-chip active" data-tsub="esteira" type="button">&#127939; Esteira</button>
-      <button class="chip taf-chip" data-tsub="taf" type="button">&#9201; TAF</button>
+      <button class="chip blue-chip active" data-tsub="esteira" type="button">Esteira</button>
+      <button class="chip taf-chip" data-tsub="taf" type="button">TAF</button>
     </div>
 
     <div class="timer-subpane active" id="tsub-esteira">
@@ -1561,7 +1578,7 @@ details.share-import[open]>summary .si-chev{transform:rotate(180deg);}
       <div class="card bt-box">
       <div class="row" style="margin-bottom:8px;">
         <div>
-          <div class="section-label blue">Esteira Bluetooth</div>
+          <div class="section-label">Esteira Bluetooth</div>
           <div style="font-size:12px;color:var(--muted);" id="btStatusText">Desconectada &bull; Pronta para parear</div>
         </div>
         <span class="badge info" id="btBadge">Offline</span>
@@ -1639,7 +1656,7 @@ details.share-import[open]>summary .si-chev{transform:rotate(180deg);}
       <div class="card" id="lastRunCard" style="display:none;border-color:rgba(163,230,53,0.45);background:linear-gradient(135deg,rgba(163,230,53,0.08),var(--card));">
       <div class="row" style="margin-bottom:8px;">
         <div>
-          <div class="section-label accent">&#128248; Resumo da &Uacute;ltima Corrida (Salvo)</div>
+          <div class="section-label">Última corrida</div>
           <div style="font-size:11.5px;color:var(--muted);" id="lastRunDate">--</div>
         </div>
         <span class="badge apto">Salvo</span>
@@ -1665,7 +1682,7 @@ details.share-import[open]>summary .si-chev{transform:rotate(180deg);}
         </div>
       </div>
       <div class="grid-2" style="gap:8px;">
-        <button class="btn-primary" id="btnShareRunCard" type="button" style="padding:12px;font-size:13.5px;">&#128248; Compartilhar corrida</button>
+        <button class="btn-primary" id="btnShareRunCard" type="button" style="padding:12px;font-size:13.5px;">Compartilhar corrida</button>
         <button class="btn-secondary" id="btnDownloadRunImg" type="button" style="padding:10px;font-size:12.5px;">&#128229; Baixar Print (Imagem)</button>
         <button class="mini-btn danger" id="btnClearLastRun" type="button" style="padding:10px;font-size:12.5px;">Limpar resumo</button>
       </div>
@@ -1681,16 +1698,16 @@ details.share-import[open]>summary .si-chev{transform:rotate(180deg);}
 
     <div class="timer-subpane" id="tsub-taf">
       <div class="card">
-        <div class="section-label accent" style="margin-bottom:8px;">Atividades do TAF</div>
+        <div class="section-label" style="margin-bottom:8px;">Atividades do TAF</div>
         <div class="h-scroll" id="tafActTabs" style="margin-bottom:10px;">
-          <button class="chip taf-chip active" data-tact="corrida" type="button">&#127939; Corrida</button>
-          <button class="chip blue-chip" data-tact="natacao" type="button">&#127946; Nata&ccedil;&atilde;o</button>
-          <button class="chip" data-tact="barra" type="button">&#128170; Barra</button>
-          <button class="chip" data-tact="abdominal" type="button">&#129336; Abdominal</button>
-          <button class="chip" data-tact="flexao" type="button">&#128170; Flex&atilde;o</button>
-          <button class="chip" data-tact="salto" type="button">&#129432; Salto</button>
-          <button class="chip" data-tact="shuttle" type="button">&#9889; Shuttle Run</button>
-          <button class="chip" data-tact="tiro50" type="button">&#128640; Tiro 50m</button>
+          <button class="chip taf-chip active" data-tact="corrida" type="button">Corrida</button>
+          <button class="chip blue-chip" data-tact="natacao" type="button">Nata&ccedil;&atilde;o</button>
+          <button class="chip" data-tact="barra" type="button">Barra</button>
+          <button class="chip" data-tact="abdominal" type="button">Abdominal</button>
+          <button class="chip" data-tact="flexao" type="button">Flex&atilde;o</button>
+          <button class="chip" data-tact="salto" type="button">Salto</button>
+          <button class="chip" data-tact="shuttle" type="button">Shuttle Run</button>
+          <button class="chip" data-tact="tiro50" type="button">Tiro 50m</button>
         </div>
 
         <!-- 1. CORRIDA -->
@@ -2241,15 +2258,16 @@ details.share-import[open]>summary .si-chev{transform:rotate(180deg);}
 
   <!-- PAGE: CLASSIFICAÇÃO -->
   <section class="page" id="page-classificacao">
+    <div class="page-head"><h2>Classificação</h2><p>Ranking de corrida e exercícios.</p></div>
     <div id="rankOptInGate" class="rank-gate-card">
       <div style="font-size:38px;">&#127942;</div>
-      <div class="section-label accent">Classifica&ccedil;&atilde;o</div>
+      <div class="section-label">Classificação</div>
       <h2 class="rank-gate-title">Quer participar do ranqueamento?</h2>
       <p class="rank-gate-sub">
         Participe do ranqueamento de <strong>corrida</strong> (di&aacute;ria, semanal, mensal e anual). Para exibir o placar, autorize o envio dos seus dados.
       </p>
       <div class="rank-gate-actions">
-        <button class="btn-primary" id="btnRankAuthorize" type="button">&#9989; Quero participar (Autorizar envio)</button>
+        <button class="btn-primary" id="btnRankAuthorize" type="button">Quero participar</button>
         <button class="btn-secondary" id="btnRankDecline" type="button">N&atilde;o participar agora</button>
       </div>
     </div>
@@ -2258,7 +2276,7 @@ details.share-import[open]>summary .si-chev{transform:rotate(180deg);}
       <div class="card">
         <div class="row" style="margin-bottom:8px;">
           <div>
-            <div class="section-label accent">Ranqueamento de Corrida</div>
+            <div class="section-label">Ranking de corrida</div>
             <div style="font-size:12px;color:var(--muted);">Envio automático &bull; Tempo real</div>
           </div>
           <button class="mini-btn danger" id="btnRankRevoke" type="button">Sair do ranking</button>
@@ -2274,7 +2292,7 @@ details.share-import[open]>summary .si-chev{transform:rotate(180deg);}
 
       <div class="card">
         <div class="row" style="margin-bottom:10px;">
-          <div class="section-label blue" id="rankBoardTitle">Classifica&ccedil;&atilde;o Di&aacute;ria &bull; Corrida</div>
+          <div class="section-label" id="rankBoardTitle">Classifica&ccedil;&atilde;o Di&aacute;ria &bull; Corrida</div>
           <span class="badge apto" id="rankAutoStatus">Automático</span>
         </div>
         <div id="rankBoardList"></div>
@@ -2284,10 +2302,11 @@ details.share-import[open]>summary .si-chev{transform:rotate(180deg);}
 
   <!-- PAGE 4: CONTA (SUB-ABAS) -->
   <section class="page" id="page-rotina">
+    <div class="page-head"><h2>Conta</h2><p>Perfil, objetivo e configurações.</p></div>
     <div class="h-scroll" id="accountSubTabs" style="margin-bottom:12px;">
-      <button class="chip active" data-asub="perfil" type="button">&#128100; Perfil</button>
-      <button class="chip" data-asub="treino" type="button">&#127947; Treino</button>
-      <button class="chip blue-chip" data-asub="config" type="button">&#9881;&#65039; Configura&ccedil;&otilde;es</button>
+      <button class="chip active" data-asub="perfil" type="button">Perfil</button>
+      <button class="chip" data-asub="treino" type="button">Treino</button>
+      <button class="chip blue-chip" data-asub="config" type="button">Configurações</button>
     </div>
 
     <!-- SUB-ABA: PERFIL -->
@@ -2302,7 +2321,7 @@ details.share-import[open]>summary .si-chev{transform:rotate(180deg);}
         </div>
         <div id="profileCardDetails" style="font-size:12.5px;color:var(--muted);"></div>
         <div class="grid-2" style="gap:8px;margin-top:12px;">
-          <button class="btn-primary" id="btnEditProfile" type="button" style="padding:12px;">Editar perfil</button>
+          <button class="btn-secondary" id="btnEditProfile" type="button" style="padding:12px;">Editar perfil</button>
           <button class="btn-secondary" id="btnReopenOnboarding" type="button" style="padding:12px;">Refazer Avalia&ccedil;&atilde;o</button>
         </div>
         <div id="editProfileForm" style="display:none;margin-top:14px;">
@@ -2328,7 +2347,7 @@ details.share-import[open]>summary .si-chev{transform:rotate(180deg);}
       <div class="card">
         <div class="row" style="margin-bottom:10px;">
           <div>
-            <div class="section-label accent">Checklist Di&aacute;rio Personalizado</div>
+            <div class="section-label">Checklist diário</div>
             <div style="font-size:12px;color:var(--muted);">Metas calculadas para o seu peso e objetivo</div>
           </div>
           <span class="badge info">Auto-renova 00h</span>
@@ -2340,14 +2359,14 @@ details.share-import[open]>summary .si-chev{transform:rotate(180deg);}
     <!-- SUB-ABA: ESTILO DE TREINO -->
     <div class="acct-subpane" id="asub-treino">
       <div class="card" id="profileModelCard">
-        <div class="section-label accent" style="margin-bottom:8px;">Estilo de Treino / Objetivo</div>
+        <div class="section-label" style="margin-bottom:8px;">Objetivo de treino</div>
         <div class="h-scroll" id="modelTabs" style="margin-bottom:4px;"></div>
         <div style="font-size:11.5px;color:var(--muted);">Troque aqui o seu objetivo de treino.</div>
       </div>
 
       <div class="checkin-card" id="checkinCard">
         <div class="row">
-          <div class="section-label accent">Como voc&ecirc; est&aacute; hoje?</div>
+          <div class="section-label">Como você está hoje?</div>
           <span style="font-size:11px;color:var(--muted);font-weight:700;" id="checkinActiveLbl">8 exerc&iacute;cios</span>
         </div>
         <div class="checkin-grid" id="checkinGrid">
@@ -2364,7 +2383,7 @@ details.share-import[open]>summary .si-chev{transform:rotate(180deg);}
       <div class="card taf-box" id="tafSelectorCard">
         <div class="row" style="margin-bottom:8px;">
           <div>
-            <div class="section-label orange">Editais TAF Ativos (Brasil Todo)</div>
+            <div class="section-label">Editais TAF ativos</div>
             <div style="font-size:12px;color:var(--muted);">Pesquise qualquer concurso ou puxe o &uacute;ltimo edital</div>
           </div>
           <button class="pill-btn orange" id="btnOpenTafFinder" type="button">&#128269; Pesquisar TAF</button>
@@ -2384,17 +2403,17 @@ details.share-import[open]>summary .si-chev{transform:rotate(180deg);}
       <div id="cfgCloudSlot"></div>
       <div class="cfg-section-title">Aparência e instalação</div>
       <div class="card bt-box" id="installPwaCard">
-        <div class="section-label blue" style="margin-bottom:6px;">Instalar App no Celular</div>
+        <div class="section-label" style="margin-bottom:6px;">Instalar app no celular</div>
         <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">
           Para usar em tela cheia como aplicativo, abra no <strong>Google Chrome</strong>, toque nos <strong>3 pontinhos (&vellip;) &rarr; Instalar aplicativo</strong>.
         </div>
-        <button class="btn-blue" id="btnInstallPwa" type="button">Instalar na Tela Inicial</button>
+        <button class="btn-secondary" id="btnInstallPwa" type="button">Instalar na Tela Inicial</button>
       </div>
 
 
 
       <div class="card">
-        <div class="section-label blue">Tema (Cor &amp; Estilo do App)</div>
+        <div class="section-label">Tema</div>
         <div style="font-size:12px;color:var(--muted);margin-top:2px;">Escolha o visual que combina mais com seu treino.</div>
         <div class="theme-grid" id="themeGrid">
           <button class="theme-btn active" data-theme="apex" type="button"><span class="theme-swatch" style="background:#a3e635;"></span>Apex Neon</button>
@@ -2417,7 +2436,7 @@ details.share-import[open]>summary .si-chev{transform:rotate(180deg);}
         <div class="section-label" style="margin-bottom:6px;">Participação no ranking</div>
         <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;" id="cfgRankConsentTxt">Verificando…</div>
         <div class="grid-2" style="gap:8px;">
-          <button class="btn-primary" id="btnCfgRankOn" type="button" style="padding:11px;">Participar</button>
+          <button class="btn-secondary" id="btnCfgRankOn" type="button" style="padding:11px;">Participar</button>
           <button class="btn-secondary" id="btnCfgRankOff" type="button" style="padding:11px;">Não participar</button>
         </div>
       </div>
@@ -2427,7 +2446,7 @@ details.share-import[open]>summary .si-chev{transform:rotate(180deg);}
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.14</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.15</div>
       <div id="cfgAdminSlot"></div>
     </div>
 
@@ -2437,24 +2456,24 @@ details.share-import[open]>summary .si-chev{transform:rotate(180deg);}
       <div class="card bt-box" id="cloudAccountCard">
         <div class="row" style="margin-bottom:10px;">
           <div>
-            <div class="section-label blue">Minha Conta &amp; Nuvem</div>
+            <div class="section-label">Conta e nuvem</div>
             <div style="font-size:14px;font-weight:800;margin-top:2px;" id="cloudAccountTitle">Salve sua evolu&ccedil;&atilde;o na nuvem</div>
             <div style="font-size:12px;color:var(--muted);" id="cloudAccountSub">Entre para acessar seus treinos e resultados de qualquer celular.</div>
           </div>
           <span class="badge info" id="cloudAccountBadge">Local</span>
         </div>
         <div id="cloudLoggedOutBtns">
-          <button class="btn-blue" id="btnOpenAuthFromProfile" type="button">Entrar / Trocar de Conta</button>
+          <button class="btn-primary" id="btnOpenAuthFromProfile" type="button">Entrar / Trocar de Conta</button>
         </div>
         <div class="grid-2" id="cloudLoggedInBtns" style="display:none;">
-          <button class="btn-primary" id="btnForceSyncNow" type="button">&#128260; Sincronizar Agora</button>
+          <button class="btn-secondary" id="btnForceSyncNow" type="button">Sincronizar agora</button>
           <button class="mini-btn danger" id="btnLogoutCloud" type="button" style="padding:12px;">Sair da conta</button>
         </div>
       </div>
 
       <!-- PAINEL SECRETO DO ADMINISTRADOR (VISIVEL APENAS PARA O ADMIN) -->
       <div class="card taf-box" id="adminEntryCard" style="display:none;">
-        <div class="section-label orange">&#128274; &Aacute;rea do Administrador</div>
+        <div class="section-label">Área do administrador</div>
         <div style="font-size:14px;font-weight:800;margin-top:2px;">Como voc&ecirc; quer usar o app?</div>
         <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Como cliente, as abas s&atilde;o as normais. Na administra&ccedil;&atilde;o, as abas mudam para painel de clientes, ranking e an&aacute;lise. Sua escolha fica salva neste aparelho.</div>
         <div class="row" style="gap:8px;">
@@ -2470,7 +2489,7 @@ details.share-import[open]>summary .si-chev{transform:rotate(180deg);}
   <section class="page" id="page-adm-painel">
     <div class="row" style="margin-bottom:4px;">
       <div>
-        <div class="section-label orange">&#128274; Modo Administrador</div>
+        <div class="section-label">Modo administrador</div>
         <div style="font-size:19px;font-weight:900;">Painel ApexFit</div>
         <div style="font-size:12px;color:var(--muted);" id="admUpdatedAt">Carregando dados dos clientes...</div>
       </div>
@@ -2480,7 +2499,7 @@ details.share-import[open]>summary .si-chev{transform:rotate(180deg);}
   </section>
 
   <section class="page" id="page-adm-clientes">
-    <div class="section-label orange">&#128101; Administrador</div>
+    <div class="section-label">Administrador</div>
     <div style="font-size:19px;font-weight:900;margin-bottom:10px;">Clientes</div>
     <div class="adm-tools">
       <input class="input" id="admClientSearch" type="text" placeholder="Buscar por nome, e-mail ou objetivo..." />
@@ -2509,13 +2528,13 @@ details.share-import[open]>summary .si-chev{transform:rotate(180deg);}
   </section>
 
   <section class="page" id="page-adm-ranking">
-    <div class="section-label orange">&#127942; Administrador</div>
+    <div class="section-label">Administrador</div>
     <div style="font-size:19px;font-weight:900;margin-bottom:10px;">Ranking (vis&atilde;o ADM)</div>
     <div id="admRankingBody"><div class="card adm-empty">Carregando...</div></div>
   </section>
 
   <section class="page" id="page-adm-saude">
-    <div class="section-label orange">&#129658; Administrador</div>
+    <div class="section-label">Administrador</div>
     <div style="font-size:19px;font-weight:900;margin-bottom:10px;">Sa&uacute;de dos dados</div>
     <div id="admHealthBody"><div class="card adm-empty">Carregando...</div></div>
     <div class="card">
