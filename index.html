@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit TAF Weekly Rotation v14.17 -->
+<!-- ApexFit TAF Weekly Rotation v14.18 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.17</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.18</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -1241,6 +1241,38 @@ details.share-import[open]>summary .si-chev{transform:rotate(180deg);}
 .rank-gate-card{text-align:center;padding:28px 18px;}
 .adm-tools{margin-bottom:12px;}
 table{font-variant-numeric:tabular-nums;}
+
+/* ==================== v14.18: comunidade ==================== */
+#mainNav{grid-template-columns:repeat(6,1fr);}
+#mainNav .nav-btn{font-size:10.5px;padding:7px 1px;}
+#mainNav .nav-icon{font-size:18px;}
+.comm-post{padding:14px 16px;}
+.comm-post-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.comm-avatar{width:38px;height:38px;border-radius:50%;background:var(--accent-dim);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;flex-shrink:0;}
+.comm-name{font-size:14px;font-weight:800;line-height:1.2;overflow-wrap:anywhere;}
+.comm-when{font-size:11.5px;color:var(--muted);}
+.comm-title{font-size:15px;font-weight:900;margin:2px 0 4px;overflow-wrap:anywhere;}
+.comm-summary{font-size:13px;line-height:1.5;color:var(--text);white-space:pre-line;overflow-wrap:anywhere;}
+.comm-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);}
+.comm-actions .mini-btn{flex:1 1 auto;}
+.comm-kudos-on{color:var(--accent)!important;border-color:rgba(163,230,53,.45)!important;background:var(--accent-dim)!important;}
+.comm-comments{margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+.comm-comment{font-size:13px;line-height:1.45;padding:7px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere;}
+.comm-comment:last-of-type{border-bottom:none;}
+.comm-comment-form{display:flex;gap:6px;margin-top:8px;}
+.comm-comment-form .input{flex:1;min-width:0;}
+.comm-person{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);}
+.comm-person:last-child{border-bottom:none;}
+.comm-gate{text-align:center;padding:26px 18px;}
+.comm-gate .field{text-align:left;margin-top:14px;}
+/* v14.18: Evolução > Corrida — texto nunca atrás/espremido pelo botão Postar */
+main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px));}
+.run-share-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+.run-share-row:last-child{border-bottom:none;}
+.run-share-info{flex:1 1 auto;min-width:0;}
+.run-share-main{font-size:14px;line-height:1.35;overflow-wrap:anywhere;}
+.run-share-when{font-size:12px;color:var(--muted);margin-top:2px;}
+.run-share-btn{width:auto!important;flex:0 0 auto;padding:10px 16px;white-space:nowrap;}
 </style>
 <!-- Firebase SDK (Auth + Firestore) - compat v10.14.1 -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -2338,6 +2370,27 @@ table{font-variant-numeric:tabular-nums;}
     </div>
   </section>
 
+  <!-- PAGE: COMUNIDADE (v14.18) -->
+  <section class="page" id="page-comunidade">
+    <div class="page-head"><h2>Comunidade</h2><p>Treinos de quem optou por compartilhar. Sem foto e sem localização.</p></div>
+    <div id="commGate"></div>
+    <div id="commMain" style="display:none;">
+      <div class="h-scroll" id="commTabs" style="margin-bottom:12px;">
+        <button class="chip active" data-comm-tab="todos" type="button">Todos</button>
+        <button class="chip" data-comm-tab="seguindo" type="button">Seguindo</button>
+        <button class="chip" data-comm-tab="meus" type="button">Meus posts</button>
+      </div>
+      <div id="commStatus"></div>
+      <div id="commFeed"></div>
+      <button class="btn-secondary" id="btnCommMore" type="button" style="display:none;margin-bottom:14px;">Carregar mais posts</button>
+      <div class="card" id="commPeopleCard">
+        <div class="section-label" style="margin-bottom:4px;">Atletas na comunidade</div>
+        <div class="hint" style="margin-bottom:8px;">Siga atletas para ver os treinos deles na aba Seguindo.</div>
+        <div id="commPeople"><div class="hint">Carregando...</div></div>
+      </div>
+    </div>
+  </section>
+
   <!-- PAGE 4: CONTA (SUB-ABAS) -->
   <section class="page" id="page-rotina">
     <div class="page-head"><h2>Conta</h2><p>Perfil, objetivo e configurações.</p></div>
@@ -2484,7 +2537,7 @@ table{font-variant-numeric:tabular-nums;}
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.17</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.18</div>
       <div id="cfgAdminSlot"></div>
     </div>
 
@@ -2575,6 +2628,12 @@ table{font-variant-numeric:tabular-nums;}
     <div class="section-label">Administrador</div>
     <div style="font-size:19px;font-weight:900;margin-bottom:10px;">Sa&uacute;de dos dados</div>
     <div id="admHealthBody"><div class="card adm-empty">Carregando...</div></div>
+    <div class="card" id="admCommCard">
+      <div style="font-size:14px;font-weight:800;margin-bottom:6px;">Comunidade — denúncias</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Posts denunciados pelos atletas. Apague o post ou arquive a denúncia.</div>
+      <div id="admCommBody"><div class="hint">Toque em atualizar para conferir.</div></div>
+      <button class="pill-btn blue" id="btnAdmCommRefresh" type="button" style="margin-top:10px;">Atualizar denúncias</button>
+    </div>
     <div class="card">
       <div style="font-size:14px;font-weight:800;margin-bottom:6px;">Conta de administrador</div>
       <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;" id="admAccountInfo"></div>
@@ -2586,15 +2645,18 @@ table{font-variant-numeric:tabular-nums;}
   </section>
 </main>
 
-<nav class="bottom-nav" id="mainNav" style="grid-template-columns: repeat(5, 1fr);">
+<nav class="bottom-nav" id="mainNav">
   <button class="nav-btn active" data-page="treino" type="button">
     <span class="nav-icon">&#127947;</span><span>Treino</span>
   </button>
   <button class="nav-btn" data-page="timer" type="button">
-    <span class="nav-icon">&#9201;</span><span>Esteira &amp; Timer</span>
+    <span class="nav-icon">&#9201;</span><span>Esteira</span>
   </button>
   <button class="nav-btn" data-page="classificacao" type="button">
     <span class="nav-icon">&#127942;</span><span>Classifica&ccedil;&atilde;o</span>
+  </button>
+  <button class="nav-btn" data-page="comunidade" type="button">
+    <span class="nav-icon">&#128101;</span><span>Comunidade</span>
   </button>
   <button class="nav-btn" data-page="evolucao" type="button">
     <span class="nav-icon">&#128200;</span><span>Evolu&ccedil;&atilde;o</span>
@@ -3784,7 +3846,9 @@ table{font-variant-numeric:tabular-nums;}
 
       fbAuth.onAuthStateChanged(function (user) {
         currentUser = user || null;
+        commLoadedOnce = false;
         updateCloudStatusUI();
+        try { renderCommunity(); } catch (e) {}
         if (currentUser) {
           var initOv = document.getElementById("initialLoginOverlay");
           if (initOv && initOv.classList.contains("open")) {
@@ -4347,6 +4411,7 @@ table{font-variant-numeric:tabular-nums;}
       jornada: null,
       workoutFeedback: [],
       feedbackAdjust: null,
+      community: { optIn: false, displayName: "", blocked: [] },
       runHistory: [],
       routine: buildRoutineForProfile(p)
     };
@@ -4455,6 +4520,11 @@ table{font-variant-numeric:tabular-nums;}
     if (!Array.isArray(out.workoutFeedback)) out.workoutFeedback = [];
     out.workoutFeedback = out.workoutFeedback.filter(function(f){ return f && typeof f === "object" && ["facil","medida","pesado"].indexOf(f.level) !== -1; }).slice(-90);
     if (!out.feedbackAdjust || typeof out.feedbackAdjust !== "object" || typeof out.feedbackAdjust.msg !== "string") out.feedbackAdjust = null;
+    if (!out.community || typeof out.community !== "object" || Array.isArray(out.community)) out.community = { optIn: false, displayName: "", blocked: [] };
+    if (typeof out.community.optIn !== "boolean") out.community.optIn = false;
+    if (typeof out.community.displayName !== "string") out.community.displayName = "";
+    if (!Array.isArray(out.community.blocked)) out.community.blocked = [];
+    out.community.blocked = out.community.blocked.filter(function(u){ return typeof u === "string" && u; }).slice(0, 200);
     if (typeof out.dailyCheckin !== "number" || !isFinite(out.dailyCheckin)) out.dailyCheckin = 8;
     if (["seg","ter","qua","qui","sex","sab","dom"].indexOf(out.activeDay) === -1) out.activeDay = getTodayDayId();
     return out;
@@ -6630,6 +6700,7 @@ table{font-variant-numeric:tabular-nums;}
     if (!lastHist || Math.abs((lastHist.ts || 0) - Date.now()) > 120000 || lastHist.distM !== distM) {
       state.runHistory.push({ ts: Date.now() - elapsedSec * 1000, date: getTodayDateStr(), distM: distM, elapsedSec: elapsedSec, avgKmh: Math.round(avgKmh * 10) / 10, avgPace: calcPaceStr(avgKmh), reason: reason || "", track: trackPts.length >= 2 ? trackPts : undefined, hrAvg: hrSnap ? hrSnap.hrAvg : undefined, hrMax: hrSnap ? hrSnap.hrMax : undefined, hrZones: hrSnap ? hrSnap.hrZones : undefined });
       if (state.runHistory.length > 500) state.runHistory = state.runHistory.slice(-500);
+      try { communityPostRun(state.runHistory[state.runHistory.length - 1]); } catch (e) { console.warn("communityPostRun", e); }
     }
     runSplits = [];
     saveState();
@@ -7448,6 +7519,8 @@ table{font-variant-numeric:tabular-nums;}
     else if (pageId === "classificacao") { fetchRankingEntries(); renderRankingPage(); }
     else if (pageId === "rotina" && !_visitedPages.rotina) setAccountSubTab("perfil");
     else if (pageId === "timer" && !_visitedPages.timer) setTimerSubTab("esteira");
+    else if (pageId === "comunidade") renderCommunity();
+    else if (pageId === "adm-saude" && !commReportsLoaded) loadAdminCommunityReports();
     _visitedPages[pageId] = true;
     document.querySelectorAll(".page").forEach(function (p) { p.classList.toggle("active", p.id === "page-" + pageId); });
     document.querySelectorAll(".nav-btn").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-page") === pageId); });
@@ -8815,6 +8888,7 @@ var ANIM_TARGET = {
     state.workoutHistory.push(entry);
     if(state.workoutHistory.length>365)state.workoutHistory=state.workoutHistory.slice(-365);
     saveState();
+    try { communityPostWorkout(entry); } catch (e) { console.warn("communityPostWorkout", e); }
   }
   function isPlannedRestDate(d){
     var ids=["dom","seg","ter","qua","qui","sex","sab"];
@@ -9499,6 +9573,7 @@ var ANIM_TARGET = {
       state.runHistory.push({ts:d.ts,date:d.date,distM:d.distM,elapsedSec:d.elapsedSec,avgKmh:d.avgKmh,avgPace:d.avgPace,reason:(d.source||"GPX")+" importado do relógio",track:(d.track&&d.track.length>=2)?d.track:undefined,eleGainM:d.eleGainM||0,hrAvg:d.hrAvg||undefined,hrMax:d.hrMax||undefined,calories:d.calories||undefined});
       state.runHistory.sort(function(a,b){return (a.ts||0)-(b.ts||0);});
       if(state.runHistory.length>500)state.runHistory=state.runHistory.slice(-500);
+      try { communityPostRun({ts:d.ts,distM:d.distM,elapsedSec:d.elapsedSec,avgPace:d.avgPace,hrAvg:d.hrAvg}); } catch (e) { console.warn("communityPostRun", e); }
       // Ranking: soma só nos períodos atuais que contêm a data, e só publica com consentimento.
       ensureRankingState();
       var rt=state.rankingTotals,today=getTodayDateStr();
@@ -9866,10 +9941,10 @@ var ANIM_TARGET = {
       return;
     }
     host.innerHTML=runs.map(function(r,i){
-      return '<div class="row" style="gap:8px;padding:8px 0;border-bottom:1px solid var(--border);">'
-        +'<div style="flex:1;min-width:0;"><strong>'+fmtKmBR(r.distM)+' km</strong> <span style="color:var(--muted);font-size:12.5px;">pace '+fmtPaceCard(r)+'/km • '+fmtDurationCard(r.elapsedSec)+'</span>'
-        +'<div style="font-size:12px;color:var(--muted);">'+escHtml(fmtRunWhen(r))+'</div></div>'
-        +'<button class="btn-primary" data-share-run="'+i+'" type="button" style="padding:10px 14px;">📸 Postar</button></div>';
+      return '<div class="run-share-row">'
+        +'<div class="run-share-info"><div class="run-share-main"><strong>'+fmtKmBR(r.distM)+' km</strong> <span style="color:var(--muted);font-size:12.5px;">pace '+fmtPaceCard(r)+'/km • '+fmtDurationCard(r.elapsedSec)+'</span></div>'
+        +'<div class="run-share-when">'+escHtml(fmtRunWhen(r))+'</div></div>'
+        +'<button class="btn-primary run-share-btn" data-share-run="'+i+'" type="button">📸 Postar</button></div>';
     }).join("");
     host.querySelectorAll("[data-share-run]").forEach(function(b){
       b.onclick=function(){openRunCardEditor(runs[Number(b.getAttribute("data-share-run"))]);};
@@ -10235,6 +10310,7 @@ var ANIM_TARGET = {
     if(state.runHistory.length>500)state.runHistory=state.runHistory.slice(-500);
     addRunRankingTotals(date,distM);
     saveState();
+    try { communityPostRun(entry); } catch (e) { console.warn("communityPostRun", e); }
     if(state.ranking&&state.ranking.consent===true&&typeof publishRankingToCloud==="function")publishRankingToCloud();
     try{renderRunChart();renderRunShareList();}catch(e){}
     showToast("Corrida do relógio salva: "+fmtKmBR(distM)+" km! ⌚");
@@ -11109,6 +11185,614 @@ var ANIM_TARGET = {
       window.__proceedAfterInitialLogin();
     };
   }
+
+  // ==================== v14.18: COMUNIDADE (feed social, opt-in) ====================
+  // Perfil público desligado por padrão. Só posta quem ativar; sem foto e sem
+  // localização nesta fatia. Feed paginado (20/página), sem listeners.
+  var COMM_PAGE_SIZE = 20;
+  var commTab = "todos";
+  var commPosts = [];        // posts já carregados (aba atual)
+  var commBuffer = [];       // reserva local (abas Seguindo/Meus)
+  var commCursor = null;     // último doc da aba Todos (paginação no servidor)
+  var commHasMore = false;
+  var commLoading = false;
+  var commFollowing = {};    // uid -> true
+  var commLiked = {};        // postId -> true
+  var commPeople = [];
+  var commLoadedOnce = false;
+  var commReportsLoaded = false;
+
+  function ensureCommunityState() {
+    if (!state.community || typeof state.community !== "object" || Array.isArray(state.community)) {
+      state.community = { optIn: false, displayName: "", blocked: [] };
+    }
+    if (typeof state.community.optIn !== "boolean") state.community.optIn = false;
+    if (typeof state.community.displayName !== "string") state.community.displayName = "";
+    if (!Array.isArray(state.community.blocked)) state.community.blocked = [];
+    state.community.blocked = state.community.blocked.filter(function (u) { return typeof u === "string" && u; }).slice(0, 200);
+    return state.community;
+  }
+  function commIsOptIn() { return ensureCommunityState().optIn === true; }
+  function commDisplayName() {
+    var c = ensureCommunityState();
+    var n = (c.displayName || "").trim() || (state.profile && state.profile.name) || (currentUser && currentUser.displayName) || "Atleta";
+    return String(n).trim().slice(0, 40) || "Atleta";
+  }
+  function commCleanText(s, max) {
+    return String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max || 500);
+  }
+  function commModelLabel(model, kind) {
+    if (kind === "corrida") return "Corrida";
+    var meta = MODELS_META[model];
+    return meta ? meta.name : "Treino";
+  }
+  function commFmtWhen(ts) {
+    var t = Number(ts) || 0;
+    if (!t) return "";
+    var d = new Date(t);
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    var hoje = new Date();
+    var mesmoDia = d.getFullYear() === hoje.getFullYear() && d.getMonth() === hoje.getMonth() && d.getDate() === hoje.getDate();
+    var hora = p(d.getHours()) + ":" + p(d.getMinutes());
+    return mesmoDia ? ("hoje às " + hora) : (p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear() + " às " + hora);
+  }
+  function commInitials(name) {
+    var parts = String(name || "A").trim().split(/\s+/);
+    return ((parts[0] || "A")[0] + (parts[1] ? parts[1][0] : "")).toUpperCase();
+  }
+  function commIsBlocked(uid) { return ensureCommunityState().blocked.indexOf(uid) !== -1; }
+  function commRulesPendingMsg() {
+    return "A Comunidade ainda está sendo liberada no servidor. Tente de novo mais tarde — o resto do app funciona normalmente.";
+  }
+  function commErrMsg(err) {
+    var code = (err && err.code) || "";
+    if (code.indexOf("permission-denied") !== -1) return commRulesPendingMsg();
+    if (code.indexOf("unavailable") !== -1 || code.indexOf("network") !== -1) return "Sem conexão com a nuvem agora. Verifique a internet e tente de novo.";
+    return "Não foi possível carregar a Comunidade agora. Tente de novo em instantes.";
+  }
+
+  // ---- construção pura dos posts (testável) ----
+  function buildWorkoutPost(entry, uid, displayName) {
+    if (!entry || !uid) return null;
+    var doneItems = (entry.items || []).filter(function (it) { return it && it.done; });
+    var lines = doneItems.slice(0, 12).map(function (it) {
+      var s = commCleanText(it.summary || it.sets || "", 80);
+      return "• " + commCleanText(it.name, 60) + (s ? " — " + s : "");
+    });
+    if (doneItems.length > 12) lines.push("• e mais " + (doneItems.length - 12) + " exercícios");
+    var durMin = Math.round((Number(entry.durationSec) || 0) / 60);
+    var head = (entry.doneCount || doneItems.length) + "/" + (entry.totalCount || doneItems.length) + " exercícios" + (durMin > 0 ? " em " + durMin + " min" : "");
+    return {
+      uid: uid,
+      displayName: commCleanText(displayName, 40) || "Atleta",
+      kind: "treino",
+      model: ["taf", "emagrecer", "fortificar", "trincar"].indexOf(entry.model) !== -1 ? entry.model : "treino",
+      title: commCleanText(entry.title || "Treino concluído", 80),
+      summary: (head + (lines.length ? "\n" + lines.join("\n") : "")).slice(0, 1200),
+      visibility: "public",
+      likeCount: 0,
+      commentCount: 0,
+      createdAtMs: Number(entry.ts) || Date.now()
+    };
+  }
+  function buildRunPost(run, uid, displayName) {
+    if (!run || !uid || !(Number(run.distM) > 0)) return null;
+    var km = (Number(run.distM) / 1000).toFixed(2).replace(".", ",");
+    var parts = [km + " km"];
+    if (run.elapsedSec) parts.push(fmtSec(run.elapsedSec));
+    if (run.avgPace) parts.push("pace " + run.avgPace + "/km");
+    if (run.hrAvg) parts.push("FC média " + Math.round(run.hrAvg) + " bpm");
+    return {
+      uid: uid,
+      displayName: commCleanText(displayName, 40) || "Atleta",
+      kind: "corrida",
+      model: "corrida",
+      title: "Corrida de " + km + " km",
+      summary: parts.join(" • ").slice(0, 1200),
+      visibility: "public",
+      likeCount: 0,
+      commentCount: 0,
+      createdAtMs: Number(run.ts) || Date.now()
+    };
+  }
+  function communityPublishPost(post, docId) {
+    if (!post || !commIsOptIn() || !currentUser || !fbDb) return Promise.resolve(false);
+    if (post.uid !== currentUser.uid) return Promise.resolve(false);
+    return fbDb.collection("posts").doc(docId).set(post).then(function () {
+      showToast("Treino postado na Comunidade! 👥");
+      commLoadedOnce = false;
+      return true;
+    }).catch(function (err) {
+      console.warn("communityPublishPost", err && err.code);
+      return false;
+    });
+  }
+  function communityPostWorkout(entry) {
+    if (!commIsOptIn() || !currentUser || !entry) return;
+    if (!(entry.doneCount > 0)) return;
+    var post = buildWorkoutPost(entry, currentUser.uid, commDisplayName());
+    if (post) communityPublishPost(post, currentUser.uid + "_w_" + (Number(entry.ts) || Date.now()));
+  }
+  function communityPostRun(run) {
+    if (!commIsOptIn() || !currentUser || !run) return;
+    // Só corrida recente: importar histórico antigo não inunda o feed.
+    if (Math.abs(Date.now() - (Number(run.ts) || 0)) > 86400000) return;
+    var post = buildRunPost(run, currentUser.uid, commDisplayName());
+    if (post) communityPublishPost(post, currentUser.uid + "_r_" + (Number(run.ts) || Date.now()));
+  }
+
+  // ---- tela / gate opt-in ----
+  function renderCommunity() {
+    var gate = document.getElementById("commGate");
+    var main = document.getElementById("commMain");
+    if (!gate || !main) return;
+    ensureCommunityState();
+    if (!currentUser) {
+      main.style.display = "none";
+      gate.innerHTML = '<div class="card comm-gate">' +
+        '<div style="font-size:38px;">👥</div>' +
+        '<div class="section-label" style="margin-top:6px;">Comunidade</div>' +
+        '<h2 class="rank-gate-title">Treine junto, mesmo de longe</h2>' +
+        '<p class="rank-gate-sub">Veja os treinos de outros atletas, dê kudos, comente e siga quem te inspira. ' +
+        'Participar é opcional: nada seu é postado sem você ativar, e não usamos foto nem localização.</p>' +
+        '<button class="btn-primary" id="btnCommLogin" type="button" style="margin-top:14px;">Entrar na minha conta</button>' +
+        '<button class="btn-secondary" id="btnCommGoAccount" type="button" style="margin-top:8px;">Ir para a Conta</button>' +
+        '</div>';
+      var bl = document.getElementById("btnCommLogin");
+      if (bl) bl.onclick = function () { openAuthModal(); };
+      var ba = document.getElementById("btnCommGoAccount");
+      if (ba) ba.onclick = function () { switchPage("rotina"); };
+      return;
+    }
+    if (!commIsOptIn()) {
+      main.style.display = "none";
+      gate.innerHTML = '<div class="card comm-gate">' +
+        '<div style="font-size:38px;">👥</div>' +
+        '<div class="section-label" style="margin-top:6px;">Comunidade</div>' +
+        '<h2 class="rank-gate-title">Quer participar da comunidade?</h2>' +
+        '<p class="rank-gate-sub">Ao ativar, um perfil público com o nome abaixo é criado e seus treinos e corridas ' +
+        'concluídos viram posts automáticos (resumo do treino, sem foto e sem localização). Você pode apagar ' +
+        'qualquer post e desativar quando quiser. Desligado, nada seu aparece para ninguém.</p>' +
+        '<div class="field"><label for="commNameInput">Nome exibido na comunidade</label>' +
+        '<input class="input" id="commNameInput" type="text" maxlength="40" placeholder="Ex.: Vinicius" value="' + escHtml(commDisplayName()) + '" /></div>' +
+        '<button class="btn-primary" id="btnCommOptIn" type="button">Ativar minha participação</button>' +
+        '</div>';
+      var bo = document.getElementById("btnCommOptIn");
+      if (bo) bo.onclick = communityOptIn;
+      return;
+    }
+    gate.innerHTML = '<div class="card" style="padding:12px 16px;">' +
+      '<div class="row" style="align-items:center;gap:10px;">' +
+        '<div class="comm-avatar">' + escHtml(commInitials(commDisplayName())) + '</div>' +
+        '<div style="flex:1;min-width:0;"><div class="comm-name">' + escHtml(commDisplayName()) + '</div>' +
+        '<div class="comm-when">Perfil público ativo • treinos concluídos viram post</div></div>' +
+        '<button class="mini-btn danger" id="btnCommOptOut" type="button">Desativar</button>' +
+      '</div></div>';
+    main.style.display = "block";
+    var bx = document.getElementById("btnCommOptOut");
+    if (bx) bx.onclick = communityOptOut;
+    document.querySelectorAll("#commTabs .chip").forEach(function (c) {
+      c.classList.toggle("active", c.getAttribute("data-comm-tab") === commTab);
+    });
+    if (!commLoadedOnce && !commLoading) loadCommunityFeed(true);
+    else renderCommPosts();
+  }
+
+  function communityOptIn() {
+    if (!currentUser || !fbDb) { showToast("Entre na sua conta para participar."); return; }
+    var input = document.getElementById("commNameInput");
+    var name = commCleanText(input ? input.value : "", 40);
+    if (!name) { showToast("Escolha o nome que vai aparecer na comunidade."); return; }
+    var c = ensureCommunityState();
+    fbDb.collection("communityProfiles").doc(currentUser.uid).set({
+      uid: currentUser.uid,
+      displayName: name,
+      optIn: true,
+      model: state.activeModel || "taf",
+      updatedAtMs: Date.now()
+    }, { merge: true }).then(function () {
+      c.optIn = true;
+      c.displayName = name;
+      saveState();
+      commLoadedOnce = false;
+      showToast("Comunidade ativada! Bom treino, " + name + " 👥");
+      renderCommunity();
+    }).catch(function (err) {
+      console.warn("communityOptIn", err && err.code);
+      showToast(commErrMsg(err));
+    });
+  }
+  function communityOptOut() {
+    if (!window.confirm("Desativar a comunidade? Seu perfil público sai do ar e nenhum treino novo será postado. Posts antigos continuam até você apagá-los em Meus posts.")) return;
+    var c = ensureCommunityState();
+    var done = function () {
+      c.optIn = false;
+      saveState();
+      commLoadedOnce = false;
+      commPosts = []; commBuffer = []; commCursor = null;
+      showToast("Comunidade desativada. Nada seu será postado.");
+      renderCommunity();
+    };
+    if (currentUser && fbDb) {
+      fbDb.collection("communityProfiles").doc(currentUser.uid).set({ optIn: false, updatedAtMs: Date.now() }, { merge: true }).then(done).catch(done);
+    } else done();
+  }
+
+  // ---- dados: seguindo / bloqueios / pessoas ----
+  function loadCommSocial() {
+    if (!currentUser || !fbDb) return Promise.resolve();
+    return Promise.all([
+      fbDb.collection("follows").where("followerUid", "==", currentUser.uid).limit(200).get(),
+      fbDb.collection("blocks").where("blockerUid", "==", currentUser.uid).limit(200).get()
+    ]).then(function (snaps) {
+      commFollowing = {};
+      snaps[0].forEach(function (d) { var f = d.data() || {}; if (f.followingUid) commFollowing[f.followingUid] = true; });
+      var blocked = [];
+      snaps[1].forEach(function (d) { var b = d.data() || {}; if (b.blockedUid) blocked.push(b.blockedUid); });
+      ensureCommunityState().blocked = blocked;
+    }).catch(function () {});
+  }
+  function loadCommPeople() {
+    var host = document.getElementById("commPeople");
+    if (!host || !currentUser || !fbDb) return;
+    fbDb.collection("communityProfiles").where("optIn", "==", true).limit(20).get().then(function (snap) {
+      commPeople = [];
+      snap.forEach(function (d) {
+        var p = d.data() || {};
+        if (p.uid && p.uid !== currentUser.uid && !commIsBlocked(p.uid)) commPeople.push(p);
+      });
+      renderCommPeople();
+    }).catch(function (err) {
+      host.innerHTML = '<div class="hint">' + escHtml(commErrMsg(err)) + '</div>';
+    });
+  }
+  function renderCommPeople() {
+    var host = document.getElementById("commPeople");
+    if (!host) return;
+    if (!commPeople.length) {
+      host.innerHTML = '<div class="hint">Ainda não há outros atletas por aqui. Convide alguém para treinar junto!</div>';
+      return;
+    }
+    host.innerHTML = commPeople.map(function (p) {
+      var following = !!commFollowing[p.uid];
+      return '<div class="comm-person">' +
+        '<div class="comm-avatar">' + escHtml(commInitials(p.displayName)) + '</div>' +
+        '<div style="flex:1;min-width:0;"><div class="comm-name">' + escHtml(p.displayName || "Atleta") + '</div>' +
+        '<div class="comm-when">' + escHtml(commModelLabel(p.model, "treino")) + '</div></div>' +
+        '<button class="mini-btn' + (following ? "" : " swap") + '" type="button" data-comm-follow="' + escHtml(p.uid) + '">' + (following ? "Seguindo ✓" : "Seguir") + '</button>' +
+        '</div>';
+    }).join("");
+  }
+
+  // ---- feed ----
+  function commSetStatus(html) {
+    var el = document.getElementById("commStatus");
+    if (el) el.innerHTML = html || "";
+  }
+  function loadCommunityFeed(reset) {
+    if (!currentUser || !fbDb || commLoading) return;
+    commLoading = true;
+    if (reset) {
+      commPosts = []; commBuffer = []; commCursor = null; commHasMore = false;
+      commSetStatus('<div class="card hint" style="text-align:center;">Carregando posts...</div>');
+      renderCommPosts();
+    }
+    var start = reset ? loadCommSocial() : Promise.resolve();
+    start.then(function () {
+      if (commTab === "todos") {
+        var q = fbDb.collection("posts").orderBy("createdAtMs", "desc").limit(COMM_PAGE_SIZE + 1);
+        if (!reset && commCursor) q = q.startAfter(commCursor);
+        return q.get().then(function (snap) {
+          var docs = [];
+          snap.forEach(function (d) { docs.push(d); });
+          commHasMore = docs.length > COMM_PAGE_SIZE;
+          docs = docs.slice(0, COMM_PAGE_SIZE);
+          if (docs.length) commCursor = docs[docs.length - 1];
+          docs.forEach(function (d) { var p = d.data() || {}; p._id = d.id; commPosts.push(p); });
+        });
+      }
+      if (reset) {
+        var query;
+        if (commTab === "meus") {
+          query = fbDb.collection("posts").where("uid", "==", currentUser.uid).limit(100).get();
+        } else {
+          var uids = Object.keys(commFollowing).slice(0, 30);
+          if (!uids.length) { commBuffer = []; return null; }
+          query = fbDb.collection("posts").where("uid", "in", uids).limit(100).get();
+        }
+        return query.then(function (snap) {
+          commBuffer = [];
+          snap.forEach(function (d) { var p = d.data() || {}; p._id = d.id; commBuffer.push(p); });
+          commBuffer.sort(function (a, b) { return (b.createdAtMs || 0) - (a.createdAtMs || 0); });
+        });
+      }
+      return null;
+    }).then(function () {
+      if (commTab !== "todos") {
+        commPosts = commBuffer.slice(0, commPosts.length + COMM_PAGE_SIZE);
+        commHasMore = commBuffer.length > commPosts.length;
+      }
+      commLoadedOnce = true;
+      commLoading = false;
+      commSetStatus("");
+      renderCommPosts();
+      loadCommMyLikes();
+      if (reset) loadCommPeople();
+    }).catch(function (err) {
+      commLoading = false;
+      console.warn("loadCommunityFeed", err && err.code);
+      commSetStatus('<div class="card hint" style="text-align:center;">' + escHtml(commErrMsg(err)) +
+        '<br><button class="mini-btn swap" id="btnCommRetry" type="button" style="margin-top:10px;">Tentar de novo</button></div>');
+      var r = document.getElementById("btnCommRetry");
+      if (r) r.onclick = function () { loadCommunityFeed(true); };
+      renderCommPosts();
+    });
+  }
+  function loadCommMyLikes() {
+    if (!currentUser || !fbDb || !commPosts.length) return;
+    Promise.all(commPosts.map(function (p) {
+      if (commLiked[p._id] !== undefined) return null;
+      return fbDb.collection("posts").doc(p._id).collection("likes").doc(currentUser.uid).get()
+        .then(function (d) { commLiked[p._id] = d.exists; })
+        .catch(function () { commLiked[p._id] = false; });
+    })).then(function () { renderCommPosts(); });
+  }
+  function commVisiblePosts() {
+    return commPosts.filter(function (p) { return p.uid === (currentUser && currentUser.uid) || !commIsBlocked(p.uid); });
+  }
+  function renderCommPosts() {
+    var host = document.getElementById("commFeed");
+    var more = document.getElementById("btnCommMore");
+    if (!host) return;
+    if (more) more.style.display = commHasMore ? "block" : "none";
+    var posts = commVisiblePosts();
+    if (!posts.length) {
+      if (commLoading) { host.innerHTML = ""; return; }
+      var msg = commTab === "seguindo"
+        ? "Você ainda não segue ninguém (ou quem você segue ainda não postou). Veja os atletas abaixo e siga alguém!"
+        : (commTab === "meus"
+          ? "Você ainda não tem posts. Conclua um treino ou uma corrida e ele aparece aqui automaticamente."
+          : "Nenhum post ainda. Conclua um treino e seja o primeiro a postar!");
+      host.innerHTML = '<div class="card hint" style="text-align:center;padding:22px 16px;">' + escHtml(msg) + '</div>';
+      return;
+    }
+    host.innerHTML = posts.map(function (p) {
+      var mine = currentUser && p.uid === currentUser.uid;
+      var liked = !!commLiked[p._id];
+      var following = !!commFollowing[p.uid];
+      var actions = '<button class="mini-btn' + (liked ? " comm-kudos-on" : "") + '" type="button" data-comm-kudos="' + escHtml(p._id) + '">👏 Kudos' + (p.likeCount ? " (" + p.likeCount + ")" : "") + '</button>' +
+        '<button class="mini-btn" type="button" data-comm-comments="' + escHtml(p._id) + '">💬 Comentários' + (p.commentCount ? " (" + p.commentCount + ")" : "") + '</button>';
+      if (!mine) {
+        actions += '<button class="mini-btn' + (following ? "" : " swap") + '" type="button" data-comm-follow="' + escHtml(p.uid) + '">' + (following ? "Seguindo ✓" : "Seguir") + '</button>' +
+          '<button class="mini-btn" type="button" data-comm-report="' + escHtml(p._id) + '" data-comm-author="' + escHtml(p.uid) + '">Denunciar</button>' +
+          '<button class="mini-btn danger" type="button" data-comm-block="' + escHtml(p.uid) + '" data-comm-author-name="' + escHtml(p.displayName || "este atleta") + '">Bloquear</button>';
+      }
+      if (mine || isVerifiedAdmin()) {
+        actions += '<button class="mini-btn danger" type="button" data-comm-delete="' + escHtml(p._id) + '">Apagar post</button>';
+      }
+      return '<article class="card comm-post">' +
+        '<div class="comm-post-head"><div class="comm-avatar">' + escHtml(commInitials(p.displayName)) + '</div>' +
+        '<div style="flex:1;min-width:0;"><div class="comm-name">' + escHtml(p.displayName || "Atleta") + '</div>' +
+        '<div class="comm-when">' + escHtml(commModelLabel(p.model, p.kind)) + " • " + escHtml(commFmtWhen(p.createdAtMs)) + '</div></div></div>' +
+        '<div class="comm-title">' + escHtml(p.title || "Treino concluído") + '</div>' +
+        '<div class="comm-summary">' + escHtml(p.summary || "") + '</div>' +
+        '<div class="comm-actions">' + actions + '</div>' +
+        '<div class="comm-comments" id="commComments-' + escHtml(p._id) + '" style="display:none;"></div>' +
+        '</article>';
+    }).join("");
+  }
+
+  // ---- interações ----
+  function commFindPost(id) {
+    for (var i = 0; i < commPosts.length; i++) if (commPosts[i]._id === id) return commPosts[i];
+    return null;
+  }
+  function commToggleKudos(postId) {
+    if (!currentUser || !fbDb) return;
+    var post = commFindPost(postId);
+    var likeRef = fbDb.collection("posts").doc(postId).collection("likes").doc(currentUser.uid);
+    var postRef = fbDb.collection("posts").doc(postId);
+    var inc = window.firebase.firestore.FieldValue.increment;
+    var wasLiked = !!commLiked[postId];
+    var op = wasLiked
+      ? likeRef.delete().then(function () { return postRef.update({ likeCount: inc(-1) }); })
+      : likeRef.set({ uid: currentUser.uid, displayName: commDisplayName(), createdAtMs: Date.now() })
+          .then(function () { return postRef.update({ likeCount: inc(1) }); });
+    op.then(function () {
+      commLiked[postId] = !wasLiked;
+      if (post) post.likeCount = Math.max(0, (Number(post.likeCount) || 0) + (wasLiked ? -1 : 1));
+      renderCommPosts();
+    }).catch(function (err) { showToast(commErrMsg(err)); });
+  }
+  function commToggleFollow(uid) {
+    if (!currentUser || !fbDb || uid === currentUser.uid) return;
+    var ref = fbDb.collection("follows").doc(currentUser.uid + "_" + uid);
+    var following = !!commFollowing[uid];
+    var op = following ? ref.delete()
+      : ref.set({ followerUid: currentUser.uid, followingUid: uid, createdAtMs: Date.now() });
+    op.then(function () {
+      if (following) delete commFollowing[uid]; else commFollowing[uid] = true;
+      showToast(following ? "Você deixou de seguir este atleta." : "Agora você segue este atleta! 👥");
+      renderCommPosts();
+      renderCommPeople();
+    }).catch(function (err) { showToast(commErrMsg(err)); });
+  }
+  function commToggleComments(postId) {
+    var box = document.getElementById("commComments-" + postId);
+    if (!box) return;
+    if (box.style.display !== "none") { box.style.display = "none"; return; }
+    box.style.display = "block";
+    box.innerHTML = '<div class="hint">Carregando comentários...</div>';
+    fbDb.collection("posts").doc(postId).collection("comments").orderBy("createdAtMs", "asc").limit(50).get()
+      .then(function (snap) {
+        var items = [];
+        snap.forEach(function (d) { var c = d.data() || {}; c._id = d.id; items.push(c); });
+        var html = items.length ? items.map(function (c) {
+          var canDelete = currentUser && (c.uid === currentUser.uid || isVerifiedAdmin());
+          return '<div class="comm-comment"><strong>' + escHtml(c.displayName || "Atleta") + '</strong> ' +
+            '<span class="comm-when">' + escHtml(commFmtWhen(c.createdAtMs)) + '</span><br>' + escHtml(c.text || "") +
+            (canDelete ? ' <button class="mini-btn danger" type="button" data-comm-del-comment="' + escHtml(postId) + "|" + escHtml(c._id) + '">Apagar</button>' : "") +
+            '</div>';
+        }).join("") : '<div class="hint">Nenhum comentário ainda. Incentive o atleta!</div>';
+        html += '<div class="comm-comment-form"><input class="input" id="commCommentInput-' + escHtml(postId) + '" type="text" maxlength="300" placeholder="Escreva um incentivo..." />' +
+          '<button class="pill-btn accent" type="button" data-comm-send-comment="' + escHtml(postId) + '">Enviar</button></div>';
+        box.innerHTML = html;
+      }).catch(function (err) {
+        box.innerHTML = '<div class="hint">' + escHtml(commErrMsg(err)) + '</div>';
+      });
+  }
+  function commSendComment(postId) {
+    var input = document.getElementById("commCommentInput-" + postId);
+    var text = commCleanText(input ? input.value : "", 300);
+    if (!text) { showToast("Escreva um comentário antes de enviar."); return; }
+    var inc = window.firebase.firestore.FieldValue.increment;
+    fbDb.collection("posts").doc(postId).collection("comments").add({
+      uid: currentUser.uid, displayName: commDisplayName(), text: text, createdAtMs: Date.now()
+    }).then(function () {
+      return fbDb.collection("posts").doc(postId).update({ commentCount: inc(1) });
+    }).then(function () {
+      var post = commFindPost(postId);
+      if (post) post.commentCount = (Number(post.commentCount) || 0) + 1;
+      var box = document.getElementById("commComments-" + postId);
+      if (box) box.style.display = "none";
+      renderCommPosts();
+      commToggleComments(postId);
+    }).catch(function (err) { showToast(commErrMsg(err)); });
+  }
+  function commDeleteComment(postId, commentId) {
+    if (!window.confirm("Apagar este comentário?")) return;
+    var inc = window.firebase.firestore.FieldValue.increment;
+    fbDb.collection("posts").doc(postId).collection("comments").doc(commentId).delete()
+      .then(function () { return fbDb.collection("posts").doc(postId).update({ commentCount: inc(-1) }).catch(function () {}); })
+      .then(function () {
+        var post = commFindPost(postId);
+        if (post) post.commentCount = Math.max(0, (Number(post.commentCount) || 0) - 1);
+        var box = document.getElementById("commComments-" + postId);
+        if (box) box.style.display = "none";
+        renderCommPosts();
+        commToggleComments(postId);
+      }).catch(function (err) { showToast(commErrMsg(err)); });
+  }
+  function commReport(postId, authorUid) {
+    var reason = window.prompt("Por que você está denunciando este post? (ex.: spam, ofensa, conteúdo impróprio)");
+    if (reason === null) return;
+    reason = commCleanText(reason, 300) || "Sem motivo informado";
+    fbDb.collection("reports").add({
+      reporterUid: currentUser.uid, postId: postId, postUid: authorUid,
+      reason: reason, status: "aberta", createdAtMs: Date.now()
+    }).then(function () {
+      showToast("Denúncia enviada. Obrigado por cuidar da comunidade.");
+    }).catch(function (err) { showToast(commErrMsg(err)); });
+  }
+  function commBlock(uid, name) {
+    if (!window.confirm("Bloquear " + name + "? Os posts dessa pessoa somem do seu feed.")) return;
+    fbDb.collection("blocks").doc(currentUser.uid + "_" + uid).set({
+      blockerUid: currentUser.uid, blockedUid: uid, createdAtMs: Date.now()
+    }).then(function () {
+      var c = ensureCommunityState();
+      if (c.blocked.indexOf(uid) === -1) c.blocked.push(uid);
+      saveState();
+      commPeople = commPeople.filter(function (p) { return p.uid !== uid; });
+      showToast("Atleta bloqueado.");
+      renderCommPosts();
+      renderCommPeople();
+    }).catch(function (err) { showToast(commErrMsg(err)); });
+  }
+  function commDeletePost(postId) {
+    if (!window.confirm("Apagar este post da comunidade?")) return;
+    fbDb.collection("posts").doc(postId).delete().then(function () {
+      commPosts = commPosts.filter(function (p) { return p._id !== postId; });
+      commBuffer = commBuffer.filter(function (p) { return p._id !== postId; });
+      showToast("Post apagado.");
+      renderCommPosts();
+    }).catch(function (err) { showToast(commErrMsg(err)); });
+  }
+
+  // ---- moderação ADM: denúncias ----
+  function loadAdminCommunityReports() {
+    var host = document.getElementById("admCommBody");
+    if (!host || !isVerifiedAdmin() || !fbDb) return;
+    host.innerHTML = '<div class="hint">Carregando denúncias...</div>';
+    fbDb.collection("reports").where("status", "==", "aberta").limit(50).get().then(function (snap) {
+      commReportsLoaded = true;
+      var items = [];
+      snap.forEach(function (d) { var r = d.data() || {}; r._id = d.id; items.push(r); });
+      items.sort(function (a, b) { return (b.createdAtMs || 0) - (a.createdAtMs || 0); });
+      if (!items.length) {
+        host.innerHTML = '<div class="hint">Nenhuma denúncia aberta. Comunidade tranquila. ✓</div>';
+        return;
+      }
+      host.innerHTML = items.map(function (r) {
+        return '<div class="comm-comment"><strong>Motivo:</strong> ' + escHtml(r.reason || "") +
+          '<br><span class="comm-when">Post ' + escHtml(r.postId || "") + " • " + escHtml(commFmtWhen(r.createdAtMs)) + '</span>' +
+          '<div class="comm-actions">' +
+          '<button class="mini-btn danger" type="button" data-adm-del-post="' + escHtml(r.postId || "") + "|" + escHtml(r._id) + '">Apagar post denunciado</button>' +
+          '<button class="mini-btn" type="button" data-adm-archive-report="' + escHtml(r._id) + '">Arquivar denúncia</button>' +
+          '</div></div>';
+      }).join("");
+    }).catch(function (err) {
+      host.innerHTML = '<div class="hint">' + escHtml(commErrMsg(err)) + '</div>';
+    });
+  }
+  function initCommunity() {
+    ensureCommunityState();
+    var tabs = document.getElementById("commTabs");
+    if (tabs) tabs.addEventListener("click", function (ev) {
+      var btn = ev.target.closest ? ev.target.closest("[data-comm-tab]") : null;
+      if (!btn) return;
+      commTab = btn.getAttribute("data-comm-tab");
+      document.querySelectorAll("#commTabs .chip").forEach(function (c) {
+        c.classList.toggle("active", c.getAttribute("data-comm-tab") === commTab);
+      });
+      loadCommunityFeed(true);
+    });
+    var more = document.getElementById("btnCommMore");
+    if (more) more.onclick = function () { loadCommunityFeed(false); };
+    var page = document.getElementById("page-comunidade");
+    if (page) page.addEventListener("click", function (ev) {
+      var t = ev.target.closest ? ev.target : null;
+      if (!t) return;
+      var b;
+      if ((b = t.closest("[data-comm-kudos]"))) commToggleKudos(b.getAttribute("data-comm-kudos"));
+      else if ((b = t.closest("[data-comm-comments]"))) commToggleComments(b.getAttribute("data-comm-comments"));
+      else if ((b = t.closest("[data-comm-send-comment]"))) commSendComment(b.getAttribute("data-comm-send-comment"));
+      else if ((b = t.closest("[data-comm-del-comment]"))) { var p1 = b.getAttribute("data-comm-del-comment").split("|"); commDeleteComment(p1[0], p1[1]); }
+      else if ((b = t.closest("[data-comm-follow]"))) commToggleFollow(b.getAttribute("data-comm-follow"));
+      else if ((b = t.closest("[data-comm-report]"))) commReport(b.getAttribute("data-comm-report"), b.getAttribute("data-comm-author"));
+      else if ((b = t.closest("[data-comm-block]"))) commBlock(b.getAttribute("data-comm-block"), b.getAttribute("data-comm-author-name"));
+      else if ((b = t.closest("[data-comm-delete]"))) commDeletePost(b.getAttribute("data-comm-delete"));
+    });
+    var admCard = document.getElementById("admCommCard");
+    if (admCard) admCard.addEventListener("click", function (ev) {
+      var t = ev.target.closest ? ev.target : null;
+      if (!t) return;
+      var b;
+      if ((b = t.closest("#btnAdmCommRefresh"))) loadAdminCommunityReports();
+      else if ((b = t.closest("[data-adm-archive-report]"))) {
+        fbDb.collection("reports").doc(b.getAttribute("data-adm-archive-report"))
+          .update({ status: "arquivada", resolvedAtMs: Date.now() })
+          .then(function () { showToast("Denúncia arquivada."); loadAdminCommunityReports(); })
+          .catch(function (err) { showToast(commErrMsg(err)); });
+      } else if ((b = t.closest("[data-adm-del-post]"))) {
+        var parts = b.getAttribute("data-adm-del-post").split("|");
+        if (!window.confirm("Apagar o post denunciado e arquivar a denúncia?")) return;
+        fbDb.collection("posts").doc(parts[0]).delete()
+          .then(function () { return fbDb.collection("reports").doc(parts[1]).update({ status: "resolvida", resolvedAtMs: Date.now() }); })
+          .then(function () { showToast("Post apagado e denúncia resolvida."); commLoadedOnce = false; loadAdminCommunityReports(); })
+          .catch(function (err) { showToast(commErrMsg(err)); });
+      }
+    });
+    renderCommunity();
+  }
+  window.__apexCommunity = {
+    buildWorkoutPost: buildWorkoutPost,
+    buildRunPost: buildRunPost,
+    commCleanText: commCleanText,
+    commIsOptIn: commIsOptIn,
+    pageSize: COMM_PAGE_SIZE
+  };
+
+  try { initCommunity(); } catch (e) { console.warn("initCommunity error:", e); }
   try {
     var authDone = false;
     try { authDone = localStorage.getItem(INITIAL_AUTH_KEY) === "1"; } catch (e) {}
