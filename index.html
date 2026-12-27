@@ -1111,6 +1111,8 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
 .anim-img-wrap{position:relative;overflow:hidden;background:#f4f5f7}
 .anim-img{width:100%;height:auto;display:block}
 .anim-img-b{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;will-change:opacity}
+.anim-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s ease;background:#f4f5f7}
+.anim-video.on{opacity:1}
 .anim-muscle-chip{position:absolute;top:10px;left:10px;display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.9);border-radius:999px;padding:5px 12px 5px 8px;font-size:13.5px;font-weight:800;color:#c22518;line-height:1}
 .anim-muscle-chip i{width:12px;height:12px;border-radius:50%;background:#e0311d;display:block}
 .anim-bar{display:flex;gap:8px;align-items:center;padding:10px 12px}
@@ -7075,7 +7077,10 @@ var ANIM_TARGET = {
     function done(){ANIM_IMAGES=window.APEXFIT_EX_IMAGES||{};var w=animImagesWaiters;animImagesWaiters=[];w.forEach(function(f){f();});}
     s.onload=done;s.onerror=done;document.head.appendChild(s);
   }
-  function stopExAnim(){if(animState.raf)cancelAnimationFrame(animState.raf);animState.raf=0;}
+  // v14.2: vídeos realistas por padrão (exercicios-videos/<padrao>.js, MP4 base64 sob demanda).
+  // Padrões sem vídeo (ou se o vídeo falhar) caem para o crossfade início<->fim.
+  var ANIM_VIDEO_PATTERNS={bench:1,incline:1,fly:1,overhead:1,pullup:1,pulldown:1,row:1,squat:1,curl:1};
+  function stopExAnim(){if(animState.raf)cancelAnimationFrame(animState.raf);animState.raf=0;var v=document.getElementById("exAnimVideo");if(v){try{v.pause();}catch(e){}}}
   function startExAnim(patKey,exName){
     stopExAnim();animState.pattern=patKey;animState.exName=exName;animState.paused=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);animState.start=performance.now();
     var stage=document.getElementById("exAnimStage");if(!stage)return;
@@ -7091,6 +7096,21 @@ var ANIM_TARGET = {
         st.innerHTML='<div class="anim-img-wrap"><img class="anim-img" id="exAnimImg" src="'+imgSrc+'" alt="Demonstração anatômica: '+escHtml(exName||pat.label)+', '+escHtml(tgt[0].toLowerCase())+' em destaque">'
           +(imgSrcB?'<img class="anim-img-b" id="exAnimImgB" src="'+imgSrcB+'" alt="" aria-hidden="true">':'')
           +'<span class="anim-muscle-chip"><i></i>'+escHtml(tgt[0])+'</span></div>';
+        if(ANIM_VIDEO_PATTERNS[patKey]){
+          var wrap=st.querySelector(".anim-img-wrap");
+          var vid=document.createElement("video");
+          vid.id="exAnimVideo";vid.className="anim-video";
+          vid.muted=true;vid.loop=true;vid.playsInline=true;vid.preload="auto";
+          vid.setAttribute("muted","");vid.setAttribute("playsinline","");
+          vid.poster=imgSrc;
+          vid.setAttribute("aria-label","Vídeo demonstrativo: "+(exName||pat.label));
+          vid.oncanplay=function(){if(animState.pattern!==patKey)return;vid.classList.add("on");var cap=document.getElementById("exAnimCaption");if(cap)cap.textContent="▶ Vídeo demonstrativo: "+pat.label.toLowerCase();if(!animState.paused){var p=vid.play();if(p&&p.catch)p.catch(function(){});}};
+          vid.onerror=function(){if(vid.parentNode)vid.parentNode.removeChild(vid);};
+          if(wrap)wrap.insertBefore(vid,wrap.querySelector(".anim-muscle-chip"));
+          var setVidSrc=function(){var src=window.APEXFIT_EX_VIDEO&&window.APEXFIT_EX_VIDEO[patKey];if(src){vid.src=src;}else if(vid.parentNode){vid.parentNode.removeChild(vid);}};
+          if(window.APEXFIT_EX_VIDEO&&window.APEXFIT_EX_VIDEO[patKey]){setVidSrc();}
+          else{var vs=document.createElement("script");vs.src="exercicios-videos/"+patKey+".js";vs.onload=setVidSrc;vs.onerror=function(){if(vid.parentNode)vid.parentNode.removeChild(vid);};document.head.appendChild(vs);}
+        }
       });
     }
     function frame(now){
@@ -7101,11 +7121,14 @@ var ANIM_TARGET = {
         var t=raw*raw*(3-2*raw);
         var img=document.getElementById("exAnimImg");
         var imgB=document.getElementById("exAnimImgB");
-        if(imgB){imgB.style.opacity=t.toFixed(3);}
+        var vid=document.getElementById("exAnimVideo");
+        var vidOn=vid&&vid.classList.contains("on");
+        if(vidOn){/* vídeo realista tocando: sem crossfade nem legenda de fase */}
+        else if(imgB){imgB.style.opacity=t.toFixed(3);}
         else if(img){/* sem segunda pose: imagem parada, sem zoom falso */}
         else{var st2=document.getElementById("exAnimStage");if(st2)st2.innerHTML=animFrameSvg(patKey,t);}
-        var cap=document.getElementById("exAnimCaption");
-        if(cap)cap.textContent=(ph<=1?"▶ Executando: ":"◀ Voltando controlando: ")+pat.label.toLowerCase();
+        if(!vidOn){var cap=document.getElementById("exAnimCaption");
+        if(cap)cap.textContent=(ph<=1?"▶ Executando: ":"◀ Voltando controlando: ")+pat.label.toLowerCase();}
       }
       animState.raf=requestAnimationFrame(frame);
     }
@@ -7273,10 +7296,12 @@ var ANIM_TARGET = {
       animState.paused=!animState.paused;
       if(animState.paused){animState.pauseAt=performance.now();}
       else{animState.start+=performance.now()-animState.pauseAt;}
+      var vid=document.getElementById("exAnimVideo");
+      if(vid){if(animState.paused){vid.pause();}else{var p=vid.play();if(p&&p.catch)p.catch(function(){});}}
       bp.textContent=animState.paused?"▶ Continuar":"⏸ Pausar";
     };
     var br=document.getElementById("btnAnimRepeat");
-    if(br)br.onclick=function(){animState.paused=false;animState.start=performance.now();var b2=document.getElementById("btnAnimPause");if(b2)b2.textContent="⏸ Pausar";};
+    if(br)br.onclick=function(){animState.paused=false;animState.start=performance.now();var vid=document.getElementById("exAnimVideo");if(vid){try{vid.currentTime=0;}catch(e){}var p=vid.play();if(p&&p.catch)p.catch(function(){});}var b2=document.getElementById("btnAnimPause");if(b2)b2.textContent="⏸ Pausar";};
   }
   function moveExercise(exId,dir){
     var list=state.models[state.activeModel][state.activeDay].items;
