@@ -1,16 +1,18 @@
 <!DOCTYPE html>
-<!-- ApexFit TAF Weekly Rotation v13.9 -->
+<!-- ApexFit TAF Weekly Rotation v14.0 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="description" content="ApexFit: treino, corrida e preparação para TAF no Brasil." />
 <meta name="theme-color" content="#0b0f14" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="mobile-web-app-capable" content="yes" />
 <link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.0</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -991,6 +993,116 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
   flex-shrink: 0;
   border: 1px solid rgba(255,255,255,0.25);
 }
+
+/* ==================== INITIAL LOGIN / SPLASH SCREEN ==================== */
+.initial-login-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: radial-gradient(circle at top right, rgba(163, 230, 53, 0.16), transparent 48%),
+              radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.12), transparent 48%),
+              var(--bg);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 18px;
+  overflow-y: auto;
+}
+.initial-login-overlay.open {
+  display: flex;
+}
+.initial-login-card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--card);
+  border: 1px solid var(--border-hi);
+  border-radius: 24px;
+  padding: 28px 22px 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  text-align: center;
+  animation: obFadeIn 0.28s ease;
+}
+.initial-login-logo {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  background: var(--accent);
+  color: #0b0f14;
+  font-weight: 900;
+  font-size: 30px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 14px;
+  box-shadow: 0 12px 30px rgba(163, 230, 53, 0.28);
+  letter-spacing: -0.02em;
+}
+.initial-login-title {
+  font-size: 24px;
+  font-weight: 900;
+  margin: 0 0 6px;
+  letter-spacing: -0.02em;
+}
+.initial-login-sub {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 0 22px;
+  line-height: 1.45;
+}
+.initial-login-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.btn-anon {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 13px;
+  background: var(--card-2);
+  border: 1.5px solid var(--border-hi);
+  color: var(--text);
+  font-weight: 800;
+  font-size: 14px;
+}
+
+
+/* ===== v14.0 ===== */
+.quick-rest-box{position:fixed;left:16px;right:16px;bottom:150px;z-index:210;background:var(--card-2);border:1px solid var(--accent);border-radius:16px;padding:12px 14px;display:none;align-items:center;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.quick-rest-box.show{display:flex}
+.quick-rest-clock{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--accent)}
+
+.today-btn{margin-left:auto;background:var(--accent);color:#0b0f14;font-weight:900;border-radius:999px;padding:9px 14px;font-size:13px;box-shadow:0 4px 14px rgba(163,230,53,.25)}
+.ex-row{display:flex;align-items:center;gap:10px}
+.ex-open{flex:1;text-align:left;min-width:0;padding:4px 0}
+.ex-chev{color:var(--muted);font-size:20px;font-weight:800;padding:0 4px}
+.ex-skipped{opacity:.55}
+.skip-tag{background:var(--yellow-dim);color:var(--yellow);border-radius:999px;padding:2px 8px;font-size:10px;font-weight:800;margin-left:6px}
+.warmup-card{border-color:rgba(251,146,60,.45)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}
+.cal-dow{text-align:center;font-size:10px;color:var(--muted);font-weight:800}
+.cal-day{aspect-ratio:1;border-radius:12px;background:var(--card-2);border:1px solid var(--border);color:var(--text);font-weight:800;font-size:13px;position:relative}
+.cal-day.today{border-color:var(--accent);color:var(--accent)}
+.cal-day.sel{background:var(--accent);color:#0b0f14}
+.cal-day .dot{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:var(--green)}
+.cal-day .dot.rest{background:var(--muted)}
+.cal-day.empty{background:transparent;border-color:transparent}
+.detail-overlay{position:fixed;inset:0;z-index:120;background:var(--bg);display:none;flex-direction:column;overflow-y:auto}
+.detail-overlay.open{display:flex}
+.detail-head{position:sticky;top:0;background:var(--bg);padding:14px 16px 8px;display:flex;align-items:center;gap:10px;z-index:2}
+.detail-body{padding:6px 16px 110px;max-width:640px;width:100%;margin:0 auto}
+.detail-foot{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.detail-foot button{width:100%;padding:16px;font-size:16px;border-radius:16px}
+.undo-bar{position:fixed;left:16px;right:16px;bottom:92px;z-index:200;background:#1f2937;color:#fff;border:1px solid var(--border-hi);border-radius:14px;padding:12px 14px;display:none;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.undo-bar.show{display:flex}
+.undo-bar button{color:var(--accent);font-weight:900;font-size:14px;margin-left:auto}
+.big-run-btn{padding:16px!important;font-size:16px!important;border-radius:16px!important}
+.run-lock-note{font-size:11px;color:var(--muted);text-align:center;margin-top:6px}
+.avatar-circle{width:54px;height:54px;border-radius:50%;background:var(--accent);color:#0b0f14;font-weight:900;font-size:20px;display:flex;align-items:center;justify-content:center;flex:none}
+.hist-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)}
+.hist-row:last-child{border-bottom:none}
+.pr-tag{background:var(--accent-dim);color:var(--accent);border-radius:999px;padding:2px 8px;font-size:10px;font-weight:900}
+.cfg-section-title{font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 2px 8px}
+.danger-zone{border-color:rgba(248,113,113,.5)}
 </style>
 <!-- Firebase SDK (Auth + Firestore) - compat v10.14.1 -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -998,6 +1110,23 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body>
+
+
+<!-- ==================== INITIAL LOGIN / SPLASH SCREEN ==================== -->
+<div class="initial-login-overlay" id="initialLoginOverlay">
+  <div class="initial-login-card">
+    <div class="initial-login-logo">AF</div>
+    <h1 class="initial-login-title">ApexFit</h1>
+    <p class="initial-login-sub">Treino, corrida e TAF no seu ritmo.<br/>Entre na sua conta para sincronizar seus dados ou continue sem login.</p>
+    <div class="initial-login-actions">
+      <button class="btn-primary" id="btnInitialOpenLogin" type="button" style="padding:14px 16px;font-size:15px;">Entrar / Criar Conta</button>
+      <button class="btn-anon" id="btnInitialContinueAnon" type="button">Entrar como an&ocirc;nimo</button>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-top:14px;">
+      No modo an&ocirc;nimo, seus dados ficam salvos apenas neste aparelho.
+    </div>
+  </div>
+</div>
 
 <!-- ==================== INTERACTIVE ONBOARDING WIZARD ==================== -->
 <div class="ob-overlay" id="onboardingOverlay">
@@ -1267,7 +1396,8 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
       <span class="fsp-pct" id="statDonePct">0%</span>
     </div>
 
-    <div class="h-scroll" id="dayTabs"></div>
+    <div class="row" style="margin-bottom:12px;align-items:center;"><div style="font-size:13px;color:var(--muted);font-weight:700;" id="todayLineLabel">Treino de hoje</div><button class="today-btn" id="btnTodayCal" type="button">Hoje</button></div>
+    <div id="warmupCard"></div>
 
     <div class="card">
       <div class="row">
@@ -1315,8 +1445,8 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
 
 
       <div class="grid-2" style="margin-bottom:10px;">
-        <button class="btn-blue" id="btnBtConnect" type="button">Conectar Esteira</button>
-        <button class="btn-orange" id="btnGpsToggle" type="button">Corrida GPS (Rua)</button>
+        <button class="btn-blue big-run-btn" id="btnBtConnect" type="button">Conectar Esteira</button>
+        <button class="btn-orange big-run-btn" id="btnGpsToggle" type="button">Corrida GPS (Rua)</button>
       </div>
 
       <div id="runMetricsTable" data-mode="esteira">
@@ -1346,6 +1476,8 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
         </div>
       </div>
 
+      <div id="runLiveInfo" style="font-size:12.5px;color:var(--muted);text-align:center;margin:4px 0 8px;">Parciais por km e pace necessário aparecem aqui durante a corrida.</div>
+      <div id="runSplits" style="font-size:12px;color:var(--text);text-align:center;margin-bottom:8px;"></div>
       <div class="row-wrap" style="gap:8px;">
         <button class="mini-btn" id="btnSaveRunFromBt" type="button" style="flex:1;padding:9px;">Salvar dist&acirc;ncia no TAF</button>
 
@@ -1354,13 +1486,26 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
         <button class="mini-btn" id="btnResetBtDist" type="button" style="flex:1;padding:9px;">Zerar dist.</button>
         <button class="mini-btn swap" id="btnToggleDiag" type="button" style="flex:1;padding:9px;">Como conectar?</button>
       </div>
+      <div class="row-wrap" style="gap:8px;margin-top:6px;">
+        <button class="mini-btn" id="btnBtReconnect" type="button" style="flex:1;padding:9px;display:none;">Reconectar última esteira</button>
+        <button class="mini-btn" id="btnManualRun" type="button" style="flex:1;padding:9px;">Modo manual (sem Bluetooth)</button>
+      </div>
+      <div id="manualRunBox" style="display:none;margin-top:10px;">
+        <div class="grid-3" style="gap:8px;">
+          <div class="field"><label for="inpManualSpeed">Velocidade (km/h)</label><input class="input" id="inpManualSpeed" type="number" step="0.1" min="0" placeholder="Ex: 10" /></div>
+          <div class="field"><label for="inpManualDist">Distância (m)</label><input class="input" id="inpManualDist" type="number" step="1" min="0" placeholder="Ex: 2400" /></div>
+          <div class="field"><label for="inpManualTime">Tempo (min)</label><input class="input" id="inpManualTime" type="number" step="0.5" min="0" placeholder="Ex: 12" /></div>
+        </div>
+        <button class="btn-primary" id="btnSaveManualRun" type="button" style="width:100%;padding:12px;">Salvar corrida manual</button>
+        <div class="run-lock-note">Reserva para esteira sem Bluetooth. No iPhone, a esteira Bluetooth funciona abrindo o app pelo navegador Bluefy.</div>
+      </div>
 
       <div id="diagPanel" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.68);align-items:center;justify-content:center;padding:18px;">
         <div style="position:relative;max-width:360px;width:100%;background:var(--card,#181c24);border:1px solid var(--border,#2c3444);border-radius:16px;padding:18px 18px 16px;box-shadow:0 18px 48px rgba(0,0,0,0.5);">
           <button type="button" id="btnCloseDiagModal" aria-label="Fechar" style="position:absolute;top:10px;right:12px;background:transparent;border:none;color:var(--text,#fff);font-size:22px;line-height:1;cursor:pointer;padding:4px 8px;">&times;</button>
           <div class="section-label blue" style="margin-bottom:8px;padding-right:26px;">Como conectar na esteira?</div>
           <div style="font-size:13px;line-height:1.5;color:var(--text,#e5e7eb);margin-bottom:12px;">
-            Ative o Bluetooth no painel da esteira (em muitos modelos basta segurar o bot&atilde;o Bluetooth por 5 segundos) e conecte direto por aqui, sem parear antes nas configura&ccedil;&otilde;es do celular.
+            Ative o Bluetooth no painel da esteira (em muitos modelos basta segurar o bot&atilde;o Bluetooth por 5 segundos) e conecte direto por aqui, sem parear antes nas configura&ccedil;&otilde;es do celular.<br/><br/><strong>iPhone:</strong> o Safari n&atilde;o suporta Bluetooth de esteira. Abra o ApexFit pelo navegador <strong>Bluefy</strong> (gr&aacute;tis na App Store) e conecte por l&aacute; &mdash; funciona normalmente. Nesse caso, para entrar na conta use o link por e-mail (sem senha).<br/><br/><strong>Android:</strong> use o Chrome. Sem Bluetooth, use o <strong>Modo manual</strong> abaixo das m&eacute;tricas.
           </div>
           <button class="btn-secondary" id="btnBtScanAll" type="button" style="width:100%;padding:10px 12px;font-size:12.5px;">N&atilde;o apareceu? Fazer busca completa</button>
         </div>
@@ -1671,6 +1816,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
 
   <!-- PAGE 3: EVOLUCAO (SUB-ABAS) -->
   <section class="page" id="page-evolucao">
+    <div class="card" id="evoSummaryCard" style="margin-bottom:12px;"></div>
     <div class="h-scroll" id="evoSubTabs" style="margin-bottom:12px;">
       <button class="chip taf-chip active" data-esub="taf" type="button">&#127942; TAF</button>
       <button class="chip blue-chip" data-esub="corrida" type="button">&#127939; Corrida</button>
@@ -1705,6 +1851,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
         </div>
         <div style="font-size:12px;color:var(--muted);margin-bottom:6px;" id="tafIndChartSummary">Nenhum registro salvo ainda</div>
         <svg class="svg-chart" id="tafIndChart" viewBox="0 0 320 145"></svg>
+        <div id="tafHistList" style="margin-top:8px;"></div>
       </div>
 
       <div id="evoViewTaf">
@@ -1767,7 +1914,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
       <div class="card" id="runChartCard">
         <div class="row" style="margin-bottom:8px;">
           <div>
-            <div class="section-label blue">&#127939; Evolu&ccedil;&atilde;o de Corrida (Semana)</div>
+            <div class="section-label blue">&#127939; Evolu&ccedil;&atilde;o de Corrida (4 semanas)</div>
             <div style="font-size:12px;color:var(--muted);" id="runChartSummary">Nenhuma corrida registrada ainda</div>
           </div>
           <span class="badge info" id="runChartLastBadge">--</span>
@@ -1777,6 +1924,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
           Dist&acirc;ncia em metros por dia (Seg a Dom) &bull; Atualizado pela esteira ou GPS
         </div>
       </div>
+      <div class="card" id="runStatsCard" style="margin-top:10px;"></div>
     </div>
 
     <!-- SUB-ABA: PESO -->
@@ -1963,23 +2111,43 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
   <section class="page" id="page-rotina">
     <div class="h-scroll" id="accountSubTabs" style="margin-bottom:12px;">
       <button class="chip active" data-asub="perfil" type="button">&#128100; Perfil</button>
-      <button class="chip" data-asub="estilo" type="button">&#127947; Estilo de Treino</button>
-      <button class="chip taf-chip" data-asub="editais" type="button">&#128196; Editais</button>
+      <button class="chip" data-asub="treino" type="button">&#127947; Treino</button>
       <button class="chip blue-chip" data-asub="config" type="button">&#9881;&#65039; Configura&ccedil;&otilde;es</button>
-      <button class="chip" data-asub="seguranca" type="button">&#128274; Seguran&ccedil;a</button>
     </div>
 
     <!-- SUB-ABA: PERFIL -->
     <div class="acct-subpane active" id="asub-perfil">
       <div class="card">
-        <div class="row" style="margin-bottom:10px;">
-          <div>
-            <div class="section-label accent">Ficha do Aluno / Perfil</div>
-            <div style="font-size:15px;font-weight:800;margin-top:2px;" id="profileCardName">Perfil</div>
+        <div class="row" style="margin-bottom:10px;gap:12px;">
+          <div class="avatar-circle" id="profileAvatar">AF</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:16px;font-weight:900;" id="profileCardName">Perfil</div>
+            <div style="font-size:12px;color:var(--muted);" id="profileAccountLine">Modo anônimo • dados só neste aparelho</div>
           </div>
-          <button class="pill-btn accent" id="btnReopenOnboarding" type="button">Refazer Avalia&ccedil;&atilde;o</button>
         </div>
         <div id="profileCardDetails" style="font-size:12.5px;color:var(--muted);"></div>
+        <div class="grid-2" style="gap:8px;margin-top:12px;">
+          <button class="btn-primary" id="btnEditProfile" type="button" style="padding:12px;">Editar perfil</button>
+          <button class="btn-secondary" id="btnReopenOnboarding" type="button" style="padding:12px;">Refazer Avalia&ccedil;&atilde;o</button>
+        </div>
+        <div id="editProfileForm" style="display:none;margin-top:14px;">
+          <div class="field"><label for="epName">Nome</label><input class="input" id="epName" type="text" /></div>
+          <div class="grid-3" style="gap:8px;">
+            <div class="field"><label for="epAge">Idade</label><input class="input" id="epAge" type="number" min="5" max="100" /></div>
+            <div class="field"><label for="epWeight">Peso (kg)</label><input class="input" id="epWeight" type="number" step="0.1" min="20" max="300" /></div>
+            <div class="field"><label for="epHeight">Altura (cm)</label><input class="input" id="epHeight" type="number" min="100" max="230" /></div>
+          </div>
+          <div class="field"><label for="epGoal">Objetivo</label>
+            <select class="input" id="epGoal">
+              <option value="taf">Passar no TAF</option>
+              <option value="emagrecer">Emagrecer</option>
+              <option value="fortificar">Fortificar / ganhar força</option>
+              <option value="trincar">Trincar / definição</option>
+            </select>
+          </div>
+          <div class="field"><label for="epHealth">Condições / dores (observação)</label><input class="input" id="epHealth" type="text" placeholder="Ex: dor no joelho direito" /></div>
+          <button class="btn-primary" id="btnSaveProfile" type="button" style="width:100%;padding:13px;">Salvar perfil</button>
+        </div>
       </div>
 
       <div class="card">
@@ -1995,7 +2163,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     </div>
 
     <!-- SUB-ABA: ESTILO DE TREINO -->
-    <div class="acct-subpane" id="asub-estilo">
+    <div class="acct-subpane" id="asub-treino">
       <div class="card" id="profileModelCard">
         <div class="section-label accent" style="margin-bottom:8px;">Estilo de Treino / Objetivo</div>
         <div class="h-scroll" id="modelTabs" style="margin-bottom:4px;"></div>
@@ -2015,10 +2183,8 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
       </div>
 
       <div class="card" id="modeGuideCard" style="display:none;"></div>
-    </div>
 
-    <!-- SUB-ABA: EDITAIS -->
-    <div class="acct-subpane" id="asub-editais">
+      <!-- EDITAIS (dentro de Treino) -->
       <!-- TAF UNIVERSAL SEARCH BOX -->
       <div class="card taf-box" id="tafSelectorCard">
         <div class="row" style="margin-bottom:8px;">
@@ -2039,6 +2205,9 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
 
     <!-- SUB-ABA: CONFIGURAÇÕES -->
     <div class="acct-subpane" id="asub-config">
+      <div class="cfg-section-title">Conta e nuvem</div>
+      <div id="cfgCloudSlot"></div>
+      <div class="cfg-section-title">Aparência e instalação</div>
       <div class="card bt-box" id="installPwaCard">
         <div class="section-label blue" style="margin-bottom:6px;">Instalar App no Celular</div>
         <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">
@@ -2068,14 +2237,27 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
         </div>
       </div>
 
+      <div class="cfg-section-title">Privacidade</div>
       <div class="card">
-        <div class="section-label" style="margin-bottom:8px;">Prefer&ecirc;ncias do Aparelho</div>
-        <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:10px;">Excluir conta</button>
+        <div class="section-label" style="margin-bottom:6px;">Participação no ranking</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;" id="cfgRankConsentTxt">Verificando…</div>
+        <div class="grid-2" style="gap:8px;">
+          <button class="btn-primary" id="btnCfgRankOn" type="button" style="padding:11px;">Participar</button>
+          <button class="btn-secondary" id="btnCfgRankOff" type="button" style="padding:11px;">Não participar</button>
+        </div>
       </div>
+      <div class="cfg-section-title">Zona de perigo</div>
+      <div class="card danger-zone">
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Excluir a conta apaga seus dados da nuvem. Essa ação pede confirmação.</div>
+        <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
+        <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
+      </div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.0</div>
+      <div id="cfgAdminSlot"></div>
     </div>
 
-    <!-- SUB-ABA: SEGURANÇA & CONTA -->
-    <div class="acct-subpane" id="asub-seguranca">
+    <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
+    <div id="asub-seguranca" style="display:none;">
       <!-- CONTA & NUVEM -->
       <div class="card bt-box" id="cloudAccountCard">
         <div class="row" style="margin-bottom:10px;">
@@ -2439,6 +2621,35 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
   </div>
 </div>
 
+<div class="detail-overlay" id="exDetailOverlay">
+  <div class="detail-head">
+    <button class="mini-btn" id="btnExDetailBack" type="button">&larr; Voltar</button>
+    <div style="font-size:16px;font-weight:900;flex:1;min-width:0;" id="exDetailTitle">Exercício</div>
+  </div>
+  <div class="detail-body" id="exDetailBody"></div>
+  <div class="detail-foot"><button class="btn-primary" id="btnExDetailDone" type="button">Exercício finalizado</button></div>
+</div>
+
+<div class="detail-overlay" id="calOverlay">
+  <div class="detail-head">
+    <button class="mini-btn" id="btnCalBack" type="button">&larr; Voltar</button>
+    <div style="font-size:16px;font-weight:900;flex:1;">Calendário de treinos</div>
+    <button class="pill-btn accent" id="btnCalToday" type="button">Hoje</button>
+  </div>
+  <div class="detail-body">
+    <div class="row" style="align-items:center;">
+      <button class="mini-btn" id="btnCalPrev" type="button">&larr;</button>
+      <div style="flex:1;text-align:center;font-weight:900;" id="calMonthLbl">Mês</div>
+      <button class="mini-btn" id="btnCalNext" type="button">&rarr;</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div style="font-size:11px;color:var(--muted);text-align:center;">&#9679; verde = treino feito &bull; &#9679; cinza = descanso</div>
+    <div id="calDayDetail" style="margin-top:14px;"></div>
+  </div>
+</div>
+
+<div class="quick-rest-box" id="quickRestBox"><div><div style="font-size:11px;color:var(--muted);font-weight:800;">DESCANSO</div><div class="quick-rest-clock" id="quickRestClock">01:00</div></div><div style="flex:1;font-size:12px;color:var(--muted);">Respire. Apita e vibra no fim.</div><button class="mini-btn" id="btnStopQuickRest" type="button">Parar</button></div>
+<div class="undo-bar" id="undoBar"><span id="undoTxt">Feito</span><button id="btnUndo" type="button">Desfazer</button></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -2592,6 +2803,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
 
   function finishWorkoutSession() {
     var totalSec = getSessionElapsedSec();
+    try { saveWorkoutHistory(totalSec); } catch (e) { console.warn("saveWorkoutHistory", e); }
     sessionData = { status: "idle", startedAt: 0, accumulatedSec: 0 };
     saveSessionData();
     updateSessionUI();
@@ -2969,6 +3181,14 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
         currentUser = user || null;
         updateCloudStatusUI();
         if (currentUser) {
+          var initOv = document.getElementById("initialLoginOverlay");
+          if (initOv && initOv.classList.contains("open")) {
+            try { localStorage.setItem("apexfit_initial_auth_done", "1"); } catch (e) {}
+            initOv.classList.remove("open");
+            if (!state.onboarded) {
+              openOnboarding(false);
+            }
+          }
           pullStateFromCloud(currentUser);
           if (state.ranking && state.ranking.consent === true) {
             publishRankingToCloud();
@@ -3497,6 +3717,8 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
       ],
       trincarData: { waist: 0, arm: 0, chest: 0, thigh: 0 },
       weights: [{ date: "In\u00edcio", val: 70.0 }],
+      workoutHistory: [],
+      runHistory: [],
       routine: buildRoutineForProfile(p)
     };
   }
@@ -3562,6 +3784,10 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
       if (!parsed.aiConfig) parsed.aiConfig = { webhookUrl: "", geminiKey: "" };
       if (!Array.isArray(parsed.activeEditais) || !parsed.activeEditais.length) parsed.activeEditais = ["PF"];
       if (!parsed.tafHistory) parsed.tafHistory = { corrida: [], natacao: [], barra: [], abdominal: [], flexao: [], salto: [], shuttle: [], tiro50: [] };
+      if (!Array.isArray(parsed.workoutHistory)) parsed.workoutHistory = [];
+      if (!Array.isArray(parsed.runHistory)) parsed.runHistory = [];
+      if (!Array.isArray(parsed.weights)) parsed.weights = [];
+      if (parsed.activeDay && ["seg","ter","qua","qui","sex","sab","dom"].indexOf(parsed.activeDay) === -1) parsed.activeDay = getTodayDayId();
       return parsed;
     } catch (e) { return createDefaultState(); }
   }
@@ -4461,13 +4687,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
       if (curE && curE.id === "esub-taf") setEvoSubTab("objetivo");
     }
 
-    // 3. Sub-aba "Editais" em Conta
-    var aSubEditaisBtn = document.querySelector('#accountSubTabs .chip[data-asub="editais"]');
-    if (aSubEditaisBtn) aSubEditaisBtn.style.display = isTaf ? "" : "none";
-    if (!isTaf) {
-      var curA = document.querySelector(".acct-subpane.active");
-      if (curA && curA.id === "asub-editais") setAccountSubTab("estilo");
-    }
+    // 3. Editais fica dentro da sub-aba Treino (v14)
 
     // 4. Botão "Salvar distância no TAF" dentro de Esteira
     var btnSaveRunTaf = document.getElementById("btnSaveRunFromBt");
@@ -4519,20 +4739,44 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
   var rankPeriod = "diaria";
   var remoteRankingEntries = [];
 
+  function getRankingWeekKey() {
+    var d = new Date();
+    var day = (d.getDay() + 6) % 7; // 0 = segunda-feira
+    d.setDate(d.getDate() - day);
+    var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+
   function ensureRankingState() {
     if (!state.ranking) {
       state.ranking = { consent: null, updatedAt: 0 };
     }
+    var today = getTodayDateStr();
+    var weekKey = getRankingWeekKey();
+    var legacyWeekKey = today.slice(0, 7) + "-W" + (getCurrentWeekIndex() + 1);
+    var monthKey = today.slice(0, 7);
+    var yearKey = String(new Date().getFullYear());
     if (!state.rankingTotals) {
       state.rankingTotals = {
-        dayKey: getTodayDateStr(),
-        weekKey: getTodayDateStr().slice(0, 7) + "-W" + (getCurrentWeekIndex() + 1),
-        monthKey: getTodayDateStr().slice(0, 7),
-        yearKey: String(new Date().getFullYear()),
+        dayKey: today,
+        weekKey: weekKey,
+        monthKey: monthKey,
+        yearKey: yearKey,
         runDayM: 0, runWeekM: 0, runMonthM: 0, runYearM: 0,
         gymDayDone: 0, gymWeekDone: 0, gymMonthDone: 0, gymYearDone: 0
       };
+      return false;
     }
+    var rt = state.rankingTotals;
+    var changed = false;
+    if (rt.dayKey !== today) { rt.dayKey = today; rt.runDayM = 0; rt.gymDayDone = 0; changed = true; }
+    if (rt.weekKey !== weekKey) {
+      if (rt.weekKey !== legacyWeekKey) { rt.runWeekM = 0; rt.gymWeekDone = 0; }
+      rt.weekKey = weekKey; changed = true;
+    }
+    if (rt.monthKey !== monthKey) { rt.monthKey = monthKey; rt.runMonthM = 0; rt.gymMonthDone = 0; changed = true; }
+    if (rt.yearKey !== yearKey) { rt.yearKey = yearKey; rt.runYearM = 0; rt.gymYearDone = 0; changed = true; }
+    return changed;
   }
 
   function recordRankingRunDistance(distM) {
@@ -4570,10 +4814,10 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     if (state.ranking.consent !== true) return;
     if (!isCloudReady() || !currentUser) return;
     var rt = state.rankingTotals;
-    var runDay = Math.max(rt.runDayM || 0, (state.lastRunSummary && state.lastRunSummary.distM) || 0);
-    var runWeek = Math.max(rt.runWeekM || 0, runDay);
-    var runMonth = Math.max(rt.runMonthM || 0, runWeek);
-    var runYear = Math.max(rt.runYearM || 0, runMonth);
+    var runDay = rt.runDayM || 0;
+    var runWeek = rt.runWeekM || 0;
+    var runMonth = rt.runMonthM || 0;
+    var runYear = rt.runYearM || 0;
     var gymDone = getMyGymDoneCount();
 
     fbDb.collection("ranking").doc(currentUser.uid).set({
@@ -4628,7 +4872,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     if (state.ranking.consent !== true) return;
     if (!fbDb || rankingUnsubscribe) return;
     try {
-      rankingUnsubscribe = fbDb.collection("ranking").limit(100).onSnapshot(function (snap) {
+      rankingUnsubscribe = fbDb.collection("ranking").where("consent", "==", true).limit(100).onSnapshot(function (snap) {
         var arr = [];
         snap.forEach(function (doc) {
           var d = doc.data();
@@ -4659,7 +4903,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     renderRankingPage();
     startRankingRealtimeListener();
     if (fbDb && navigator.onLine !== false) {
-      fbDb.collection("ranking").limit(100).get().then(function (snap) {
+      fbDb.collection("ranking").where("consent", "==", true).limit(100).get().then(function (snap) {
         var arr = [];
         snap.forEach(function (doc) {
           var d = doc.data();
@@ -4695,7 +4939,11 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
   }
 
   function renderRankingPage() {
-    ensureRankingState();
+    var totalsRolledOver = ensureRankingState();
+    if (totalsRolledOver && state.ranking.consent === true) {
+      saveState();
+      publishRankingToCloud();
+    }
     var gateEl = document.getElementById("rankOptInGate");
     var boardEl = document.getElementById("rankBoardContent");
     if (!gateEl || !boardEl) return;
@@ -4723,10 +4971,10 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
       uid: myUid,
       name: ((state.profile && state.profile.name) || "Você") + " (Você)",
       consent: true,
-      runDayM: Math.max(rt.runDayM || 0, (state.lastRunSummary && state.lastRunSummary.distM) || 0),
-      runWeekM: Math.max(rt.runWeekM || 0, (state.lastRunSummary && state.lastRunSummary.distM) || 0),
-      runMonthM: Math.max(rt.runMonthM || 0, (state.lastRunSummary && state.lastRunSummary.distM) || 0),
-      runYearM: Math.max(rt.runYearM || 0, (state.lastRunSummary && state.lastRunSummary.distM) || 0),
+      runDayM: rt.runDayM || 0,
+      runWeekM: rt.runWeekM || 0,
+      runMonthM: rt.runMonthM || 0,
+      runYearM: rt.runYearM || 0,
       gymDone: getMyGymDoneCount()
     };
 
@@ -4901,20 +5149,11 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
   }
 
   function renderDayTabs() {
-    var cont = document.getElementById("dayTabs");
-    cont.innerHTML = "";
-    var modelObj = state.models[state.activeModel];
-    DAYS.forEach(function (d) {
-      var dayData = modelObj[d.id];
-      var total = dayData ? dayData.items.length : 0;
-      var done = dayData ? dayData.items.filter(function (i) { return i.done; }).length : 0;
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "day-pill" + (state.activeDay === d.id ? " active" : "") + (total > 0 && done === total ? " done-day" : "");
-      btn.innerHTML = d.short + "<span>" + (total === 0 ? "Off" : done + "/" + total) + "</span>";
-      btn.onclick = function () { state.activeDay = d.id; renderDayTabs(); renderExercises(); saveState(); };
-      cont.appendChild(btn);
-    });
+    var btn=document.getElementById("btnTodayCal");
+    var todayId=getTodayDayId();var now=new Date();
+    if(btn)btn.textContent="Hoje • "+DAY_SHORT[todayId]+" "+now.getDate();
+    var lbl=document.getElementById("todayLineLabel");
+    if(lbl)lbl.textContent=state.activeDay===todayId?"Treino de hoje":"Treino de "+DAY_SHORT[state.activeDay]+" (toque em Hoje para voltar)";
   }
 
   function renderExercises() {
@@ -4931,6 +5170,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     document.getElementById("progFill").style.width = total > 0 ? Math.round((done / total) * 100) + "%" : "0%";
     updateCompactStats();
 
+    renderWarmup();
     var listEl = document.getElementById("exerciseList");
     listEl.innerHTML = "";
     if (!total) {
@@ -4946,141 +5186,26 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
       listEl.appendChild(h);
 
       items.forEach(function (ex) {
-        var card = document.createElement("div");
-        card.className = "ex-card" + (ex.isTaf ? " taf-item" : "") + (ex.done ? " checked" : "");
-        var chk = document.createElement("button");
-        chk.type = "button";
-        chk.className = "check-btn";
-        chk.innerHTML = ex.done ? "&#10003;" : "";
-        chk.onclick = function () { ex.done = !ex.done; renderDayTabs(); renderExercises(); saveState(); };
-
-        var body = document.createElement("div");
-        body.className = "ex-body";
-        var top = document.createElement("div");
-        top.className = "ex-top";
-        var nameEl = document.createElement("div");
-        nameEl.className = "ex-name";
-        nameEl.textContent = ex.name + (ex.videoUrl ? " \ud83c\udfac" : "");
-        if (ex.originalName && ex.name !== ex.originalName) {
-          var tg = document.createElement("span"); tg.className = "tag-swapped"; tg.textContent = "Trocado"; nameEl.appendChild(tg);
-        }
-        nameEl.onclick = function () { openExerciseModal(ex.id, "video"); };
-
-        var swapBtn = document.createElement("button");
-        swapBtn.type = "button"; swapBtn.className = "mini-btn swap"; swapBtn.textContent = "Trocar";
-        swapBtn.onclick = function () { openExerciseModal(ex.id, "swap"); };
-        top.appendChild(nameEl); top.appendChild(swapBtn);
-
-        var metaEl = document.createElement("div"); metaEl.className = "ex-meta"; metaEl.textContent = ex.sets;
-        body.appendChild(top); body.appendChild(metaEl);
-
-        if (ex.note) { var noteEl = document.createElement("div"); noteEl.className = "ex-note"; noteEl.textContent = ex.note; body.appendChild(noteEl); }
-        var warnMsg = getExerciseHealthWarning(ex.name);
-        if (warnMsg) { var wEl = document.createElement("div"); wEl.className = "ex-warn"; wEl.textContent = "\u26A0 " + warnMsg; body.appendChild(wEl); }
-
         ensureExSetsData(ex);
-        if (ex.isDropSet) {
-          var dsTag = document.createElement("span");
-          dsTag.className = "tag-dropset";
-          dsTag.textContent = "DROP SET";
-          nameEl.appendChild(dsTag);
-        }
-
-        var setsWrap = document.createElement("div");
-        setsWrap.className = "sets-list-wrap";
-        ex.setLogs.forEach(function (sLog, sIdx) {
-          var sRow = document.createElement("div");
-          sRow.className = "set-row";
-
-          var sBadge = document.createElement("span");
-          sBadge.className = "set-badge" + (sLog.isDrop ? " drop" : "");
-          sBadge.textContent = sLog.isDrop ? "DS" : (sIdx + 1) + "a";
-
-          var sLoad = document.createElement("input");
-          sLoad.type = "text";
-          sLoad.className = "set-load-inp";
-          sLoad.placeholder = ex.isTaf ? "Marca" : "Peso (kg)";
-          sLoad.value = sLog.load || "";
-          sLoad.oninput = function () {
-            sLog.load = sLoad.value;
-            ex.load = sLoad.value;
-            saveState();
-          };
-
-          var sReps = document.createElement("input");
-          sReps.type = "text";
-          sReps.className = "set-reps-inp";
-          sReps.placeholder = "reps";
-          sReps.value = sLog.reps || "";
-          sReps.oninput = function () {
-            sLog.reps = sReps.value;
-            saveState();
-          };
-
-          var sDrop = document.createElement("button");
-          sDrop.type = "button";
-          sDrop.className = "set-drop-btn" + (sLog.isDrop ? " active" : "");
-          sDrop.textContent = sLog.isDrop ? "Drop ✓" : "Drop?";
-          sDrop.title = "Marcar esta série como Drop Set";
-          sDrop.onclick = function () {
-            sLog.isDrop = !sLog.isDrop;
-            if (sLog.isDrop) ex.isDropSet = true;
-            renderExercises();
-            saveState();
-          };
-
-          sRow.appendChild(sBadge);
-          sRow.appendChild(sLoad);
-          sRow.appendChild(sReps);
-          sRow.appendChild(sDrop);
-
-          if (ex.setLogs.length > 1) {
-            var sDel = document.createElement("button");
-            sDel.type = "button";
-            sDel.className = "set-del-btn";
-            sDel.innerHTML = "&times;";
-            sDel.title = "Remover série";
-            sDel.onclick = function () {
-              ex.setLogs.splice(sIdx, 1);
-              renderExercises();
-              saveState();
-            };
-            sRow.appendChild(sDel);
-          }
-
-          setsWrap.appendChild(sRow);
-        });
-        body.appendChild(setsWrap);
-
-        var bottom = document.createElement("div"); bottom.className = "sets-actions-row";
-        if (ex.setLogs.length < 4) {
-          var addSetBtn = document.createElement("button");
-          addSetBtn.type = "button";
-          addSetBtn.className = "mini-btn swap";
-          addSetBtn.textContent = "+ Série (" + ex.setLogs.length + "/4)";
-          addSetBtn.onclick = function () {
-            var lastLog = ex.setLogs[ex.setLogs.length - 1] || { load: "", reps: "", isDrop: false };
-            ex.setLogs.push({ load: lastLog.load || "", reps: lastLog.reps || "", isDrop: false });
-            renderExercises();
-            saveState();
-          };
-          bottom.appendChild(addSetBtn);
-        }
-
-        var toggleDropExBtn = document.createElement("button");
-        toggleDropExBtn.type = "button";
-        toggleDropExBtn.className = "mini-btn" + (ex.isDropSet ? " orange" : "");
-        toggleDropExBtn.textContent = ex.isDropSet ? "Drop Set: SIM" : "Drop Set: NÃO";
-        toggleDropExBtn.onclick = function () {
-          ex.isDropSet = !ex.isDropSet;
-          renderExercises();
-          saveState();
-        };
-        bottom.appendChild(toggleDropExBtn);
-
-        body.appendChild(bottom);
-
-        card.appendChild(chk); card.appendChild(body);
+        var card = document.createElement("div");
+        card.className = "ex-card ex-row" + (ex.isTaf ? " taf-item" : "") + (ex.done ? " checked" : "") + (ex.skippedReason ? " ex-skipped" : "");
+        var chk = document.createElement("button");
+        chk.type = "button"; chk.className = "check-btn"; chk.innerHTML = ex.done ? "&#10003;" : "";
+        chk.setAttribute("aria-label", ex.done ? "Desmarcar " + ex.name : "Marcar " + ex.name + " como feito");
+        chk.onclick = function () { toggleExDone(ex, false); };
+        var open = document.createElement("button");
+        open.type = "button"; open.className = "ex-open";
+        var summary = ex.sets || "";
+        var loadSummary = formatExSetsSummary(ex);
+        if (loadSummary && loadSummary !== "Sem carga") summary += " • " + loadSummary;
+        open.innerHTML = '<div class="ex-name">' + escHtml(ex.name) + (ex.videoUrl ? " 🎬" : "")
+          + (ex.originalName && ex.name !== ex.originalName ? '<span class="tag-swapped">Trocado</span>' : "")
+          + (ex.isDropSet ? '<span class="tag-dropset">DROP SET</span>' : "")
+          + (ex.skippedReason ? '<span class="skip-tag">Pulado: ' + escHtml(ex.skippedReason) + '</span>' : "")
+          + '</div><div class="ex-meta">' + escHtml(summary) + '</div>';
+        open.onclick = function () { openExDetail(ex.id); };
+        var chev = document.createElement("span"); chev.className = "ex-chev"; chev.textContent = "›";
+        card.appendChild(chk); card.appendChild(open); card.appendChild(chev);
         listEl.appendChild(card);
       });
     }
@@ -5157,7 +5282,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
       var btn = document.createElement("button");
       btn.type = "button"; btn.className = ex.name === optName ? "pill-btn accent" : "mini-btn swap";
       btn.textContent = ex.name === optName ? "Em uso" : "Usar este";
-      btn.onclick = function () { ex.name = optName; closeModals(); renderExercises(); saveState(); showToast("Trocado para: " + optName); };
+      btn.onclick = function () { var prevName = ex.name; ex.name = optName; closeModals(); renderExercises(); if (detailExId) renderExDetail(); saveState(); showUndo("Trocado para: " + optName, function () { ex.name = prevName; renderExercises(); if (detailExId) renderExDetail(); saveState(); }); };
       row.appendChild(btn); pane.appendChild(row);
     });
     document.getElementById("modalExercise").classList.add("open");
@@ -5256,20 +5381,25 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
   }
 
-  var quickRestInterval = null, quickRestSec = 0;
+  var quickRestInterval = null, quickRestSec = 0, quickRestEndTs = 0;
   function startQuickRest(seconds) {
     clearInterval(quickRestInterval);
     quickRestSec = seconds;
+    quickRestEndTs = Date.now() + seconds * 1000;
+    acquireTimerWakeLock();
     var box = document.getElementById("quickRestBox"), clk = document.getElementById("quickRestClock");
     if (!box || !clk) { showToast("Descanso de " + seconds + "s iniciado!"); return; }
     box.classList.add("show"); clk.textContent = fmtSec(quickRestSec);
+    var lastBeep = { v: 0 };
     quickRestInterval = setInterval(function () {
-      quickRestSec--; clk.textContent = fmtSec(quickRestSec);
-      if (quickRestSec <= 0) { clearInterval(quickRestInterval); box.classList.remove("show"); playBeep(3); showToast("Descanso encerrado!"); }
-    }, 1000);
+      quickRestSec = Math.max(0, Math.ceil((quickRestEndTs - Date.now()) / 1000));
+      clk.textContent = fmtSec(quickRestSec);
+      countdownBeepCheck(quickRestSec, lastBeep);
+      if (quickRestSec <= 0) { clearInterval(quickRestInterval); box.classList.remove("show"); releaseTimerWakeLock(); timerDoneAlert(3); showToast("Descanso encerrado!"); }
+    }, 200);
   }
 
-  var timerMode = "tiros", timerRunning = false, timerHandle = null, timerSec = 120, tiroRound = 1, tiroPhase = "run", restPresetSec = 60;
+  var timerMode = "tiros", timerRunning = false, timerHandle = null, timerSec = 120, timerEndTs = 0, tiroRound = 1, tiroPhase = "run", restPresetSec = 60;
   var tiroDistM = 400, tiroTotalRounds = 6, tiroRestSec = 75;
 
   function calcPaceStr(speedKmh) {
@@ -5303,7 +5433,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
   }
 
   function setTimerMode(mode) {
-    clearInterval(timerHandle); timerRunning = false; timerMode = mode;
+    clearInterval(timerHandle); timerRunning = false; releaseTimerWakeLock(); timerMode = mode;
     document.querySelectorAll("#timerModeTabs .chip").forEach(function (c) { c.classList.toggle("active", c.getAttribute("data-tmode") === mode); });
     document.getElementById("restPresetsBox").style.display = mode === "rest" ? "block" : "none";
     var tiroCfg = document.getElementById("tiroConfigBox");
@@ -5338,21 +5468,31 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
   }
 
   function toggleMainTimer() {
-    if (timerRunning) { clearInterval(timerHandle); timerRunning = false; document.getElementById("btnTimerStart").textContent = "Continuar"; return; }
+    if (timerRunning) {
+      timerSec = Math.max(0, Math.ceil((timerEndTs - Date.now()) / 1000));
+      clearInterval(timerHandle); timerRunning = false; releaseTimerWakeLock();
+      document.getElementById("btnTimerStart").textContent = "Continuar"; renderMainTimer(); return;
+    }
+    if (timerSec <= 0) setTimerMode(timerMode);
     timerRunning = true; document.getElementById("btnTimerStart").textContent = "Pausar";
+    timerEndTs = Date.now() + timerSec * 1000;
+    acquireTimerWakeLock();
+    var lastBeep = { v: 0 };
     timerHandle = setInterval(function () {
-      timerSec--;
+      timerSec = Math.max(0, Math.ceil((timerEndTs - Date.now()) / 1000));
+      countdownBeepCheck(timerSec, lastBeep);
       if (timerSec <= 0) {
         if (timerMode === "tiros") {
-          playBeep(2);
+          timerDoneAlert(2);
           if (tiroPhase === "run") {
-            if (tiroRound >= tiroTotalRounds) { clearInterval(timerHandle); timerRunning = false; document.getElementById("btnTimerStart").textContent = "Iniciar"; showToast(tiroTotalRounds + "x " + tiroDistM + "m conclu\u00eddos!"); timerSec = 0; }
-            else { tiroPhase = "rest"; timerSec = tiroRestSec; }
-          } else { tiroRound++; tiroPhase = "run"; timerSec = getTiroDurationSec(); }
-        } else { clearInterval(timerHandle); timerRunning = false; timerSec = 0; document.getElementById("btnTimerStart").textContent = "Iniciar"; playBeep(3); showToast("Tempo encerrado!"); }
+            if (tiroRound >= tiroTotalRounds) { clearInterval(timerHandle); timerRunning = false; releaseTimerWakeLock(); document.getElementById("btnTimerStart").textContent = "Iniciar"; showToast(tiroTotalRounds + "x " + tiroDistM + "m concluídos!"); timerSec = 0; }
+            else { tiroPhase = "rest"; timerSec = tiroRestSec; timerEndTs = Date.now() + timerSec * 1000; lastBeep.v = 0; }
+          } else { tiroRound++; tiroPhase = "run"; timerSec = getTiroDurationSec(); timerEndTs = Date.now() + timerSec * 1000; lastBeep.v = 0; }
+        } else { clearInterval(timerHandle); timerRunning = false; releaseTimerWakeLock(); timerSec = 0; document.getElementById("btnTimerStart").textContent = "Iniciar"; timerDoneAlert(3); showToast("Tempo encerrado!"); }
       }
       renderMainTimer();
-    }, 1000);
+      try { updateRunLiveInfo(); } catch (e) {}
+    }, 200);
   }
 
   // ==================== BLUETOOTH ====================
@@ -5407,6 +5547,13 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
       avgPace: calcPaceStr(avgKmh),
       dateStr: dateStr
     };
+    ensureV14();
+    var lastHist = state.runHistory[state.runHistory.length - 1];
+    if (!lastHist || Math.abs((lastHist.ts || 0) - Date.now()) > 120000 || lastHist.distM !== distM) {
+      state.runHistory.push({ ts: Date.now(), date: getTodayDateStr(), distM: distM, elapsedSec: elapsedSec, avgKmh: Math.round(avgKmh * 10) / 10, avgPace: calcPaceStr(avgKmh), reason: reason || "" });
+      if (state.runHistory.length > 500) state.runHistory = state.runHistory.slice(-500);
+    }
+    runSplits = [];
     saveState();
     recordRankingRunDistance(distM);
     renderLastRunCard();
@@ -5510,6 +5657,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
         : (btState.incline.toFixed(1) + "%");
     }
     renderMainTimer();
+    try { updateRunLiveInfo(); } catch (e) {}
   }
 
   function parseFtmsTreadmill(dv) {
@@ -5587,18 +5735,22 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     }
   }
 
-  function connectTreadmill(acceptAll) {
-    if (!navigator.bluetooth) { showToast("Use o Chrome no Android em HTTPS para Bluetooth."); btLog("ERRO: navigator.bluetooth indispon\u00edvel."); return; }
+  function connectTreadmill(acceptAll, existingDevice) {
+    if (!navigator.bluetooth) { showToast("Bluetooth indisponível aqui. No iPhone, abra pelo Bluefy; no Android, use o Chrome."); btLog("ERRO: navigator.bluetooth indispon\u00edvel."); return; }
     stopBtSim();
     setRunMetricsMode("esteira");
     btAutoStarted = false;
     btLog(acceptAll ? "Scanner Amplo..." : "Buscando FTMS / RSC...");
     var optServices = ["00001826-0000-1000-8000-00805f9b34fb", "00001814-0000-1000-8000-00805f9b34fb", "0000180d-0000-1000-8000-00805f9b34fb", "0000180a-0000-1000-8000-00805f9b34fb"];
     var opts = { acceptAllDevices: true, optionalServices: optServices };
-    navigator.bluetooth.requestDevice(opts).then(function (device) {
+    (existingDevice ? Promise.resolve(existingDevice) : navigator.bluetooth.requestDevice(opts)).then(function (device) {
       btDevice = device;
+      try { if (device.name) localStorage.setItem("apexfit_last_treadmill", device.name); } catch (e) {}
+      var recBtn = document.getElementById("btnBtReconnect");
+      if (recBtn && device.name) { recBtn.style.display = ""; recBtn.textContent = "Reconectar: " + device.name; }
       document.getElementById("btStatusText").textContent = "Conectando a " + (device.name || "Esteira") + "...";
       device.addEventListener("gattserverdisconnected", function () {
+        if (btAutoStarted || (btState.distM || 0) >= 10) { try { saveLastRunSnapshot("Esteira desconectada (salvo automático)"); } catch (e) {} }
         btAutoStarted = false;
         document.getElementById("btStatusText").textContent = "Desconectada";
         setBtBadgeState(false, "Offline");
@@ -5714,11 +5866,13 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
       navigator.wakeLock.request("screen").then(function (wl) { gpsWakeLock = wl; }).catch(function () {});
     }
 
+    var gpsStartTs = Date.now();
     gpsElapsedInterval = setInterval(function () {
-      btState.elapsedSec += 1;
+      btState.elapsedSec = Math.floor((Date.now() - gpsStartTs) / 1000);
       var elEl = document.getElementById("btElapsed");
       if (elEl) elEl.textContent = fmtSec(btState.elapsedSec);
-    }, 1000);
+      try { updateRunLiveInfo(); } catch (e) {}
+    }, 500);
 
     gpsWatchId = navigator.geolocation.watchPosition(function (pos) {
       var c = pos.coords;
@@ -5873,6 +6027,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     renderTafIndividualChart();
     renderRunChart();
     renderWeightChart();
+    try { renderEvoSummaryV14(rows); renderTafHistList(); } catch (e) { console.warn("evo v14", e); }
   }
 
 
@@ -5903,8 +6058,8 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     if (!Array.isArray(state.tafHistory[key])) state.tafHistory[key] = [];
     var d = new Date();
     var dateLbl = (d.getDate() < 10 ? "0" : "") + d.getDate() + "/" + (d.getMonth() + 1 < 10 ? "0" : "") + (d.getMonth() + 1);
-    state.tafHistory[key].push({ date: dateLbl, val: Number(val) });
-    if (state.tafHistory[key].length > 12) state.tafHistory[key].shift();
+    state.tafHistory[key].push({ date: dateLbl, ts: Date.now(), val: Number(val) });
+    if (state.tafHistory[key].length > 60) state.tafHistory[key] = state.tafHistory[key].slice(-60);
   }
 
 
@@ -5958,10 +6113,19 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
       return;
     }
     var last = arr[arr.length - 1];
-    if (sumEl) sumEl.textContent = meta.lbl + " • Último: " + last.val + meta.unit + " (" + arr.length + " reg.)";
+    var goalInfo = tafGoalFor(activeIndChart);
+    if (sumEl) {
+      var txt = meta.lbl + " • Último: " + last.val + meta.unit + " (" + arr.length + " reg.)";
+      if (goalInfo.goal) {
+        var falta = goalInfo.lower ? (last.val - goalInfo.goal) : (goalInfo.goal - last.val);
+        txt += falta > 0 ? (" • faltam " + (Math.round(falta * 100) / 100) + meta.unit + " para a meta (" + goalInfo.goal + meta.unit + ")") : " • meta atingida ✓";
+      }
+      sumEl.textContent = txt;
+    }
 
     var W = 320, H = 145, padX = 28, padY = 24;
     var vals = arr.map(function (x) { return x.val; });
+    if (goalInfo.goal) vals = vals.concat([goalInfo.goal]);
     var minV = Math.min.apply(null, vals);
     var maxV = Math.max.apply(null, vals);
     if (maxV === minV) { maxV += 1; minV = Math.max(0, minV - 1); }
@@ -5978,7 +6142,13 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
              '<text x="' + p.x.toFixed(1) + '" y="' + (p.y - 8).toFixed(1) + '" fill="#f3f6fa" font-size="9.5" font-weight="700" text-anchor="middle">' + p.v + '</text>' +
              '<text x="' + p.x.toFixed(1) + '" y="' + (H - 6) + '" fill="#8b9bb0" font-size="8.5" text-anchor="middle">' + p.d + '</text>';
     }).join("");
-    svg.innerHTML = '<line x1="' + padX + '" y1="' + (H - padY) + '" x2="' + (W - padX) + '" y2="' + (H - padY) + '" stroke="#222d3a" stroke-width="1" />' +
+    var goalLine = "";
+    if (goalInfo.goal) {
+      var gy = H - padY - ((goalInfo.goal - minV) / (maxV - minV)) * (H - padY * 2);
+      goalLine = '<line x1="' + padX + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padX) + '" y2="' + gy.toFixed(1) + '" stroke="#4ade80" stroke-width="1.5" stroke-dasharray="5,4" />'
+        + '<text x="' + (W - padX) + '" y="' + (gy - 4).toFixed(1) + '" fill="#4ade80" font-size="9" font-weight="800" text-anchor="end">meta ' + goalInfo.goal + meta.unit + '</text>';
+    }
+    svg.innerHTML = '<line x1="' + padX + '" y1="' + (H - padY) + '" x2="' + (W - padX) + '" y2="' + (H - padY) + '" stroke="#222d3a" stroke-width="1" />' + goalLine +
       (pts.length > 1 ? '<polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="' + poly + '" />' : '') + circles;
   }
 
@@ -6025,6 +6195,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
   }
 
   function renderRunChart() {
+    try { if (renderRunChartV14()) return; } catch (e) { console.warn("runChart v14", e); }
     var svg = document.getElementById("runChart");
     if (!svg) return;
     if (!state.weeklyRuns) state.weeklyRuns = {};
@@ -6091,10 +6262,15 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     var weights = state.weights && state.weights.length ? state.weights : [{ date: "In\u00edcio", val: p.weight }];
     var last = weights[weights.length - 1].val, first = weights[0].val, diff = last - first, m = calcMetrics(last, p.height);
     var diffTxt = diff === 0 ? "Est\u00e1vel" : (diff < 0 ? diff.toFixed(1) + " kg" : "+" + diff.toFixed(1) + " kg");
-    document.getElementById("weightSummary").textContent = "Atual: " + last.toFixed(1) + " kg (" + diffTxt + ") \u2022 IMC " + m.imc.toFixed(1);
+    var last7 = weights.slice(-7);
+    var avg7 = last7.reduce(function (a, w) { return a + w.val; }, 0) / Math.max(1, last7.length);
+    var goalW = state.emagData && state.emagData.goalWeight ? Number(state.emagData.goalWeight) : 0;
+    document.getElementById("weightSummary").textContent = "Atual: " + last.toFixed(1) + " kg (" + diffTxt + ") \u2022 média 7 registros: " + avg7.toFixed(1) + " kg" + (goalW ? " \u2022 meta: " + goalW.toFixed(1) + " kg" : "") + " \u2022 IMC " + m.imc.toFixed(1);
 
     var svg = document.getElementById("weightChart"), W = 320, H = 140, padX = 28, padY = 22;
     var vals = weights.map(function (w) { return w.val; });
+    if (goalW) vals = vals.concat([goalW]);
+    vals = vals.concat([avg7]);
     var minV = Math.min.apply(null, vals) - 1, maxV = Math.max.apply(null, vals) + 1;
     if (maxV === minV) { maxV += 1; minV -= 1; }
     var pts = weights.map(function (w, i) {
@@ -6104,7 +6280,15 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     var circles = pts.map(function (pt) {
       return '<circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="4.5" fill="#a3e635" /><text x="' + pt.x.toFixed(1) + '" y="' + (pt.y - 9).toFixed(1) + '" fill="#f3f6fa" font-size="10" font-weight="700" text-anchor="middle">' + pt.w.val.toFixed(1) + '</text><text x="' + pt.x.toFixed(1) + '" y="' + (H - 5) + '" fill="#8b9bb0" font-size="9" text-anchor="middle">' + pt.w.date + '</text>';
     }).join("");
-    svg.innerHTML = '<line x1="' + padX + '" y1="' + (H - padY) + '" x2="' + (W - padX) + '" y2="' + (H - padY) + '" stroke="#222d3a" stroke-width="1" />' + (pts.length > 1 ? '<polyline fill="none" stroke="#a3e635" stroke-width="2.5" points="' + poly + '" />' : '') + circles;
+    var avgY = H - padY - ((avg7 - minV) / (maxV - minV)) * (H - padY * 2);
+    var extraLines = '<line x1="' + padX + '" y1="' + avgY.toFixed(1) + '" x2="' + (W - padX) + '" y2="' + avgY.toFixed(1) + '" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="2,3" />'
+      + '<text x="' + padX + '" y="' + (avgY - 4).toFixed(1) + '" fill="#38bdf8" font-size="9" font-weight="800">média ' + avg7.toFixed(1) + '</text>';
+    if (goalW) {
+      var goalY = H - padY - ((goalW - minV) / (maxV - minV)) * (H - padY * 2);
+      extraLines += '<line x1="' + padX + '" y1="' + goalY.toFixed(1) + '" x2="' + (W - padX) + '" y2="' + goalY.toFixed(1) + '" stroke="#4ade80" stroke-width="1.5" stroke-dasharray="5,4" />'
+        + '<text x="' + (W - padX) + '" y="' + (goalY - 4).toFixed(1) + '" fill="#4ade80" font-size="9" font-weight="800" text-anchor="end">meta ' + goalW.toFixed(1) + '</text>';
+    }
+    svg.innerHTML = '<line x1="' + padX + '" y1="' + (H - padY) + '" x2="' + (W - padX) + '" y2="' + (H - padY) + '" stroke="#222d3a" stroke-width="1" />' + extraLines + (pts.length > 1 ? '<polyline fill="none" stroke="#a3e635" stroke-width="2.5" points="' + poly + '" />' : '') + circles;
   }
 
   function renderProfileAndRoutine() {
@@ -6121,6 +6305,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     document.getElementById("profileCardDetails").innerHTML =
       "<strong>Foco:</strong> " + MODELS_META[state.activeModel].title + alvoTxt + " &bull; <strong>Medidas:</strong> " + p.weight.toFixed(1) + " kg / " + p.height + " cm (IMC " + m.imc.toFixed(1) + ")<br/><strong>Sa&uacute;de:</strong> " + hText;
     updateInstallCardVisibility();
+    try { updateProfileCardV14(); } catch (e) {}
 
 
     var cont = document.getElementById("routineList"); cont.innerHTML = "";
@@ -6150,6 +6335,8 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
   }
 
   function setAccountSubTab(subId) {
+    if (subId === "estilo" || subId === "editais") subId = "treino";
+    if (subId === "seguranca") subId = "config";
     document.querySelectorAll("#accountSubTabs .chip").forEach(function (c) {
       c.classList.toggle("active", c.getAttribute("data-asub") === subId);
     });
@@ -6232,73 +6419,82 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     };
 
     // Barra stopwatch
-    var barRun = false, barSec = 0, barIv = null;
+    var barRun = false, barSec = 0, barIv = null, barStartTs = 0, barBaseSec = 0;
     var barClock = document.getElementById("barClock"), btnBarStart = document.getElementById("btnBarStart"), btnBarReset = document.getElementById("btnBarReset");
     if (btnBarStart) btnBarStart.onclick = function () {
-      if (barRun) { clearInterval(barIv); barRun = false; btnBarStart.textContent = "Continuar"; }
+      if (barRun) { clearInterval(barIv); barRun = false; barBaseSec = barSec; releaseTimerWakeLock(); btnBarStart.textContent = "Continuar"; }
       else {
-        barRun = true; btnBarStart.textContent = "Pausar";
-        barIv = setInterval(function () { barSec++; if (barClock) barClock.textContent = fmtSec(barSec); }, 1000);
+        barRun = true; btnBarStart.textContent = "Pausar"; barStartTs = Date.now(); acquireTimerWakeLock();
+        barIv = setInterval(function () { barSec = barBaseSec + Math.floor((Date.now() - barStartTs) / 1000); if (barClock) barClock.textContent = fmtSec(barSec); }, 200);
       }
     };
     if (btnBarReset) btnBarReset.onclick = function () {
-      clearInterval(barIv); barRun = false; barSec = 0;
+      clearInterval(barIv); barRun = false; barSec = 0; barBaseSec = 0; releaseTimerWakeLock();
       if (barClock) barClock.textContent = "00:00";
       if (btnBarStart) btnBarStart.textContent = "Iniciar";
     };
 
     // Abdominal 1 min countdown
-    var abdRun = false, abdSec = 60, abdIv = null;
+    var abdRun = false, abdSec = 60, abdIv = null, abdEndTs = 0;
     var abdClock = document.getElementById("abdClock"), btnAbdStart = document.getElementById("btnAbdStart"), btnAbdReset = document.getElementById("btnAbdReset");
     if (btnAbdStart) btnAbdStart.onclick = function () {
-      if (abdRun) { clearInterval(abdIv); abdRun = false; btnAbdStart.textContent = "Continuar"; }
+      if (abdRun) { abdSec = Math.max(0, Math.ceil((abdEndTs - Date.now()) / 1000)); clearInterval(abdIv); abdRun = false; releaseTimerWakeLock(); btnAbdStart.textContent = "Continuar"; }
       else {
         if (abdSec <= 0) abdSec = 60;
-        abdRun = true; btnAbdStart.textContent = "Pausar";
+        abdRun = true; btnAbdStart.textContent = "Pausar"; abdEndTs = Date.now() + abdSec * 1000; acquireTimerWakeLock();
+        var abdBeep = { v: 0 };
         abdIv = setInterval(function () {
-          abdSec--; if (abdClock) abdClock.textContent = fmtSec(abdSec);
-          if (abdSec <= 0) { clearInterval(abdIv); abdRun = false; btnAbdStart.textContent = "Iniciar"; playBeep(3); showToast("1 minuto encerrado!"); }
-        }, 1000);
+          abdSec = Math.max(0, Math.ceil((abdEndTs - Date.now()) / 1000));
+          if (abdClock) abdClock.textContent = fmtSec(abdSec);
+          countdownBeepCheck(abdSec, abdBeep);
+          if (abdSec <= 0) { clearInterval(abdIv); abdRun = false; releaseTimerWakeLock(); btnAbdStart.textContent = "Iniciar"; timerDoneAlert(3); showToast("1 minuto encerrado!"); }
+        }, 200);
       }
     };
     if (btnAbdReset) btnAbdReset.onclick = function () {
-      clearInterval(abdIv); abdRun = false; abdSec = 60;
+      clearInterval(abdIv); abdRun = false; abdSec = 60; releaseTimerWakeLock();
       if (abdClock) abdClock.textContent = "01:00";
       if (btnAbdStart) btnAbdStart.textContent = "Iniciar";
     };
 
     // Flexao countdown
-    var flexRun = false, flexSec = 60, flexIv = null;
+    var flexRun = false, flexSec = 60, flexIv = null, flexEndTs = 0;
     var flexClock = document.getElementById("flexClock"), btnFlexStart = document.getElementById("btnFlexStart"), btnFlexReset = document.getElementById("btnFlexReset");
     if (btnFlexStart) btnFlexStart.onclick = function () {
-      if (flexRun) { clearInterval(flexIv); flexRun = false; btnFlexStart.textContent = "Continuar"; }
+      if (flexRun) { flexSec = Math.max(0, Math.ceil((flexEndTs - Date.now()) / 1000)); clearInterval(flexIv); flexRun = false; releaseTimerWakeLock(); btnFlexStart.textContent = "Continuar"; }
       else {
         if (flexSec <= 0) flexSec = parseInt(document.getElementById("inpFlexTime").value, 10) || 60;
-        flexRun = true; btnFlexStart.textContent = "Pausar";
+        flexRun = true; btnFlexStart.textContent = "Pausar"; flexEndTs = Date.now() + flexSec * 1000; acquireTimerWakeLock();
+        var flexBeep = { v: 0 };
         flexIv = setInterval(function () {
-          flexSec--; if (flexClock) flexClock.textContent = fmtSec(flexSec);
-          if (flexSec <= 0) { clearInterval(flexIv); flexRun = false; btnFlexStart.textContent = "Iniciar"; playBeep(3); showToast("Tempo de flexão encerrado!"); }
-        }, 1000);
+          flexSec = Math.max(0, Math.ceil((flexEndTs - Date.now()) / 1000));
+          if (flexClock) flexClock.textContent = fmtSec(flexSec);
+          countdownBeepCheck(flexSec, flexBeep);
+          if (flexSec <= 0) { clearInterval(flexIv); flexRun = false; releaseTimerWakeLock(); btnFlexStart.textContent = "Iniciar"; timerDoneAlert(3); showToast("Tempo de flexão encerrado!"); }
+        }, 200);
       }
     };
     if (btnFlexReset) btnFlexReset.onclick = function () {
-      clearInterval(flexIv); flexRun = false; flexSec = parseInt(document.getElementById("inpFlexTime").value, 10) || 60;
+      clearInterval(flexIv); flexRun = false; releaseTimerWakeLock(); flexSec = parseInt(document.getElementById("inpFlexTime").value, 10) || 60;
       if (flexClock) flexClock.textContent = fmtSec(flexSec);
       if (btnFlexStart) btnFlexStart.textContent = "Iniciar";
     };
 
     // Salto rest countdown + save
-    var saltoRun = false, saltoSec = 30, saltoIv = null;
+    var saltoRun = false, saltoSec = 30, saltoIv = null, saltoEndTs = 0;
     var saltoClock = document.getElementById("saltoClock"), btnSaltoStart = document.getElementById("btnSaltoStart"), btnSaltoSave = document.getElementById("btnSaltoSave");
     if (btnSaltoStart) btnSaltoStart.onclick = function () {
-      if (saltoRun) { clearInterval(saltoIv); saltoRun = false; btnSaltoStart.textContent = "Continuar"; }
+      if (saltoRun) { saltoSec = Math.max(0, Math.ceil((saltoEndTs - Date.now()) / 1000)); clearInterval(saltoIv); saltoRun = false; releaseTimerWakeLock(); btnSaltoStart.textContent = "Continuar"; }
       else {
         if (saltoSec <= 0) saltoSec = 30;
-        saltoRun = true; btnSaltoStart.textContent = "Pausar";
+        saltoRun = true; btnSaltoStart.textContent = "Pausar"; saltoEndTs = Date.now() + saltoSec * 1000; acquireTimerWakeLock();
+        var saltoBeep = { v: 0 };
         saltoIv = setInterval(function () {
-          saltoSec--; if (saltoClock) saltoClock.textContent = fmtSec(saltoSec);
-          if (saltoSec <= 0) { clearInterval(saltoIv); saltoRun = false; saltoSec = 30; btnSaltoStart.textContent = "Iniciar Intervalo"; playBeep(2); showToast("Hora da próxima tentativa!"); }
-        }, 1000);
+          saltoSec = Math.max(0, Math.ceil((saltoEndTs - Date.now()) / 1000));
+          if (saltoClock) saltoClock.textContent = fmtSec(saltoSec);
+          countdownBeepCheck(saltoSec, saltoBeep);
+          if (saltoSec <= 0) { clearInterval(saltoIv); saltoRun = false; releaseTimerWakeLock(); saltoSec = 30; btnSaltoStart.textContent = "Iniciar Intervalo"; timerDoneAlert(2); showToast("Hora da próxima tentativa!"); }
+        }, 200);
       }
     };
     if (btnSaltoSave) btnSaltoSave.onclick = function () {
@@ -6425,6 +6621,437 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
       pushTafHistory("tiro50", sec);
       renderEvolution(); saveState(); showToast("Tiro 50m (" + sec + "s) salvo na Evolução!");
     };
+  }
+
+  // ==================== v14.0 ====================
+  function escHtml(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function ensureV14(){ if(!Array.isArray(state.workoutHistory))state.workoutHistory=[]; if(!Array.isArray(state.runHistory))state.runHistory=[]; if(!Array.isArray(state.weights))state.weights=[]; }
+  function dateStrOf(d){var m=d.getMonth()+1,da=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(da<10?"0":"")+da;}
+  function parseDateStr(s){var p=String(s||"").split("-");if(p.length!==3)return null;var d=new Date(+p[0],+p[1]-1,+p[2]);return isNaN(d)?null:d;}
+  function fmtDateBR(s){var d=parseDateStr(s);if(!d)return s||"";var m=d.getMonth()+1,da=d.getDate();return (da<10?"0":"")+da+"/"+(m<10?"0":"")+m+"/"+d.getFullYear();}
+  var DAY_SHORT={seg:"Seg",ter:"Ter",qua:"Qua",qui:"Qui",sex:"Sex",sab:"Sáb",dom:"Dom"};
+  var undoFn=null,undoTimer=null;
+  function showUndo(msg,fn){var bar=document.getElementById("undoBar"),txt=document.getElementById("undoTxt");if(!bar){showToast(msg);return;}txt.textContent=msg;undoFn=fn;bar.classList.add("show");clearTimeout(undoTimer);undoTimer=setTimeout(function(){bar.classList.remove("show");undoFn=null;},6000);}
+  function vibrateMs(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
+  var timerWakeLock=null;
+  function acquireTimerWakeLock(){try{if(navigator.wakeLock&&navigator.wakeLock.request&&!timerWakeLock){navigator.wakeLock.request("screen").then(function(wl){timerWakeLock=wl;wl.addEventListener&&wl.addEventListener("release",function(){timerWakeLock=null;});}).catch(function(){});}}catch(e){}}
+  function releaseTimerWakeLock(){try{if(timerWakeLock&&timerWakeLock.release)timerWakeLock.release().catch(function(){});}catch(e){}timerWakeLock=null;}
+  function timerDoneAlert(n){playBeep(n||3);vibrateMs([200,100,200,100,400]);}
+  function countdownBeepCheck(secLeft,lastRef){if(secLeft<=3&&secLeft>=1&&lastRef.v!==secLeft){lastRef.v=secLeft;playBeep(1);vibrateMs(60);}}
+
+  function restSecForEx(ex){var t=((ex&&ex.note)||"")+" "+((ex&&ex.sets)||"");var m=t.match(/descanso[^0-9]*(\d+)\s*s/i)||t.match(/(\d+)\s*s\s*(de\s*)?descanso/i);if(m)return Math.max(10,Math.min(300,parseInt(m[1],10)));var meta=MODELS_META[state.activeModel];if(meta&&meta.rest){var mm=String(meta.rest).match(/(\d+)/);if(mm)return parseInt(mm[1],10);}return 60;}
+  function toggleExDone(ex,fromDetail){
+    var prev=ex.done;ex.done=!ex.done;if(ex.done)ex.skippedReason="";
+    renderDayTabs();renderExercises();saveState();
+    if(ex.done){showUndo(ex.name+" feito",function(){ex.done=prev;renderDayTabs();renderExercises();saveState();});startQuickRest(restSecForEx(ex));}
+    else showUndo(ex.name+" desmarcado",function(){ex.done=prev;renderDayTabs();renderExercises();saveState();});
+  }
+  function lastTimeForEx(ex){ensureV14();for(var i=state.workoutHistory.length-1;i>=0;i--){var h=state.workoutHistory[i];var items=h.items||[];for(var j=0;j<items.length;j++){if(items[j].name===ex.name&&items[j].done)return{date:h.date,summary:items[j].summary||""};}}return null;}
+  function progressionHint(ex){ensureExSetsData(ex);var filled=ex.setLogs.filter(function(s){return (s.load&&String(s.load).trim())||(s.reps&&String(s.reps).trim());});if(!filled.length||filled.length<ex.setLogs.length)return"";var last=filled[filled.length-1];var kg=parseFloat(String(last.load||"").replace(",","."));if(kg>0)return"Você completou todas as séries. Sugestão para a próxima: "+(Math.round((kg+2.5)*10)/10).toString().replace(".",",")+" kg (+2,5 kg).";return"Você completou todas as séries. Na próxima, tente +1 ou +2 reps por série.";}
+
+  var WARMUPS={seg:"Mobilidade de ombro e escápula 2 min • flexões leves 2x8 • barra assistida/isometria leve 2x",ter:"Mobilidade torácica 2 min • remada leve 2x10 • ativação de core 2x20s",qua:"Mobilidade de quadril/tornozelo 2 min • agachamento sem peso 2x10 • ponte de glúteo 2x12",qui:"Mobilidade de ombro 2 min • elevação lateral leve 2x12 • prancha 2x30s",sex:"Mobilidade geral 2 min • corrida leve/caminhada rápida 3 min • educativos curtos de corrida",sab:"Caminhada leve e mobilidade geral 5 min (descanso ativo)",dom:"Caminhada leve e mobilidade geral 5 min (descanso ativo)"};
+  function renderWarmup(){
+    var host=document.getElementById("warmupCard");if(!host)return;
+    var dayData=state.models[state.activeModel][state.activeDay]||{items:[]};
+    if(!dayData.items.length){host.innerHTML="";return;}
+    var key="warm_"+getTodayDateStr()+"_"+state.activeDay;
+    var done=false;try{done=localStorage.getItem(key)==="1";}catch(e){}
+    host.innerHTML='<div class="card warmup-card" style="margin-bottom:12px;"><div class="row"><div><div class="section-label orange">Aquecimento do dia (3–5 min)</div><div style="font-size:12.5px;color:var(--muted);margin-top:3px;">'+escHtml(WARMUPS[state.activeDay]||WARMUPS.seg)+'</div></div><button class="pill-btn '+(done?"accent":"")+'" id="btnWarmupDone" type="button">'+(done?"Feito ✓":"Marcar feito")+'</button></div></div>';
+    var b=document.getElementById("btnWarmupDone");
+    if(b)b.onclick=function(){try{localStorage.setItem(key,done?"0":"1");}catch(e){}renderWarmup();if(!done)showToast("Aquecimento feito. Bom treino!");};
+  }
+
+  // ---- Tela do exercício ----
+  var detailExId=null;
+  function openExDetail(exId){
+    var found=findExById(exId);if(!found)return;detailExId=exId;renderExDetail();
+    document.getElementById("exDetailOverlay").classList.add("open");window.scrollTo(0,0);
+  }
+  function closeExDetail(){document.getElementById("exDetailOverlay").classList.remove("open");detailExId=null;renderDayTabs();renderExercises();}
+  function renderExDetail(){
+    var found=findExById(detailExId);if(!found){closeExDetail();return;}
+    var ex=found.ex;ensureExSetsData(ex);
+    document.getElementById("exDetailTitle").textContent=ex.name;
+    var body=document.getElementById("exDetailBody");body.innerHTML="";
+    var last=lastTimeForEx(ex),hint=progressionHint(ex),warn=getExerciseHealthWarning(ex.name);
+    var info=document.createElement("div");info.className="card";
+    info.innerHTML='<div style="font-size:13px;font-weight:800;">'+escHtml(ex.sets||"")+'</div>'
+      +(ex.note?'<div style="font-size:12.5px;color:var(--muted);margin-top:4px;">'+escHtml(ex.note)+'</div>':"")
+      +(warn?'<div class="ex-warn" style="margin-top:8px;">⚠ '+escHtml(warn)+'</div>':"")
+      +(last?'<div style="font-size:12.5px;margin-top:8px;"><strong>Última vez</strong> ('+fmtDateBR(last.date)+'): '+escHtml(last.summary||"feito")+'</div>':'<div style="font-size:12.5px;color:var(--muted);margin-top:8px;">Sem registro anterior deste exercício ainda.</div>')
+      +(hint?'<div style="font-size:12.5px;color:var(--accent);margin-top:6px;">'+escHtml(hint)+'</div>':"")
+      +(ex.skippedReason?'<div style="font-size:12.5px;color:var(--yellow);margin-top:6px;">Pulado hoje: '+escHtml(ex.skippedReason)+'</div>':"");
+    body.appendChild(info);
+    if(ex.videoUrl){var vc=document.createElement("div");vc.className="card";vc.innerHTML=buildVideoEmbedHtml(ex.videoUrl);body.appendChild(vc);}
+    var setsCard=document.createElement("div");setsCard.className="card";
+    setsCard.innerHTML='<div class="section-label accent" style="margin-bottom:8px;">Séries, peso e reps</div>';
+    ex.setLogs.forEach(function(sLog,sIdx){
+      var row=document.createElement("div");row.className="set-row";
+      var badge=document.createElement("span");badge.className="set-badge"+(sLog.isDrop?" drop":"");badge.textContent=sLog.isDrop?"DS":(sIdx+1)+"ª";
+      var load=document.createElement("input");load.type="text";load.className="set-load-inp";load.placeholder=ex.isTaf?"Marca":"Peso (kg)";load.value=sLog.load||"";
+      load.oninput=function(){sLog.load=load.value;ex.load=load.value;saveState();};
+      var reps=document.createElement("input");reps.type="text";reps.className="set-reps-inp";reps.placeholder="reps";reps.value=sLog.reps||"";
+      reps.oninput=function(){sLog.reps=reps.value;saveState();};
+      var drop=document.createElement("button");drop.type="button";drop.className="set-drop-btn"+(sLog.isDrop?" active":"");drop.textContent=sLog.isDrop?"Drop ✓":"Drop?";
+      drop.onclick=function(){sLog.isDrop=!sLog.isDrop;if(sLog.isDrop)ex.isDropSet=true;saveState();renderExDetail();};
+      row.appendChild(badge);row.appendChild(load);row.appendChild(reps);row.appendChild(drop);
+      if(ex.setLogs.length>1){var del=document.createElement("button");del.type="button";del.className="set-del-btn";del.innerHTML="&times;";del.title="Remover série";
+        del.onclick=function(){var removed=ex.setLogs.splice(sIdx,1)[0];saveState();renderExDetail();showUndo("Série removida",function(){ex.setLogs.splice(sIdx,0,removed);saveState();renderExDetail();});};
+        row.appendChild(del);}
+      setsCard.appendChild(row);
+    });
+    var actions=document.createElement("div");actions.className="sets-actions-row";actions.style.flexWrap="wrap";actions.style.gap="8px";
+    if(ex.setLogs.length<4){var add=document.createElement("button");add.type="button";add.className="mini-btn swap";add.textContent="+ Série ("+ex.setLogs.length+"/4)";
+      add.onclick=function(){var l=ex.setLogs[ex.setLogs.length-1]||{load:"",reps:""};ex.setLogs.push({load:l.load||"",reps:l.reps||"",isDrop:false});saveState();renderExDetail();};actions.appendChild(add);}
+    var td=document.createElement("button");td.type="button";td.className="mini-btn"+(ex.isDropSet?" orange":"");td.textContent=ex.isDropSet?"Drop Set: SIM":"Drop Set: NÃO";
+    td.onclick=function(){ex.isDropSet=!ex.isDropSet;saveState();renderExDetail();};actions.appendChild(td);
+    var rest=document.createElement("button");rest.type="button";rest.className="mini-btn";rest.textContent="Descanso "+restSecForEx(ex)+"s";
+    rest.onclick=function(){startQuickRest(restSecForEx(ex));};actions.appendChild(rest);
+    setsCard.appendChild(actions);body.appendChild(setsCard);
+    var opts=document.createElement("div");opts.className="card";
+    opts.innerHTML='<div class="section-label" style="margin-bottom:8px;">Opções</div>';
+    function optBtn(label,fn,cls){var b=document.createElement("button");b.type="button";b.className=cls||"btn-secondary";b.style.cssText="width:100%;padding:12px;margin-bottom:8px;";b.textContent=label;b.onclick=fn;opts.appendChild(b);return b;}
+    optBtn("Trocar exercício",function(){openExerciseModal(ex.id,"swap");});
+    optBtn(ex.videoUrl?"Vídeo / editar exercício":"Adicionar vídeo / editar exercício",function(){openExerciseModal(ex.id,ex.videoUrl?"video":"edit");});
+    var moveRow=document.createElement("div");moveRow.className="grid-2";moveRow.style.cssText="gap:8px;margin-bottom:8px;";
+    var up=document.createElement("button");up.type="button";up.className="btn-secondary";up.style.padding="12px";up.textContent="↑ Subir na lista";
+    up.onclick=function(){moveExercise(ex.id,-1);};
+    var dn=document.createElement("button");dn.type="button";dn.className="btn-secondary";dn.style.padding="12px";dn.textContent="↓ Descer na lista";
+    dn.onclick=function(){moveExercise(ex.id,1);};
+    moveRow.appendChild(up);moveRow.appendChild(dn);opts.appendChild(moveRow);
+    optBtn(ex.skippedReason?"Desfazer pulo de hoje":"Pular hoje",function(){
+      if(ex.skippedReason){ex.skippedReason="";saveState();renderExDetail();return;}
+      var reason=window.prompt("Motivo para pular hoje (ex.: dor, equipamento ocupado, sem tempo):","equipamento ocupado");
+      if(reason===null)return;ex.skippedReason=reason.trim()||"sem motivo";ex.done=false;saveState();renderExDetail();renderExercises();
+      showUndo(ex.name+" pulado hoje",function(){ex.skippedReason="";saveState();renderExDetail();renderExercises();});
+    });
+    body.appendChild(opts);
+    var doneBtn=document.getElementById("btnExDetailDone");
+    doneBtn.textContent=ex.done?"Feito ✓ — voltar para a lista":"Exercício finalizado";
+  }
+  function moveExercise(exId,dir){
+    var list=state.models[state.activeModel][state.activeDay].items;
+    var idx=-1;for(var i=0;i<list.length;i++)if(list[i].id===exId)idx=i;
+    var j=idx+dir;if(idx<0||j<0||j>=list.length){showToast(dir<0?"Já é o primeiro.":"Já é o último.");return;}
+    var tmp=list[idx];list[idx]=list[j];list[j]=tmp;saveState();renderExercises();showToast("Ordem atualizada.");
+  }
+
+  // ---- Calendário Hoje ----
+  var calCursor=new Date();calCursor.setDate(1);var calSelected=getTodayDateStr();
+  function historyForDate(ds){ensureV14();return state.workoutHistory.filter(function(h){return h.date===ds;});}
+  function dayIdForDate(d){return ["dom","seg","ter","qua","qui","sex","sab"][d.getDay()];}
+  function openCalendar(){calSelected=getTodayDateStr();calCursor=new Date();calCursor.setDate(1);renderCalendar();document.getElementById("calOverlay").classList.add("open");}
+  function renderCalendar(){
+    ensureV14();
+    var months=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+    document.getElementById("calMonthLbl").textContent=months[calCursor.getMonth()]+" "+calCursor.getFullYear();
+    var grid=document.getElementById("calGrid");grid.innerHTML="";
+    ["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"].forEach(function(d){var e=document.createElement("div");e.className="cal-dow";e.textContent=d;grid.appendChild(e);});
+    var first=new Date(calCursor.getFullYear(),calCursor.getMonth(),1);
+    var offset=(first.getDay()+6)%7;
+    for(var i=0;i<offset;i++){var em=document.createElement("div");em.className="cal-day empty";grid.appendChild(em);}
+    var days=new Date(calCursor.getFullYear(),calCursor.getMonth()+1,0).getDate();
+    var todayStr=getTodayDateStr();
+    for(var dnum=1;dnum<=days;dnum++){
+      (function(dnum){
+        var d=new Date(calCursor.getFullYear(),calCursor.getMonth(),dnum);var ds=dateStrOf(d);
+        var b=document.createElement("button");b.type="button";
+        b.className="cal-day"+(ds===todayStr?" today":"")+(ds===calSelected?" sel":"");
+        var hist=historyForDate(ds);
+        var planned=state.models[state.activeModel][dayIdForDate(d)];
+        var isRest=!planned||!planned.items.length;
+        b.innerHTML=dnum+(hist.length?'<span class="dot"></span>':(isRest?'<span class="dot rest"></span>':""));
+        b.onclick=function(){calSelected=ds;renderCalendar();};
+        grid.appendChild(b);
+      })(dnum);
+    }
+    renderCalDayDetail();
+  }
+  function renderCalDayDetail(){
+    var host=document.getElementById("calDayDetail");if(!host)return;
+    var d=parseDateStr(calSelected);if(!d){host.innerHTML="";return;}
+    var todayStr=getTodayDateStr();var dayId=dayIdForDate(d);
+    var title=DAY_SHORT[dayId]+" • "+fmtDateBR(calSelected)+(calSelected===todayStr?" (hoje)":"");
+    var html='<div class="card"><div style="font-size:15px;font-weight:900;margin-bottom:8px;">'+title+'</div>';
+    if(calSelected<todayStr){
+      var hist=historyForDate(calSelected);
+      if(!hist.length)html+='<div style="font-size:13px;color:var(--muted);">Nenhum treino registrado neste dia.</div>';
+      hist.forEach(function(h){
+        html+='<div style="font-size:13px;font-weight:800;margin-top:6px;">'+escHtml(h.title||"Treino")+' • '+fmtSec(h.durationSec||0)+' • '+(h.doneCount||0)+'/'+(h.totalCount||0)+' feitos</div>';
+        (h.items||[]).forEach(function(it){html+='<div class="hist-row"><span>'+(it.done?"✓":"○")+'</span><div style="flex:1;"><div style="font-size:13px;font-weight:700;">'+escHtml(it.name)+'</div><div style="font-size:11px;color:var(--muted);">'+escHtml(it.sets||"")+(it.summary?" • "+escHtml(it.summary):"")+(it.skippedReason?" • pulado: "+escHtml(it.skippedReason):"")+'</div></div></div>';});
+      });
+    }else{
+      var planned=state.models[state.activeModel][dayId]||{title:"Descanso",sub:"",items:[]};
+      html+='<div style="font-size:13px;font-weight:800;">'+escHtml(planned.title||"")+'</div><div style="font-size:12px;color:var(--muted);margin-bottom:6px;">'+escHtml(planned.sub||"")+'</div>';
+      if(!planned.items.length)html+='<div style="font-size:13px;color:var(--muted);">Dia de descanso total.</div>';
+      planned.items.forEach(function(it){html+='<div class="hist-row"><span>'+(calSelected===todayStr&&it.done?"✓":"○")+'</span><div style="flex:1;"><div style="font-size:13px;font-weight:700;">'+escHtml(it.name)+'</div><div style="font-size:11px;color:var(--muted);">'+escHtml(it.sets||"")+'</div></div></div>';});
+      if(calSelected!==todayStr&&planned.items.length)html+='<button class="btn-primary" id="btnCalTrainDay" type="button" style="width:100%;padding:13px;margin-top:10px;">Treinar neste dia</button>';
+      if(calSelected===todayStr)html+='<button class="btn-primary" id="btnCalGoToday" type="button" style="width:100%;padding:13px;margin-top:10px;">Ir para o treino de hoje</button>';
+    }
+    html+='</div>';host.innerHTML=html;
+    var bt=document.getElementById("btnCalTrainDay");
+    if(bt)bt.onclick=function(){state.activeDay=dayId;saveState();document.getElementById("calOverlay").classList.remove("open");renderDayTabs();renderExercises();showToast("Mostrando treino de "+DAY_SHORT[dayId]+".");};
+    var bg=document.getElementById("btnCalGoToday");
+    if(bg)bg.onclick=function(){state.activeDay=getTodayDayId();saveState();document.getElementById("calOverlay").classList.remove("open");renderDayTabs();renderExercises();};
+  }
+
+  // ---- Histórico de sessões / streak ----
+  function saveWorkoutHistory(totalSec){
+    ensureV14();
+    var dayData=state.models[state.activeModel][state.activeDay]||{title:"Treino",items:[]};
+    var visible=getVisibleDayItems();
+    var entry={date:getTodayDateStr(),ts:Date.now(),model:state.activeModel,day:state.activeDay,title:dayData.title||"Treino",durationSec:Math.round(totalSec||0),
+      doneCount:visible.filter(function(x){return x.done;}).length,totalCount:visible.length,
+      items:visible.map(function(ex){return{name:ex.name,sets:ex.sets||"",done:!!ex.done,summary:formatExSetsSummary(ex),skippedReason:ex.skippedReason||""};})};
+    state.workoutHistory.push(entry);
+    if(state.workoutHistory.length>365)state.workoutHistory=state.workoutHistory.slice(-365);
+    saveState();
+  }
+  function workoutStreak(){
+    ensureV14();var dates={};state.workoutHistory.forEach(function(h){dates[h.date]=true;});
+    var streak=0;var d=new Date();
+    if(!dates[dateStrOf(d)])d.setDate(d.getDate()-1);
+    while(dates[dateStrOf(d)]){streak++;d.setDate(d.getDate()-1);}
+    var weekCount=0;var monday=new Date();var off=(monday.getDay()+6)%7;monday.setDate(monday.getDate()-off);
+    for(var i=0;i<7;i++){var dd=new Date(monday);dd.setDate(monday.getDate()+i);if(dates[dateStrOf(dd)])weekCount++;}
+    return{streak:streak,week:weekCount};
+  }
+
+  // ---- Conta / perfil ----
+  function updateProfileCardV14(){
+    var p=state.profile;if(!p)return;
+    var av=document.getElementById("profileAvatar");
+    if(av){var parts=(p.name||"AF").trim().split(/\s+/);av.textContent=((parts[0]||"A")[0]+(parts[1]?parts[1][0]:"")).toUpperCase();}
+    var line=document.getElementById("profileAccountLine");
+    var meta=MODELS_META[state.activeModel]||{};
+    if(line)line.textContent=(currentUser&&currentUser.email?currentUser.email+" • dados salvos na nuvem":"Modo anônimo • dados só neste aparelho")+" • "+(meta.name||"")+" • "+(p.level||"");
+    var txt=document.getElementById("cfgRankConsentTxt");
+    if(txt){var c=state.ranking?state.ranking.consent:null;txt.textContent=c===true?"Você está participando do ranking.":(c===false?"Você não está participando do ranking.":"Participação no ranking ainda não definida.");}
+  }
+  function initAccountV14(){
+    var cloud=document.getElementById("cloudAccountCard"),slot=document.getElementById("cfgCloudSlot");
+    if(cloud&&slot&&cloud.parentNode!==slot)slot.appendChild(cloud);
+    var admin=document.getElementById("adminEntryCard"),aslot=document.getElementById("cfgAdminSlot");
+    if(admin&&aslot&&admin.parentNode!==aslot){var t=document.createElement("div");t.className="cfg-section-title";t.textContent="Administrador";aslot.appendChild(t);aslot.appendChild(admin);}
+    var btnEdit=document.getElementById("btnEditProfile"),form=document.getElementById("editProfileForm");
+    if(btnEdit&&form)btnEdit.onclick=function(){
+      var open=form.style.display!=="none";
+      if(open){form.style.display="none";return;}
+      var p=state.profile;
+      document.getElementById("epName").value=p.name||"";
+      document.getElementById("epAge").value=p.age||"";
+      document.getElementById("epWeight").value=p.weight||"";
+      document.getElementById("epHeight").value=p.height||"";
+      document.getElementById("epGoal").value=state.activeModel||"taf";
+      document.getElementById("epHealth").value=p.healthNote||"";
+      form.style.display="block";
+    };
+    var btnSave=document.getElementById("btnSaveProfile");
+    if(btnSave)btnSave.onclick=function(){
+      var p=state.profile;
+      var name=document.getElementById("epName").value.trim();if(name)p.name=name;
+      var age=parseInt(document.getElementById("epAge").value,10);if(age>=5&&age<=100)p.age=age;
+      var w=parseFloat(document.getElementById("epWeight").value);if(w>=20&&w<=300){p.weight=w;ensureV14();state.weights.push({date:fmtDateBR(getTodayDateStr()).slice(0,5),ts:Date.now(),val:w});}
+      var h=parseInt(document.getElementById("epHeight").value,10);if(h>=100&&h<=230)p.height=h;
+      p.healthNote=document.getElementById("epHealth").value.trim();
+      var goal=document.getElementById("epGoal").value;if(MODELS_META[goal])state.activeModel=goal;
+      state.routine=buildRoutineForProfile(p);
+      form.style.display="none";saveState();renderAll();showToast("Perfil atualizado!");
+    };
+    var on=document.getElementById("btnCfgRankOn"),off=document.getElementById("btnCfgRankOff");
+    if(on)on.onclick=function(){var b=document.getElementById("btnRankAuthorize");if(b)b.click();setTimeout(updateProfileCardV14,300);};
+    if(off)off.onclick=function(){var b=document.getElementById("btnRankRevoke")||document.getElementById("btnRankDecline");if(b)b.click();setTimeout(updateProfileCardV14,300);};
+    var fr=document.getElementById("btnFactoryReset2");
+    if(fr)fr.onclick=function(){var b=document.getElementById("btnFactoryReset");if(b)b.click();else if(window.confirm("Resetar tudo e refazer a tela inicial do zero?")){try{localStorage.removeItem(STORAGE_KEY);}catch(e){}location.reload();}};
+    updateProfileCardV14();
+  }
+
+  // ---- Evolução ----
+  function tafGoalFor(key){
+    var g=getCombinedTafGoals();
+    var map={corrida:{goal:g.maxDist,lower:false,unit:"m"},natacao:{goal:g.natacao,lower:true,unit:"s"},barra:{goal:g.barra,lower:false,unit:""},abdominal:{goal:g.abd,lower:false,unit:" reps"},flexao:{goal:g.flexao,lower:false,unit:" reps"},salto:{goal:g.salto,lower:false,unit:"m"},shuttle:{goal:g.shuttle,lower:true,unit:"s"},tiro50:{goal:g.tiro50,lower:true,unit:"s"}};
+    return map[key]||{goal:null,lower:false,unit:""};
+  }
+  function isBetterVal(key,a,b){var lower=tafGoalFor(key).lower;return lower?a<b:a>b;}
+  function renderEvoSummaryV14(rows){
+    var host=document.getElementById("evoSummaryCard");if(!host)return;
+    ensureV14();
+    var apto=rows.filter(function(r){return r.apto;}).length;
+    var goals=getCombinedTafGoals(),r=state.tafResults||{};
+    var pcts=[];
+    function addPct(name,cur,goal,lower){if(goal===null||goal===undefined||!goal)return;var pct=lower?(cur>0?Math.min(100,Math.round(goal/cur*100)):0):Math.min(100,Math.round((cur||0)/goal*100));pcts.push({name:name,pct:pct});}
+    addPct("Barra",r.barra,goals.barra,false);addPct("Flexão",r.flexao,goals.flexao,false);addPct("Abdominal",r.abd,goals.abd,false);
+    addPct("Corrida",r.corrida,goals.maxDist,false);addPct("Shuttle",r.shuttle,goals.shuttle,true);addPct("Salto",r.salto,goals.salto,false);
+    addPct("Tiro 50m",r.tiro50,goals.tiro50,true);if(goals.hasNatacao)addPct("Natação",r.natacao,goals.natacao,true);
+    pcts.sort(function(a,b){return a.pct-b.pct;});
+    var weak=pcts.length?pcts[0]:null;
+    var cutoff=Date.now()-30*24*3600*1000;var gains=[];
+    Object.keys(state.tafHistory||{}).forEach(function(k){
+      var arr=(state.tafHistory[k]||[]).filter(function(x){return x.ts&&x.ts>=cutoff;});
+      if(arr.length>=2){var first=arr[0].val,last=arr[arr.length-1].val;if(isBetterVal(k,last,first))gains.push((IND_CHART_META[k]?IND_CHART_META[k].lbl:k)+" "+first+" → "+last);}
+    });
+    var st=workoutStreak();
+    host.innerHTML='<div class="section-label accent" style="margin-bottom:8px;">Resumo da evolução</div>'
+      +'<div class="grid-3" style="gap:8px;">'
+      +'<div class="metric-box"><div class="metric-val" style="color:var(--accent);font-size:20px;">APTO '+apto+'/'+rows.length+'</div><div class="metric-lbl">provas na meta</div></div>'
+      +'<div class="metric-box"><div class="metric-val" style="font-size:20px;">'+st.streak+' dia'+(st.streak===1?"":"s")+'</div><div class="metric-lbl">sequência treinando</div></div>'
+      +'<div class="metric-box"><div class="metric-val" style="font-size:20px;">'+st.week+'/7</div><div class="metric-lbl">treinos na semana</div></div></div>'
+      +(weak?'<div style="font-size:12.5px;margin-top:10px;">Prova mais fraca: <strong>'+escHtml(weak.name)+'</strong> ('+weak.pct+'% da meta) — foque nela.</div>':"")
+      +'<div style="font-size:12.5px;color:var(--muted);margin-top:4px;">Últimos 30 dias: '+(gains.length?escHtml(gains.join(" • ")):"sem registros suficientes para comparar ainda.")+'</div>';
+  }
+  function renderTafHistList(){
+    var host=document.getElementById("tafHistList");if(!host)return;
+    var key=activeIndChart;var arr=(state.tafHistory&&state.tafHistory[key])||[];
+    var meta=IND_CHART_META[key]||{lbl:key,unit:""};
+    if(!arr.length){host.innerHTML="";return;}
+    var best=arr[0].val;arr.forEach(function(x){if(isBetterVal(key,x.val,best))best=x.val;});
+    var html='<div class="section-label" style="margin:6px 0;">Histórico — '+escHtml(meta.lbl)+' (recorde: '+best+meta.unit+')</div>';
+    arr.slice().reverse().forEach(function(entry,ri){
+      var idx=arr.length-1-ri;
+      html+='<div class="hist-row"><div style="flex:1;"><strong>'+entry.val+meta.unit+'</strong> '+(entry.val===best?'<span class="pr-tag">RECORDE</span>':"")+'<div style="font-size:11px;color:var(--muted);">'+(entry.ts?fmtDateBR(dateStrOf(new Date(entry.ts))):escHtml(entry.date||""))+'</div></div>'
+        +'<button class="mini-btn" data-hist-edit="'+idx+'" type="button">Editar</button><button class="mini-btn danger" data-hist-del="'+idx+'" type="button">Excluir</button></div>';
+    });
+    host.innerHTML=html;
+    host.querySelectorAll("[data-hist-edit]").forEach(function(b){b.onclick=function(){
+      var idx=+b.getAttribute("data-hist-edit");var cur=arr[idx].val;
+      var v=window.prompt("Novo valor para "+meta.lbl+":",cur);if(v===null)return;
+      var num=parseFloat(String(v).replace(",","."));if(!(num>0)){showToast("Valor inválido.");return;}
+      arr[idx].val=num;saveState();renderEvolution();showToast("Registro corrigido.");
+    };});
+    host.querySelectorAll("[data-hist-del]").forEach(function(b){b.onclick=function(){
+      var idx=+b.getAttribute("data-hist-del");var removed=arr.splice(idx,1)[0];saveState();renderEvolution();
+      showUndo("Registro excluído",function(){arr.splice(idx,0,removed);saveState();renderEvolution();});
+    };});
+  }
+  function runWeekTotals(){
+    ensureV14();var weeks=[];
+    var monday=new Date();var off=(monday.getDay()+6)%7;monday.setDate(monday.getDate()-off);monday.setHours(0,0,0,0);
+    for(var w=3;w>=0;w--){
+      var start=new Date(monday);start.setDate(monday.getDate()-w*7);
+      var end=new Date(start);end.setDate(start.getDate()+7);
+      var dist=0,sec=0,count=0,best=0;
+      state.runHistory.forEach(function(r){var t=r.ts||0;if(t>=start.getTime()&&t<end.getTime()){dist+=r.distM||0;sec+=r.elapsedSec||0;count++;if((r.distM||0)>best)best=r.distM;}});
+      weeks.push({label:w===0?"Esta sem.":(w===1?"Sem. passada":"Há "+w+" sem."),dist:dist,sec:sec,count:count,best:best});
+    }
+    return weeks;
+  }
+  function renderRunChartV14(){
+    var svg=document.getElementById("runChart");if(!svg)return false;
+    ensureV14();
+    var weeks=runWeekTotals();
+    var totalDist=weeks.reduce(function(a,w){return a+w.dist;},0);
+    var totalSec=weeks.reduce(function(a,w){return a+w.sec;},0);
+    var best=weeks.reduce(function(a,w){return Math.max(a,w.best);},0);
+    var avgKmh=totalSec>0?(totalDist/1000)/(totalSec/3600):0;
+    var sumEl=document.getElementById("runChartSummary");
+    if(sumEl)sumEl.textContent=totalDist>0?("Últimas 4 semanas: "+(totalDist/1000).toFixed(1).replace(".",",")+" km"):"Nenhuma corrida registrada ainda";
+    var badge=document.getElementById("runChartLastBadge");
+    if(badge){if(state.lastRunSummary&&state.lastRunSummary.distM>0){badge.textContent="Última: "+state.lastRunSummary.distM+"m ("+(state.lastRunSummary.avgPace||"--:--")+"/km)";badge.className="badge apto";}else{badge.textContent="Sem corrida";badge.className="badge info";}}
+    var footer=document.getElementById("runChartFooter");
+    if(footer)footer.textContent="Distância por semana (últimas 4) • Atualizado pela esteira, GPS ou modo manual";
+    var W=320,H=165,padX=20,topPad=24,bottomPad=38,plotH=H-topPad-bottomPad;
+    var maxVal=Math.max.apply(null,weeks.map(function(w){return w.dist;}).concat([500]));
+    var slotW=(W-padX*2)/4,barW=40;
+    var html='<line x1="'+padX+'" y1="'+(H-bottomPad)+'" x2="'+(W-padX)+'" y2="'+(H-bottomPad)+'" stroke="#222d3a" stroke-width="1" />';
+    weeks.forEach(function(w,i){
+      var cx=padX+i*slotW+slotW/2,x=cx-barW/2;
+      var h=w.dist>0?Math.max(8,(w.dist/maxVal)*plotH):3,y=H-bottomPad-h;
+      var fill=w.dist>0?(i===3?"#a3e635":"#38bdf8"):"#1a232e";
+      html+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+barW+'" height="'+h.toFixed(1)+'" rx="6" fill="'+fill+'" />';
+      if(w.dist>0)html+='<text x="'+cx.toFixed(1)+'" y="'+(y-5).toFixed(1)+'" fill="#f3f6fa" font-size="9" font-weight="700" text-anchor="middle">'+(w.dist/1000).toFixed(1).replace(".",",")+' km</text>';
+      html+='<text x="'+cx.toFixed(1)+'" y="'+(H-21)+'" fill="'+(i===3?"#a3e635":"#8b9bb0")+'" font-size="9.5" font-weight="700" text-anchor="middle">'+w.label+'</text>';
+      if(w.count)html+='<text x="'+cx.toFixed(1)+'" y="'+(H-8)+'" fill="#fb923c" font-size="8.5" font-weight="700" text-anchor="middle">'+w.count+' corrida'+(w.count>1?"s":"")+'</text>';
+    });
+    svg.innerHTML=html;
+    var card=document.getElementById("runStatsCard");
+    if(card)card.innerHTML='<div class="section-label blue" style="margin-bottom:8px;">Corrida — últimas 4 semanas</div><div class="grid-3" style="gap:8px;">'
+      +'<div class="metric-box"><div class="metric-val" style="font-size:18px;">'+(totalDist/1000).toFixed(1).replace(".",",")+' km</div><div class="metric-lbl">total</div></div>'
+      +'<div class="metric-box"><div class="metric-val" style="font-size:18px;">'+(avgKmh?calcPaceStr(avgKmh):"--:--")+'</div><div class="metric-lbl">pace médio /km</div></div>'
+      +'<div class="metric-box"><div class="metric-val" style="font-size:18px;">'+best+' m</div><div class="metric-lbl">recorde distância</div></div></div>';
+    return true;
+  }
+
+  // ---- Esteira / corrida ao vivo ----
+  var runSplits=[],runLock=false;
+  function updateRunLiveInfo(){
+    var el=document.getElementById("runLiveInfo");if(!el)return;
+    var dist=Math.round(btState.distM||0),elapsed=Math.round(btState.elapsedSec||0);
+    var goals=getCombinedTafGoals();var target=goals.maxDist||2400;
+    var kmDone=Math.floor(dist/1000);
+    while(runSplits.length<kmDone){runSplits.push(elapsed);vibrateMs(120);playBeep(1);}
+    var splitsEl=document.getElementById("runSplits");
+    if(splitsEl)splitsEl.textContent=runSplits.length?("Parciais: "+runSplits.map(function(s,i){var prev=i?runSplits[i-1]:0;return (i+1)+" km em "+fmtSec(s-prev);}).join(" • ")):"";
+    if(dist<=0&&elapsed<=0){el.textContent="Parciais por km e pace necessário aparecem aqui durante a corrida.";return;}
+    var falta=Math.max(0,target-dist);
+    var txt=dist+" m • "+fmtSec(elapsed);
+    if(timerMode==="taf12"&&timerRunning){
+      var remainSec=Math.max(0,timerSec);
+      if(falta>0&&remainSec>0){var needKmh=(falta/1000)/(remainSec/3600);txt+=" • faltam "+falta+" m para a meta • pace necessário "+calcPaceStr(needKmh)+"/km ("+needKmh.toFixed(1)+" km/h)";}
+      else if(falta<=0)txt+=" • meta de "+target+" m atingida ✓";
+    }else{
+      txt+=falta>0?(" • faltam "+falta+" m para "+target+" m"):" • meta de "+target+" m atingida ✓";
+      if(elapsed>0&&dist>0)txt+=" • pace médio "+calcPaceStr((dist/1000)/(elapsed/3600))+"/km";
+    }
+    el.textContent=txt;
+  }
+  function setRunLock(on){
+    runLock=on;
+    ["btnBtConnect","btnGpsToggle","btnResetBtDist","btnSaveRunFromBt","btnManualRun"].forEach(function(id){var b=document.getElementById(id);if(b){b.disabled=on;b.style.opacity=on?"0.45":"";}});
+    var lb=document.getElementById("btnRunLock");if(lb)lb.textContent=on?"🔓 Desbloquear controles":"🔒 Travar controles";
+    showToast(on?"Controles travados (evita toque acidental).":"Controles desbloqueados.");
+  }
+  function initRunV14(){
+    var row=document.getElementById("btnResetBtDist");
+    if(row&&!document.getElementById("btnRunLock")){
+      var lock=document.createElement("button");lock.type="button";lock.id="btnRunLock";lock.className="mini-btn";
+      lock.style.cssText="width:100%;padding:12px;margin-top:8px;font-size:14px;font-weight:800;";lock.textContent="🔒 Travar controles";
+      lock.onclick=function(){setRunLock(!runLock);};
+      var wrap=row.parentNode;wrap.parentNode.insertBefore(lock,wrap.nextSibling);
+    }
+    var manualBtn=document.getElementById("btnManualRun"),box=document.getElementById("manualRunBox");
+    if(manualBtn&&box)manualBtn.onclick=function(){box.style.display=box.style.display==="none"?"block":"none";};
+    var saveManual=document.getElementById("btnSaveManualRun");
+    if(saveManual)saveManual.onclick=function(){
+      var speed=parseFloat(document.getElementById("inpManualSpeed").value)||0;
+      var dist=parseFloat(document.getElementById("inpManualDist").value)||0;
+      var mins=parseFloat(document.getElementById("inpManualTime").value)||0;
+      if(dist<=0&&speed>0&&mins>0)dist=Math.round(speed*1000*(mins/60));
+      if(mins<=0&&dist>0&&speed>0)mins=(dist/1000)/speed*60;
+      if(dist<=0||mins<=0){showToast("Informe distância e tempo (ou velocidade + tempo).");return;}
+      btState.distM=dist;btState.elapsedSec=Math.round(mins*60);btState.speedKmh=speed||((dist/1000)/(mins/60));
+      updateBtUI();saveLastRunSnapshot("Corrida manual (esteira sem Bluetooth)");
+      showToast("Corrida manual salva: "+Math.round(dist)+" m em "+fmtSec(btState.elapsedSec)+".");
+    };
+    var rec=document.getElementById("btnBtReconnect");
+    var lastName="";try{lastName=localStorage.getItem("apexfit_last_treadmill")||"";}catch(e){}
+    if(rec&&lastName){rec.style.display="";rec.textContent="Reconectar: "+lastName;}
+    if(rec)rec.onclick=function(){reconnectTreadmill();};
+    updateRunLiveInfo();
+  }
+  function reconnectTreadmill(){
+    if(!navigator.bluetooth){showToast("Bluetooth indisponível neste navegador. No iPhone, abra pelo Bluefy.");return;}
+    var lastName="";try{lastName=localStorage.getItem("apexfit_last_treadmill")||"";}catch(e){}
+    if(navigator.bluetooth.getDevices){
+      navigator.bluetooth.getDevices().then(function(devices){
+        var dev=null;devices.forEach(function(d){if(d.name===lastName)dev=d;});
+        if(dev)connectTreadmill(false,dev);else connectTreadmill(false);
+      }).catch(function(){connectTreadmill(false);});
+    }else connectTreadmill(false);
+  }
+
+  function initV14(){
+    ensureV14();
+    var undoBtn=document.getElementById("btnUndo");
+    if(undoBtn)undoBtn.onclick=function(){var fn=undoFn;undoFn=null;document.getElementById("undoBar").classList.remove("show");if(fn)fn();};
+    var back=document.getElementById("btnExDetailBack");if(back)back.onclick=closeExDetail;
+    var done=document.getElementById("btnExDetailDone");
+    if(done)done.onclick=function(){var found=findExById(detailExId);if(found&&!found.ex.done)toggleExDone(found.ex,true);closeExDetail();};
+    var todayBtn=document.getElementById("btnTodayCal");if(todayBtn)todayBtn.onclick=openCalendar;
+    var calBack=document.getElementById("btnCalBack");if(calBack)calBack.onclick=function(){document.getElementById("calOverlay").classList.remove("open");};
+    var calToday=document.getElementById("btnCalToday");if(calToday)calToday.onclick=function(){calSelected=getTodayDateStr();calCursor=new Date();calCursor.setDate(1);renderCalendar();};
+    var prev=document.getElementById("btnCalPrev");if(prev)prev.onclick=function(){calCursor.setMonth(calCursor.getMonth()-1);renderCalendar();};
+    var next=document.getElementById("btnCalNext");if(next)next.onclick=function(){calCursor.setMonth(calCursor.getMonth()+1);renderCalendar();};
+    initAccountV14();initRunV14();renderDayTabs();renderWarmup();
   }
 
   function bindEvents() {
@@ -6855,7 +7482,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
       renderDayTabs(); renderExercises(); saveState(); showToast("Dia limpo!");
     };
     document.querySelectorAll("[data-rest]").forEach(function (b) { b.onclick = function () { startQuickRest(parseInt(b.getAttribute("data-rest"), 10)); }; });
-    var stopQrBtn = document.getElementById("btnStopQuickRest"); if (stopQrBtn) stopQrBtn.onclick = function () { clearInterval(quickRestInterval); var qrBox = document.getElementById("quickRestBox"); if (qrBox) qrBox.classList.remove("show"); };
+    var stopQrBtn = document.getElementById("btnStopQuickRest"); if (stopQrBtn) stopQrBtn.onclick = function () { clearInterval(quickRestInterval); releaseTimerWakeLock(); var qrBox = document.getElementById("quickRestBox"); if (qrBox) qrBox.classList.remove("show"); };
 
     document.getElementById("btnCloseExModal").onclick = closeModals;
     document.getElementById("tabExVideo").onclick = function () { setExModalTab("video"); };
@@ -6894,7 +7521,8 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     };
     document.getElementById("btnDeleteEx").onclick = function () {
       var found = findExById(editingExId); if (!found) return;
-      found.list.splice(found.idx, 1); closeModals(); renderDayTabs(); renderExercises(); saveState(); showToast("Removido!");
+      var removedEx = found.list.splice(found.idx, 1)[0]; closeModals(); closeExDetail(); renderDayTabs(); renderExercises(); saveState();
+      showUndo("Exercício removido", function () { found.list.splice(found.idx, 0, removedEx); renderDayTabs(); renderExercises(); saveState(); });
     };
 
     document.getElementById("btnOpenCatalog").onclick = openCatalogModal;
@@ -6920,7 +7548,13 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     document.getElementById("btnBtConnect").onclick = function () { connectTreadmill(false); };
     document.getElementById("btnBtScanAll").onclick = function () { connectTreadmill(true); };
     var btnGpsEl = document.getElementById("btnGpsToggle"); if (btnGpsEl) btnGpsEl.onclick = toggleGpsRun;
-    document.getElementById("btnResetBtDist").onclick = function () { btState.distM = 0; btState.elapsedSec = 0; updateBtUI(); showToast("Dist\u00e2ncia e tempo zerados."); };
+    document.getElementById("btnResetBtDist").onclick = function () {
+      if ((btState.distM || 0) >= 10 || (btState.elapsedSec || 0) >= 10) {
+        if (!window.confirm("Zerar distância e tempo? A corrida atual será salva antes de zerar.")) return;
+        try { saveLastRunSnapshot("Salvo antes de zerar"); } catch (e) {}
+      }
+      btState.distM = 0; btState.elapsedSec = 0; runSplits = []; updateBtUI(); showToast("Distância e tempo zerados.");
+    };
     document.getElementById("btnDownloadRunImg").onclick = downloadLastRunImage;
     document.getElementById("btnClearLastRun").onclick = function () {
       state.lastRunSummary = null;
@@ -7022,15 +7656,15 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
       var vNatacao = document.getElementById("inpNatacao").value.trim();
 
       var updated = false;
-      if (vBarra !== "") { state.tafResults.barra = parseInt(vBarra, 10) || 0; updated = true; }
-      if (vAbd !== "") { state.tafResults.abd = parseInt(vAbd, 10) || 0; updated = true; }
-      if (vCorrida !== "") { state.tafResults.corrida = parseInt(vCorrida, 10) || 0; updated = true; }
+      if (vBarra !== "") { state.tafResults.barra = parseInt(vBarra, 10) || 0; if (state.tafResults.barra > 0) pushTafHistory("barra", state.tafResults.barra); updated = true; }
+      if (vAbd !== "") { state.tafResults.abd = parseInt(vAbd, 10) || 0; if (state.tafResults.abd > 0) pushTafHistory("abdominal", state.tafResults.abd); updated = true; }
+      if (vCorrida !== "") { state.tafResults.corrida = parseInt(vCorrida, 10) || 0; if (state.tafResults.corrida > 0) pushTafHistory("corrida", state.tafResults.corrida); updated = true; }
       if (vTempo !== "") { state.tafResults.tempoCorrida = vTempo; updated = true; }
-      if (vShuttle !== "") { state.tafResults.shuttle = parseFloat(vShuttle) || 0; updated = true; }
-      if (vSalto !== "") { state.tafResults.salto = parseFloat(vSalto) || 0; updated = true; }
-      if (vFlexao !== "") { state.tafResults.flexao = parseInt(vFlexao, 10) || 0; updated = true; }
-      if (vTiro50 !== "") { state.tafResults.tiro50 = parseFloat(vTiro50) || 0; updated = true; }
-      if (vNatacao !== "") { state.tafResults.natacao = parseFloat(vNatacao) || 0; updated = true; }
+      if (vShuttle !== "") { state.tafResults.shuttle = parseFloat(vShuttle) || 0; if (state.tafResults.shuttle > 0) pushTafHistory("shuttle", state.tafResults.shuttle); updated = true; }
+      if (vSalto !== "") { state.tafResults.salto = parseFloat(vSalto) || 0; if (state.tafResults.salto > 0) pushTafHistory("salto", state.tafResults.salto); updated = true; }
+      if (vFlexao !== "") { state.tafResults.flexao = parseInt(vFlexao, 10) || 0; if (state.tafResults.flexao > 0) pushTafHistory("flexao", state.tafResults.flexao); updated = true; }
+      if (vTiro50 !== "") { state.tafResults.tiro50 = parseFloat(vTiro50) || 0; if (state.tafResults.tiro50 > 0) pushTafHistory("tiro50", state.tafResults.tiro50); updated = true; }
+      if (vNatacao !== "") { state.tafResults.natacao = parseFloat(vNatacao) || 0; if (state.tafResults.natacao > 0) pushTafHistory("natacao", state.tafResults.natacao); updated = true; }
 
       if (!updated) { showToast("Preencha pelo menos um campo para salvar."); return; }
 
@@ -7048,8 +7682,8 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
       if (!v || v < 30 || v > 250) { showToast("Informe um peso v\u00e1lido."); return; }
       var d = new Date();
       var lbl = (d.getDate() < 10 ? "0" : "") + d.getDate() + "/" + (d.getMonth() + 1 < 10 ? "0" : "") + (d.getMonth() + 1);
-      state.weights.push({ date: lbl, val: v });
-      if (state.weights.length > 10) state.weights.shift();
+      state.weights.push({ date: lbl, ts: Date.now(), val: v });
+      if (state.weights.length > 60) state.weights = state.weights.slice(-60);
       state.profile.weight = v;
       state.routine = buildRoutineForProfile(state.profile);
       document.getElementById("inpWeight").value = "";
@@ -7070,7 +7704,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     var MAIN_ORDER = ["treino", "timer", "classificacao", "evolucao", "rotina"];
     function getEvoOrder() { return state.activeModel === "taf" ? ["taf", "corrida", "peso", "objetivo"] : ["corrida", "peso", "objetivo"]; }
     function getTimerOrder() { return state.activeModel === "taf" ? ["esteira", "taf"] : ["esteira"]; }
-    function getAcctOrder() { return state.activeModel === "taf" ? ["perfil", "estilo", "editais", "config", "seguranca"] : ["perfil", "estilo", "config", "seguranca"]; }
+    function getAcctOrder() { return ["perfil", "treino", "config"]; }
 
     function getActiveMainPage() {
       var active = document.querySelector(".page.active");
@@ -7161,6 +7795,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
   try { bindEvents(); } catch (e) { console.warn("bindEvents error:", e); }
   try { bindTafActivityTimers(); } catch (e) { console.warn("bindTafActivityTimers error:", e); }
   try { initSwipeNavigation(); } catch (e) { console.warn("initSwipeNavigation error:", e); }
+  try { initV14(); } catch (e) { console.warn("initV14 error:", e); }
   try { renderAll(); } catch (e) { console.warn("renderAll error:", e); }
   // Verifica a cada 30 segundos se virou meia-noite
   setInterval(function () {
@@ -7192,8 +7827,43 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
       }
     } catch (e) {}
   });
-  try {
+  var INITIAL_AUTH_KEY = "apexfit_initial_auth_done";
+  function showInitialLogin() {
+    var ov = document.getElementById("initialLoginOverlay");
+    if (ov) ov.classList.add("open");
+  }
+  function hideInitialLogin() {
+    var ov = document.getElementById("initialLoginOverlay");
+    if (ov) ov.classList.remove("open");
+  }
+  window.__proceedAfterInitialLogin = function () {
+    try { localStorage.setItem(INITIAL_AUTH_KEY, "1"); } catch (e) {}
+    hideInitialLogin();
     if (!state.onboarded) {
+      openOnboarding(false);
+    } else if (state.checkinDoneDate !== getTodayDateStr()) {
+      setTimeout(openDailyCheckinModal, 450);
+    }
+  };
+  var btnInitLogin = document.getElementById("btnInitialOpenLogin");
+  if (btnInitLogin) {
+    btnInitLogin.onclick = function () {
+      openAuthModal();
+    };
+  }
+  var btnInitAnon = document.getElementById("btnInitialContinueAnon");
+  if (btnInitAnon) {
+    btnInitAnon.onclick = function () {
+      showToast("Entrando no modo anônimo...");
+      window.__proceedAfterInitialLogin();
+    };
+  }
+  try {
+    var authDone = false;
+    try { authDone = localStorage.getItem(INITIAL_AUTH_KEY) === "1"; } catch (e) {}
+    if (!state.onboarded && !currentUser && !authDone) {
+      showInitialLogin();
+    } else if (!state.onboarded) {
       openOnboarding(false);
     } else if (state.checkinDoneDate !== getTodayDateStr()) {
       setTimeout(openDailyCheckinModal, 450);
@@ -7332,27 +8002,64 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     });
   }
 
-  // --- D. Botão Alterar nome da conta na aba Perfil ---
+  // --- D. Botão Alterar nome da conta EXCLUSIVAMENTE na aba Perfil ---
   function injectProfileRenameButton() {
-    var host = document.getElementById("page-rotina") || document.body;
-    if (document.getElementById("btnRenameAccountCustom")) return;
+    var host = document.getElementById("asub-perfil");
+    if (!host || document.getElementById("btnRenameAccountCustom")) return;
     var wrap = document.createElement("div");
     wrap.className = "card";
     wrap.style.marginTop = "12px";
     wrap.innerHTML =
       '<div class="section-label blue" style="margin-bottom:6px;">Conta &amp; Perfil</div>' +
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
-        '<span style="font-size:13px;">Nome: <strong id="customProfileNameDisplay">' + (localStorage.getItem("custom_account_name") || "Vinícius") + '</strong></span>' +
+        '<span style="font-size:13px;">Nome da conta: <strong id="customProfileNameDisplay">' + (localStorage.getItem("custom_account_name") || "Vinícius") + '</strong></span>' +
         '<button type="button" class="mini-btn" id="btnRenameAccountCustom" style="padding:8px 12px;">Alterar nome da conta</button>' +
       '</div>';
     host.appendChild(wrap);
     document.getElementById("btnRenameAccountCustom").addEventListener("click", function () {
       var cur = localStorage.getItem("custom_account_name") || "";
       var next = prompt("Digite o novo nome da conta:", cur);
-      if (next && next.trim()) {
-        localStorage.setItem("custom_account_name", next.trim());
-        document.getElementById("customProfileNameDisplay").textContent = next.trim();
+      if (!next || !next.trim()) return;
+      var cleanName = next.trim();
+      localStorage.setItem("custom_account_name", cleanName);
+      var disp = document.getElementById("customProfileNameDisplay");
+      if (disp) disp.textContent = cleanName;
+
+      // Atualiza o nome real no state (localStorage apexfit_taf_v12)
+      try {
+        var stRaw = localStorage.getItem("apexfit_taf_v12");
+        if (stRaw) {
+          var st = JSON.parse(stRaw);
+          if (st && st.profile) {
+            st.profile.name = cleanName;
+            localStorage.setItem("apexfit_taf_v12", JSON.stringify(st));
+          }
+        }
+      } catch (e) {}
+
+      // Atualiza cabeçalho, logo e ficha do perfil na tela
+      var hTitle = document.getElementById("headerTitle");
+      if (hTitle) hTitle.textContent = "Olá, " + cleanName;
+      var hLogo = document.getElementById("headerLogo");
+      if (hLogo) hLogo.textContent = cleanName.slice(0, 2).toUpperCase();
+      var pCard = document.getElementById("profileCardName");
+      if (pCard) {
+        pCard.textContent = pCard.textContent.replace(/^[^ (]+/, cleanName);
       }
+
+      // Se houver Firebase Auth ativo, tenta atualizar displayName e Firestore
+      try {
+        if (window.firebase && firebase.auth && firebase.auth().currentUser) {
+          var user = firebase.auth().currentUser;
+          user.updateProfile({ displayName: cleanName }).catch(function () {});
+          if (firebase.firestore) {
+            firebase.firestore().collection("users").doc(user.uid).set({
+              displayName: cleanName,
+              updatedAt: Date.now()
+            }, { merge: true }).catch(function () {});
+          }
+        }
+      } catch (e) {}
     });
   }
 
@@ -7425,7 +8132,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
   }
 
   function injectEditaisCards() {
-    var host = document.getElementById("asub-editais") || document.getElementById("page-rotina");
+    var host = document.getElementById("asub-treino") || document.getElementById("page-rotina");
     if (!host || document.getElementById("cardDicasConcurseiro")) return;
     var tips = [
       "Resolva questões da banca todos os dias e anote os erros em um caderno de revisão.",
@@ -7476,6 +8183,14 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
   });
 })();
 </script>
-
+<script>
+  if ("serviceWorker" in navigator && window.isSecureContext) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js").catch(function (err) {
+        console.warn("ApexFit: service worker não registrado.", err);
+      });
+    });
+  }
+</script>
 </body>
 </html>
