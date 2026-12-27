@@ -4618,20 +4618,44 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
   var rankPeriod = "diaria";
   var remoteRankingEntries = [];
 
+  function getRankingWeekKey() {
+    var d = new Date();
+    var day = (d.getDay() + 6) % 7; // 0 = segunda-feira
+    d.setDate(d.getDate() - day);
+    var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+
   function ensureRankingState() {
     if (!state.ranking) {
       state.ranking = { consent: null, updatedAt: 0 };
     }
+    var today = getTodayDateStr();
+    var weekKey = getRankingWeekKey();
+    var legacyWeekKey = today.slice(0, 7) + "-W" + (getCurrentWeekIndex() + 1);
+    var monthKey = today.slice(0, 7);
+    var yearKey = String(new Date().getFullYear());
     if (!state.rankingTotals) {
       state.rankingTotals = {
-        dayKey: getTodayDateStr(),
-        weekKey: getTodayDateStr().slice(0, 7) + "-W" + (getCurrentWeekIndex() + 1),
-        monthKey: getTodayDateStr().slice(0, 7),
-        yearKey: String(new Date().getFullYear()),
+        dayKey: today,
+        weekKey: weekKey,
+        monthKey: monthKey,
+        yearKey: yearKey,
         runDayM: 0, runWeekM: 0, runMonthM: 0, runYearM: 0,
         gymDayDone: 0, gymWeekDone: 0, gymMonthDone: 0, gymYearDone: 0
       };
+      return false;
     }
+    var rt = state.rankingTotals;
+    var changed = false;
+    if (rt.dayKey !== today) { rt.dayKey = today; rt.runDayM = 0; rt.gymDayDone = 0; changed = true; }
+    if (rt.weekKey !== weekKey) {
+      if (rt.weekKey !== legacyWeekKey) { rt.runWeekM = 0; rt.gymWeekDone = 0; }
+      rt.weekKey = weekKey; changed = true;
+    }
+    if (rt.monthKey !== monthKey) { rt.monthKey = monthKey; rt.runMonthM = 0; rt.gymMonthDone = 0; changed = true; }
+    if (rt.yearKey !== yearKey) { rt.yearKey = yearKey; rt.runYearM = 0; rt.gymYearDone = 0; changed = true; }
+    return changed;
   }
 
   function recordRankingRunDistance(distM) {
@@ -4669,10 +4693,10 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     if (state.ranking.consent !== true) return;
     if (!isCloudReady() || !currentUser) return;
     var rt = state.rankingTotals;
-    var runDay = Math.max(rt.runDayM || 0, (state.lastRunSummary && state.lastRunSummary.distM) || 0);
-    var runWeek = Math.max(rt.runWeekM || 0, runDay);
-    var runMonth = Math.max(rt.runMonthM || 0, runWeek);
-    var runYear = Math.max(rt.runYearM || 0, runMonth);
+    var runDay = rt.runDayM || 0;
+    var runWeek = rt.runWeekM || 0;
+    var runMonth = rt.runMonthM || 0;
+    var runYear = rt.runYearM || 0;
     var gymDone = getMyGymDoneCount();
 
     fbDb.collection("ranking").doc(currentUser.uid).set({
@@ -4794,7 +4818,11 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
   }
 
   function renderRankingPage() {
-    ensureRankingState();
+    var totalsRolledOver = ensureRankingState();
+    if (totalsRolledOver && state.ranking.consent === true) {
+      saveState();
+      publishRankingToCloud();
+    }
     var gateEl = document.getElementById("rankOptInGate");
     var boardEl = document.getElementById("rankBoardContent");
     if (!gateEl || !boardEl) return;
@@ -4822,10 +4850,10 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
       uid: myUid,
       name: ((state.profile && state.profile.name) || "Você") + " (Você)",
       consent: true,
-      runDayM: Math.max(rt.runDayM || 0, (state.lastRunSummary && state.lastRunSummary.distM) || 0),
-      runWeekM: Math.max(rt.runWeekM || 0, (state.lastRunSummary && state.lastRunSummary.distM) || 0),
-      runMonthM: Math.max(rt.runMonthM || 0, (state.lastRunSummary && state.lastRunSummary.distM) || 0),
-      runYearM: Math.max(rt.runYearM || 0, (state.lastRunSummary && state.lastRunSummary.distM) || 0),
+      runDayM: rt.runDayM || 0,
+      runWeekM: rt.runWeekM || 0,
+      runMonthM: rt.runMonthM || 0,
+      runYearM: rt.runYearM || 0,
       gymDone: getMyGymDoneCount()
     };
 
