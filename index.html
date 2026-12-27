@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit TAF Weekly Rotation v14.2 -->
+<!-- ApexFit TAF Weekly Rotation v14.3 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.2</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.3</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -408,7 +408,7 @@ main { max-width: 680px; margin: 0 auto; padding: 14px 14px 96px; }
 .nav-icon { font-size: 18px; line-height: 1; }
 
 .modal-backdrop {
-  position: fixed; inset: 0; z-index: 110;
+  position: fixed; inset: 0; z-index: 150; /* acima da tela do exercício (120), senão o modal abre escondido */
   background: rgba(0, 0, 0, 0.76);
   display: none; align-items: flex-end; justify-content: center;
 }
@@ -2277,7 +2277,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.2</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.3</div>
       <div id="cfgAdminSlot"></div>
     </div>
 
@@ -5274,6 +5274,37 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
       btn.onclick = function () { var prevName = ex.name; ex.name = optName; closeModals(); renderExercises(); if (detailExId) renderExDetail(); saveState(); showUndo("Trocado para: " + optName, function () { ex.name = prevName; renderExercises(); if (detailExId) renderExDetail(); saveState(); }); };
       row.appendChild(btn); pane.appendChild(row);
     });
+    // Alternativas do catálogo (mesmo grupo muscular) — garante opção de troca mesmo sem alts salvas
+    var catOpts = [];
+    Object.keys(CATALOG).forEach(function (g) {
+      var inGroup = (CATALOG[g] || []).some(function (it) { return it.n === ex.name || it.n === ex.originalName; });
+      (CATALOG[g] || []).forEach(function (it) {
+        if (options.indexOf(it.n) !== -1 || it.n === ex.name) return;
+        if (inGroup || animPatternFor(it.n) === animPatternFor(ex.name)) catOpts.push({ n: it.n, g: g });
+      });
+    });
+    if (catOpts.length) {
+      var lbl = document.createElement("div");
+      lbl.className = "section-label"; lbl.style.margin = "12px 0 6px";
+      lbl.textContent = "Outras opções do catálogo";
+      pane.appendChild(lbl);
+      catOpts.slice(0, 12).forEach(function (co) {
+        var row = document.createElement("div"); row.className = "alt-item";
+        row.innerHTML = '<div><div style="font-size:14px;font-weight:700;">' + escHtml(co.n) + '</div><div style="font-size:11px;color:var(--muted);">' + escHtml(co.g) + '</div></div>';
+        var btn = document.createElement("button");
+        btn.type = "button"; btn.className = "mini-btn swap"; btn.textContent = "Usar este";
+        btn.onclick = function () {
+          var prevName = ex.name;
+          if (!ex.originalName) ex.originalName = prevName;
+          if ((ex.alts || []).indexOf(prevName) === -1 && prevName !== ex.originalName) { ex.alts = ex.alts || []; ex.alts.push(prevName); }
+          ex.name = co.n; closeModals(); renderExercises(); if (detailExId) renderExDetail(); saveState();
+          showUndo("Trocado para: " + co.n, function () { ex.name = prevName; renderExercises(); if (detailExId) renderExDetail(); saveState(); });
+        };
+        row.appendChild(btn); pane.appendChild(row);
+      });
+    } else if (!options.length) {
+      pane.innerHTML = '<div style="font-size:13px;color:var(--muted);padding:8px 0;">Sem alternativas para este exercício. Use a aba Editar para renomear.</div>';
+    }
     document.getElementById("modalExercise").classList.add("open");
   }
 
@@ -7077,7 +7108,7 @@ var ANIM_TARGET = {
     function done(){ANIM_IMAGES=window.APEXFIT_EX_IMAGES||{};var w=animImagesWaiters;animImagesWaiters=[];w.forEach(function(f){f();});}
     s.onload=done;s.onerror=done;document.head.appendChild(s);
   }
-  // v14.2: vídeos realistas por padrão (exercicios-videos/<padrao>.js, MP4 base64 sob demanda).
+  // v14.3: vídeos realistas por padrão (exercicios-videos/<padrao>.js, MP4 base64 sob demanda).
   // Padrões sem vídeo (ou se o vídeo falhar) caem para o crossfade início<->fim.
   var ANIM_VIDEO_PATTERNS={bench:1,incline:1,fly:1,overhead:1,pullup:1,pulldown:1,row:1,squat:1,curl:1,legPress:1,legExt:1,hinge:1,lunge:1,calf:1};
   function stopExAnim(){if(animState.raf)cancelAnimationFrame(animState.raf);animState.raf=0;var v=document.getElementById("exAnimVideo");if(v){try{v.pause();}catch(e){}}}
@@ -8066,8 +8097,15 @@ var ANIM_TARGET = {
       var found = findExById(editingExId); if (!found) return;
       var n = document.getElementById("editExName").value.trim(), s = document.getElementById("editExSets").value.trim(), nt = document.getElementById("editExNote").value.trim(), na = document.getElementById("editExNewAlt").value.trim();
       if (n) found.ex.name = n; if (s) found.ex.sets = s; found.ex.note = nt;
+      found.ex.alts = found.ex.alts || [];
       if (na && found.ex.alts.indexOf(na) === -1) found.ex.alts.push(na);
-      closeModals(); renderExercises(); saveState(); showToast("Atualizado!");
+      var mSets = s.match(/^(\d+)\s*[x×]/i);
+      if (mSets && found.ex.setLogs) {
+        var want = Math.max(1, Math.min(6, parseInt(mSets[1], 10)));
+        while (found.ex.setLogs.length < want) found.ex.setLogs.push({ load: "", reps: "", isDrop: false, done: false });
+        if (found.ex.setLogs.length > want) found.ex.setLogs.length = want;
+      }
+      closeModals(); renderExercises(); if (detailExId) renderExDetail(); saveState(); showToast("Atualizado!");
     };
     document.getElementById("btnDeleteEx").onclick = function () {
       var found = findExById(editingExId); if (!found) return;
