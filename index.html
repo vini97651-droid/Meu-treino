@@ -7079,7 +7079,7 @@ var ANIM_TARGET = {
   }
   // v14.2: vídeos realistas por padrão (exercicios-videos/<padrao>.js, MP4 base64 sob demanda).
   // Padrões sem vídeo (ou se o vídeo falhar) caem para o crossfade início<->fim.
-  var ANIM_VIDEO_PATTERNS={bench:1,incline:1,fly:1,overhead:1,pullup:1,pulldown:1,row:1,squat:1,curl:1};
+  var ANIM_VIDEO_PATTERNS={bench:1,incline:1,fly:1,overhead:1,pullup:1,pulldown:1,row:1,squat:1,curl:1,legPress:1,legExt:1,hinge:1,lunge:1,calf:1};
   function stopExAnim(){if(animState.raf)cancelAnimationFrame(animState.raf);animState.raf=0;var v=document.getElementById("exAnimVideo");if(v){try{v.pause();}catch(e){}}}
   function startExAnim(patKey,exName){
     stopExAnim();animState.pattern=patKey;animState.exName=exName;animState.paused=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);animState.start=performance.now();
