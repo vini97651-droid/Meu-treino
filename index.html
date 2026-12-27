@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit TAF Weekly Rotation v14.16 -->
+<!-- ApexFit TAF Weekly Rotation v14.17 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.16</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.17</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -1193,7 +1193,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
 .adm-detail-grid .k { color: var(--muted); }
 .adm-empty { text-align: center; color: var(--muted); font-size: 13px; padding: 18px 10px; }
 
-/* ==================== v14.16: limpeza visual / hierarquia ==================== */
+/* ==================== v14.17: limpeza visual / hierarquia ==================== */
 .page-head{margin:2px 2px 12px;}
 .page-head h2{font-size:20px;font-weight:900;margin:0;letter-spacing:-0.01em;}
 .page-head p{font-size:12.5px;color:var(--muted);margin:3px 0 0;}
@@ -1226,7 +1226,7 @@ details.share-import[open]>summary .si-chev{transform:rotate(180deg);}
 .opt-row label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;background:var(--card-2);border:1px solid var(--border);border-radius:999px;padding:7px 11px;cursor:pointer;}
 .opt-row input{accent-color:var(--accent);width:15px;height:15px;margin:0;}
 
-/* ==================== v14.16: consistência global ==================== */
+/* ==================== v14.17: consistência global ==================== */
 .chip{min-height:40px;display:inline-flex;align-items:center;justify-content:center;}
 .mini-btn{min-height:32px;display:inline-flex;align-items:center;justify-content:center;}
 .pill-btn{min-height:34px;}
@@ -1588,6 +1588,13 @@ table{font-variant-numeric:tabular-nums;}
       <div class="grid-2" style="margin-bottom:10px;">
         <button class="btn-blue big-run-btn" id="btnBtConnect" type="button">Conectar Esteira</button>
         <button class="btn-orange big-run-btn" id="btnGpsToggle" type="button">Corrida GPS (Rua)</button>
+      </div>
+      <div class="row" style="gap:8px;margin-bottom:10px;align-items:center;">
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:13px;font-weight:800;">&#10084;&#65039; Frequ&ecirc;ncia card&iacute;aca <span id="hrBpmTimer" style="color:var(--red,#f87171);">-- bpm</span></div>
+          <div style="font-size:11.5px;color:var(--muted);" id="hrStatusTimer">Rel&oacute;gio, pulseira ou cinta Bluetooth</div>
+        </div>
+        <button class="mini-btn" id="btnHrConnectTimer" type="button" style="padding:10px 12px;">Conectar rel&oacute;gio/pulseira</button>
       </div>
 
       <div id="runMetricsTable" data-mode="esteira">
@@ -2073,6 +2080,7 @@ table{font-variant-numeric:tabular-nums;}
         <div class="section-label" style="margin-bottom:6px;">Postar corrida</div>
         <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Monte o card da corrida com sua foto, quilometragem, pace e hora — pronto pra Stories ou Feed.</div>
         <div id="runShareList"></div>
+        <button class="btn-secondary" id="btnOpenWearableHub" type="button" style="width:100%;margin-top:10px;">&#8986; Receber dados do rel&oacute;gio/pulseira</button>
       </div>
     </div>
 
@@ -2213,7 +2221,7 @@ table{font-variant-numeric:tabular-nums;}
     </div>
     <details class="card share-import" id="shareImportCard">
       <summary>
-        <span><span class="si-title">Compartilhar e importar</span><span class="si-sub" style="display:block;">Card de progresso, link de treino, CSV/GPX</span></span>
+        <span><span class="si-title">Compartilhar e importar</span><span class="si-sub" style="display:block;">Card de progresso, link de treino, rel&oacute;gio/pulseira, CSV/GPX/FIT/TCX</span></span>
         <span class="si-chev">&#9662;</span>
       </summary>
       <div class="si-body">
@@ -2242,13 +2250,43 @@ table{font-variant-numeric:tabular-nums;}
             <button class="btn-secondary" id="btnCopyRoutine" type="button">Copiar link</button>
           </div>
         </div>
+        <div class="si-group" id="wearableHub">
+          <div class="si-group-title">&#8986; Receber dados do rel&oacute;gio/pulseira</div>
+          <div class="hint">3 jeitos de trazer os dados: <strong>1)</strong> conectar a frequ&ecirc;ncia card&iacute;aca ao vivo por Bluetooth (igual &agrave; esteira); <strong>2)</strong> importar o arquivo do treino exportado pelo app do rel&oacute;gio (FIT, TCX ou GPX); <strong>3)</strong> lan&ccedil;ar na m&atilde;o os n&uacute;meros que o rel&oacute;gio mostrou. Depois de salvar, o card de postagem abre pronto.</div>
+          <div class="row" style="gap:8px;align-items:center;margin:8px 0;">
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:15px;font-weight:900;">&#10084;&#65039; <span id="hrBpmHub">-- bpm</span></div>
+              <div style="font-size:11.5px;color:var(--muted);" id="hrStatusHub">Nenhum sensor conectado</div>
+              <div style="font-size:11.5px;color:var(--muted);" id="hrZonesHub"></div>
+            </div>
+          </div>
+          <div class="si-actions">
+            <button class="btn-primary" id="btnHrConnect" type="button">Conectar rel&oacute;gio/pulseira (FC)</button>
+            <button class="btn-secondary" id="btnHrReconnect" type="button" style="display:none;">Reconectar &uacute;ltimo sensor</button>
+            <button class="btn-secondary" id="btnHrDisconnect" type="button" style="display:none;">Desconectar FC</button>
+            <button class="btn-secondary" id="btnImportWatchFile" type="button">Importar arquivo do rel&oacute;gio (FIT/TCX/GPX)</button>
+          </div>
+          <div class="hint" style="margin-top:8px;">Para o Bluetooth ao vivo, o rel&oacute;gio/pulseira precisa <strong>transmitir a frequ&ecirc;ncia card&iacute;aca</strong>: em muitos modelos isso fica em configura&ccedil;&otilde;es de sensores, &ldquo;transmitir FC&rdquo; ou ao iniciar um treino. Cintas de peito Bluetooth tamb&eacute;m funcionam. No Android use o Chrome; no iPhone, o navegador Bluefy. Se o seu rel&oacute;gio n&atilde;o transmite, use o arquivo exportado ou o lan&ccedil;amento manual. O ApexFit &eacute; um app web (PWA) e n&atilde;o consegue ler direto o Health Connect/Apple Sa&uacute;de &mdash; por isso os 3 jeitos acima.</div>
+          <div style="margin-top:12px;">
+            <div class="si-group-title">Lan&ccedil;ar corrida do rel&oacute;gio na m&atilde;o</div>
+            <div class="grid-2" style="gap:8px;">
+              <div class="field"><label for="inpWatchDistKm">Dist&acirc;ncia (km)</label><input class="input" id="inpWatchDistKm" type="text" inputmode="decimal" placeholder="Ex: 5,20" /></div>
+              <div class="field"><label for="inpWatchTimeMin">Tempo (min)</label><input class="input" id="inpWatchTimeMin" type="text" inputmode="decimal" placeholder="Ex: 28" /></div>
+              <div class="field"><label for="inpWatchHrAvg">FC m&eacute;dia (bpm)</label><input class="input" id="inpWatchHrAvg" type="number" step="1" min="0" placeholder="Ex: 152" /></div>
+              <div class="field"><label for="inpWatchHrMax">FC m&aacute;xima (bpm)</label><input class="input" id="inpWatchHrMax" type="number" step="1" min="0" placeholder="Ex: 178" /></div>
+              <div class="field"><label for="inpWatchCalories">Calorias (kcal)</label><input class="input" id="inpWatchCalories" type="number" step="1" min="0" placeholder="Ex: 340" /></div>
+              <div class="field"><label for="inpWatchWhen">Data e hora</label><input class="input" id="inpWatchWhen" type="datetime-local" /></div>
+            </div>
+            <button class="btn-primary" id="btnSaveWatchManual" type="button" style="width:100%;padding:12px;">Salvar corrida do rel&oacute;gio e montar card</button>
+          </div>
+        </div>
         <div class="si-group">
           <div class="si-group-title">Importar e exportar</div>
-          <div class="hint">CSV do Strong/Hevy ou GPX de corrida, com prévia antes de importar. Nada sai do aparelho.</div>
+          <div class="hint">CSV do Strong/Hevy ou corrida GPX/TCX/FIT do rel&oacute;gio, com pr&eacute;via antes de importar. Nada sai do aparelho.</div>
           <div class="si-actions">
-            <button class="btn-secondary" id="btnImportFile" type="button">Importar CSV / GPX</button>
+            <button class="btn-secondary" id="btnImportFile" type="button">Importar CSV / GPX / TCX / FIT</button>
             <button class="btn-secondary" id="btnExportCsv" type="button">Exportar histórico (CSV)</button>
-            <input type="file" id="importFileInput" accept=".csv,.gpx,text/csv,application/gpx+xml" style="display:none;" />
+            <input type="file" id="importFileInput" accept=".csv,.gpx,.tcx,.fit,text/csv,application/gpx+xml" style="display:none;" />
           </div>
           <div id="importHost"></div>
         </div>
@@ -2446,7 +2484,7 @@ table{font-variant-numeric:tabular-nums;}
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.16</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.17</div>
       <div id="cfgAdminSlot"></div>
     </div>
 
@@ -5398,7 +5436,7 @@ table{font-variant-numeric:tabular-nums;}
   function syncTafModeVisibility() {
     var m = state.activeModel || "taf";
     var isTaf = (m === "taf");
-    // v14.16: card de progresso — Índice TAF só vem marcado no modo TAF;
+    // v14.17: card de progresso — Índice TAF só vem marcado no modo TAF;
     // nos outros modos é opt-in explícito do usuário.
     if (_shareTafDefaultModel !== m) {
       _shareTafDefaultModel = m;
@@ -6564,8 +6602,12 @@ table{font-variant-numeric:tabular-nums;}
     var pad = function (n) { return (n < 10 ? "0" : "") + n; };
     var dateStr = pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + d.getFullYear() + " \u00e0s " + pad(d.getHours()) + ":" + pad(d.getMinutes());
     var trackPts = (typeof simplifyTrack === "function") ? simplifyTrack(gpsTrackPoints, 200) : [];
+    var hrSnap = (typeof hrSummaryAndReset === "function") ? hrSummaryAndReset() : null;
     state.lastRunSummary = {
       ts: Date.now() - elapsedSec * 1000,
+      hrAvg: hrSnap ? hrSnap.hrAvg : undefined,
+      hrMax: hrSnap ? hrSnap.hrMax : undefined,
+      hrZones: hrSnap ? hrSnap.hrZones : undefined,
       track: trackPts.length >= 2 ? trackPts : undefined,
       distM: distM,
       elapsedSec: elapsedSec,
@@ -6586,7 +6628,7 @@ table{font-variant-numeric:tabular-nums;}
     ensureV14();
     var lastHist = state.runHistory[state.runHistory.length - 1];
     if (!lastHist || Math.abs((lastHist.ts || 0) - Date.now()) > 120000 || lastHist.distM !== distM) {
-      state.runHistory.push({ ts: Date.now() - elapsedSec * 1000, date: getTodayDateStr(), distM: distM, elapsedSec: elapsedSec, avgKmh: Math.round(avgKmh * 10) / 10, avgPace: calcPaceStr(avgKmh), reason: reason || "", track: trackPts.length >= 2 ? trackPts : undefined });
+      state.runHistory.push({ ts: Date.now() - elapsedSec * 1000, date: getTodayDateStr(), distM: distM, elapsedSec: elapsedSec, avgKmh: Math.round(avgKmh * 10) / 10, avgPace: calcPaceStr(avgKmh), reason: reason || "", track: trackPts.length >= 2 ? trackPts : undefined, hrAvg: hrSnap ? hrSnap.hrAvg : undefined, hrMax: hrSnap ? hrSnap.hrMax : undefined, hrZones: hrSnap ? hrSnap.hrZones : undefined });
       if (state.runHistory.length > 500) state.runHistory = state.runHistory.slice(-500);
     }
     runSplits = [];
@@ -9355,7 +9397,7 @@ var ANIM_TARGET = {
     var pts=doc.getElementsByTagName("trkpt");
     if(!pts.length)pts=doc.getElementsByTagName("rtept");
     if(pts.length<2)throw new Error("GPX sem pontos de trajeto suficientes.");
-    var dist=0,first=null,last=null,prev=null,track=[],eleGain=0,prevEle=null;
+    var dist=0,first=null,last=null,prev=null,track=[],eleGain=0,prevEle=null,hrVals=[];
     for(var i=0;i<pts.length;i++){
       var lat=parseFloat(pts[i].getAttribute("lat")),lon=parseFloat(pts[i].getAttribute("lon"));
       if(!isFinite(lat)||!isFinite(lon))continue;
@@ -9365,6 +9407,8 @@ var ANIM_TARGET = {
       if(prev)dist+=haversineM(prev.lat,prev.lon,lat,lon);
       prev={lat:lat,lon:lon};
       track.push([Math.round(lat*1e5)/1e5,Math.round(lon*1e5)/1e5]);
+      var hrEl=pts[i].getElementsByTagName("hr")[0]||pts[i].getElementsByTagNameNS("*","hr")[0];
+      if(hrEl){var hv=parseFloat(hrEl.textContent);if(hv>=30&&hv<=240)hrVals.push(hv);}
       var eEl=pts[i].getElementsByTagName("ele")[0];
       var ele=eEl?parseFloat(eEl.textContent):NaN;
       if(isFinite(ele)){if(prevEle!==null&&ele>prevEle)eleGain+=ele-prevEle;prevEle=ele;}
@@ -9376,18 +9420,25 @@ var ANIM_TARGET = {
     return {kind:"gpx",date:date,ts:first?first.getTime():Date.now(),
       distM:Math.round(dist),elapsedSec:elapsed,avgKmh:Math.round(avgKmh*10)/10,
       avgPace:typeof calcPaceStr==="function"?calcPaceStr(avgKmh):"--:--",points:pts.length,
-      track:(typeof simplifyTrack==="function"?simplifyTrack(track,200):track.slice(0,200)),eleGainM:Math.round(eleGain)};
+      track:(typeof simplifyTrack==="function"?simplifyTrack(track,200):track.slice(0,200)),eleGainM:Math.round(eleGain),
+      hrAvg:hrVals.length?Math.round(hrVals.reduce(function(a,b){return a+b;},0)/hrVals.length):0,
+      hrMax:hrVals.length?Math.max.apply(null,hrVals):0,source:"GPX"};
   }
   var pendingImport=null;
   function handleImportFile(file){
     if(!file)return;
     if(file.size>5*1024*1024){showToast("Arquivo grande demais (máx. 5 MB).");return;}
     var reader=new FileReader();
+    var isFit=/\.fit$/i.test(file.name);
     reader.onload=function(){
       try{
-        var text=String(reader.result||"");
-        var isGpx=/\.gpx$/i.test(file.name)||/<gpx[\s>]/i.test(text.slice(0,2000));
-        pendingImport=isGpx?parseGpx(text):parseWorkoutCsv(text);
+        if(isFit){pendingImport=parseFit(reader.result);}
+        else{
+          var text=String(reader.result||"");
+          if(/\.tcx$/i.test(file.name)||/<TrainingCenterDatabase[\s>]/i.test(text.slice(0,3000)))pendingImport=parseTcx(text);
+          else if(/\.gpx$/i.test(file.name)||/<gpx[\s>]/i.test(text.slice(0,2000)))pendingImport=parseGpx(text);
+          else pendingImport=parseWorkoutCsv(text);
+        }
         pendingImport.fileName=file.name;
         renderImportPreview();
       }catch(e){
@@ -9396,7 +9447,7 @@ var ANIM_TARGET = {
       }
     };
     reader.onerror=function(){showToast("Erro ao ler o arquivo.");};
-    reader.readAsText(file);
+    if(isFit)reader.readAsArrayBuffer(file);else reader.readAsText(file);
   }
   function renderImportPreview(){
     var host=document.getElementById("importHost");if(!host)return;
@@ -9414,9 +9465,11 @@ var ANIM_TARGET = {
         +'<button class="mini-btn" id="btnImportCancel" type="button">Cancelar</button></div></div>';
     }else{
       html='<div style="border:2px solid var(--accent);border-radius:12px;padding:12px;margin-top:14px;">'
-        +'<div class="section-label accent">Prévia da importação (GPX)</div>'
+        +'<div class="section-label accent">Prévia da importação ('+escHtml(d.source||"GPX")+')</div>'
         +'<div style="font-size:13px;margin:6px 0;">'+escHtml(d.fileName||"")+' — corrida de <strong>'+(d.distM/1000).toFixed(2).replace(".",",")+' km</strong> em '+fmtDateBR(d.date)
         +(d.elapsedSec?' • '+Math.floor(d.elapsedSec/60)+'min'+(d.elapsedSec%60?' '+(d.elapsedSec%60)+'s':'')+' • pace '+escHtml(d.avgPace)+' /km':'')
+        +(d.hrAvg?' • FC média '+d.hrAvg+' bpm'+(d.hrMax?' (máx '+d.hrMax+')':''):'')
+        +(d.calories?' • '+d.calories+' kcal':'')
         +'. Entra no histórico de corrida'+(state.ranking&&state.ranking.consent===true?' e nos totais do ranking do período':' (ranking só soma se você participa dele)')+'.</div>'
         +'<div class="row-wrap" style="gap:8px;margin-top:10px;"><button class="btn-primary" id="btnImportConfirm" type="button" style="flex:1;padding:12px;">Importar corrida</button>'
         +'<button class="mini-btn" id="btnImportCancel" type="button">Cancelar</button></div></div>';
@@ -9443,7 +9496,7 @@ var ANIM_TARGET = {
     }else{
       var exists=state.runHistory.some(function(r){return r.date===d.date&&Math.abs((r.distM||0)-d.distM)<50;});
       if(exists){pendingImport=null;renderImportPreview();showToast("Essa corrida já está no seu histórico.");return;}
-      state.runHistory.push({ts:d.ts,date:d.date,distM:d.distM,elapsedSec:d.elapsedSec,avgKmh:d.avgKmh,avgPace:d.avgPace,reason:"GPX importado",track:(d.track&&d.track.length>=2)?d.track:undefined,eleGainM:d.eleGainM||0});
+      state.runHistory.push({ts:d.ts,date:d.date,distM:d.distM,elapsedSec:d.elapsedSec,avgKmh:d.avgKmh,avgPace:d.avgPace,reason:(d.source||"GPX")+" importado do relógio",track:(d.track&&d.track.length>=2)?d.track:undefined,eleGainM:d.eleGainM||0,hrAvg:d.hrAvg||undefined,hrMax:d.hrMax||undefined,calories:d.calories||undefined});
       state.runHistory.sort(function(a,b){return (a.ts||0)-(b.ts||0);});
       if(state.runHistory.length>500)state.runHistory=state.runHistory.slice(-500);
       // Ranking: soma só nos períodos atuais que contêm a data, e só publica com consentimento.
@@ -9549,8 +9602,10 @@ var ANIM_TARGET = {
       {key:"tempo",label:"TEMPO",value:fmtDurationCard(run.elapsedSec),unit:""},
       {key:"velocidade",label:"VELOCIDADE",value:((run.avgKmh||0)>0?Number(run.avgKmh).toFixed(1).replace(".",","):"--"),unit:"km/h"}
     ];
-    var cal=runCaloriesEst(run);
-    if(cal>0)stats.push({key:"calorias",label:"CALORIAS (EST.)",value:String(cal),unit:"kcal"});
+    if(run.hrAvg>0)stats.splice(2,0,{key:"fc",label:"FC MÉDIA",value:String(Math.round(run.hrAvg)),unit:"bpm"});
+    if(run.hrMax>0&&run.hrMax!==run.hrAvg)stats.push({key:"fcmax",label:"FC MÁXIMA",value:String(Math.round(run.hrMax)),unit:"bpm"});
+    var cal=run.calories>0?Math.round(run.calories):runCaloriesEst(run);
+    if(cal>0)stats.push({key:"calorias",label:run.calories>0?"CALORIAS":"CALORIAS (EST.)",value:String(cal),unit:"kcal"});
     if(run.eleGainM>0)stats.push({key:"elevacao",label:"ELEVAÇÃO",value:String(Math.round(run.eleGainM)),unit:"m"});
     return {kind:"corrida",model:state.activeModel,distKm:fmtKmBR(run.distM),when:fmtRunWhen(run),
       reason:run.reason||"",stats:stats,
@@ -9702,8 +9757,9 @@ var ANIM_TARGET = {
     if(kind==="corrida"){
       var pace=data.stats.filter(function(s){return s.key==="pace";})[0];
       var tempo=data.stats.filter(function(s){return s.key==="tempo";})[0];
+      var fc=data.stats.filter(function(s){return s.key==="fc";})[0];
       return "🏃 "+data.distKm+" km pra conta!"
-        +(pace?" Pace "+pace.value+"/km":"")+(tempo?" • "+tempo.value:"")
+        +(pace?" Pace "+pace.value+"/km":"")+(tempo?" • "+tempo.value:"")+(fc?" • FC "+fc.value+" bpm":"")
         +(data.when?"\n"+data.when:"")
         +"\nTreinando com o ApexFit ⚡\n#corrida #corridaderua #running #treino "+shareHashtags(data.model,false);
     }
@@ -9715,7 +9771,7 @@ var ANIM_TARGET = {
 
   // ---- editor ----
   var cardEditor={kind:"corrida",run:null,format:"stories",theme:"neon",photo:null,photoUrl:null,show:{}};
-  var RUN_TOGGLES=[["pace","Pace"],["tempo","Tempo"],["hora","Data e hora"],["velocidade","Velocidade"],["calorias","Calorias"],["elevacao","Elevação"],["rota","Rota (mapa)"],["nome","Meu nome"]];
+  var RUN_TOGGLES=[["pace","Pace"],["tempo","Tempo"],["fc","FC média"],["fcmax","FC máxima"],["hora","Data e hora"],["velocidade","Velocidade"],["calorias","Calorias"],["elevacao","Elevação"],["rota","Rota (mapa)"],["nome","Meu nome"]];
   var PROGRESS_TOGGLES=[["streak","Sequência"],["week","Treinos/corrida"],["taf","Índice TAF"],["load","Maior carga"],["weight","Peso"],["name","Meu nome"]];
   function cardEditorData(){
     if(cardEditor.kind==="corrida")return runCardData(cardEditor.run);
@@ -9750,7 +9806,7 @@ var ANIM_TARGET = {
   function openCardEditor(kind,run){
     cardEditor.kind=kind;cardEditor.run=run||null;
     if(kind==="corrida"){
-      cardEditor.show={pace:true,tempo:true,hora:true,velocidade:true,calorias:true,elevacao:true,rota:true,nome:false};
+      cardEditor.show={pace:true,tempo:true,fc:true,fcmax:false,hora:true,velocidade:true,calorias:true,elevacao:true,rota:true,nome:false};
     }else{
       var o=shareOptsFromUI();
       cardEditor.show={streak:o.streak,week:o.week,taf:o.taf,load:o.load,weight:o.weight,name:o.name};
@@ -9872,6 +9928,340 @@ var ANIM_TARGET = {
     getEditor:function(){return cardEditor;},getState:function(){return state;}};
 
 
+  // ==================== v14.17: receber dados do relógio/pulseira ====================
+  // 1) FC ao vivo via Bluetooth (Heart Rate Service 0x180D, estilo esteira)
+  // 2) Arquivo do relógio FIT/TCX (GPX já existia)  3) Lançamento manual
+  var hrState={device:null,char:null,bpm:0,samples:[],connected:false,name:""};
+  function parseHeartRateMeasurement(dv){
+    if(!dv||dv.byteLength<2)return null;
+    var flags=dv.getUint8(0),off=1,bpm;
+    if(flags&0x01){if(dv.byteLength<3)return null;bpm=dv.getUint16(1,true);off=3;}
+    else{bpm=dv.getUint8(1);off=2;}
+    var out={bpm:bpm,contact:(flags>>1)&0x03,rr:[]};
+    if(flags&0x08){if(dv.byteLength>=off+2)off+=2;}
+    if(flags&0x10){while(off+2<=dv.byteLength){out.rr.push(dv.getUint16(off,true)/1024);off+=2;}}
+    return out;
+  }
+  function hrMaxEstimate(){
+    var age=state.profile&&(state.profile.age||state.profile.idade);
+    age=Number(age)||0;
+    return (age>=10&&age<=90)?(220-age):190;
+  }
+  function hrZoneOf(bpm){
+    var pct=bpm/hrMaxEstimate();
+    if(pct<0.6)return 1;if(pct<0.7)return 2;if(pct<0.8)return 3;if(pct<0.9)return 4;return 5;
+  }
+  function hrSummary(samples){
+    samples=(samples||[]).filter(function(x){return x&&x.bpm>=30&&x.bpm<=240;});
+    if(samples.length<3)return null;
+    var sum=0,max=0,zones=[0,0,0,0,0];
+    samples.forEach(function(x,i){
+      sum+=x.bpm;if(x.bpm>max)max=x.bpm;
+      var dt=i+1<samples.length?Math.min(10,Math.max(0,(samples[i+1].t-x.t)/1000)):1;
+      zones[hrZoneOf(x.bpm)-1]+=dt;
+    });
+    return {hrAvg:Math.round(sum/samples.length),hrMax:max,
+      hrZones:zones.map(function(z){return Math.round(z);}),samples:samples.length};
+  }
+  function hrSummaryAndReset(){
+    var s=hrSummary(hrState.samples);
+    hrState.samples=[];
+    return s;
+  }
+  function renderHrUI(){
+    var bpmTxt=hrState.connected&&hrState.bpm>0?(hrState.bpm+" bpm"):"-- bpm";
+    ["hrBpmTimer","hrBpmHub"].forEach(function(id){
+      var el=document.getElementById(id);if(el)el.textContent=bpmTxt;
+    });
+    var status=hrState.connected
+      ?("Conectado: "+(hrState.name||"sensor de FC")+" • zona "+(hrState.bpm>0?hrZoneOf(hrState.bpm):"-"))
+      :"Nenhum sensor conectado";
+    var st=document.getElementById("hrStatusHub");if(st)st.textContent=status;
+    var st2=document.getElementById("hrStatusTimer");
+    if(st2)st2.textContent=hrState.connected?status:"Relógio, pulseira ou cinta Bluetooth";
+    var z=document.getElementById("hrZonesHub");
+    if(z){
+      var s=hrSummary(hrState.samples);
+      z.textContent=s?("Nesta sessão: FC média "+s.hrAvg+" • máx "+s.hrMax+" bpm — entra na próxima corrida salva.")
+        :(hrState.connected?"Coletando FC… salve a corrida e a FC entra junto.":"");
+    }
+    var disc=document.getElementById("btnHrDisconnect");
+    if(disc)disc.style.display=hrState.connected?"":"none";
+    var rec=document.getElementById("btnHrReconnect");
+    if(rec&&!hrState.connected){
+      var saved="";try{saved=localStorage.getItem("apexfit_hr_device_name")||"";}catch(e){}
+      rec.style.display=saved?"":"none";
+      if(saved)rec.textContent="Reconectar "+saved;
+    }
+    var btn=document.getElementById("btnHrConnect");
+    if(btn)btn.textContent=hrState.connected?"FC conectada ✓":"Conectar relógio/pulseira (FC)";
+    var btn2=document.getElementById("btnHrConnectTimer");
+    if(btn2)btn2.textContent=hrState.connected?"FC conectada ✓":"Conectar relógio/pulseira";
+  }
+  function onHrNotification(ev){
+    var parsed=parseHeartRateMeasurement(ev.target.value);
+    if(!parsed||!(parsed.bpm>0))return;
+    hrState.bpm=parsed.bpm;
+    hrState.samples.push({t:Date.now(),bpm:parsed.bpm});
+    if(hrState.samples.length>14400)hrState.samples=hrState.samples.slice(-14400);
+    renderHrUI();
+  }
+  function hrConnectDevice(device){
+    hrState.device=device;hrState.name=device.name||"Sensor de FC";
+    try{localStorage.setItem("apexfit_hr_device_name",hrState.name);}catch(e){}
+    device.addEventListener("gattserverdisconnected",function(){
+      hrState.connected=false;hrState.bpm=0;renderHrUI();
+      showToast("Sensor de FC desconectou. Toque em Reconectar quando quiser.");
+    });
+    return device.gatt.connect()
+      .then(function(server){return server.getPrimaryService(0x180D);})
+      .then(function(service){return service.getCharacteristic(0x2A37);})
+      .then(function(ch){
+        hrState.char=ch;
+        ch.addEventListener("characteristicvaluechanged",onHrNotification);
+        return ch.startNotifications();
+      })
+      .then(function(){
+        hrState.connected=true;renderHrUI();
+        showToast("❤️ FC conectada: "+hrState.name+". Pode treinar — a FC entra na corrida salva.");
+      });
+  }
+  function connectHeartRate(reconnect){
+    if(!navigator.bluetooth){
+      showToast("Bluetooth indisponível aqui. No Android use o Chrome; no iPhone, abra pelo Bluefy. Ou importe o arquivo/lance na mão.");
+      return;
+    }
+    var start;
+    if(reconnect&&navigator.bluetooth.getDevices){
+      var saved="";try{saved=localStorage.getItem("apexfit_hr_device_name")||"";}catch(e){}
+      start=navigator.bluetooth.getDevices().then(function(devices){
+        var found=(devices||[]).filter(function(d){return d.name===saved;})[0]||(devices||[])[0];
+        if(!found)throw new Error("not-found");
+        return found;
+      });
+    }else{
+      start=navigator.bluetooth.requestDevice({filters:[{services:[0x180D]}]});
+    }
+    start.then(hrConnectDevice).catch(function(err){
+      hrState.connected=false;renderHrUI();
+      if(err&&err.name==="NotFoundError")
+        showToast("Nenhum sensor de FC encontrado. Ative “transmitir frequência cardíaca” no relógio/pulseira e tente de novo — ou importe o arquivo do treino.");
+      else if(err&&err.message==="not-found")
+        showToast("Sensor anterior não encontrado. Toque em Conectar e escolha o relógio/pulseira.");
+      else
+        showToast("Não consegui conectar a FC. Confira se o relógio está transmitindo a frequência cardíaca.");
+    });
+  }
+  function disconnectHeartRate(){
+    try{if(hrState.char)hrState.char.stopNotifications();}catch(e){}
+    try{if(hrState.device&&hrState.device.gatt&&hrState.device.gatt.connected)hrState.device.gatt.disconnect();}catch(e){}
+    hrState.connected=false;hrState.bpm=0;renderHrUI();
+    showToast("FC desconectada.");
+  }
+
+  // ---- TCX (Garmin/Polar/Suunto etc.) ----
+  function parseTcx(text){
+    var doc=new DOMParser().parseFromString(String(text||""),"application/xml");
+    if(doc.getElementsByTagName("parsererror").length)throw new Error("Arquivo TCX inválido (XML não reconhecido).");
+    var pts=doc.getElementsByTagName("Trackpoint");
+    var dist=0,first=null,last=null,track=[],hrVals=[],eleGain=0,prevEle=null,prev=null,lastDistM=0;
+    function tagText(el,name){var n=el.getElementsByTagName(name)[0];return n?n.textContent:"";}
+    for(var i=0;i<pts.length;i++){
+      var t=new Date(tagText(pts[i],"Time"));
+      if(!isNaN(t)){if(!first)first=t;last=t;}
+      var dm=parseFloat(tagText(pts[i],"DistanceMeters"));
+      if(isFinite(dm)&&dm>lastDistM)lastDistM=dm;
+      var hrEl=pts[i].getElementsByTagName("HeartRateBpm")[0];
+      var hv=hrEl?parseFloat(tagText(hrEl,"Value")):NaN;
+      if(hv>=30&&hv<=240)hrVals.push(hv);
+      var alt=parseFloat(tagText(pts[i],"AltitudeMeters"));
+      if(isFinite(alt)){if(prevEle!==null&&alt>prevEle)eleGain+=alt-prevEle;prevEle=alt;}
+      var pos=pts[i].getElementsByTagName("Position")[0];
+      if(pos){
+        var lat=parseFloat(tagText(pos,"LatitudeDegrees")),lon=parseFloat(tagText(pos,"LongitudeDegrees"));
+        if(isFinite(lat)&&isFinite(lon)){
+          if(prev)dist+=haversineM(prev.lat,prev.lon,lat,lon);
+          prev={lat:lat,lon:lon};
+          track.push([Math.round(lat*1e5)/1e5,Math.round(lon*1e5)/1e5]);
+        }
+      }
+    }
+    if(lastDistM>dist)dist=lastDistM;
+    var lap=doc.getElementsByTagName("Lap")[0];
+    var elapsed=(first&&last)?Math.round((last-first)/1000):0;
+    var calories=0;
+    if(lap){
+      var lt=parseFloat(tagText(lap,"TotalTimeSeconds"));
+      if(lt>0)elapsed=Math.round(lt);
+      var ld=parseFloat(tagText(lap,"DistanceMeters"));
+      if(ld>dist)dist=ld;
+      calories=Math.round(parseFloat(tagText(lap,"Calories"))||0);
+      if(!first){var st=lap.getAttribute("StartTime");if(st)first=new Date(st);}
+    }
+    if(dist<10)throw new Error("TCX sem distância válida. Exporte o treino completo do app do relógio.");
+    var avgKmh=elapsed>0?(dist/1000)/(elapsed/3600):0;
+    return {kind:"gpx",source:"TCX",date:first?dateStrOf(first):getTodayDateStr(),
+      ts:first?first.getTime():Date.now(),distM:Math.round(dist),elapsedSec:elapsed,
+      avgKmh:Math.round(avgKmh*10)/10,avgPace:calcPaceStr(avgKmh),points:pts.length,
+      track:simplifyTrack(track,200),eleGainM:Math.round(eleGain),
+      hrAvg:hrVals.length?Math.round(hrVals.reduce(function(a,b){return a+b;},0)/hrVals.length):0,
+      hrMax:hrVals.length?Math.max.apply(null,hrVals):0,calories:calories};
+  }
+
+  // ---- FIT (Garmin/Amazfit/Coros etc.) — parser mínimo, só leitura ----
+  function parseFit(buffer){
+    var dv=new DataView(buffer);
+    if(dv.byteLength<14)throw new Error("Arquivo FIT inválido ou vazio.");
+    var headerSize=dv.getUint8(0);
+    var sig=String.fromCharCode(dv.getUint8(8),dv.getUint8(9),dv.getUint8(10),dv.getUint8(11));
+    if(sig!==".FIT")throw new Error("Arquivo FIT inválido (assinatura não reconhecida).");
+    var dataSize=dv.getUint32(4,true);
+    var end=Math.min(dv.byteLength,headerSize+dataSize);
+    var off=headerSize,defs={},records=[],session=null;
+    var baseSize={0:1,1:1,2:1,3:2,4:2,5:4,6:4,7:1,8:4,9:8,10:1,11:2,12:4,13:1,14:8,15:8,16:8};
+    function readVal(pos,base,le){
+      switch(base&0x1F){
+        case 0:case 2:case 10:case 13:return dv.getUint8(pos);
+        case 1:return dv.getInt8(pos);
+        case 3:return dv.getInt16(pos,le);
+        case 4:case 11:return dv.getUint16(pos,le);
+        case 5:return dv.getInt32(pos,le);
+        case 6:case 12:return dv.getUint32(pos,le);
+        case 8:return dv.getFloat32(pos,le);
+        case 9:return dv.getFloat64(pos,le);
+        default:return dv.getUint8(pos);
+      }
+    }
+    while(off<end){
+      var hdr=dv.getUint8(off);off+=1;
+      if(hdr&0x80){ // compressed timestamp: usa def do tipo local
+        var lt=(hdr>>5)&0x03,def=defs[lt];
+        if(!def)break;
+        var rec={};def.fields.forEach(function(f){
+          rec[f.num]=readVal(off,f.base,def.le);off+=f.size;
+        });
+        if(def.global===20)records.push(rec);
+        continue;
+      }
+      var local=hdr&0x0F;
+      if(hdr&0x40){ // definition
+        off+=1;var le=dv.getUint8(off)===0;off+=1;
+        var global=dv.getUint16(off,le);off+=2;
+        var nFields=dv.getUint8(off);off+=1;
+        var fields=[];
+        for(var i=0;i<nFields;i++){
+          fields.push({num:dv.getUint8(off),size:dv.getUint8(off+1),base:dv.getUint8(off+2)});
+          off+=3;
+        }
+        if(hdr&0x20){var nDev=dv.getUint8(off);off+=1+nDev*3;}
+        defs[local]={global:global,le:le,fields:fields};
+      }else{ // data
+        var d=defs[local];if(!d)break;
+        var r={};
+        d.fields.forEach(function(f){
+          r[f.num]=f.size>=(baseSize[f.base&0x1F]||1)?readVal(off,f.base,d.le):dv.getUint8(off);
+          off+=f.size;
+        });
+        if(d.global===20)records.push(r);
+        else if(d.global===18)session=r;
+      }
+    }
+    var FIT_EPOCH=631065600; // 1989-12-31 UTC
+    function fitTs(v){return v&&v<0xFFFFFFF0?(v+FIT_EPOCH)*1000:0;}
+    var track=[],hrVals=[],dist=0,first=0,last=0,eleGain=0,prevEle=null;
+    records.forEach(function(r){
+      var ts=fitTs(r[253]);if(ts){if(!first)first=ts;last=ts;}
+      if(r[3]>=30&&r[3]<=240)hrVals.push(r[3]);
+      if(r[5]&&r[5]<0xFFFFFFF0)dist=Math.max(dist,r[5]/100);
+      if(r[0]&&r[1]&&Math.abs(r[0])<0x7FFFFFF0&&Math.abs(r[1])<0x7FFFFFF0)
+        track.push([Math.round(r[0]*(180/Math.pow(2,31))*1e5)/1e5,
+                    Math.round(r[1]*(180/Math.pow(2,31))*1e5)/1e5]);
+      if(r[2]&&r[2]<0xFFFE){var alt=r[2]/5-500;
+        if(prevEle!==null&&alt>prevEle)eleGain+=alt-prevEle;prevEle=alt;}
+    });
+    var elapsed=last>first?Math.round((last-first)/1000):0,calories=0,hrAvg=0,hrMax=0;
+    if(session){
+      if(session[9]&&session[9]<0xFFFFFFF0)dist=Math.max(dist,session[9]/100);
+      if(session[7]&&session[7]<0xFFFFFFF0)elapsed=Math.round(session[7]/1000);
+      if(session[2])first=fitTs(session[2])||first;
+      calories=session[11]&&session[11]<0xFFFE?session[11]:0;
+      if(session[16]>=30&&session[16]<=240)hrAvg=session[16];
+      if(session[17]>=30&&session[17]<=240)hrMax=session[17];
+      if(session[22]&&session[22]<0xFFFE)eleGain=session[22];
+    }
+    if(dist<10)throw new Error("FIT sem distância válida. Exporte o treino completo (corrida) do app do relógio.");
+    if(!hrAvg&&hrVals.length)hrAvg=Math.round(hrVals.reduce(function(a,b){return a+b;},0)/hrVals.length);
+    if(!hrMax&&hrVals.length)hrMax=Math.max.apply(null,hrVals);
+    var avgKmh=elapsed>0?(dist/1000)/(elapsed/3600):0;
+    var startDate=first?new Date(first):new Date();
+    return {kind:"gpx",source:"FIT",date:dateStrOf(startDate),ts:first||Date.now(),
+      distM:Math.round(dist),elapsedSec:elapsed,avgKmh:Math.round(avgKmh*10)/10,
+      avgPace:calcPaceStr(avgKmh),points:records.length,track:simplifyTrack(track,200),
+      eleGainM:Math.round(eleGain),hrAvg:hrAvg,hrMax:hrMax,calories:calories};
+  }
+
+  // ---- lançamento manual do relógio ----
+  function addRunRankingTotals(date,distM){
+    ensureRankingState();
+    var rt=state.rankingTotals,today=getTodayDateStr();
+    if(!rt)return;
+    if(date===today)rt.runDayM=(rt.runDayM||0)+distM;
+    if(date>=getRankingWeekKey()&&date<=today)rt.runWeekM=(rt.runWeekM||0)+distM;
+    if(date.slice(0,7)===today.slice(0,7))rt.runMonthM=(rt.runMonthM||0)+distM;
+    if(date.slice(0,4)===today.slice(0,4))rt.runYearM=(rt.runYearM||0)+distM;
+  }
+  function saveWatchManual(){
+    function num(id){var el=document.getElementById(id);return el?parseNumBR(el.value):0;}
+    var distKm=num("inpWatchDistKm"),timeMin=num("inpWatchTimeMin");
+    var hrAvg=Math.round(num("inpWatchHrAvg")),hrMax=Math.round(num("inpWatchHrMax"));
+    var calories=Math.round(num("inpWatchCalories"));
+    var whenEl=document.getElementById("inpWatchWhen");
+    var when=whenEl&&whenEl.value?new Date(whenEl.value):new Date();
+    if(!(distKm>0)||!(timeMin>0)){showToast("Preencha distância (km) e tempo (min) da corrida do relógio.");return;}
+    if(hrAvg&&(hrAvg<30||hrAvg>240)){showToast("FC média fora do esperado (30–240 bpm).");return;}
+    if(hrMax&&(hrMax<30||hrMax>240)){showToast("FC máxima fora do esperado (30–240 bpm).");return;}
+    var distM=Math.round(distKm*1000),elapsedSec=Math.round(timeMin*60);
+    var avgKmh=(distM/1000)/(elapsedSec/3600);
+    ensureV14();
+    var date=dateStrOf(when);
+    var exists=state.runHistory.some(function(r){return r.date===date&&Math.abs((r.distM||0)-distM)<50&&Math.abs((r.elapsedSec||0)-elapsedSec)<60;});
+    if(exists){showToast("Essa corrida já está no seu histórico.");return;}
+    var entry={ts:when.getTime(),date:date,distM:distM,elapsedSec:elapsedSec,
+      avgKmh:Math.round(avgKmh*10)/10,avgPace:calcPaceStr(avgKmh),
+      reason:"Relógio (manual)",hrAvg:hrAvg||undefined,hrMax:hrMax||undefined,
+      calories:calories||undefined};
+    state.runHistory.push(entry);
+    state.runHistory.sort(function(a,b){return (a.ts||0)-(b.ts||0);});
+    if(state.runHistory.length>500)state.runHistory=state.runHistory.slice(-500);
+    addRunRankingTotals(date,distM);
+    saveState();
+    if(state.ranking&&state.ranking.consent===true&&typeof publishRankingToCloud==="function")publishRankingToCloud();
+    try{renderRunChart();renderRunShareList();}catch(e){}
+    showToast("Corrida do relógio salva: "+fmtKmBR(distM)+" km! ⌚");
+    openRunCardEditor(entry);
+  }
+  function initWearable(){
+    var c1=document.getElementById("btnHrConnect");if(c1)c1.onclick=function(){connectHeartRate(false);};
+    var c2=document.getElementById("btnHrConnectTimer");if(c2)c2.onclick=function(){connectHeartRate(false);};
+    var rec=document.getElementById("btnHrReconnect");if(rec)rec.onclick=function(){connectHeartRate(true);};
+    var disc=document.getElementById("btnHrDisconnect");if(disc)disc.onclick=disconnectHeartRate;
+    var imp=document.getElementById("btnImportWatchFile");
+    var input=document.getElementById("importFileInput");
+    if(imp&&input)imp.onclick=function(){input.click();};
+    var man=document.getElementById("btnSaveWatchManual");if(man)man.onclick=saveWatchManual;
+    var open=document.getElementById("btnOpenWearableHub");
+    if(open)open.onclick=function(){
+      switchPage("evolucao");
+      var card=document.getElementById("shareImportCard");
+      if(card){card.open=true;setTimeout(function(){card.scrollIntoView({behavior:"smooth",block:"start"});},80);}
+    };
+    renderHrUI();
+  }
+  window.__apexWearable={parseHeartRateMeasurement:parseHeartRateMeasurement,hrSummary:hrSummary,
+    hrZoneOf:hrZoneOf,parseTcx:parseTcx,parseFit:parseFit,saveWatchManual:saveWatchManual,
+    getHrState:function(){return hrState;},getState:function(){return state;}};
+
+
   function initV14(){
     ensureV14();
     var undoBtn=document.getElementById("btnUndo");
@@ -9884,7 +10274,7 @@ var ANIM_TARGET = {
     var calToday=document.getElementById("btnCalToday");if(calToday)calToday.onclick=function(){calSelected=getTodayDateStr();calCursor=new Date();calCursor.setDate(1);renderCalendar();};
     var prev=document.getElementById("btnCalPrev");if(prev)prev.onclick=function(){calCursor.setMonth(calCursor.getMonth()-1);renderCalendar();};
     var next=document.getElementById("btnCalNext");if(next)next.onclick=function(){calCursor.setMonth(calCursor.getMonth()+1);renderCalendar();};
-    initAccountV14();initRunV14();try{initShareRoutine();}catch(e){console.warn("shareRoutine",e);}try{initImport();}catch(e){console.warn("import",e);}try{initCardEditor();}catch(e){console.warn("cardEditor",e);}renderDayTabs();renderWarmup();
+    initAccountV14();initRunV14();try{initShareRoutine();}catch(e){console.warn("shareRoutine",e);}try{initImport();}catch(e){console.warn("import",e);}try{initCardEditor();}catch(e){console.warn("cardEditor",e);}try{initWearable();}catch(e){console.warn("wearable",e);}renderDayTabs();renderWarmup();
   }
 
   function bindEvents() {
