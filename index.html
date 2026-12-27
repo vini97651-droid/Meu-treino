@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit TAF Weekly Rotation v14.3 -->
+<!-- ApexFit TAF Weekly Rotation v14.4 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.3</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.4</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -439,7 +439,7 @@ main { max-width: 680px; margin: 0 auto; padding: 14px 14px 96px; }
   position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%);
   background: #1f2937; color: #f9fafb; border: 1px solid var(--accent);
   padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 700;
-  z-index: 130; display: none; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+  z-index: 10000; display: none; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
   max-width: 92vw; text-align: center;
 }
 .toast.show { display: block; }
@@ -2277,7 +2277,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.3</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.4</div>
       <div id="cfgAdminSlot"></div>
     </div>
 
@@ -2531,6 +2531,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
         <button class="btn-primary" id="btnAuthPhoneVerify" type="button">Confirmar c&oacute;digo</button>
       </div>
 
+      <button class="btn-blue" id="btnAuthEmailLink" type="button" style="margin-top:10px;">&#9993; Entrar com link no e-mail (sem senha)</button>
       <div class="row" style="margin-top:10px;">
         <button class="mini-btn" id="btnAuthResetPass" type="button" style="flex:1;padding:9px;">Esqueci minha senha</button>
         <button class="mini-btn" id="btnAuthContinueLocal" type="button" style="flex:1;padding:9px;">Continuar sem conta</button>
@@ -2680,11 +2681,16 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
       if (raw) {
         var p = JSON.parse(raw);
         if (p && (p.status === "idle" || p.status === "running" || p.status === "paused")) {
+          p.accumulatedSec = Math.max(0, Number(p.accumulatedSec) || 0);
+          p.startedAt = Math.max(0, Number(p.startedAt) || 0);
+          var elapsed = p.accumulatedSec + (p.status === "running" && p.startedAt ? (Date.now() - p.startedAt) / 1000 : 0);
+          if (elapsed > 6 * 3600) { sessionData = { status: "idle", startedAt: 0, accumulatedSec: 0 }; saveSessionData(); return; }
           sessionData = p;
         }
       }
     } catch (e) {}
   }
+  loadSessionData();
 
   function saveSessionData() {
     try { localStorage.setItem(SESSION_KEY, JSON.stringify(sessionData)); } catch (e) {}
@@ -2814,7 +2820,10 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
 
   function finishWorkoutSession() {
     var totalSec = getSessionElapsedSec();
-    try { saveWorkoutHistory(totalSec); } catch (e) { console.warn("saveWorkoutHistory", e); }
+    var anyDone = getVisibleDayItems().some(function (x) { return x.done; });
+    if (totalSec >= 10 || anyDone) {
+      try { saveWorkoutHistory(totalSec); } catch (e) { console.warn("saveWorkoutHistory", e); }
+    }
     sessionData = { status: "idle", startedAt: 0, accumulatedSec: 0 };
     saveSessionData();
     updateSessionUI();
@@ -2920,15 +2929,15 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
       var weightTxt = u.weight ? Number(u.weight).toFixed(1) + " kg" : "--";
       return '<div class="card" style="padding:11px 12px;margin-bottom:8px;">' +
         '<div class="row" style="margin-bottom:4px;">' +
-          '<div style="font-size:14px;font-weight:800;">' + (u.displayName || "Sem nome") + '</div>' +
+          '<div style="font-size:14px;font-weight:800;">' + escHtml(u.displayName || "Sem nome") + '</div>' +
           '<div class="row" style="gap:5px;">' +
             '<span class="badge ' + (u.rankingConsent === true ? 'apto' : 'falta') + '">' + (u.rankingConsent === true ? 'Rank: Sim' : 'Rank: Não') + '</span>' +
-            '<span class="badge info">' + modelName + '</span>' +
+            '<span class="badge info">' + escHtml(modelName) + '</span>' +
           '</div>' +
         '</div>' +
-        '<div style="font-size:11.5px;color:var(--muted);margin-bottom:4px;">' + (u.email || "Sem e-mail") + '</div>' +
+        '<div style="font-size:11.5px;color:var(--muted);margin-bottom:4px;">' + escHtml(u.email || "Sem e-mail") + '</div>' +
         '<div style="font-size:11.5px;color:var(--text);">' +
-          '<strong>Peso:</strong> ' + weightTxt + editaisTxt + ' &bull; <span style="color:var(--muted);">Ativo: ' + fmtRelativeDate(u.updatedAt) + '</span>' +
+          '<strong>Peso:</strong> ' + weightTxt + escHtml(editaisTxt) + ' &bull; <span style="color:var(--muted);">Ativo: ' + fmtRelativeDate(u.updatedAt) + '</span>' +
         '</div>' +
       '</div>';
     }).join("");
@@ -3043,11 +3052,12 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
 
     if (currentUser) {
       var isSyncing = syncStateText === "syncing";
-      pill.className = "cloud-pill " + (isSyncing ? "syncing" : "synced");
-      pill.innerHTML = isSyncing ? "&#128260; Salvando" : "&#9729;&#65039; Salvo";
+      var isError = syncStateText === "error";
+      pill.className = "cloud-pill " + (isSyncing ? "syncing" : (isError ? "local" : "synced"));
+      pill.innerHTML = isSyncing ? "&#128260; Salvando" : (isError ? "&#9888;&#65039; Erro ao salvar" : "&#9729;&#65039; Salvo");
       if (title) title.textContent = currentUser.displayName || currentUser.email || "Conta Conectada";
-      if (sub) sub.textContent = (currentUser.email || "") + " \u2022 Sincronizado na nuvem";
-      if (badge) { badge.className = "badge apto"; badge.textContent = isSyncing ? "Salvando..." : "Online \u2713"; }
+      if (sub) sub.textContent = (currentUser.email || "") + (isError ? " \u2022 Falha ao sincronizar, tente de novo" : " \u2022 Sincronizado na nuvem");
+      if (badge) { badge.className = "badge " + (isError ? "falta" : "apto"); badge.textContent = isSyncing ? "Salvando..." : (isError ? "Erro de sync" : "Online \u2713"); }
       if (outBtns) outBtns.style.display = "none";
       if (inBtns) inBtns.style.display = "grid";
     } else {
@@ -3064,8 +3074,9 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
   function pushStateToCloud(immediate) {
     if (!isCloudReady() || !currentUser || isApplyingCloudData) return;
     clearTimeout(cloudSyncTimer);
+    var pushUid = currentUser.uid;
     var doPush = function () {
-      if (!currentUser || !fbDb) return;
+      if (!currentUser || !fbDb || currentUser.uid !== pushUid) return;
       updateCloudStatusUI("syncing");
       var payload = {
         uid: currentUser.uid,
@@ -3097,10 +3108,17 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
         try {
           var cloudState = JSON.parse(doc.data().appStateJson);
           if (cloudState && cloudState.models && cloudState.profile) {
+            var cloudTs = Number(doc.data().updatedAt) || Number(cloudState._updatedAt) || 0;
+            var localTs = Number(state._updatedAt) || 0;
+            if (state.onboarded && localTs > cloudTs && cloudTs > 0) {
+              // Local mais novo que a nuvem: não sobrescrever, enviar o local.
+              pushStateToCloud(true);
+              updateCloudStatusUI("synced");
+              return;
+            }
             isApplyingCloudData = true;
-            state = cloudState;
-            if (!Array.isArray(state.customTafs)) state.customTafs = [];
-            if (!state.aiConfig) state.aiConfig = { webhookUrl: "", geminiKey: "" };
+            state = normalizeState(cloudState);
+            checkAndResetForNewDay(false);
             var prevPage = (document.querySelector(".page.active") && document.querySelector(".page.active").id || "page-treino").replace("page-", "");
             loadSessionData();
             applyTheme(state.theme || "apex");
@@ -3263,11 +3281,19 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
   ];
 
 
+  function parseSetCount(setsText) {
+    var m = String(setsText || "").match(/(\d+)\s*(?:x|\u00d7|s\u00e9ries|series)/i);
+    var n = m ? parseInt(m[1], 10) : 1;
+    return Math.max(1, Math.min(12, isFinite(n) ? n : 1));
+  }
   function ensureExSetsData(ex) {
     if (!Array.isArray(ex.setLogs) || !ex.setLogs.length) {
       var initialLoad = (ex.load && String(ex.load).trim()) ? String(ex.load).trim() : "";
-      ex.setLogs = [{ load: initialLoad, reps: "", isDrop: false }];
+      var nSets = parseSetCount(ex.sets);
+      ex.setLogs = [];
+      for (var i = 0; i < nSets; i++) ex.setLogs.push({ load: initialLoad, reps: "", isDrop: false, done: false });
     }
+    ex.setLogs.forEach(function(sl){ sl.load = sl.load == null ? "" : String(sl.load); sl.reps = sl.reps == null ? "" : String(sl.reps); });
     if (typeof ex.isDropSet === "undefined") {
       var lowNote = (ex.note || "").toLowerCase();
       var lowName = (ex.name || "").toLowerCase();
@@ -3279,7 +3305,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
   function formatExSetsSummary(ex) {
     var logs = ensureExSetsData(ex);
     var filled = logs.filter(function (s) { return (s.load && s.load.trim()) || (s.reps && s.reps.trim()); });
-    if (!filled.length) return (ex.load && ex.load.trim()) ? ex.load.trim() : "Sem carga";
+    if (!filled.length) return (ex.load && String(ex.load).trim()) ? String(ex.load).trim() : "Sem carga";
     return filled.map(function (s, i) {
       var w = (s.load && s.load.trim()) ? s.load.trim() : "-";
       var rp = (s.reps && s.reps.trim()) ? (" (" + s.reps.trim() + ")") : "";
@@ -3425,9 +3451,13 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
 
   function getCurrentWeekIndex() {
     var now = new Date();
-    var start = new Date(now.getFullYear(), 0, 1);
-    var diffDays = Math.floor((now - start) / 86400000);
-    return Math.floor(diffDays / 7) % 4;
+    var monday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    var jan1 = new Date(monday.getFullYear(), 0, 1);
+    var firstMonday = new Date(jan1.getFullYear(), 0, 1);
+    firstMonday.setDate(firstMonday.getDate() - ((firstMonday.getDay() + 6) % 7));
+    var weeks = Math.round((monday - firstMonday) / (7 * 86400000));
+    return ((weeks % 4) + 4) % 4;
   }
 
   function applyWeeklyRotationToModel(modelKey) {
@@ -3446,7 +3476,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
         var first = gymItems[0];
         if (!first.baseName) first.baseName = first.originalName || first.name;
         var chosen = slot[0];
-        if (first.name !== chosen && !first.done) {
+        if (first.name !== chosen && !first.done && !first.userSwapped) {
           first.name = chosen;
           first.note = "Rotação Semana " + (weekIdx + 1) + " • " + (first.baseName || "");
         }
@@ -3744,10 +3774,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
 
   function checkAndResetForNewDay(shouldNotify) {
     var todayStr = getTodayDateStr();
-    if (!state.lastActiveDate) {
-      state.lastActiveDate = todayStr;
-      return false;
-    }
+    if (state.lastActiveDate && state.lastActiveDate > todayStr) { state.lastActiveDate = todayStr; return false; }
     if (state.lastActiveDate !== todayStr) {
       state.lastActiveDate = todayStr;
       // Limpa os checkmarks de todos os treinos do dia anterior
@@ -3757,7 +3784,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
           if (!mObj) return;
           Object.keys(mObj).forEach(function (dKey) {
             if (mObj[dKey] && Array.isArray(mObj[dKey].items)) {
-              mObj[dKey].items.forEach(function (ex) { ex.done = false; });
+              mObj[dKey].items.forEach(function (ex) { ex.done = false; ex.skippedReason = ""; if (Array.isArray(ex.setLogs)) ex.setLogs.forEach(function(sl){ sl.done = false; }); });
             }
           });
         });
@@ -3769,6 +3796,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
       // Atualiza o dia selecionado para hoje e libera o check-in diário
       state.activeDay = getTodayDayId();
       state.checkinDoneDate = "";
+      state.dailyCheckin = 8;
       // Zera a sessão de treino caso tenha ficado aberta de ontem
       if (typeof sessionData !== "undefined" && sessionData.status !== "idle") {
         sessionData = { status: "idle", startedAt: 0, accumulatedSec: 0 };
@@ -3782,6 +3810,48 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     return false;
   }
 
+  function normalizeState(parsed) {
+    var def = createDefaultState();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return def;
+    var out = parsed;
+    if (!out.profile || typeof out.profile !== "object") out.profile = def.profile;
+    ["name","sex","level","healthNote"].forEach(function(k){ if (typeof out.profile[k] !== "string") out.profile[k] = def.profile[k]; });
+    ["weight","height","age"].forEach(function(k){ var v = Number(out.profile[k]); out.profile[k] = (isFinite(v) && v > 0) ? v : def.profile[k]; });
+    if (!Array.isArray(out.profile.health)) out.profile.health = ["nenhuma"];
+    if (["taf","emagrecer","fortificar","trincar"].indexOf(out.activeModel) === -1) out.activeModel = "taf";
+    if (!out.models || typeof out.models !== "object") out.models = def.models;
+    ["taf","emagrecer","fortificar","trincar"].forEach(function(mk){
+      if (!out.models[mk] || typeof out.models[mk] !== "object") out.models[mk] = def.models[mk];
+      ["seg","ter","qua","qui","sex","sab","dom"].forEach(function(dk){
+        var d = out.models[mk][dk];
+        if (!d || typeof d !== "object") { out.models[mk][dk] = def.models[mk][dk]; return; }
+        if (!Array.isArray(d.items)) d.items = [];
+        d.items = d.items.filter(function(it){ return it && typeof it === "object" && typeof it.name === "string"; });
+      });
+    });
+    if (!Array.isArray(out.routine)) out.routine = def.routine;
+    if (!out.tafResults || typeof out.tafResults !== "object") out.tafResults = def.tafResults;
+    if (!out.tafHistory || typeof out.tafHistory !== "object") out.tafHistory = def.tafHistory;
+    Object.keys(def.tafHistory).forEach(function(k){ if (!Array.isArray(out.tafHistory[k])) out.tafHistory[k] = []; });
+    if (!Array.isArray(out.customTafs)) out.customTafs = [];
+    out.customTafs = out.customTafs.filter(function(t){ return t && typeof t === "object" && t.name; });
+    if (!out.aiConfig || typeof out.aiConfig !== "object") out.aiConfig = { webhookUrl: "", geminiKey: "" };
+    if (!Array.isArray(out.activeEditais) || !out.activeEditais.length) out.activeEditais = ["PF"];
+    if (!Array.isArray(out.workoutHistory)) out.workoutHistory = [];
+    if (!Array.isArray(out.runHistory)) out.runHistory = [];
+    if (!Array.isArray(out.weights)) out.weights = def.weights;
+    out.weights = out.weights.filter(function(w){ return w && isFinite(Number(w.val)); });
+    if (!Array.isArray(out.fortLoads)) out.fortLoads = def.fortLoads;
+    if (!out.emagData || typeof out.emagData !== "object") out.emagData = def.emagData;
+    if (!out.trincarData || typeof out.trincarData !== "object") out.trincarData = def.trincarData;
+    if (!out.weeklyRuns || typeof out.weeklyRuns !== "object") out.weeklyRuns = {};
+    if (!out.ranking || typeof out.ranking !== "object") out.ranking = { consent: null, updatedAt: 0 };
+    if (out.rankingTotals && (typeof out.rankingTotals !== "object" || Array.isArray(out.rankingTotals))) out.rankingTotals = null;
+    if (typeof out.dailyCheckin !== "number" || !isFinite(out.dailyCheckin)) out.dailyCheckin = 8;
+    if (["seg","ter","qua","qui","sex","sab","dom"].indexOf(out.activeDay) === -1) out.activeDay = getTodayDayId();
+    return out;
+  }
+
   var state = loadState();
   checkAndResetForNewDay(false);
 
@@ -3789,26 +3859,25 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return createDefaultState();
-      var parsed = JSON.parse(raw);
-      if (!parsed || !parsed.models || !parsed.profile) return createDefaultState();
-      if (!Array.isArray(parsed.customTafs)) parsed.customTafs = [];
-      if (!parsed.aiConfig) parsed.aiConfig = { webhookUrl: "", geminiKey: "" };
-      if (!Array.isArray(parsed.activeEditais) || !parsed.activeEditais.length) parsed.activeEditais = ["PF"];
-      if (!parsed.tafHistory) parsed.tafHistory = { corrida: [], natacao: [], barra: [], abdominal: [], flexao: [], salto: [], shuttle: [], tiro50: [] };
-      if (!Array.isArray(parsed.workoutHistory)) parsed.workoutHistory = [];
-      if (!Array.isArray(parsed.runHistory)) parsed.runHistory = [];
-      if (!Array.isArray(parsed.weights)) parsed.weights = [];
-      if (parsed.activeDay && ["seg","ter","qua","qui","sex","sab","dom"].indexOf(parsed.activeDay) === -1) parsed.activeDay = getTodayDayId();
-      return parsed;
-    } catch (e) { return createDefaultState(); }
+      return normalizeState(JSON.parse(raw));
+    } catch (e) {
+      try { var bad = localStorage.getItem(STORAGE_KEY); if (bad) localStorage.setItem(STORAGE_KEY + "_backup_corrompido", bad); } catch (e2) {}
+      return createDefaultState();
+    }
   }
 
   function saveState() {
+    state._updatedAt = Date.now();
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     pushStateToCloud(false);
     scheduleAutoRankingPublish();
   }
 
+  window.__apexSetProfileName = function (n) {
+    if (!n || !String(n).trim()) return;
+    state.profile.name = String(n).trim();
+    saveState(); renderAll();
+  };
   var toastTimer = null;
   function showToast(msg) {
     var el = document.getElementById("toast");
@@ -4059,7 +4128,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     var abdTypes = [];
     list.forEach(function (e) { if (e.abd && e.abdType && abdTypes.indexOf(e.abdType) === -1) abdTypes.push(e.abdType); });
 
-    var maxDist = 2000;
+    var maxDist = 0;
     var bestSpeed = 0;
     var bestRunDesc = "2400m em 12m";
     list.forEach(function (e) {
@@ -4218,8 +4287,11 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
 
   function getVisibleDayItems() {
     var dayObj = state.models[state.activeModel][state.activeDay] || { items: [] };
-    if (state.activeDay === "sab" || state.activeDay === "dom" || !dayObj.items.length) {
+    if (!dayObj.items.length) {
       return [];
+    }
+    if (state.activeDay === "sab" || state.activeDay === "dom") {
+      return dayObj.items.filter(function (x) { return !x.isTaf; });
     }
     var gymItems = dayObj.items.filter(function (x) { return !x.isTaf; });
     var tafItems = dayObj.items.filter(function (x) { return x.isTaf; });
@@ -4649,6 +4721,10 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
       state.ranking.consent = false;
       state.ranking.updatedAt = Date.now();
       saveState();
+      if (rankingUnsubscribe) { try { rankingUnsubscribe(); } catch (e) {} rankingUnsubscribe = null; }
+      if (isCloudReady() && currentUser) {
+        fbDb.collection("ranking").doc(currentUser.uid).set({ consent: false, updatedAt: Date.now() }, { merge: true }).catch(function () {});
+      }
       renderRankingPage();
       showToast("Voc\u00ea optou por n\u00e3o participar do ranking.");
     };
@@ -4852,6 +4928,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
       runMonthM: runMonth,
       runYearM: runYear,
       gymDone: gymDone,
+      dayKey: rt.dayKey, weekKey: rt.weekKey, monthKey: rt.monthKey, yearKey: rt.yearKey,
       updatedAt: Date.now()
     }, { merge: true }).then(function () {
       fetchRankingEntries();
@@ -4910,6 +4987,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
         setRankingAutoBadge("Autom\u00e1tico (" + arr.length + ")", "apto");
         renderRankingPage();
       }, function (err) {
+        rankingUnsubscribe = null;
         rankingStatusMsg = "Erro ao ler ranking: " + ((err && err.code) || "sem permiss\u00e3o");
         setRankingAutoBadge("Erro", "falta");
         renderRankingPage();
@@ -4952,11 +5030,15 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
   }
 
   function getRankingMetricValue(entry, period) {
+    ensureRankingState();
+    var rt = state.rankingTotals || {};
+    // Entradas antigas sem chave de período: só valem se atualizadas hoje.
+    var legacyToday = entry.updatedAt && (new Date(entry.updatedAt).toDateString() === new Date().toDateString());
     var runMap = {
-      diaria: entry.runDayM || 0,
-      semanal: entry.runWeekM || 0,
-      mensal: entry.runMonthM || 0,
-      anual: entry.runYearM || 0
+      diaria: (entry.dayKey ? entry.dayKey === rt.dayKey : legacyToday) ? (entry.runDayM || 0) : 0,
+      semanal: (entry.weekKey ? entry.weekKey === rt.weekKey : legacyToday) ? (entry.runWeekM || 0) : 0,
+      mensal: (entry.monthKey ? entry.monthKey === rt.monthKey : legacyToday) ? (entry.runMonthM || 0) : 0,
+      anual: (entry.yearKey ? entry.yearKey === rt.yearKey : legacyToday) ? (entry.runYearM || 0) : 0
     };
     return runMap[period] || 0;
   }
@@ -5020,7 +5102,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
       var scoreTxt = val >= 1000 ? (val / 1000).toFixed(2) + " km" : val + " m";
       return '<tr style="background:' + (isMe ? 'var(--accent-dim)' : 'var(--card-2)') + ';border-bottom:1px solid var(--border);">' +
         '<td style="padding:10px 8px;font-weight:900;color:' + (isMe ? 'var(--accent)' : 'var(--text)') + ';width:44px;">#' + (idx + 1) + '</td>' +
-        '<td style="padding:10px 8px;font-weight:800;color:var(--text);">' + (item.name || "Atleta") + '</td>' +
+        '<td style="padding:10px 8px;font-weight:800;color:var(--text);">' + escHtml(item.name || "Atleta") + '</td>' +
         '<td style="padding:10px 8px;text-align:right;"><span class="badge ' + (isMe ? "apto" : "info") + '">' + scoreTxt + '</span></td>' +
       '</tr>';
     }).join("");
@@ -5267,11 +5349,11 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     options.forEach(function (optName) {
       var row = document.createElement("div");
       row.className = "alt-item" + (ex.name === optName ? " current" : "");
-      row.innerHTML = '<div><div style="font-size:14px;font-weight:700;">' + optName + '</div><div style="font-size:11px;color:var(--muted);">' + (optName === ex.originalName ? "Original" : "Alternativa") + '</div></div>';
+      row.innerHTML = '<div><div style="font-size:14px;font-weight:700;">' + escHtml(optName) + '</div><div style="font-size:11px;color:var(--muted);">' + (optName === ex.originalName ? "Original" : "Alternativa") + '</div></div>';
       var btn = document.createElement("button");
       btn.type = "button"; btn.className = ex.name === optName ? "pill-btn accent" : "mini-btn swap";
       btn.textContent = ex.name === optName ? "Em uso" : "Usar este";
-      btn.onclick = function () { var prevName = ex.name; ex.name = optName; closeModals(); renderExercises(); if (detailExId) renderExDetail(); saveState(); showUndo("Trocado para: " + optName, function () { ex.name = prevName; renderExercises(); if (detailExId) renderExDetail(); saveState(); }); };
+      btn.onclick = function () { var prevName = ex.name; ex.name = optName; ex.userSwapped = true; closeModals(); renderExercises(); if (detailExId) renderExDetail(); saveState(); showUndo("Trocado para: " + optName, function () { ex.name = prevName; renderExercises(); if (detailExId) renderExDetail(); saveState(); }); };
       row.appendChild(btn); pane.appendChild(row);
     });
     // Alternativas do catálogo (mesmo grupo muscular) — garante opção de troca mesmo sem alts salvas
@@ -5297,7 +5379,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
           var prevName = ex.name;
           if (!ex.originalName) ex.originalName = prevName;
           if ((ex.alts || []).indexOf(prevName) === -1 && prevName !== ex.originalName) { ex.alts = ex.alts || []; ex.alts.push(prevName); }
-          ex.name = co.n; closeModals(); renderExercises(); if (detailExId) renderExDetail(); saveState();
+          ex.name = co.n; ex.userSwapped = true; closeModals(); renderExercises(); if (detailExId) renderExDetail(); saveState();
           showUndo("Trocado para: " + co.n, function () { ex.name = prevName; renderExercises(); if (detailExId) renderExDetail(); saveState(); });
         };
         row.appendChild(btn); pane.appendChild(row);
@@ -5579,7 +5661,9 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     }
     runSplits = [];
     saveState();
-    recordRankingRunDistance(distM);
+    var alreadyRecorded = btState._rankingRecordedM || 0;
+    var deltaM = distM - alreadyRecorded;
+    if (deltaM > 0) { btState._rankingRecordedM = distM; recordRankingRunDistance(deltaM); }
     renderLastRunCard();
     renderRunChart();
   }
@@ -5764,6 +5848,9 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     stopBtSim();
     setRunMetricsMode("esteira");
     btAutoStarted = false;
+    if (!btState._rankingRecordedM || btState._rankingRecordedM >= (btState.distM || 0)) {
+      btState.distM = 0; btState.elapsedSec = 0; btState._rankingRecordedM = 0;
+    }
     btLog(acceptAll ? "Scanner Amplo..." : "Buscando FTMS / RSC...");
     var optServices = ["00001826-0000-1000-8000-00805f9b34fb", "00001814-0000-1000-8000-00805f9b34fb", "0000180d-0000-1000-8000-00805f9b34fb", "0000180a-0000-1000-8000-00805f9b34fb"];
     var opts = { acceptAllDevices: true, optionalServices: optServices };
@@ -5935,6 +6022,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
       updateBtUI();
     }, function (err) {
       stopBtSim();
+      if ((btState.distM || 0) >= 10) { try { saveLastRunSnapshot("GPS interrompido (salvo automático)"); } catch (e) {} }
       setBtBadgeState(false, "Offline");
       var msg = (err && err.code === 1) ? "Permissão de localização negada." : "Erro ao obter sinal de GPS.";
       document.getElementById("btStatusText").textContent = msg;
@@ -6005,9 +6093,9 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     document.getElementById("emagCurWeight").textContent = (state.profile.weight || 0).toFixed(1);
     document.getElementById("emagGoalWeight").textContent = state.emagData.goalWeight ? Number(state.emagData.goalWeight).toFixed(1) : "--";
     document.getElementById("emagCardioMin").textContent = state.emagData.cardioMin || 0;
-    document.getElementById("inpEmagGoal").value = state.emagData.goalWeight || "";
-    document.getElementById("inpEmagWaist").value = state.emagData.waist || "";
-    document.getElementById("inpEmagCardio").value = state.emagData.cardioMin || "";
+    if(document.activeElement!==document.getElementById("inpEmagGoal"))document.getElementById("inpEmagGoal").value = state.emagData.goalWeight || "";
+    if(document.activeElement!==document.getElementById("inpEmagWaist"))document.getElementById("inpEmagWaist").value = state.emagData.waist || "";
+    if(document.activeElement!==document.getElementById("inpEmagCardio"))document.getElementById("inpEmagCardio").value = state.emagData.cardioMin || "";
 
     // Fortificar view
     renderFortLoadsList();
@@ -6016,10 +6104,10 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     document.getElementById("trinWaistVal").textContent = state.trincarData.waist || "--";
     document.getElementById("trinArmVal").textContent = state.trincarData.arm || "--";
     document.getElementById("trinChestVal").textContent = state.trincarData.chest || "--";
-    document.getElementById("inpTrinWaist").value = state.trincarData.waist || "";
-    document.getElementById("inpTrinArm").value = state.trincarData.arm || "";
-    document.getElementById("inpTrinChest").value = state.trincarData.chest || "";
-    document.getElementById("inpTrinThigh").value = state.trincarData.thigh || "";
+    if(document.activeElement!==document.getElementById("inpTrinWaist"))document.getElementById("inpTrinWaist").value = state.trincarData.waist || "";
+    if(document.activeElement!==document.getElementById("inpTrinArm"))document.getElementById("inpTrinArm").value = state.trincarData.arm || "";
+    if(document.activeElement!==document.getElementById("inpTrinChest"))document.getElementById("inpTrinChest").value = state.trincarData.chest || "";
+    if(document.activeElement!==document.getElementById("inpTrinThigh"))document.getElementById("inpTrinThigh").value = state.trincarData.thigh || "";
 
     var goals = getCombinedTafGoals(), r = state.tafResults;
     document.getElementById("lblInpBarra").textContent = goals.sex === "F" ? "Isometria Barra (seg)" : "Barra Fixa (reps)";
@@ -6369,11 +6457,14 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     });
   }
 
+  var _visitedPages = {};
   function switchPage(pageId) {
-    if (pageId === "evolucao") setEvoSubTab(state.activeModel === "taf" ? "taf" : "objetivo");
+    if (focusModeActive && pageId !== "treino" && typeof setFocusMode === "function") setFocusMode(false);
+    if (pageId === "evolucao" && !_visitedPages.evolucao) setEvoSubTab(state.activeModel === "taf" ? "taf" : "objetivo");
     else if (pageId === "classificacao") { fetchRankingEntries(); renderRankingPage(); }
-    else if (pageId === "rotina") setAccountSubTab("perfil");
-    else if (pageId === "timer") setTimerSubTab("esteira");
+    else if (pageId === "rotina" && !_visitedPages.rotina) setAccountSubTab("perfil");
+    else if (pageId === "timer" && !_visitedPages.timer) setTimerSubTab("esteira");
+    _visitedPages[pageId] = true;
     document.querySelectorAll(".page").forEach(function (p) { p.classList.toggle("active", p.id === "page-" + pageId); });
     document.querySelectorAll(".nav-btn").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-page") === pageId); });
     window.scrollTo(0, 0);
@@ -7105,10 +7196,10 @@ var ANIM_TARGET = {
     animImagesWaiters.push(cb);
     if(animImagesWaiters.length>1)return;
     var s=document.createElement("script");s.src="exercicios-imagens.js";
-    function done(){ANIM_IMAGES=window.APEXFIT_EX_IMAGES||{};var w=animImagesWaiters;animImagesWaiters=[];w.forEach(function(f){f();});}
-    s.onload=done;s.onerror=done;document.head.appendChild(s);
+    function done(ok){if(ok)ANIM_IMAGES=window.APEXFIT_EX_IMAGES||{};var w=animImagesWaiters;animImagesWaiters=[];w.forEach(function(f){f();});}
+    s.onload=function(){done(true);};s.onerror=function(){done(false);};document.head.appendChild(s);
   }
-  // v14.3: vídeos realistas por padrão (exercicios-videos/<padrao>.js, MP4 base64 sob demanda).
+  // v14.4: vídeos realistas por padrão (exercicios-videos/<padrao>.js, MP4 base64 sob demanda).
   // Padrões sem vídeo (ou se o vídeo falhar) caem para o crossfade início<->fim.
   var ANIM_VIDEO_PATTERNS={bench:1,incline:1,fly:1,overhead:1,pullup:1,pulldown:1,row:1,squat:1,curl:1,legPress:1,legExt:1,hinge:1,lunge:1,calf:1};
   function stopExAnim(){if(animState.raf)cancelAnimationFrame(animState.raf);animState.raf=0;var v=document.getElementById("exAnimVideo");if(v){try{v.pause();}catch(e){}}}
@@ -7121,8 +7212,8 @@ var ANIM_TARGET = {
       loadAnimImages(function(){
         if(animState.pattern!==patKey)return;
         var st=document.getElementById("exAnimStage");if(!st)return;
-        var imgSrc=ANIM_IMAGES&&ANIM_IMAGES[patKey];if(!imgSrc)return;
-        var imgSrcB=ANIM_IMAGES[patKey+"_b"];
+        var imgSrc=(ANIM_IMAGES&&ANIM_IMAGES[patKey])||"";
+        var imgSrcB=ANIM_IMAGES&&ANIM_IMAGES[patKey+"_b"];
         var tgt=ANIM_TARGET[patKey]||ANIM_TARGET.generic;
         st.innerHTML='<div class="anim-img-wrap"><img class="anim-img" id="exAnimImg" src="'+imgSrc+'" alt="Demonstração anatômica: '+escHtml(exName||pat.label)+', '+escHtml(tgt[0].toLowerCase())+' em destaque">'
           +(imgSrcB?'<img class="anim-img-b" id="exAnimImgB" src="'+imgSrcB+'" alt="" aria-hidden="true">':'')
@@ -7456,11 +7547,13 @@ var ANIM_TARGET = {
       var p=state.profile;
       var name=document.getElementById("epName").value.trim();if(name)p.name=name;
       var age=parseInt(document.getElementById("epAge").value,10);if(age>=5&&age<=100)p.age=age;
-      var w=parseFloat(document.getElementById("epWeight").value);if(w>=20&&w<=300){p.weight=w;ensureV14();state.weights.push({date:fmtDateBR(getTodayDateStr()).slice(0,5),ts:Date.now(),val:w});}
+      var w=parseFloat(document.getElementById("epWeight").value);if(w>=20&&w<=300){if(Math.abs(w-(p.weight||0))>0.001){ensureV14();state.weights.push({date:fmtDateBR(getTodayDateStr()).slice(0,5),ts:Date.now(),val:w});if(state.weights.length>365)state.weights=state.weights.slice(-365);}p.weight=w;}
       var h=parseInt(document.getElementById("epHeight").value,10);if(h>=100&&h<=230)p.height=h;
       p.healthNote=document.getElementById("epHealth").value.trim();
       var goal=document.getElementById("epGoal").value;if(MODELS_META[goal])state.activeModel=goal;
+      var _doneIds={};(state.routine||[]).forEach(function(r){if(r.done)_doneIds[r.id]=true;});
       state.routine=buildRoutineForProfile(p);
+      state.routine.forEach(function(r){if(_doneIds[r.id])r.done=true;});
       form.style.display="none";saveState();renderAll();showToast("Perfil atualizado!");
     };
     var on=document.getElementById("btnCfgRankOn"),off=document.getElementById("btnCfgRankOff");
@@ -7790,12 +7883,28 @@ var ANIM_TARGET = {
             msg.style.color = "var(--yellow)";
             msg.innerHTML = "Popup bloqueado neste navegador do iPhone. Use <strong>Entrar com link no e-mail (sem senha)</strong> logo abaixo.";
           } else {
-            fbAuth.signInWithRedirect(provider);
+            fbAuth.signInWithRedirect(provider).catch(function (e2) { msg.style.color = "var(--red)"; msg.textContent = translateAuthError(e2); });
           }
         } else {
           msg.style.color = "var(--red)";
           msg.textContent = translateAuthError(err);
         }
+      });
+    };
+
+    var btnEmailLink = document.getElementById("btnAuthEmailLink");
+    if (btnEmailLink) btnEmailLink.onclick = function () {
+      var msg = document.getElementById("authMsgBox");
+      var email = (document.getElementById("authEmail").value || "").trim();
+      if (!fbAuth || typeof fbAuth.sendSignInLinkToEmail !== "function") { showToast("Login por link indispon\u00edvel no momento."); return; }
+      if (!email) { msg.style.color = "var(--yellow)"; msg.textContent = "Digite seu e-mail acima para receber o link de acesso."; return; }
+      msg.style.color = "var(--muted)"; msg.textContent = "Enviando link para " + email + "...";
+      fbAuth.sendSignInLinkToEmail(email, { url: window.location.origin + window.location.pathname, handleCodeInApp: true }).then(function () {
+        try { localStorage.setItem("apexfit_emailForSignIn", email); } catch (e) {}
+        msg.style.color = "var(--green)";
+        msg.textContent = "Link enviado! Abra seu e-mail neste aparelho e toque no link para entrar.";
+      }).catch(function (err) {
+        msg.style.color = "var(--red)"; msg.textContent = translateAuthError(err);
       });
     };
 
@@ -7807,7 +7916,8 @@ var ANIM_TARGET = {
         showToast("Login por n\u00famero indispon\u00edvel no momento.");
         return;
       }
-      var phone = (document.getElementById("authPhone").value || "").trim();
+      var phone = (document.getElementById("authPhone").value || "").trim().replace(/[\s()\-]/g, "");
+      if (phone && phone.charAt(0) !== "+") phone = "+55" + phone.replace(/^0+/, "");
       var msg = document.getElementById("authMsgBox");
       if (!phone) { msg.style.color = "var(--yellow)"; msg.textContent = "Digite o n\u00famero com DDI (ex: +5579999999999)."; return; }
       msg.style.color = "var(--muted)";
@@ -7822,10 +7932,13 @@ var ANIM_TARGET = {
           msg.style.color = "var(--green)";
           msg.textContent = "C\u00f3digo enviado por SMS!";
         }).catch(function (err) {
+          if (phoneRecaptchaVerifier && phoneRecaptchaVerifier.clear) { try { phoneRecaptchaVerifier.clear(); } catch (e2) {} }
+          phoneRecaptchaVerifier = null;
           msg.style.color = "var(--red)";
           msg.textContent = translateAuthError(err);
         });
       } catch (e) {
+        phoneRecaptchaVerifier = null;
         msg.style.color = "var(--red)";
         msg.textContent = "Erro ao iniciar verifica\u00e7\u00e3o por SMS.";
       }
@@ -7849,10 +7962,14 @@ var ANIM_TARGET = {
     if (btnDelAcc) btnDelAcc.onclick = function () {
       if (!window.confirm("Tem certeza que deseja EXCLUIR sua conta e todos os dados salvos?")) return;
       var finishLocalDelete = function () {
+        clearTimeout(cloudSyncTimer); clearTimeout(rankingSyncTimer);
+        if (rankingUnsubscribe) { try { rankingUnsubscribe(); } catch (e) {} rankingUnsubscribe = null; }
         try {
           localStorage.removeItem(STORAGE_KEY);
           localStorage.removeItem(SESSION_KEY);
           localStorage.removeItem(RANK_CACHE_KEY);
+          localStorage.removeItem("fort_progression_history_v1");
+          localStorage.removeItem("custom_account_name");
         } catch (e) {}
         remoteRankingEntries = [];
         currentUser = null;
@@ -7869,8 +7986,14 @@ var ANIM_TARGET = {
           fbDb.collection("users").doc(uid).delete().catch(function () {}),
           fbDb.collection("ranking").doc(uid).delete().catch(function () {})
         ]).then(function () {
-          return currentUser.delete().catch(function () {});
-        }).then(finishLocalDelete).catch(finishLocalDelete);
+          return currentUser.delete();
+        }).then(finishLocalDelete).catch(function (err) {
+          if (err && err.code === "auth/requires-recent-login") {
+            showToast("Por seguran\u00e7a, saia e entre de novo na conta e tente excluir outra vez.");
+          } else {
+            showToast("N\u00e3o foi poss\u00edvel excluir a conta agora. Tente de novo.");
+          }
+        });
       } else {
         finishLocalDelete();
       }
@@ -7919,9 +8042,11 @@ var ANIM_TARGET = {
 
     document.getElementById("btnLogoutCloud").onclick = function () {
       if (!fbAuth) return;
+      clearTimeout(cloudSyncTimer); clearTimeout(rankingSyncTimer);
+      if (rankingUnsubscribe) { try { rankingUnsubscribe(); } catch (e) {} rankingUnsubscribe = null; }
       fbAuth.signOut().then(function () {
         currentUser = null;
-        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(SESSION_KEY); localStorage.removeItem(RANK_CACHE_KEY); } catch (e) {}
         remoteRankingEntries = [];
         state = createDefaultState();
         applyTheme(state.theme || "apex");
@@ -7929,7 +8054,7 @@ var ANIM_TARGET = {
         updateCloudStatusUI();
         openOnboarding(false);
         showToast("Voc\u00ea saiu da conta. Pronto para novo acesso!");
-      });
+      }).catch(function () { showToast("N\u00e3o foi poss\u00edvel sair agora. Tente de novo."); });
     };
 
     // Onboarding
@@ -8181,12 +8306,7 @@ var ANIM_TARGET = {
     document.getElementById("btnToggleDiag").onclick = function () {
       var p = document.getElementById("diagPanel");
       clearTimeout(diagTimer);
-      if (p.style.display === "none") {
-        p.style.display = "block";
-        diagTimer = setTimeout(function () { p.style.display = "none"; }, 15000);
-      } else {
-        p.style.display = "none";
-      }
+      p.style.display = (p.style.display === "none" || !p.style.display) ? "flex" : "none";
     };
 
 
@@ -8214,8 +8334,10 @@ var ANIM_TARGET = {
         load: parseFloat(loadEl.value) || 0,
         reps: ""
       });
+      var fortLoadVal = parseFloat(loadEl.value) || 0;
       nameEl.value = "";
       loadEl.value = "";
+      if (typeof window.__recordFortEntry === "function") window.__recordFortEntry(nm, fortLoadVal);
       renderFortLoadsList();
       saveState();
       showToast("Exercício adicionado!");
@@ -8317,7 +8439,7 @@ var ANIM_TARGET = {
 
     function isInteractiveTarget(target) {
       if (!target) return false;
-      return !!target.closest("input, textarea, select, .h-scroll, .svg-chart, iframe, video, .modal-backdrop.open, .ob-overlay.open");
+      return !!target.closest("input, textarea, select, button, a, .ex-card, .routine-item, .h-scroll, .svg-chart, iframe, video, .modal-backdrop.open, .ob-overlay.open");
     }
 
     mainEl.addEventListener("touchstart", function (e) {
@@ -8500,8 +8622,9 @@ var ANIM_TARGET = {
   // --- C. Históricos, Gráficos SVG por exercício e Recordes automáticos ---
   var HIST_KEY = "fort_progression_history_v1";
   function loadFortHist() {
-    try { return JSON.parse(localStorage.getItem(HIST_KEY) || "{}"); } catch (e) { return {}; }
+    try { var h = JSON.parse(localStorage.getItem(HIST_KEY) || "{}"); return (h && typeof h === "object" && !Array.isArray(h)) ? h : {}; } catch (e) { return {}; }
   }
+  function escH(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
   function saveFortHist(obj) {
     try { localStorage.setItem(HIST_KEY, JSON.stringify(obj)); } catch (e) {}
   }
@@ -8555,7 +8678,7 @@ var ANIM_TARGET = {
             var maxLoad = pts.length ? Math.max.apply(null, pts.map(function (p) { return p.load; })) : 0;
             return '<div style="margin-bottom:10px;padding:10px;border:1px solid var(--border);border-radius:12px;">' +
               '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;">' +
-                '<strong>' + name + '</strong>' +
+                '<strong>' + escH(name) + '</strong>' +
                 '<span style="color:var(--accent);font-weight:700;">Recorde: ' + maxLoad + ' kg</span>' +
               '</div>' +
               buildSparkSvg(pts) +
@@ -8565,13 +8688,15 @@ var ANIM_TARGET = {
     }
     // Atualiza aba Recordes automaticamente com o peso máximo
     var recBody = document.getElementById("objHistBody");
-    if (recBody && names.length) {
+    var _model = "";
+    try { _model = (JSON.parse(localStorage.getItem("apexfit_taf_v12") || "{}") || {}).activeModel || ""; } catch (e) {}
+    if (recBody && names.length && _model === "fortificar") {
       recBody.innerHTML = names.map(function (name) {
         var pts = h[name] || [];
         var maxLoad = pts.length ? Math.max.apply(null, pts.map(function (p) { return p.load; })) : 0;
         var last = pts.length ? pts[pts.length - 1] : null;
         return '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;">' +
-          '<span>' + name + '</span>' +
+          '<span>' + escH(name) + '</span>' +
           '<strong style="color:var(--accent);">' + maxLoad + ' kg' + (last ? ' <small style="color:var(--muted);font-weight:400;">(&uacute;lt. ' + last.date + ')</small>' : '') + '</strong>' +
         '</div>';
       }).join("");
@@ -8600,16 +8725,20 @@ var ANIM_TARGET = {
     wrap.innerHTML =
       '<div class="section-label blue" style="margin-bottom:6px;">Conta &amp; Perfil</div>' +
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
-        '<span style="font-size:13px;">Nome da conta: <strong id="customProfileNameDisplay">' + (localStorage.getItem("custom_account_name") || "Vinícius") + '</strong></span>' +
+        '<span style="font-size:13px;">Nome da conta: <strong id="customProfileNameDisplay"></strong></span>' +
         '<button type="button" class="mini-btn" id="btnRenameAccountCustom" style="padding:8px 12px;">Alterar nome da conta</button>' +
       '</div>';
     host.appendChild(wrap);
+    var _disp0 = document.getElementById("customProfileNameDisplay");
+    try { _disp0.textContent = localStorage.getItem("custom_account_name") || "Atleta"; } catch (e) { _disp0.textContent = "Atleta"; }
     document.getElementById("btnRenameAccountCustom").addEventListener("click", function () {
-      var cur = localStorage.getItem("custom_account_name") || "";
+      var cur = "";
+      try { cur = localStorage.getItem("custom_account_name") || ""; } catch (e) {}
       var next = prompt("Digite o novo nome da conta:", cur);
       if (!next || !next.trim()) return;
-      var cleanName = next.trim();
-      localStorage.setItem("custom_account_name", cleanName);
+      var cleanName = next.trim().slice(0, 60);
+      try { localStorage.setItem("custom_account_name", cleanName); } catch (e) {}
+      if (typeof window.__apexSetProfileName === "function") window.__apexSetProfileName(cleanName);
       var disp = document.getElementById("customProfileNameDisplay");
       if (disp) disp.textContent = cleanName;
 
