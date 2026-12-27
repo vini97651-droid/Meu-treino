@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit TAF Weekly Rotation v14.15 -->
+<!-- ApexFit TAF Weekly Rotation v14.16 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.15</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.16</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -1193,7 +1193,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
 .adm-detail-grid .k { color: var(--muted); }
 .adm-empty { text-align: center; color: var(--muted); font-size: 13px; padding: 18px 10px; }
 
-/* ==================== v14.15: limpeza visual / hierarquia ==================== */
+/* ==================== v14.16: limpeza visual / hierarquia ==================== */
 .page-head{margin:2px 2px 12px;}
 .page-head h2{font-size:20px;font-weight:900;margin:0;letter-spacing:-0.01em;}
 .page-head p{font-size:12.5px;color:var(--muted);margin:3px 0 0;}
@@ -1226,7 +1226,7 @@ details.share-import[open]>summary .si-chev{transform:rotate(180deg);}
 .opt-row label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;background:var(--card-2);border:1px solid var(--border);border-radius:999px;padding:7px 11px;cursor:pointer;}
 .opt-row input{accent-color:var(--accent);width:15px;height:15px;margin:0;}
 
-/* ==================== v14.15: consistência global ==================== */
+/* ==================== v14.16: consistência global ==================== */
 .chip{min-height:40px;display:inline-flex;align-items:center;justify-content:center;}
 .mini-btn{min-height:32px;display:inline-flex;align-items:center;justify-content:center;}
 .pill-btn{min-height:34px;}
@@ -2223,7 +2223,7 @@ table{font-variant-numeric:tabular-nums;}
           <div class="opt-row">
             <label><input type="checkbox" id="shareOptStreak" checked /> Sequência</label>
             <label><input type="checkbox" id="shareOptWeek" checked /> Treinos/corrida</label>
-            <label><input type="checkbox" id="shareOptTaf" checked /> Índice TAF</label>
+            <label><input type="checkbox" id="shareOptTaf" /> Índice TAF</label>
             <label><input type="checkbox" id="shareOptLoad" checked /> Maior carga</label>
             <label><input type="checkbox" id="shareOptWeight" /> Peso</label>
             <label><input type="checkbox" id="shareOptName" /> Meu nome</label>
@@ -2446,7 +2446,7 @@ table{font-variant-numeric:tabular-nums;}
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.15</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.16</div>
       <div id="cfgAdminSlot"></div>
     </div>
 
@@ -5394,9 +5394,17 @@ table{font-variant-numeric:tabular-nums;}
     });
   }
 
+  var _shareTafDefaultModel = null;
   function syncTafModeVisibility() {
     var m = state.activeModel || "taf";
     var isTaf = (m === "taf");
+    // v14.16: card de progresso — Índice TAF só vem marcado no modo TAF;
+    // nos outros modos é opt-in explícito do usuário.
+    if (_shareTafDefaultModel !== m) {
+      _shareTafDefaultModel = m;
+      var shareTafChk = document.getElementById("shareOptTaf");
+      if (shareTafChk) { shareTafChk.checked = isTaf; delete shareTafChk.dataset.touched; }
+    }
 
     // 1. Sub-aba "TAF" em Esteira & Timer
     var tSubTafBtn = document.querySelector('#timerSubTabs .chip[data-tsub="taf"]');
@@ -9015,8 +9023,22 @@ var ANIM_TARGET = {
   // ==================== v14.11: progresso compartilhável + link de rotina ====================
   function shareOptsFromUI(){
     function chk(id,def){var el=document.getElementById(id);return el?!!el.checked:def;}
-    return {streak:chk("shareOptStreak",true),week:chk("shareOptWeek",true),taf:chk("shareOptTaf",true),
+    var tafEl=document.getElementById("shareOptTaf");
+    var tafTouched=!!(tafEl&&tafEl.dataset&&tafEl.dataset.touched==="1");
+    var tafChecked=tafEl?!!tafEl.checked:(state.activeModel==="taf");
+    return {streak:chk("shareOptStreak",true),week:chk("shareOptWeek",true),
+      taf:tafChecked&&(state.activeModel==="taf"||tafTouched),tafExplicit:tafChecked&&tafTouched,
       load:chk("shareOptLoad",true),weight:chk("shareOptWeight",false),name:chk("shareOptName",false)};
+  }
+  function shareFooterText(model){
+    return (model||state.activeModel)==="taf"?"Treino \u2022 Academia \u2022 TAF":"Treino \u2022 Academia";
+  }
+  function shareHashtags(model,includeTaf){
+    var map={taf:"#taf #concurso #concursopublico",emagrecer:"#emagrecimento #queimadecalorias #saude",
+      fortificar:"#hipertrofia #forca #musculacao",trincar:"#definicao #cutting #musculacao"};
+    var tags=map[model]||"#treino #academia";
+    if(includeTaf&&model!=="taf")tags+=" #taf";
+    return tags+" #apexfit";
   }
   function bestLoadProgress(){
     var log=ensureExerciseLog();var best=null;
@@ -9042,8 +9064,10 @@ var ANIM_TARGET = {
     if(opts.streak)lines.push({label:"Sequência treinando",value:st.streak+" dia"+(st.streak===1?"":"s")});
     if(opts.week){lines.push({label:"Treinos nesta semana",value:st.week+"/7"});
       lines.push({label:"Treinos nos últimos 30 dias",value:String(monthWorkouts)});
-      if(monthRunM>0)lines.push({label:"Corrida nos últimos 30 dias",value:(monthRunM/1000).toFixed(1).replace(".",",")+" km"});}
-    if(opts.taf){
+      if(monthRunM>0)lines.push({label:"Corrida nos últimos 30 dias",value:(monthRunM/1000).toFixed(1).replace(".",",")+" km"});
+      if((state.activeModel==="emagrecer"||state.activeModel==="trincar")&&monthRunM>0&&state.profile&&state.profile.weight)
+        lines.push({label:"Calorias estimadas (corrida, 30 dias)",value:Math.round(state.profile.weight*(monthRunM/1000)*1.036)+" kcal"});}
+    if(opts.taf&&(state.activeModel==="taf"||opts.tafExplicit)){
       try{var provas=tafProvasStatus(getCombinedTafGoals());
         if(provas.some(function(p){return p.has;})){
           var apto=provas.filter(function(p){return p.apto;}).length;
@@ -9055,15 +9079,17 @@ var ANIM_TARGET = {
     if(opts.weight&&state.profile&&state.profile.weight)
       lines.push({label:"Peso atual",value:fmtKg(state.profile.weight)+" kg"});
     if(!lines.length)lines.push({label:"Treinando com o ApexFit",value:"💪"});
-    return {title:"Meu progresso no ApexFit",
+    return {title:"Meu progresso no ApexFit",model:state.activeModel,
+      modelName:(MODELS_META[state.activeModel]||{}).name||"",
       name:(opts.name&&state.profile&&state.profile.name)?state.profile.name:"",
       date:fmtDateBR(getTodayDateStr()),lines:lines};
   }
   function progressShareText(opts){
     var d=progressShareData(opts);
-    var out=["💪 "+d.title+(d.name?" — "+d.name:"")+" ("+d.date+")"];
+    var out=["💪 "+d.title+(d.modelName?" • "+d.modelName:"")+(d.name?" — "+d.name:"")+" ("+d.date+")"];
     d.lines.forEach(function(l){out.push("• "+l.label+": "+l.value);});
     out.push("Treinando com o ApexFit 🏋️");
+    out.push(shareHashtags(d.model,d.lines.some(function(l){return /TAF/.test(l.label);}))) ;
     return out.join("\n");
   }
   function drawProgressCanvas(opts){
@@ -9077,7 +9103,7 @@ var ANIM_TARGET = {
     ctx.fillStyle="#e5edf5";ctx.font="800 52px Arial, sans-serif";
     ctx.fillText("Meu progresso",80,230);
     ctx.fillStyle="#8b9bb0";ctx.font="600 34px Arial, sans-serif";
-    ctx.fillText((d.name?d.name+"  •  ":"")+d.date,80,292);
+    ctx.fillText((d.name?d.name+"  •  ":"")+(d.modelName?d.modelName+"  •  ":"")+d.date,80,292);
     var y=420;
     d.lines.slice(0,7).forEach(function(l){
       ctx.fillStyle="#8b9bb0";ctx.font="700 32px Arial, sans-serif";
@@ -9088,7 +9114,7 @@ var ANIM_TARGET = {
       y+=150;
     });
     ctx.fillStyle="#a3e635";ctx.font="800 36px Arial, sans-serif";
-    ctx.fillText("Treino • Academia • TAF",80,1240);
+    ctx.fillText(shareFooterText(d.model),80,1240);
     return canvas;
   }
   function downloadProgressImage(){
@@ -9234,6 +9260,8 @@ var ANIM_TARGET = {
     showToast(replace?"Treino substituído pelo do link! 💪":"Treino do link adicionado à sua ficha! 💪");
   }
   function initShareRoutine(){
+    var tafChk=document.getElementById("shareOptTaf");
+    if(tafChk)tafChk.onchange=function(){tafChk.dataset.touched="1";};
     var b1=document.getElementById("btnShareProgress");if(b1)b1.onclick=function(){openCardEditor("progresso",null);};
     var b2=document.getElementById("btnDownloadProgress");if(b2)b2.onclick=function(){openCardEditor("progresso",null);};
     var b3=document.getElementById("btnCopyProgress");if(b3)b3.onclick=function(){copyTextToClipboard(progressShareText(),"Progresso copiado! Cole onde quiser.");};
@@ -9524,7 +9552,7 @@ var ANIM_TARGET = {
     var cal=runCaloriesEst(run);
     if(cal>0)stats.push({key:"calorias",label:"CALORIAS (EST.)",value:String(cal),unit:"kcal"});
     if(run.eleGainM>0)stats.push({key:"elevacao",label:"ELEVAÇÃO",value:String(Math.round(run.eleGainM)),unit:"m"});
-    return {kind:"corrida",distKm:fmtKmBR(run.distM),when:fmtRunWhen(run),
+    return {kind:"corrida",model:state.activeModel,distKm:fmtKmBR(run.distM),when:fmtRunWhen(run),
       reason:run.reason||"",stats:stats,
       track:Array.isArray(run.track)?run.track:[],
       name:(state.profile&&state.profile.name)||""};
@@ -9604,12 +9632,12 @@ var ANIM_TARGET = {
     ctx.fillStyle=theme.accent;fitFont(ctx,"⚡ APEXFIT","900",54,W-M*2);
     ctx.fillText("⚡ APEXFIT",M,stories?170:120);
     ctx.fillStyle=theme.sub;ctx.font="700 34px Arial, Helvetica, sans-serif";
-    var topLine=kind==="corrida"?(show.hora===false?"":data.when):data.date;
+    var topLine=kind==="corrida"?(show.hora===false?"":data.when):(data.date+(data.modelName?"  •  "+data.modelName:""));
     if(show.nome&&data.name)topLine=(topLine?topLine+"  •  ":"")+data.name;
     if(topLine){fitFont(ctx,topLine,"700",34,W-M*2);ctx.fillText(topLine,M,stories?226:172);}
     // rodapé assinatura
     ctx.fillStyle=theme.sub;ctx.font="700 30px Arial, Helvetica, sans-serif";
-    ctx.fillText("Treino • Academia • TAF",M,H-(stories?110:64));
+    ctx.fillText(shareFooterText(data.model),M,H-(stories?110:64));
     ctx.fillStyle=theme.accent;ctx.font="900 30px Arial, Helvetica, sans-serif";
     var tag="apexfit";ctx.fillText(tag,W-M-ctx.measureText(tag).width,H-(stories?110:64));
 
@@ -9677,11 +9705,11 @@ var ANIM_TARGET = {
       return "🏃 "+data.distKm+" km pra conta!"
         +(pace?" Pace "+pace.value+"/km":"")+(tempo?" • "+tempo.value:"")
         +(data.when?"\n"+data.when:"")
-        +"\nTreinando com o ApexFit ⚡\n#corrida #corridaderua #running #treino #apexfit #taf";
+        +"\nTreinando com o ApexFit ⚡\n#corrida #corridaderua #running #treino "+shareHashtags(data.model,false);
     }
-    var out=["💪 Meu progresso no ApexFit ("+data.date+")"];
+    var out=["💪 Meu progresso no ApexFit"+(data.modelName?" • "+data.modelName:"")+" ("+data.date+")"];
     data.lines.forEach(function(l){out.push("• "+l.label+": "+l.value);});
-    out.push("#treino #academia #musculacao #apexfit #taf");
+    out.push("#treino #academia "+shareHashtags(data.model,data.lines.some(function(l){return /TAF/.test(l.label);})));
     return out.join("\n");
   }
 
@@ -9693,6 +9721,7 @@ var ANIM_TARGET = {
     if(cardEditor.kind==="corrida")return runCardData(cardEditor.run);
     var o=shareOptsFromUI();
     PROGRESS_TOGGLES.forEach(function(t){o[t[0]]=cardEditor.show[t[0]]!==false&&!!cardEditor.show[t[0]];});
+    o.tafExplicit=!!cardEditor.show.taf; // toggle visível no editor = escolha explícita
     return progressShareData(o);
   }
   function renderCardEditor(){
