@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit TAF Weekly Rotation v14.5 -->
+<!-- ApexFit TAF Weekly Rotation v14.6 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.5</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.6</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -1129,7 +1129,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
 .ex-opt-btn:active{transform:scale(.98)}
 .ex-opt-icon{font-size:18px;color:var(--accent);flex:0 0 auto}
 
-/* ===== v14.5 Modo ADM: mesmo app, abas trocam no login do administrador ===== */
+/* ===== v14.6 Modo ADM: mesmo app, abas trocam no login do administrador ===== */
 #adminNav { display: none; }
 body.admin-mode #adminNav { display: grid; }
 body.admin-mode #mainNav { display: none; }
@@ -2306,7 +2306,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.5</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.6</div>
       <div id="cfgAdminSlot"></div>
     </div>
 
@@ -2333,14 +2333,14 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
 
       <!-- PAINEL SECRETO DO ADMINISTRADOR (VISIVEL APENAS PARA O ADMIN) -->
       <div class="card taf-box" id="adminEntryCard" style="display:none;">
-        <div class="row">
-          <div>
-            <div class="section-label orange">&#128274; &Aacute;rea do Administrador</div>
-            <div style="font-size:14px;font-weight:800;margin-top:2px;">Modo Administrador</div>
-            <div style="font-size:12px;color:var(--muted);">As abas do app mudam para o painel de clientes, ranking e an&aacute;lise.</div>
-          </div>
-          <button class="pill-btn orange" id="btnEnterAdminMode" type="button">Abrir modo ADM</button>
+        <div class="section-label orange">&#128274; &Aacute;rea do Administrador</div>
+        <div style="font-size:14px;font-weight:800;margin-top:2px;">Como voc&ecirc; quer usar o app?</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Como cliente, as abas s&atilde;o as normais. Na administra&ccedil;&atilde;o, as abas mudam para painel de clientes, ranking e an&aacute;lise. Sua escolha fica salva neste aparelho.</div>
+        <div class="row" style="gap:8px;">
+          <button class="pill-btn accent" id="btnModeCliente" type="button" style="flex:1;padding:12px;">&#127947; Cliente</button>
+          <button class="pill-btn orange" id="btnModeAdmin" type="button" style="flex:1;padding:12px;">&#128202; Administra&ccedil;&atilde;o</button>
         </div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:8px;" id="adminModeChoiceTxt"></div>
       </div>
     </div>
   </section>
@@ -2954,8 +2954,27 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
 
   var ADMIN_EMAIL = "vini97651@gmail.com";
   var adminMode = false;
-  var adminManualExit = false;
   var adminAutoEnteredUid = null;
+  var ADMIN_CHOICE_KEY = "apexfit_admin_mode_choice";
+  function getAdminChoice() {
+    try { return localStorage.getItem(ADMIN_CHOICE_KEY) === "admin" ? "admin" : "cliente"; }
+    catch (e) { return "cliente"; }
+  }
+  function setAdminChoice(choice) {
+    try { localStorage.setItem(ADMIN_CHOICE_KEY, choice); } catch (e) {}
+    updateAdminChoiceUI();
+  }
+  function updateAdminChoiceUI() {
+    var choice = adminMode ? "admin" : getAdminChoice();
+    var bC = document.getElementById("btnModeCliente");
+    var bA = document.getElementById("btnModeAdmin");
+    var txt = document.getElementById("adminModeChoiceTxt");
+    if (bC) { bC.style.opacity = choice === "cliente" ? "1" : ".45"; bC.style.outline = choice === "cliente" ? "2px solid var(--accent)" : "none"; }
+    if (bA) { bA.style.opacity = choice === "admin" ? "1" : ".45"; bA.style.outline = choice === "admin" ? "2px solid var(--orange)" : "none"; }
+    if (txt) txt.textContent = choice === "admin"
+      ? "Você está usando como Administração."
+      : "Você está usando como Cliente. Toque em Administração para trocar as abas.";
+  }
   var adminData = null; // { users: [], ranking: [], loadedAt: ts }
   var adminLoading = false;
   var admClientPage = 0;
@@ -2980,8 +2999,9 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
       adminAutoEnteredUid = null;
       return;
     }
-    // Login do ADM: as abas mudam sozinhas para o modo administrador.
-    if (!adminMode && !adminManualExit && adminAutoEnteredUid !== currentUser.uid) {
+    updateAdminChoiceUI();
+    // Login do ADM: entra direto no modo da última escolha dele neste aparelho.
+    if (!adminMode && getAdminChoice() === "admin" && adminAutoEnteredUid !== currentUser.uid) {
       adminAutoEnteredUid = currentUser.uid;
       enterAdminMode();
     }
@@ -2993,7 +3013,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
       return;
     }
     adminMode = true;
-    adminManualExit = false;
+    setAdminChoice("admin");
     document.body.classList.add("admin-mode");
     switchPage("adm-painel");
     if (!adminData) loadAdminData();
@@ -3002,8 +3022,9 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
 
   function exitAdminMode(silent) {
     adminMode = false;
-    if (!silent) adminManualExit = true;
+    if (!silent) setAdminChoice("cliente");
     document.body.classList.remove("admin-mode");
+    updateAdminChoiceUI();
     switchPage("treino");
   }
 
@@ -7532,7 +7553,7 @@ var ANIM_TARGET = {
     function done(ok){if(ok)ANIM_IMAGES=window.APEXFIT_EX_IMAGES||{};var w=animImagesWaiters;animImagesWaiters=[];w.forEach(function(f){f();});}
     s.onload=function(){done(true);};s.onerror=function(){done(false);};document.head.appendChild(s);
   }
-  // v14.5: vídeos realistas por padrão (exercicios-videos/<padrao>.js, MP4 base64 sob demanda).
+  // v14.6: vídeos realistas por padrão (exercicios-videos/<padrao>.js, MP4 base64 sob demanda).
   // Padrões sem vídeo (ou se o vídeo falhar) caem para o crossfade início<->fim.
   var ANIM_VIDEO_PATTERNS={bench:1,incline:1,fly:1,overhead:1,pullup:1,pulldown:1,row:1,squat:1,curl:1,legPress:1,legExt:1,hinge:1,lunge:1,calf:1};
   function stopExAnim(){if(animState.raf)cancelAnimationFrame(animState.raf);animState.raf=0;var v=document.getElementById("exAnimVideo");if(v){try{v.pause();}catch(e){}}}
@@ -8173,7 +8194,12 @@ var ANIM_TARGET = {
     document.getElementById("btnWsOk").onclick = closeModals;
 
     // Admin events (modo ADM: abas trocam no login do administrador)
-    document.getElementById("btnEnterAdminMode").onclick = enterAdminMode;
+    document.getElementById("btnModeAdmin").onclick = enterAdminMode;
+    document.getElementById("btnModeCliente").onclick = function () {
+      setAdminChoice("cliente");
+      if (adminMode) exitAdminMode(false);
+      else { updateAdminChoiceUI(); showToast("Usando o app como Cliente."); }
+    };
     document.getElementById("btnAdmNavExit").onclick = function () { exitAdminMode(false); };
     document.getElementById("btnAdmExitMode").onclick = function () { exitAdminMode(false); };
     document.getElementById("btnAdmRefresh").onclick = loadAdminData;
