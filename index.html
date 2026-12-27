@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit TAF Weekly Rotation v14.13 -->
+<!-- ApexFit TAF Weekly Rotation v14.14 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.13</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.14</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -1192,6 +1192,39 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
 .adm-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; font-size: 12.5px; margin-top: 8px; }
 .adm-detail-grid .k { color: var(--muted); }
 .adm-empty { text-align: center; color: var(--muted); font-size: 13px; padding: 18px 10px; }
+
+/* ==================== v14.14: limpeza visual / hierarquia ==================== */
+.page-head{margin:2px 2px 12px;}
+.page-head h2{font-size:20px;font-weight:900;margin:0;letter-spacing:-0.01em;}
+.page-head p{font-size:12.5px;color:var(--muted);margin:3px 0 0;}
+.card{padding:16px;}
+.section-label{font-size:11px;letter-spacing:0.07em;}
+.card .section-label{margin-bottom:2px;}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.45;}
+/* Evolução: sub-abas em grade igual, sem rolagem lateral */
+#evoSubTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;overflow:visible;padding:0;}
+#evoSubTabs .chip{padding:10px 4px;text-align:center;font-size:12.5px;border-radius:11px;}
+#tafIndChartTabs .chip{padding:7px 11px;font-size:12px;}
+.svg-chart{width:100%;height:auto;display:block;}
+.metric-box{padding:12px 6px;}
+.metric-val{font-variant-numeric:tabular-nums;}
+/* Compartilhar/importar recolhível no fim da Evolução */
+details.share-import{padding:0;overflow:hidden;}
+details.share-import>summary{list-style:none;cursor:pointer;padding:15px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;}
+details.share-import>summary::-webkit-details-marker{display:none;}
+details.share-import>summary .si-title{font-size:14px;font-weight:800;}
+details.share-import>summary .si-sub{font-size:12px;color:var(--muted);margin-top:2px;font-weight:500;}
+details.share-import>summary .si-chev{color:var(--muted);font-size:16px;transition:transform .2s;flex-shrink:0;}
+details.share-import[open]>summary .si-chev{transform:rotate(180deg);}
+.si-body{padding:0 16px 16px;border-top:1px solid var(--border);}
+.si-group{padding-top:14px;}
+.si-group+.si-group{margin-top:14px;border-top:1px solid var(--border);}
+.si-group-title{font-size:13px;font-weight:800;margin-bottom:4px;}
+.si-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+.si-actions .btn-primary,.si-actions .btn-secondary{width:auto;flex:1 1 auto;padding:11px 12px;}
+.opt-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.opt-row label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;background:var(--card-2);border:1px solid var(--border);border-radius:999px;padding:7px 11px;cursor:pointer;}
+.opt-row input{accent-color:var(--accent);width:15px;height:15px;margin:0;}
 </style>
 <!-- Firebase SDK (Auth + Firestore) - compat v10.14.1 -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -1908,50 +1941,33 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
 
   <!-- PAGE 3: EVOLUCAO (SUB-ABAS) -->
   <section class="page" id="page-evolucao">
-    <div class="card" id="evoSummaryCard" style="margin-bottom:12px;"></div>
-    <div class="card" id="shareImportCard" style="margin-bottom:12px;">
-      <div class="section-label accent" style="margin-bottom:6px;">Compartilhar e importar</div>
-      <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">Monte seu cartão de progresso e escolha o que aparece. Peso e nome só entram se você marcar.</div>
-      <div class="row-wrap" style="gap:10px;font-size:13px;margin-bottom:10px;">
-        <label><input type="checkbox" id="shareOptStreak" checked /> Sequência</label>
-        <label><input type="checkbox" id="shareOptWeek" checked /> Treinos/corrida</label>
-        <label><input type="checkbox" id="shareOptTaf" checked /> Índice TAF</label>
-        <label><input type="checkbox" id="shareOptLoad" checked /> Maior carga</label>
-        <label><input type="checkbox" id="shareOptWeight" /> Peso</label>
-        <label><input type="checkbox" id="shareOptName" /> Meu nome</label>
-      </div>
-      <div class="row-wrap" style="gap:8px;">
-        <button class="btn-primary" id="btnShareProgress" type="button" style="flex:1;padding:12px;">Compartilhar progresso</button>
-        <button class="btn-secondary" id="btnDownloadProgress" type="button" style="padding:12px;">Baixar imagem</button>
-        <button class="btn-secondary" id="btnCopyProgress" type="button" style="padding:12px;">Copiar texto</button>
-      </div>
-      <div style="font-size:12.5px;color:var(--muted);margin:14px 0 8px;">Envie o treino do dia selecionado por link (WhatsApp, Instagram). Quem abrir confere os exercícios e adiciona à própria ficha.</div>
-      <div class="row-wrap" style="gap:8px;">
-        <button class="btn-primary" id="btnShareRoutine" type="button" style="flex:1;padding:12px;">Compartilhar treino do dia por link</button>
-        <button class="btn-secondary" id="btnCopyRoutine" type="button" style="padding:12px;">Copiar link</button>
-      </div>
-      <div style="font-size:12.5px;color:var(--muted);margin:14px 0 8px;">Traga seu histórico: importe <strong>CSV do Strong/Hevy</strong> ou <strong>GPX de corrida</strong> (Strava, relógio). Você confere a prévia antes de importar, e nada sai do aparelho. Exportar seu histórico em CSV é sempre grátis.</div>
-      <div class="row-wrap" style="gap:8px;">
-        <button class="btn-primary" id="btnImportFile" type="button" style="flex:1;padding:12px;">Importar CSV / GPX</button>
-        <button class="btn-secondary" id="btnExportCsv" type="button" style="padding:12px;">Exportar meu histórico (CSV)</button>
-        <input type="file" id="importFileInput" accept=".csv,.gpx,text/csv,application/gpx+xml" style="display:none;" />
-      </div>
-      <div id="importHost"></div>
-    </div>
+    <div class="page-head"><h2>Evolução</h2><p>Seu progresso em números, sem ruído.</p></div>
+    <div class="card" id="evoSummaryCard"></div>
     <div class="h-scroll" id="evoSubTabs" style="margin-bottom:12px;">
-      <button class="chip taf-chip active" data-esub="taf" type="button">&#127942; TAF</button>
-      <button class="chip blue-chip" data-esub="corrida" type="button">&#127939; Corrida</button>
-      <button class="chip" data-esub="peso" type="button">&#9878;&#65039; Peso</button>
-      <button class="chip" data-esub="objetivo" type="button">&#128170; Meu Objetivo</button>
+      <button class="chip taf-chip active" data-esub="taf" type="button">TAF</button>
+      <button class="chip blue-chip" data-esub="corrida" type="button">Corrida</button>
+      <button class="chip" data-esub="peso" type="button">Peso</button>
+      <button class="chip" data-esub="objetivo" type="button">Objetivo</button>
     </div>
 
     <!-- SUB-ABA: TAF -->
     <div class="evo-subpane active" id="esub-taf">
       <div id="modoEditalCard"></div>
+      <div id="evoViewTaf">
+        <div class="card taf-box">
+          <div class="row" style="margin-bottom:8px;">
+            <div class="section-label">Editais e status APTO</div>
+            <button class="pill-btn orange" id="btnOpenTafFinderEvo" type="button">&#128269; Trocar / Buscar TAF</button>
+          </div>
+          <div class="row-wrap" id="activeTafPillsEvo" style="margin-bottom:10px;"></div>
+          <div id="tafStatusCards"></div>
+        </div>
+
+      </div>
       <div class="card taf-box" id="tafChartCard">
         <div class="row" style="margin-bottom:6px;">
           <div>
-            <div class="section-label orange">&#128202; Gr&aacute;fico de Progresso TAF</div>
+            <div class="section-label">Progresso por prova</div>
             <div style="font-size:12px;color:var(--muted);" id="tafChartSummary">% da meta atingida em cada prova</div>
           </div>
           <span class="badge info" id="tafChartAptoBadge">--</span>
@@ -1960,7 +1976,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
       </div>
 
       <div class="card" id="tafIndividualChartsCard">
-        <div class="section-label accent" style="margin-bottom:8px;">&#128200; Gr&aacute;ficos Individuais por Atividade</div>
+        <div class="section-label" style="margin-bottom:8px;">Evolução por atividade</div>
         <div class="h-scroll" id="tafIndChartTabs" style="margin-bottom:8px;">
           <button class="chip taf-chip active" data-ichart="corrida" type="button">Corrida</button>
           <button class="chip blue-chip" data-ichart="natacao" type="button">Nata&ccedil;&atilde;o</button>
@@ -1976,18 +1992,8 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
         <div id="tafHistList" style="margin-top:8px;"></div>
       </div>
 
-      <div id="evoViewTaf">
-        <div class="card taf-box">
-          <div class="row" style="margin-bottom:8px;">
-            <div class="section-label orange">Painel de Editais &amp; Status APTO</div>
-            <button class="pill-btn orange" id="btnOpenTafFinderEvo" type="button">&#128269; Trocar / Buscar TAF</button>
-          </div>
-          <div class="row-wrap" id="activeTafPillsEvo" style="margin-bottom:10px;"></div>
-          <div id="tafStatusCards"></div>
-        </div>
-
-        <div class="card">
-          <div class="section-label accent" style="margin-bottom:10px;">Registrar Teste / Simulado TAF</div>
+        <div class="card" id="tafRegistrarCard">
+          <div class="section-label" style="margin-bottom:10px;">Registrar teste / simulado</div>
           <div class="grid-2">
             <div class="field" id="wrapBarra">
               <label for="inpBarra" id="lblInpBarra">Barra Fixa (reps)</label>
@@ -2028,7 +2034,6 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
           </div>
           <button class="btn-orange" id="btnSaveTaf" type="button">Salvar Resultados TAF</button>
         </div>
-      </div>
     </div>
 
     <!-- SUB-ABA: CORRIDA -->
@@ -2036,7 +2041,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
       <div class="card" id="runChartCard">
         <div class="row" style="margin-bottom:8px;">
           <div>
-            <div class="section-label blue">&#127939; Evolu&ccedil;&atilde;o de Corrida (4 semanas)</div>
+            <div class="section-label">Corrida — últimas 4 semanas</div>
             <div style="font-size:12px;color:var(--muted);" id="runChartSummary">Nenhuma corrida registrada ainda</div>
           </div>
           <span class="badge info" id="runChartLastBadge">--</span>
@@ -2048,7 +2053,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
       </div>
       <div class="card" id="runStatsCard" style="margin-top:10px;"></div>
       <div class="card" id="runShareCard" style="margin-top:10px;">
-        <div class="section-label accent" style="margin-bottom:6px;">&#128248; Postar corrida</div>
+        <div class="section-label" style="margin-bottom:6px;">Postar corrida</div>
         <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Monte o card da corrida com sua foto, quilometragem, pace e hora — pronto pra Stories ou Feed.</div>
         <div id="runShareList"></div>
       </div>
@@ -2059,7 +2064,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
       <div class="card">
         <div class="row" style="margin-bottom:8px;">
           <div>
-            <div class="section-label accent" id="weightTitle">Evolu&ccedil;&atilde;o de Peso</div>
+            <div class="section-label" id="weightTitle">Peso</div>
             <div style="font-size:12px;color:var(--muted);" id="weightSummary">Atual: 70,0 kg</div>
           </div>
         </div>
@@ -2189,6 +2194,49 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
         </div>
       </div>
     </div>
+    <details class="card share-import" id="shareImportCard">
+      <summary>
+        <span><span class="si-title">Compartilhar e importar</span><span class="si-sub" style="display:block;">Card de progresso, link de treino, CSV/GPX</span></span>
+        <span class="si-chev">&#9662;</span>
+      </summary>
+      <div class="si-body">
+        <div class="si-group">
+          <div class="si-group-title">Card de progresso</div>
+          <div class="hint">Escolha o que aparece. Peso e nome só entram se você marcar.</div>
+          <div class="opt-row">
+            <label><input type="checkbox" id="shareOptStreak" checked /> Sequência</label>
+            <label><input type="checkbox" id="shareOptWeek" checked /> Treinos/corrida</label>
+            <label><input type="checkbox" id="shareOptTaf" checked /> Índice TAF</label>
+            <label><input type="checkbox" id="shareOptLoad" checked /> Maior carga</label>
+            <label><input type="checkbox" id="shareOptWeight" /> Peso</label>
+            <label><input type="checkbox" id="shareOptName" /> Meu nome</label>
+          </div>
+          <div class="si-actions">
+            <button class="btn-primary" id="btnShareProgress" type="button">Compartilhar progresso</button>
+            <button class="btn-secondary" id="btnDownloadProgress" type="button">Baixar imagem</button>
+            <button class="btn-secondary" id="btnCopyProgress" type="button">Copiar texto</button>
+          </div>
+        </div>
+        <div class="si-group">
+          <div class="si-group-title">Treino do dia por link</div>
+          <div class="hint">Quem abrir confere os exercícios e adiciona à própria ficha.</div>
+          <div class="si-actions">
+            <button class="btn-secondary" id="btnShareRoutine" type="button">Compartilhar link</button>
+            <button class="btn-secondary" id="btnCopyRoutine" type="button">Copiar link</button>
+          </div>
+        </div>
+        <div class="si-group">
+          <div class="si-group-title">Importar e exportar</div>
+          <div class="hint">CSV do Strong/Hevy ou GPX de corrida, com prévia antes de importar. Nada sai do aparelho.</div>
+          <div class="si-actions">
+            <button class="btn-secondary" id="btnImportFile" type="button">Importar CSV / GPX</button>
+            <button class="btn-secondary" id="btnExportCsv" type="button">Exportar histórico (CSV)</button>
+            <input type="file" id="importFileInput" accept=".csv,.gpx,text/csv,application/gpx+xml" style="display:none;" />
+          </div>
+          <div id="importHost"></div>
+        </div>
+      </div>
+    </details>
   </section>
 
   <!-- PAGE: CLASSIFICAÇÃO -->
@@ -2379,7 +2427,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.13</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.14</div>
       <div id="cfgAdminSlot"></div>
     </div>
 
@@ -5402,7 +5450,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
     var timerInfo=document.getElementById("timerTargetInfo");
     if(timerInfo&&!isTaf)timerInfo.textContent="";
     document.body.setAttribute("data-model",m);
-    ["cardDicasConcurseiro","cardEditaisStatus"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
+    ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
 
