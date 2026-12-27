@@ -4727,7 +4727,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     if (state.ranking.consent !== true) return;
     if (!fbDb || rankingUnsubscribe) return;
     try {
-      rankingUnsubscribe = fbDb.collection("ranking").limit(100).onSnapshot(function (snap) {
+      rankingUnsubscribe = fbDb.collection("ranking").where("consent", "==", true).limit(100).onSnapshot(function (snap) {
         var arr = [];
         snap.forEach(function (doc) {
           var d = doc.data();
@@ -4758,7 +4758,7 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
     renderRankingPage();
     startRankingRealtimeListener();
     if (fbDb && navigator.onLine !== false) {
-      fbDb.collection("ranking").limit(100).get().then(function (snap) {
+      fbDb.collection("ranking").where("consent", "==", true).limit(100).get().then(function (snap) {
         var arr = [];
         snap.forEach(function (doc) {
           var d = doc.data();
