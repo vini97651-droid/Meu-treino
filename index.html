@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit TAF Weekly Rotation v14.10 -->
+<!-- ApexFit TAF Weekly Rotation v14.11 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.10</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.11</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -1481,6 +1481,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
     <div class="row" style="margin-bottom:12px;align-items:center;"><div style="font-size:13px;color:var(--muted);font-weight:700;" id="todayLineLabel">Treino de hoje</div><button class="today-btn" id="btnTodayCal" type="button">Hoje</button></div>
     <div id="warmupCard"></div>
     <div id="jornadaCard"></div>
+    <div id="routineImportHost"></div>
 
     <div class="card">
       <div class="row">
@@ -1900,6 +1901,29 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
   <!-- PAGE 3: EVOLUCAO (SUB-ABAS) -->
   <section class="page" id="page-evolucao">
     <div class="card" id="evoSummaryCard" style="margin-bottom:12px;"></div>
+    <div class="card" id="shareImportCard" style="margin-bottom:12px;">
+      <div class="section-label accent" style="margin-bottom:6px;">Compartilhar e importar</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">Monte seu cartão de progresso e escolha o que aparece. Peso e nome só entram se você marcar.</div>
+      <div class="row-wrap" style="gap:10px;font-size:13px;margin-bottom:10px;">
+        <label><input type="checkbox" id="shareOptStreak" checked /> Sequência</label>
+        <label><input type="checkbox" id="shareOptWeek" checked /> Treinos/corrida</label>
+        <label><input type="checkbox" id="shareOptTaf" checked /> Índice TAF</label>
+        <label><input type="checkbox" id="shareOptLoad" checked /> Maior carga</label>
+        <label><input type="checkbox" id="shareOptWeight" /> Peso</label>
+        <label><input type="checkbox" id="shareOptName" /> Meu nome</label>
+      </div>
+      <div class="row-wrap" style="gap:8px;">
+        <button class="btn-primary" id="btnShareProgress" type="button" style="flex:1;padding:12px;">Compartilhar progresso</button>
+        <button class="btn-secondary" id="btnDownloadProgress" type="button" style="padding:12px;">Baixar imagem</button>
+        <button class="btn-secondary" id="btnCopyProgress" type="button" style="padding:12px;">Copiar texto</button>
+      </div>
+      <div style="font-size:12.5px;color:var(--muted);margin:14px 0 8px;">Envie o treino do dia selecionado por link (WhatsApp, Instagram). Quem abrir confere os exercícios e adiciona à própria ficha.</div>
+      <div class="row-wrap" style="gap:8px;">
+        <button class="btn-primary" id="btnShareRoutine" type="button" style="flex:1;padding:12px;">Compartilhar treino do dia por link</button>
+        <button class="btn-secondary" id="btnCopyRoutine" type="button" style="padding:12px;">Copiar link</button>
+      </div>
+      <div id="importHost"></div>
+    </div>
     <div class="h-scroll" id="evoSubTabs" style="margin-bottom:12px;">
       <button class="chip taf-chip active" data-esub="taf" type="button">&#127942; TAF</button>
       <button class="chip blue-chip" data-esub="corrida" type="button">&#127939; Corrida</button>
@@ -2336,7 +2360,7 @@ body.admin-mode .nav-btn.active { color: var(--orange); }
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.10</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.11</div>
       <div id="cfgAdminSlot"></div>
     </div>
 
@@ -8853,6 +8877,244 @@ var ANIM_TARGET = {
     }else connectTreadmill(false);
   }
 
+
+  // ==================== v14.11: progresso compartilhável + link de rotina ====================
+  function shareOptsFromUI(){
+    function chk(id,def){var el=document.getElementById(id);return el?!!el.checked:def;}
+    return {streak:chk("shareOptStreak",true),week:chk("shareOptWeek",true),taf:chk("shareOptTaf",true),
+      load:chk("shareOptLoad",true),weight:chk("shareOptWeight",false),name:chk("shareOptName",false)};
+  }
+  function bestLoadProgress(){
+    var log=ensureExerciseLog();var best=null;
+    Object.keys(log).forEach(function(k){
+      var sess=(log[k]||[]).slice().sort(function(a,b){return a.date<b.date?-1:1;});
+      if(!sess.length)return;
+      var loads=sess.map(function(s){return sessionStats(s).baseLoad;});
+      var maxL=Math.max.apply(null,loads);if(!(maxL>0))return;
+      var first=loads.find(function(v){return v>0;})||maxL;
+      var gain=maxL-first;
+      if(!best||gain>best.gain||(gain===best.gain&&maxL>best.maxL))
+        best={name:k.replace(/\b\w/g,function(c){return c.toUpperCase();}),first:first,maxL:maxL,gain:gain};
+    });
+    return best;
+  }
+  function progressShareData(opts){
+    opts=opts||shareOptsFromUI();ensureV14();
+    var st=workoutStreak();
+    var cutoff=Date.now()-30*24*3600*1000;
+    var monthWorkouts=state.workoutHistory.filter(function(h){return (h.ts||0)>=cutoff;}).length;
+    var monthRunM=state.runHistory.filter(function(r){return (r.ts||0)>=cutoff;}).reduce(function(a,r){return a+(r.distM||0);},0);
+    var lines=[];
+    if(opts.streak)lines.push({label:"Sequência treinando",value:st.streak+" dia"+(st.streak===1?"":"s")});
+    if(opts.week){lines.push({label:"Treinos nesta semana",value:st.week+"/7"});
+      lines.push({label:"Treinos nos últimos 30 dias",value:String(monthWorkouts)});
+      if(monthRunM>0)lines.push({label:"Corrida nos últimos 30 dias",value:(monthRunM/1000).toFixed(1).replace(".",",")+" km"});}
+    if(opts.taf){
+      try{var provas=tafProvasStatus(getCombinedTafGoals());
+        if(provas.some(function(p){return p.has;})){
+          var apto=provas.filter(function(p){return p.apto;}).length;
+          lines.push({label:"Índice TAF",value:tafOverallPct(provas)+"% ("+apto+"/"+provas.length+" provas APTO)"});
+        }}catch(e){}
+    }
+    if(opts.load){var bl=bestLoadProgress();
+      if(bl)lines.push({label:"Maior carga registrada",value:bl.name+": "+fmtKg(bl.maxL)+" kg"+(bl.gain>0?" (+"+fmtKg(bl.gain)+" kg)":"")});}
+    if(opts.weight&&state.profile&&state.profile.weight)
+      lines.push({label:"Peso atual",value:fmtKg(state.profile.weight)+" kg"});
+    if(!lines.length)lines.push({label:"Treinando com o ApexFit",value:"💪"});
+    return {title:"Meu progresso no ApexFit",
+      name:(opts.name&&state.profile&&state.profile.name)?state.profile.name:"",
+      date:fmtDateBR(getTodayDateStr()),lines:lines};
+  }
+  function progressShareText(opts){
+    var d=progressShareData(opts);
+    var out=["💪 "+d.title+(d.name?" — "+d.name:"")+" ("+d.date+")"];
+    d.lines.forEach(function(l){out.push("• "+l.label+": "+l.value);});
+    out.push("Treinando com o ApexFit 🏋️");
+    return out.join("\n");
+  }
+  function drawProgressCanvas(opts){
+    var d=progressShareData(opts);
+    var canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1350;
+    var ctx=canvas.getContext("2d");
+    ctx.fillStyle="#0b0f14";ctx.fillRect(0,0,1080,1350);
+    ctx.strokeStyle="#a3e635";ctx.lineWidth=8;ctx.strokeRect(36,36,1008,1278);
+    ctx.fillStyle="#a3e635";ctx.font="900 64px Arial, sans-serif";
+    ctx.fillText("APEXFIT",80,150);
+    ctx.fillStyle="#e5edf5";ctx.font="800 52px Arial, sans-serif";
+    ctx.fillText("Meu progresso",80,230);
+    ctx.fillStyle="#8b9bb0";ctx.font="600 34px Arial, sans-serif";
+    ctx.fillText((d.name?d.name+"  •  ":"")+d.date,80,292);
+    var y=420;
+    d.lines.slice(0,7).forEach(function(l){
+      ctx.fillStyle="#8b9bb0";ctx.font="700 32px Arial, sans-serif";
+      ctx.fillText(l.label.toUpperCase(),80,y);
+      ctx.fillStyle="#ffffff";ctx.font="900 54px Arial, sans-serif";
+      var val=l.value;while(ctx.measureText(val).width>920&&val.length>4)val=val.slice(0,-2);
+      ctx.fillText(val,80,y+64);
+      y+=150;
+    });
+    ctx.fillStyle="#a3e635";ctx.font="800 36px Arial, sans-serif";
+    ctx.fillText("Treino • Academia • TAF",80,1240);
+    return canvas;
+  }
+  function downloadProgressImage(){
+    var canvas=drawProgressCanvas();
+    var a=document.createElement("a");
+    a.download="apexfit-progresso.png";a.href=canvas.toDataURL("image/png");
+    document.body.appendChild(a);a.click();a.remove();
+    showToast("Imagem do progresso baixada!");
+  }
+  function shareProgressImage(){
+    var canvas=drawProgressCanvas();var txt=progressShareText();
+    if(canvas.toBlob&&navigator.share){
+      canvas.toBlob(function(blob){
+        if(!blob){downloadProgressImage();return;}
+        var file=null;
+        try{file=new File([blob],"apexfit-progresso.png",{type:"image/png"});}catch(e){}
+        if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+          navigator.share({title:"Meu progresso no ApexFit",text:txt,files:[file]}).catch(function(){});
+        }else if(navigator.share){
+          navigator.share({title:"Meu progresso no ApexFit",text:txt}).catch(function(){});
+        }else downloadProgressImage();
+      },"image/png");
+      return;
+    }
+    downloadProgressImage();
+  }
+  function copyTextToClipboard(txt,okMsg){
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){showToast(okMsg);},
+        function(){window.prompt("Copie o texto:",txt);});
+    }else window.prompt("Copie o texto:",txt);
+  }
+
+  // ---- Link de rotina (sem servidor: dados no hash da URL) ----
+  function b64urlEncode(str){
+    var bytes=new TextEncoder().encode(str);var bin="";
+    bytes.forEach(function(b){bin+=String.fromCharCode(b);});
+    return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  }
+  function b64urlDecode(s){
+    s=String(s||"").replace(/-/g,"+").replace(/_/g,"/");
+    while(s.length%4)s+="=";
+    var bin=atob(s);var bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function sanitizeRoutineData(raw){
+    if(!raw||typeof raw!=="object")return null;
+    var items=Array.isArray(raw.items)?raw.items:[];
+    var clean=[];
+    items.slice(0,30).forEach(function(it){
+      if(!it||typeof it!=="object")return;
+      var name=String(it.name||"").replace(/[<>"']/g,"").trim().slice(0,80);
+      if(!name)return;
+      clean.push({name:name,
+        sets:String(it.sets||"3x 10-12 reps").replace(/[<>"']/g,"").trim().slice(0,40)||"3x 10-12 reps",
+        note:String(it.note||"").replace(/[<>"']/g,"").trim().slice(0,120)});
+    });
+    if(!clean.length)return null;
+    return {v:1,title:String(raw.title||"Treino compartilhado").replace(/[<>"']/g,"").trim().slice(0,80)||"Treino compartilhado",
+      model:["taf","emagrecer","fortificar","trincar"].indexOf(raw.model)!==-1?raw.model:null,items:clean};
+  }
+  function currentRoutineData(){
+    var dayObj=state.models[state.activeModel][state.activeDay]||{title:"Treino do dia",items:[]};
+    var items=getVisibleDayItems();
+    if(!items.length)items=dayObj.items||[];
+    if(!items.length){ // dia de descanso: compartilha o próximo dia com treino
+      var order=["seg","ter","qua","qui","sex","sab","dom"];
+      for(var i=0;i<order.length;i++){var d=state.models[state.activeModel][order[i]];
+        if(d&&d.items&&d.items.length){dayObj=d;items=d.items;break;}}
+    }
+    return sanitizeRoutineData({title:dayObj.title||"Treino do dia",model:state.activeModel,
+      items:items.map(function(ex){return{name:ex.name,sets:ex.sets,note:ex.note};})});
+  }
+  function routineShareLink(){
+    var data=currentRoutineData();if(!data)return "";
+    var base=window.location.origin+window.location.pathname;
+    return base+"#rotina="+b64urlEncode(JSON.stringify(data));
+  }
+  function shareRoutineLink(){
+    var link=routineShareLink();
+    if(!link){showToast("Nenhum exercício neste dia para compartilhar.");return;}
+    var data=currentRoutineData();
+    var txt="🏋️ Treino no ApexFit: "+data.title+" ("+data.items.length+" exercícios). Abra o link e toque em “Adicionar à minha ficha”: "+link;
+    if(navigator.share){navigator.share({title:"Treino ApexFit",text:txt,url:link}).catch(function(){});return;}
+    copyTextToClipboard(txt,"Link do treino copiado! Cole no WhatsApp.");
+  }
+  var pendingRoutineImport=null;
+  function checkRoutineLinkOnLoad(){
+    var m=String(window.location.hash||"").match(/#rotina=([A-Za-z0-9\-_]+)/);
+    if(!m)return;
+    if(m[1].length>12000){showToast("Link de treino grande demais.");return;}
+    var data=null;
+    try{data=sanitizeRoutineData(JSON.parse(b64urlDecode(m[1])));}catch(e){}
+    if(!data){showToast("Link de treino inválido.");return;}
+    pendingRoutineImport=data;renderRoutineImportPreview();
+  }
+  function renderRoutineImportPreview(){
+    var host=document.getElementById("routineImportHost");if(!host||!pendingRoutineImport)return;
+    var d=pendingRoutineImport;
+    var dayLbl=DAY_SHORT[state.activeDay]||state.activeDay;
+    host.innerHTML='<div class="card" style="border:2px solid var(--accent);margin-bottom:12px;">'
+      +'<div class="section-label accent">Treino recebido por link</div>'
+      +'<div style="font-size:16px;font-weight:800;margin:6px 0;">'+escHtml(d.title)+'</div>'
+      +'<div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">'+d.items.length+' exercícios. Confira antes de adicionar — nada é apagado sem você escolher.</div>'
+      +d.items.map(function(it){return '<div style="font-size:13px;padding:5px 0;border-bottom:1px solid var(--border);"><strong>'+escHtml(it.name)+'</strong> <span style="color:var(--muted);">'+escHtml(it.sets)+(it.note?" • "+escHtml(it.note):"")+'</span></div>';}).join("")
+      +'<div class="row-wrap" style="margin-top:12px;gap:8px;">'
+      +'<button class="btn-primary" id="btnRoutineAddMerge" type="button" style="flex:1;padding:12px;">Adicionar à minha ficha ('+dayLbl+')</button>'
+      +'<button class="btn-secondary" id="btnRoutineReplace" type="button" style="flex:1;padding:12px;">Substituir treino de '+dayLbl+'</button>'
+      +'<button class="mini-btn" id="btnRoutineDismiss" type="button">Agora não</button></div></div>';
+    document.getElementById("btnRoutineAddMerge").onclick=function(){applyRoutineImport(false);};
+    document.getElementById("btnRoutineReplace").onclick=function(){
+      if(window.confirm("Substituir o treino de "+dayLbl+" pelo treino do link? Os exercícios atuais desse dia serão trocados."))
+        applyRoutineImport(true);
+    };
+    document.getElementById("btnRoutineDismiss").onclick=function(){dismissRoutineImport();};
+    try{switchPage("treino");}catch(e){}
+    host.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function dismissRoutineImport(){
+    pendingRoutineImport=null;
+    var host=document.getElementById("routineImportHost");if(host)host.innerHTML="";
+    try{history.replaceState({},document.title,window.location.pathname+window.location.search);}catch(e){}
+  }
+  function applyRoutineImport(replace){
+    if(!pendingRoutineImport)return;
+    var d=pendingRoutineImport;
+    var dayObj=state.models[state.activeModel][state.activeDay];
+    if(!dayObj)return;
+    var stamp=Date.now();
+    var newItems=d.items.map(function(it,i){
+      return mkEx("imp_"+stamp+"_"+i,it.name,it.sets,it.note,[],false);
+    });
+    if(replace){dayObj.items=newItems;dayObj.title=d.title;}
+    else{
+      var existing={};dayObj.items.forEach(function(ex){existing[exLogKey(ex.name)]=true;});
+      var added=0;
+      newItems.forEach(function(ex){if(!existing[exLogKey(ex.name)]){dayObj.items.push(ex);added++;}});
+      if(!added){showToast("Esses exercícios já estão na sua ficha de hoje.");dismissRoutineImport();return;}
+    }
+    saveState();dismissRoutineImport();
+    try{renderDayTabs();renderExercises();}catch(e){}
+    showToast(replace?"Treino substituído pelo do link! 💪":"Treino do link adicionado à sua ficha! 💪");
+  }
+  function initShareRoutine(){
+    var b1=document.getElementById("btnShareProgress");if(b1)b1.onclick=shareProgressImage;
+    var b2=document.getElementById("btnDownloadProgress");if(b2)b2.onclick=downloadProgressImage;
+    var b3=document.getElementById("btnCopyProgress");if(b3)b3.onclick=function(){copyTextToClipboard(progressShareText(),"Progresso copiado! Cole onde quiser.");};
+    var b4=document.getElementById("btnShareRoutine");if(b4)b4.onclick=shareRoutineLink;
+    var b5=document.getElementById("btnCopyRoutine");if(b5)b5.onclick=function(){
+      var link=routineShareLink();
+      if(!link){showToast("Nenhum exercício neste dia para compartilhar.");return;}
+      copyTextToClipboard(link,"Link do treino copiado!");};
+    checkRoutineLinkOnLoad();
+  }
+  window.__apexShareRoutine={progressShareData:progressShareData,progressShareText:progressShareText,
+    routineShareLink:routineShareLink,sanitizeRoutineData:sanitizeRoutineData,
+    b64urlEncode:b64urlEncode,b64urlDecode:b64urlDecode,currentRoutineData:currentRoutineData,
+    getState:function(){return state;}};
+
   function initV14(){
     ensureV14();
     var undoBtn=document.getElementById("btnUndo");
@@ -8865,7 +9127,7 @@ var ANIM_TARGET = {
     var calToday=document.getElementById("btnCalToday");if(calToday)calToday.onclick=function(){calSelected=getTodayDateStr();calCursor=new Date();calCursor.setDate(1);renderCalendar();};
     var prev=document.getElementById("btnCalPrev");if(prev)prev.onclick=function(){calCursor.setMonth(calCursor.getMonth()-1);renderCalendar();};
     var next=document.getElementById("btnCalNext");if(next)next.onclick=function(){calCursor.setMonth(calCursor.getMonth()+1);renderCalendar();};
-    initAccountV14();initRunV14();renderDayTabs();renderWarmup();
+    initAccountV14();initRunV14();try{initShareRoutine();}catch(e){console.warn("shareRoutine",e);}renderDayTabs();renderWarmup();
   }
 
   function bindEvents() {
