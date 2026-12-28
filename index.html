@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit v14.26 — Comunidade enxuta: Feed / Descobrir / Perfil separados (padrão Instagram/Strava), perfil fora do feed -->
+<!-- ApexFit v14.27 — Comunidade: Feed / Descobrir (gente nova pra seguir) / Competir (ranking, desafios, clubes) / Perfil -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.26</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.27</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -1443,9 +1443,11 @@ details.arch-details[open]>summary .arch-chev{transform:rotate(180deg)}
 .arch-body>.card{box-shadow:none;margin-bottom:10px}
 .arch-body>.card:last-child{margin-bottom:2px}
 details.arch-details:has(> .arch-body > #jornadaCard:empty){display:none}
-.comm-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:4px;margin-bottom:14px;position:sticky;top:8px;z-index:15}
-.comm-nav button{min-height:46px;border:none;border-radius:12px;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.comm-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:4px;margin-bottom:14px;position:sticky;top:8px;z-index:15}
+.comm-nav button{min-height:46px;border:none;border-radius:12px;background:transparent;color:var(--muted);font:inherit;font-size:13px;padding:0 2px;font-weight:800;cursor:pointer}
 .comm-nav button.active{background:var(--accent);color:#0b0f14}
+.comm-search{width:100%;box-sizing:border-box;}
+.comm-people-head{font-weight:900;font-size:14px;margin:14px 0 4px;}
 #commTabs{grid-template-columns:repeat(2,1fr)!important;width:100%} /* v14.26: sem vao a direita */
 .comm-composer-mini{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:10px 12px;cursor:pointer;color:var(--muted);font:inherit;font-size:14px;margin-bottom:14px}
 .comm-composer-mini .comm-avatar{width:38px;height:38px;font-size:14px;flex:0 0 auto}
@@ -2572,6 +2574,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
       <nav class="comm-nav" id="commNav" aria-label="Comunidade">
         <button type="button" data-comm-nav="feed" class="active">Feed</button>
         <button type="button" data-comm-nav="descobrir">Descobrir</button>
+        <button type="button" data-comm-nav="competir">Competir</button>
         <button type="button" data-comm-nav="perfil">Perfil</button>
       </nav>
       <div class="comm-pane" id="commPaneFeed">
@@ -2588,10 +2591,14 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
       </div>
       <div class="comm-pane" id="commPaneDescobrir" hidden>
         <div class="card" id="commPeopleCard">
-          <div class="section-label" style="margin-bottom:4px;">Atletas para seguir</div>
-          <div class="hint" style="margin-bottom:8px;">Siga atletas para ver os treinos deles no Feed, em Seguindo.</div>
+          <div class="section-label" style="margin-bottom:4px;">Descobrir atletas</div>
+          <div class="hint" style="margin-bottom:10px;">Procure gente nova para seguir e ver os treinos dela no Feed, em Seguindo.</div>
+          <input class="input comm-search" id="commPeopleSearch" type="search" placeholder="Buscar atleta pelo nome" autocomplete="off" aria-label="Buscar atleta pelo nome" />
           <div id="commPeople"><div class="hint">Carregando...</div></div>
         </div>
+      </div>
+      <div class="comm-pane" id="commPaneCompetir" hidden>
+        <div class="hint" style="margin:2px 2px 12px;">Ranking, desafios da semana e clubes — aqui é onde a galera compete.</div>
         <div id="commClubs"></div>
         <div class="section-label" style="margin:18px 2px 10px;">Classificação</div>
         <div id="commRankHost"></div>
@@ -2751,7 +2758,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.26</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.27</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -5808,7 +5815,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     document.body.setAttribute("data-model",m);
     var chs=document.getElementById("corridaHeadSub");
     if(chs)chs.textContent=isTaf?"Esteira, GPS e atividades do TAF.":"Esteira, GPS e timer de treino.";
-    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.26":"ApexFit \u2022 Treino v14.26";
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.27":"ApexFit \u2022 Treino v14.27";
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -7745,7 +7752,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     if (pageId.indexOf("adm-") === 0 && !adminMode) pageId = "treino";
     if (focusModeActive && pageId !== "treino" && typeof setFocusMode === "function") setFocusMode(false);
     if (pageId === "evolucao" && !_visitedPages.evolucao) setEvoSubTab(state.activeModel === "taf" ? "taf" : "objetivo");
-    else if (pageId === "classificacao") { commNav = "descobrir"; switchPage("comunidade"); return; }
+    else if (pageId === "classificacao") { commNav = "competir"; switchPage("comunidade"); return; }
     else if (pageId === "rotina" && !_visitedPages.rotina) setAccountSubTab("perfil");
     else if (pageId === "timer" && !_visitedPages.timer) setTimerSubTab("esteira");
     else if (pageId === "comunidade") renderCommunity();
@@ -11818,7 +11825,7 @@ var ANIM_TARGET = {
     document.querySelectorAll("#commNav [data-comm-nav]").forEach(function (b) {
       b.classList.toggle("active", b.getAttribute("data-comm-nav") === commNav);
     });
-    var panes = { feed: "commPaneFeed", descobrir: "commPaneDescobrir", perfil: "commPanePerfil" };
+    var panes = { feed: "commPaneFeed", descobrir: "commPaneDescobrir", competir: "commPaneCompetir", perfil: "commPanePerfil" };
     Object.keys(panes).forEach(function (k) {
       var el = document.getElementById(panes[k]);
       if (el) el.hidden = k !== commNav;
@@ -11832,7 +11839,8 @@ var ANIM_TARGET = {
       var pane = document.getElementById("commPaneFeed");
       if (feedHost && pane && feedHost.parentNode !== pane) pane.appendChild(feedHost);
       if (commNav === "feed" && commTab === "meus") { commTab = "todos"; loadCommunityFeed(true); }
-      if (commNav === "descobrir") { loadCommPeople(); commLoadClubs(); try { fetchRankingEntries(); renderRankingPage(); } catch (e) {} }
+      if (commNav === "descobrir") { loadCommPeople(); }
+      if (commNav === "competir") { commLoadClubs(); try { fetchRankingEntries(); renderRankingPage(); } catch (e) {} }
     }
     document.querySelectorAll("#commTabs .chip").forEach(function (c) {
       c.classList.toggle("active", c.getAttribute("data-comm-tab") === commTab);
@@ -11905,8 +11913,8 @@ var ANIM_TARGET = {
     loadCommMyProfile();
     gate.style.display = "none";
     var rankHost2 = document.getElementById("commRankHost");
-    var discPane = document.getElementById("commPaneDescobrir");
-    if (rankHost2 && discPane && rankHost2.parentNode !== discPane) discPane.appendChild(rankHost2);
+    var compPane = document.getElementById("commPaneCompetir");
+    if (rankHost2 && compPane && rankHost2.parentNode !== compPane) compPane.appendChild(rankHost2);
     var myHost = document.getElementById("commMyProfile");
     if (myHost) myHost.innerHTML = gate.innerHTML;
     gate.innerHTML = "";
@@ -12324,7 +12332,7 @@ var ANIM_TARGET = {
   function loadCommPeople() {
     var host = document.getElementById("commPeople");
     if (!host || !currentUser || !fbDb) return;
-    fbDb.collection("communityProfiles").where("optIn", "==", true).limit(20).get().then(function (snap) {
+    fbDb.collection("communityProfiles").where("optIn", "==", true).limit(50).get().then(function (snap) {
       commPeople = [];
       snap.forEach(function (d) {
         var p = d.data() || {};
@@ -12335,14 +12343,32 @@ var ANIM_TARGET = {
       host.innerHTML = '<div class="hint">' + escHtml(commErrMsg(err)) + '</div>';
     });
   }
+  function commNormText(t) {
+    return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
   function renderCommPeople() {
     var host = document.getElementById("commPeople");
     if (!host) return;
+    var input = document.getElementById("commPeopleSearch");
+    var q = commNormText(input ? input.value.trim() : "");
+    var list = commPeople.filter(function (p) {
+      if (!q) return true;
+      return commNormText(p.displayName).indexOf(q) !== -1 || commNormText(p.bio).indexOf(q) !== -1;
+    }).sort(function (a, b) {
+      var fa = commFollowing[a.uid] ? 1 : 0, fb = commFollowing[b.uid] ? 1 : 0;
+      if (fa !== fb) return fa - fb;
+      return String(a.displayName || "").localeCompare(String(b.displayName || ""));
+    });
     if (!commPeople.length) {
-      host.innerHTML = '<div class="hint">Ainda não há outros atletas por aqui. Convide alguém para treinar junto!</div>';
+      host.innerHTML = '<div class="hint" style="margin-top:12px;">Ainda não há outros atletas por aqui. Convide alguém para treinar junto!</div>';
       return;
     }
-    host.innerHTML = commPeople.map(commPersonRow).join("");
+    if (!list.length) {
+      host.innerHTML = '<div class="hint" style="margin-top:12px;">Nenhum atleta com esse nome por aqui. Tente outro nome.</div>';
+      return;
+    }
+    var head = q ? "Resultados da busca" : "Sugestões para seguir";
+    host.innerHTML = '<div class="comm-people-head">' + head + '</div>' + list.map(commPersonRow).join("");
   }
 
   // ---- feed ----
@@ -12665,7 +12691,7 @@ var ANIM_TARGET = {
     // Evolução: resumo e gráfico principal na frente; detalhe e postar dentro de botões
     archWrap([document.getElementById("tafIndividualChartsCard")], "Gráficos detalhados por prova", "Histórico de cada prova, um por um");
     archWrap([document.getElementById("runShareCard")], "Postar corrida", "Card para Stories e Feed");
-    // Classificação mora em Comunidade > Descobrir (ranking é social, padrão Strava Groups)
+    // Classificação mora em Comunidade > Competir; Descobrir é só gente nova pra seguir
     var rankPage = document.getElementById("page-classificacao");
     var rankHost = document.getElementById("commRankHost");
     if (rankPage && rankHost) {
@@ -12704,6 +12730,8 @@ var ANIM_TARGET = {
       });
       loadCommunityFeed(true);
     });
+    var peopleSearch = document.getElementById("commPeopleSearch");
+    if (peopleSearch) peopleSearch.addEventListener("input", renderCommPeople);
     var more = document.getElementById("btnCommMore");
     if (more) more.onclick = function () { loadCommunityFeed(false); };
     var page = document.getElementById("page-comunidade");
