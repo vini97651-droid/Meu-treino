@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit TAF Weekly Rotation v14.21 — Comunidade rede social + compositor com foto -->
+<!-- ApexFit v14.22 — passada visual completa (Apex + Design) -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.21</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.22</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -1302,6 +1302,116 @@ main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px));}
 .run-share-main{font-size:14px;line-height:1.35;overflow-wrap:anywhere;}
 .run-share-when{font-size:12px;color:var(--muted);margin-top:2px;}
 .run-share-btn{width:auto!important;flex:0 0 auto;padding:10px 16px;white-space:nowrap;}
+
+/* ==================== v14.22: passada visual completa (Apex + Design) ====================
+   Hierarquia, respiro e toque confortável em TODAS as telas.
+   Só camada visual: nenhuma regra de negócio, Firebase ou modo muda aqui. */
+:root{--radius:18px;--space:14px}
+body{font-size:15px;line-height:1.5}
+main{max-width:680px;padding:16px 14px calc(118px + env(safe-area-inset-bottom,0px))}
+.page-head{margin:4px 2px 16px}
+.page-head h2{font-size:23px;font-weight:900;letter-spacing:-.02em;line-height:1.15}
+.page-head p{font-size:13.5px;line-height:1.45;margin-top:4px}
+.card{padding:16px;margin-bottom:14px;border-radius:var(--radius);box-shadow:0 1px 0 rgba(255,255,255,.02) inset}
+.section-label{font-size:11.5px;letter-spacing:.08em;margin-bottom:4px}
+.hint{font-size:13px;line-height:1.5}
+.app-header{padding:12px 16px}
+.brand-title{font-size:17px}.brand-sub{font-size:11.5px}
+/* botões e toque: mínimo confortável no celular */
+.btn-primary,.btn-secondary,.btn-blue,.btn-orange{min-height:50px;font-size:15px;border-radius:14px;padding:13px 16px}
+.mini-btn{min-height:40px;font-size:12.5px;padding:8px 12px;border-radius:11px}
+.pill-btn{min-height:40px;font-size:13px;padding:8px 14px}
+.chip{min-height:44px;font-size:13.5px;padding:10px 14px;border-radius:13px}
+.input,.textarea{font-size:16px;padding:12px 13px;border-radius:13px;min-height:48px}
+.field{margin-bottom:13px}.field label{font-size:12.5px;margin-bottom:6px}
+.check-btn{width:34px;height:34px;border-radius:10px;font-size:16px}
+.load-input{min-height:40px;font-size:14px;width:92px;padding:8px 10px}
+.rest-chip{min-height:40px;padding:9px 13px;font-size:13px;border-radius:11px}
+.day-pill{min-height:52px;padding:10px 6px;font-size:13px;border-radius:14px}
+.add-ex-btn{min-height:52px;font-size:15px;border-radius:15px}
+/* sub-abas padronizadas: grade igual, sem rolagem lateral escondendo opção */
+#commTabs,#accountSubTabs{display:grid;gap:6px;overflow:visible;padding:0}
+#commTabs{grid-template-columns:repeat(3,1fr)}
+#accountSubTabs{grid-template-columns:repeat(3,1fr)}
+#commTabs .chip,#accountSubTabs .chip{padding:11px 4px;text-align:center;font-size:13px;border-radius:12px;width:100%}
+#evoSubTabs .chip{min-height:46px;font-size:13px}
+/* navegação inferior: rótulo legível, alvo grande, ativo óbvio */
+.bottom-nav{padding:8px 4px calc(10px + env(safe-area-inset-bottom,0px))}
+#mainNav .nav-btn,#adminNav .nav-btn{min-height:56px;font-size:11px;font-weight:700;padding:7px 1px;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#mainNav .nav-icon,#adminNav .nav-icon{font-size:20px;line-height:1}
+.nav-btn.active{background:var(--accent-dim)}
+body.admin-mode .nav-btn.active{background:var(--orange-dim)}
+/* Treino/Hoje */
+.ex-card{padding:15px;border-radius:17px;margin-bottom:11px;gap:12px}
+.ex-name{font-size:16px;line-height:1.3}
+.ex-meta{font-size:13px;margin-top:3px}
+.ex-note{font-size:13px;line-height:1.45}
+.ex-group-title{font-size:12.5px;margin:18px 2px 10px}
+.ex-bottom{gap:8px;margin-top:11px}
+.routine-item{padding:14px;border-radius:15px;margin-bottom:10px}
+.prog-track{height:11px}
+/* Corrida/timer */
+.timer-display{padding:22px 12px;border-radius:18px}
+.timer-clock{font-size:54px}
+.timer-sub{font-size:14px}
+.metric-box{padding:14px 8px;border-radius:15px}
+.metric-val{font-size:26px}
+.metric-lbl{font-size:12px;line-height:1.35}
+/* Evolução: números legíveis, gráficos com respiro */
+.svg-chart{margin-top:6px}
+.grid-2,.grid-3{gap:10px}
+/* Conta/ADM */
+.cfg-section-title{margin:22px 2px 10px;font-size:11.5px}
+.adm-kpi{padding:14px;border-radius:15px}
+.adm-kpi .v{font-size:25px}
+.adm-table{font-size:13.5px}
+.adm-table td{padding:11px 7px}
+.adm-empty{padding:24px 14px;font-size:14px}
+/* Comunidade: rede social esportiva, limpa */
+.comm-gate{padding:30px 20px}
+.comm-composer{padding:16px}
+.comm-composer textarea{font-size:15px;min-height:58px;border-radius:15px}
+.comm-photo-btn,.comm-publish-btn{min-height:52px;font-size:15.5px}
+.comm-post{padding:0;overflow:hidden;border-radius:20px;margin-bottom:16px}
+.comm-post-head{padding:14px 16px 0;margin-bottom:8px}
+.comm-post .comm-avatar{width:48px;height:48px}
+.comm-name{font-size:15px}
+.comm-when{font-size:12px;margin-top:1px}
+.comm-result{padding:2px 16px 0}
+.comm-title{font-size:18px;font-weight:900;line-height:1.25;margin:0 0 4px}
+.comm-summary{font-size:14.5px;line-height:1.55}
+.comm-post-photo{width:100%;max-height:520px;border-radius:0;border:none;margin:12px 0 0}
+.comm-photo-wrap{padding:0 16px}
+.comm-photo-wrap .comm-photo-preview{margin-top:12px}
+.comm-actions-main{gap:8px;margin:14px 16px 0;padding-top:12px}
+.comm-actions-main .mini-btn{min-height:48px;font-size:14.5px;border-radius:999px}
+.comm-actions-sub{margin:9px 16px 0;gap:7px}
+.comm-actions-sub .mini-btn{min-height:40px;font-size:12.5px}
+.comm-comments{margin:12px 16px 16px}
+.comm-comment{font-size:14px;padding:9px 0}
+.comm-comment-form .pill-btn{min-height:48px}
+.comm-empty{text-align:center;padding:30px 20px}
+.comm-empty-title{font-size:17px;font-weight:900;margin-bottom:6px}
+.comm-empty .btn-primary{margin-top:16px}
+.comm-menu{position:relative;flex:0 0 auto}
+.comm-menu>summary{list-style:none;cursor:pointer;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:19px;font-weight:900;color:var(--muted);background:var(--card-2);border:1px solid var(--border)}
+.comm-menu>summary::-webkit-details-marker{display:none}
+.comm-menu-box{position:absolute;right:0;top:48px;z-index:20;min-width:190px;background:var(--card-2);border:1px solid var(--border-hi);border-radius:14px;padding:7px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.comm-menu-box .mini-btn{width:100%;justify-content:flex-start;margin:2px 0;border:none;background:transparent;min-height:44px;font-size:13.5px}
+/* Clubes/desafios recolhíveis: não sujam a aba */
+details.comm-clubs-card{padding:0;overflow:hidden}
+details.comm-clubs-card>summary{list-style:none;cursor:pointer;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px}
+details.comm-clubs-card>summary::-webkit-details-marker{display:none}
+details.comm-clubs-card>summary .si-title{font-size:15px;font-weight:900}
+details.comm-clubs-card>summary .si-sub{font-size:12.5px;color:var(--muted);margin-top:2px;font-weight:500}
+details.comm-clubs-card>summary .si-chev{color:var(--muted);font-size:17px;transition:transform .2s;flex-shrink:0}
+details.comm-clubs-card[open]>summary .si-chev{transform:rotate(180deg)}
+.comm-clubs-body{padding:2px 16px 16px;border-top:1px solid var(--border)}
+/* foco visível e movimento reduzido */
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:380px){.page-head h2{font-size:21px}.timer-clock{font-size:46px}.metric-val{font-size:23px}main{padding-left:11px;padding-right:11px}.card{padding:14px}}
+
 </style>
 <!-- Firebase SDK (Auth + Firestore) - compat v10.14.1 -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -2569,7 +2679,7 @@ main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px));}
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.21</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.22</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -11797,12 +11907,18 @@ var ANIM_TARGET = {
         (joined ? '<div style="margin-top:6px;">' + commRankRows(cl.members, "weekWorkouts") + '</div>' : "") +
         '</div>';
     }).join("") : '<div class="hint" style="margin-top:8px;">Nenhum clube ainda. Crie o primeiro e chame a galera!</div>';
-    host.innerHTML = '<div class="card"><div class="section-label">Clubes e desafios</div>' +
+    var clubsSub = mine.length ? (mine.length + (mine.length === 1 ? " clube seu" : " clubes seus") + (ch ? " • desafio da semana ativo" : ""))
+      : (ch ? "Desafio da semana ativo" : "Ranking semanal com a galera");
+    host.innerHTML = '<details class="card comm-clubs-card"' + (window.__commClubsOpen ? " open" : "") + '>' +
+      '<summary><span><span class="si-title">Clubes e desafios</span><div class="si-sub">' + escHtml(clubsSub) + '</div></span><span class="si-chev">▾</span></summary>' +
+      '<div class="comm-clubs-body">' +
       '<div class="hint">Clube é um grupo de atletas com ranking semanal. Só aparece quem ativou o perfil público; sem localização.</div>' +
       chHtml +
       '<div style="margin-top:14px;font-weight:800;">Clubes</div>' + clubsHtml +
       '<div class="row" style="gap:8px;margin-top:12px;"><input class="input" id="commClubName" type="text" maxlength="40" placeholder="Nome do clube (ex.: Academia do bairro)" style="flex:1;" />' +
-      '<button class="pill-btn accent" id="btnCommCreateClub" type="button" style="padding:12px 16px;">Criar clube</button></div></div>';
+      '<button class="pill-btn accent" id="btnCommCreateClub" type="button" style="padding:12px 16px;">Criar clube</button></div></div></details>';
+    var clubsDetails = host.querySelector("details.comm-clubs-card");
+    if (clubsDetails) clubsDetails.addEventListener("toggle", function () { window.__commClubsOpen = clubsDetails.open; });
     host.querySelectorAll("[data-challenge]").forEach(function (b) {
       b.onclick = function () {
         var parts = b.getAttribute("data-challenge").split(":");
@@ -12010,12 +12126,15 @@ var ANIM_TARGET = {
     var posts = commVisiblePosts();
     if (!posts.length) {
       if (commLoading) { host.innerHTML = ""; return; }
-      var msg = commTab === "seguindo"
-        ? "Você ainda não segue ninguém (ou quem você segue ainda não postou). Veja os atletas abaixo e siga alguém!"
-        : (commTab === "meus"
-          ? "Você ainda não tem posts. Use o botão 📷 Foto ali em cima para publicar o primeiro, ou conclua um treino que ele aparece aqui."
-          : "Nenhum post ainda. Seja o primeiro: escreva algo ou toque em 📷 Foto ali em cima!");
-      host.innerHTML = '<div class="card hint" style="text-align:center;padding:22px 16px;">' + escHtml(msg) + '</div>';
+      var emptyTitle = commTab === "seguindo" ? "Nada por aqui ainda"
+        : (commTab === "meus" ? "Você ainda não postou" : "Seja o primeiro a postar");
+      var emptyMsg = commTab === "seguindo"
+        ? "Siga um atleta para ver os treinos dele aqui."
+        : "Publique uma foto ou conclua um treino: ele aparece aqui.";
+      var emptyBtn = commTab === "seguindo" ? "Ver atletas para seguir" : "Fazer meu primeiro post";
+      host.innerHTML = '<div class="card comm-empty"><div class="comm-empty-title">' + escHtml(emptyTitle) + '</div>' +
+        '<div class="hint">' + escHtml(emptyMsg) + '</div>' +
+        '<button class="btn-primary" type="button" data-comm-empty-action="' + (commTab === "seguindo" ? "people" : "post") + '">' + escHtml(emptyBtn) + '</button></div>';
       return;
     }
     host.innerHTML = posts.map(function (p) {
@@ -12025,10 +12144,13 @@ var ANIM_TARGET = {
       var sub = "";
       var actions = '<button class="mini-btn' + (liked ? " comm-kudos-on" : "") + '" type="button" data-comm-kudos="' + escHtml(p._id) + '">' + (liked ? "❤️ Curtido" : "🤍 Curtir") + (p.likeCount ? " (" + p.likeCount + ")" : "") + '</button>' +
         '<button class="mini-btn" type="button" data-comm-comments="' + escHtml(p._id) + '">💬 Comentários' + (p.commentCount ? " (" + p.commentCount + ")" : "") + '</button>';
+      var menu = "";
       if (!mine) {
-        sub += '<button class="mini-btn' + (following ? "" : " swap") + '" type="button" data-comm-follow="' + escHtml(p.uid) + '">' + (following ? "Seguindo ✓" : "Seguir") + '</button>' +
-          '<button class="mini-btn" type="button" data-comm-report="' + escHtml(p._id) + '" data-comm-author="' + escHtml(p.uid) + '">Denunciar</button>' +
-          '<button class="mini-btn danger" type="button" data-comm-block="' + escHtml(p.uid) + '" data-comm-author-name="' + escHtml(p.displayName || "este atleta") + '">Bloquear</button>';
+        sub += '<button class="mini-btn' + (following ? "" : " swap") + '" type="button" data-comm-follow="' + escHtml(p.uid) + '">' + (following ? "Seguindo ✓" : "Seguir") + '</button>';
+        menu = '<details class="comm-menu"><summary aria-label="Mais opções do post">⋯</summary><div class="comm-menu-box">' +
+          '<button class="mini-btn" type="button" data-comm-report="' + escHtml(p._id) + '" data-comm-author="' + escHtml(p.uid) + '">Denunciar post</button>' +
+          '<button class="mini-btn danger" type="button" data-comm-block="' + escHtml(p.uid) + '" data-comm-author-name="' + escHtml(p.displayName || "este atleta") + '">Bloquear atleta</button>' +
+          '</div></details>';
       }
       if (mine) {
         sub += '<button class="mini-btn swap" type="button" data-comm-post-photo="' + escHtml(p._id) + '">📷 ' + (commValidPhoto(p.photoDataUrl, COMM_POST_PHOTO_MAX) ? "Trocar foto" : "Foto") + '</button>';
@@ -12040,13 +12162,13 @@ var ANIM_TARGET = {
         sub += '<button class="mini-btn danger" type="button" data-comm-delete="' + escHtml(p._id) + '">Apagar post</button>';
       }
       return '<article class="card comm-post">' +
+        (commValidPhoto(p.photoDataUrl, COMM_POST_PHOTO_MAX) ? '<img class="comm-post-photo" src="' + p.photoDataUrl + '" alt="Foto do post de ' + escHtml(p.displayName || "atleta") + '" />' : "") +
+        '<div class="comm-result"><div class="comm-title">' + escHtml(p.title || "Treino concluído") + '</div>' +
+        '<div class="comm-summary">' + escHtml(p.summary || "") + '</div></div>' +
         '<div class="comm-post-head">' + commAvatarHtml(p.displayName, mine ? ensureCommunityState().photoDataUrl : p.authorPhotoDataUrl) +
         '<div style="flex:1;min-width:0;"><div class="comm-name">' + escHtml(p.displayName || "Atleta") + '</div>' +
-        '<div class="comm-when">' + escHtml(commFmtWhen(p.createdAtMs)) + '<span class="comm-badge">' + escHtml(commModelLabel(p.model, p.kind)) + '</span></div></div></div>' +
-        '<div class="comm-title">' + escHtml(p.title || "Treino concluído") + '</div>' +
-        '<div class="comm-summary">' + escHtml(p.summary || "") + '</div>' +
-        (commValidPhoto(p.photoDataUrl, COMM_POST_PHOTO_MAX) ? '<img class="comm-post-photo" src="' + p.photoDataUrl + '" alt="Foto do post de ' + escHtml(p.displayName || "atleta") + '" />' : "") +
-        commPhotoPreviewHtml("post", p._id) +
+        '<div class="comm-when">' + escHtml(commFmtWhen(p.createdAtMs)) + '<span class="comm-badge">' + escHtml(commModelLabel(p.model, p.kind)) + '</span></div></div>' + menu + '</div>' +
+        '<div class="comm-photo-wrap">' + commPhotoPreviewHtml("post", p._id) + '</div>' +
         '<div class="comm-actions-main">' + actions + '</div>' +
         (sub ? '<div class="comm-actions-sub">' + sub + '</div>' : "") +
         '<div class="comm-comments" id="commComments-' + escHtml(p._id) + '" style="display:none;"></div>' +
@@ -12237,6 +12359,17 @@ var ANIM_TARGET = {
       else if ((b = t.closest("[data-comm-report]"))) commReport(b.getAttribute("data-comm-report"), b.getAttribute("data-comm-author"));
       else if ((b = t.closest("[data-comm-block]"))) commBlock(b.getAttribute("data-comm-block"), b.getAttribute("data-comm-author-name"));
       else if ((b = t.closest("[data-comm-delete]"))) commDeletePost(b.getAttribute("data-comm-delete"));
+      else if ((b = t.closest("[data-comm-empty-action]"))) {
+        if (b.getAttribute("data-comm-empty-action") === "people") {
+          var pc = document.getElementById("commPeopleCard");
+          if (pc) pc.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+          var comp = document.getElementById("commComposer");
+          if (comp) comp.scrollIntoView({ behavior: "smooth", block: "start" });
+          var ta = comp ? comp.querySelector("textarea") : null;
+          if (ta) setTimeout(function () { ta.focus(); }, 350);
+        }
+      }
     });
     var admCard = document.getElementById("admCommCard");
     if (admCard) admCard.addEventListener("click", function (ev) {
