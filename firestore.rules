@@ -1,3 +1,4 @@
+// ApexFit — Firestore Security Rules v14.33 (publicar EXATAMENTE este arquivo do repo; conferir esta 1a linha no console)
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit v14.32 — Comunidade: follow/like idempotentes, opt-in no servidor antes de interagir, erro honesto -->
+<!-- ApexFit v14.33 — Comunidade: opt-in no servidor com retry e erro honesto por etapa; regras republicadas do repo -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.32</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.33</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -2831,7 +2831,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.30</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.33</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -5888,7 +5888,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     document.body.setAttribute("data-model",m);
     var chs=document.getElementById("corridaHeadSub");
     if(chs)chs.textContent=isTaf?"Esteira, GPS e atividades do TAF.":"Esteira, GPS e timer de treino.";
-    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.30":"ApexFit \u2022 Treino v14.30";
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.33":"ApexFit \u2022 Treino v14.33";
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -11758,12 +11758,27 @@ var ANIM_TARGET = {
   // comentar/postar. O opt-in local pode divergir (troca de conta, sync que
   // falhou em silencio): garante o documento antes de interagir.
   function commEnsureServerOptIn() {
-    if (!currentUser || !fbDb || !commIsOptIn()) return Promise.resolve(false);
-    return fbDb.collection("communityProfiles").doc(currentUser.uid).set({
-      uid: currentUser.uid, displayName: commDisplayName(), optIn: true, updatedAtMs: Date.now()
-    }, { merge: true }).then(function () { return true; }).catch(function () { return false; });
+    if (!currentUser || !fbDb || !commIsOptIn()) {
+      var e0 = new Error("opt-in local inativo"); e0.code = "permission-denied"; e0.commStage = "optin";
+      return Promise.reject(e0);
+    }
+    var write = function () {
+      return fbDb.collection("communityProfiles").doc(currentUser.uid).set({
+        uid: currentUser.uid, displayName: commDisplayName(), optIn: true, updatedAtMs: Date.now()
+      }, { merge: true });
+    };
+    // Nao engole a falha: se o opt-in nao grava no servidor, a interacao
+    // seguinte (seguir/curtir/postar) seria negada pelas regras com uma
+    // mensagem generica. Rejeita marcando a etapa p/ o toast ser honesto.
+    return write().catch(function () {
+      return new Promise(function (res) { setTimeout(res, 800); }).then(write);
+    }).then(function () { return true; }).catch(function (err) {
+      if (err) err.commStage = "optin";
+      throw err;
+    });
   }
   function commErrMsg(err) {
+    if (err && err.commStage === "optin") return "Não consegui confirmar sua participação na Comunidade no servidor agora. Toque de novo em instantes.";
     var code = (err && err.code) || "";
     if (code.indexOf("permission-denied") !== -1) return commRulesPendingMsg();
     if (code.indexOf("unavailable") !== -1 || code.indexOf("network") !== -1) return "Sem conexão com a nuvem agora. Verifique a internet e tente de novo.";
