@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit v14.27 — Comunidade: Feed / Descobrir (gente nova pra seguir) / Competir (ranking, desafios, clubes) / Perfil -->
+<!-- ApexFit v14.28 — Comunidade enxuta Feed | Desafios; busca de atletas e perfil no topo; FAB + -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.27</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.28</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -1443,9 +1443,43 @@ details.arch-details[open]>summary .arch-chev{transform:rotate(180deg)}
 .arch-body>.card{box-shadow:none;margin-bottom:10px}
 .arch-body>.card:last-child{margin-bottom:2px}
 details.arch-details:has(> .arch-body > #jornadaCard:empty){display:none}
-.comm-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:4px;margin-bottom:14px;position:sticky;top:8px;z-index:15}
-.comm-nav button{min-height:46px;border:none;border-radius:12px;background:transparent;color:var(--muted);font:inherit;font-size:13px;padding:0 2px;font-weight:800;cursor:pointer}
-.comm-nav button.active{background:var(--accent);color:#0b0f14}
+.comm-nav{display:flex;gap:26px;margin-bottom:14px;border-bottom:1px solid var(--border);position:sticky;top:8px;z-index:15;background:var(--bg,#0b0f14);padding-top:4px}
+.comm-nav button{min-height:48px;border:none;border-bottom:3px solid transparent;background:transparent;color:var(--muted);font:inherit;font-size:17px;padding:0 2px;font-weight:800;cursor:pointer}
+.comm-nav button.active{color:var(--text);border-bottom-color:var(--accent)}
+.comm-topbar{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.comm-topbar h2{flex:1;font-size:23px;font-weight:900;margin:0}
+.comm-icon-btn{width:48px;height:48px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden}
+.comm-icon-btn .comm-avatar{width:48px;height:48px;border:none;font-size:15px}
+.comm-fab{position:fixed;right:18px;bottom:calc(96px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:20px;border:none;background:var(--accent);color:#0b0f14;font-size:30px;font-weight:900;cursor:pointer;z-index:40;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.comm-challenge-card{border-radius:22px;overflow:hidden;border:1px solid var(--border);background:var(--card);margin-bottom:14px}
+.comm-challenge-hero{min-height:150px;display:flex;align-items:flex-end;padding:18px;background:linear-gradient(135deg,rgba(163,230,53,.85),rgba(20,60,30,.95));color:#fff}
+.comm-challenge-hero b{font-size:21px;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+.comm-challenge-meta{display:flex;align-items:center;gap:10px;padding:14px 16px}
+.comm-invite{border-radius:22px;padding:22px 18px;text-align:center;background:linear-gradient(120deg,#f5d67b,#fdf6e3 55%,#dbeafe);color:#111;margin-bottom:14px}
+.comm-invite b{font-size:19px;display:block;margin-bottom:14px}
+.comm-profile-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.comm-profile-top b{flex:1;text-align:center;font-size:16px}
+.comm-hero-card{border-radius:24px;overflow:hidden;border:1px solid var(--border);background:var(--card);margin-bottom:14px}
+.comm-hero-photo{position:relative;min-height:300px;display:flex;align-items:flex-end;background:linear-gradient(150deg,rgba(163,230,53,.75),rgba(15,40,25,.97))}
+.comm-hero-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.comm-hero-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.72))}
+.comm-hero-name{position:relative;z-index:1;padding:20px;color:#fff}
+.comm-hero-name b{font-size:25px;display:block;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.comm-hero-name span{font-size:14px;opacity:.92}
+.comm-hero-foot{display:flex;align-items:center;gap:22px;padding:16px 18px}
+.comm-hero-foot button{background:none;border:none;color:var(--text);font:inherit;text-align:left;cursor:pointer;padding:0}
+.comm-hero-foot small{display:block;color:var(--muted);font-size:12.5px}
+.comm-hero-foot b{font-size:16px}
+.comm-share-btn{margin-left:auto!important;border:1px solid var(--border)!important;border-radius:999px;padding:13px 20px!important;font-weight:800!important;min-height:48px}
+.comm-activity-card{width:100%;display:flex;align-items:center;gap:10px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:22px;padding:24px 20px;font:inherit;font-size:19px;font-weight:800;cursor:pointer;margin-bottom:18px;text-align:left}
+.comm-activity-card span:last-child{margin-left:auto;font-size:30px;color:var(--accent)}
+.comm-interest-chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 18px}
+.comm-interest-chips span{background:var(--accent);color:#0b0f14;font-weight:800;font-size:13px;border-radius:999px;padding:9px 14px}
+.comm-overview{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.comm-overview>div{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:18px}
+.comm-overview b{font-size:24px;display:block;margin-top:8px}
+.comm-overview small{color:var(--muted)}
+.comm-invite button{border:none;border-radius:999px;background:#facc15;color:#111;font:inherit;font-weight:900;padding:14px 22px;cursor:pointer;min-height:50px}
 .comm-search{width:100%;box-sizing:border-box;}
 .comm-people-head{font-weight:900;font-size:14px;margin:14px 0 4px;}
 #commTabs{grid-template-columns:repeat(2,1fr)!important;width:100%} /* v14.26: sem vao a direita */
@@ -2567,15 +2601,18 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
 
   <!-- PAGE: COMUNIDADE (v14.18) -->
   <section class="page" id="page-comunidade">
-    <div class="page-head"><h2>Comunidade</h2><p>Atletas e treinos. Toque num atleta para ver o perfil.</p></div>
+    <div class="page-head" id="commPageHead"><h2>Comunidade</h2><p>Atletas e treinos. Toque num atleta para ver o perfil.</p></div>
     <div id="commProfileView" style="display:none;"></div>
     <div id="commGate"></div>
     <div id="commMain" style="display:none;">
+      <div class="comm-topbar">
+        <h2>Comunidade</h2>
+        <button class="comm-icon-btn" id="btnCommSearchTop" type="button" aria-label="Buscar atletas">🔍</button>
+        <button class="comm-icon-btn" id="btnCommProfileTop" type="button" aria-label="Meu perfil"><span id="commTopAvatar">AF</span></button>
+      </div>
       <nav class="comm-nav" id="commNav" aria-label="Comunidade">
         <button type="button" data-comm-nav="feed" class="active">Feed</button>
-        <button type="button" data-comm-nav="descobrir">Descobrir</button>
-        <button type="button" data-comm-nav="competir">Competir</button>
-        <button type="button" data-comm-nav="perfil">Perfil</button>
+        <button type="button" data-comm-nav="desafios">Desafios</button>
       </nav>
       <div class="comm-pane" id="commPaneFeed">
         <div id="commComposer"></div>
@@ -2591,14 +2628,22 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
       </div>
       <div class="comm-pane" id="commPaneDescobrir" hidden>
         <div class="card" id="commPeopleCard">
-          <div class="section-label" style="margin-bottom:4px;">Descobrir atletas</div>
+          <div class="section-label" style="margin-bottom:4px;">Buscar atletas</div>
           <div class="hint" style="margin-bottom:10px;">Procure gente nova para seguir e ver os treinos dela no Feed, em Seguindo.</div>
           <input class="input comm-search" id="commPeopleSearch" type="search" placeholder="Buscar atleta pelo nome" autocomplete="off" aria-label="Buscar atleta pelo nome" />
           <div id="commPeople"><div class="hint">Carregando...</div></div>
         </div>
       </div>
-      <div class="comm-pane" id="commPaneCompetir" hidden>
-        <div class="hint" style="margin:2px 2px 12px;">Ranking, desafios da semana e clubes — aqui é onde a galera compete.</div>
+      <div class="comm-pane" id="commPaneDesafios" hidden>
+        <div class="row" style="align-items:center;margin-bottom:12px;">
+          <div style="flex:1;font-size:17px;font-weight:900;">Meus desafios</div>
+          <button class="pill-btn" id="btnCommCreateChallenge" type="button" style="padding:12px 18px;">+ Criar desafio</button>
+        </div>
+        <div id="commChallengeCard"></div>
+        <div class="comm-invite">
+          <b>Entre em um desafio e convide seus amigos!</b>
+          <button id="btnCommInviteChallenge" type="button">Crie ou entre em um desafio</button>
+        </div>
         <div id="commClubs"></div>
         <div class="section-label" style="margin:18px 2px 10px;">Classificação</div>
         <div id="commRankHost"></div>
@@ -2608,6 +2653,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
         <div class="section-label" style="margin:4px 2px 10px;">Meus posts</div>
         <div id="commMyPostsHost"></div>
       </div>
+      <button class="comm-fab" id="btnCommFab" type="button" aria-label="Criar">+</button>
     </div>
   </section>
 
@@ -2758,7 +2804,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.27</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.28</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -5815,7 +5861,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     document.body.setAttribute("data-model",m);
     var chs=document.getElementById("corridaHeadSub");
     if(chs)chs.textContent=isTaf?"Esteira, GPS e atividades do TAF.":"Esteira, GPS e timer de treino.";
-    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.27":"ApexFit \u2022 Treino v14.27";
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.28":"ApexFit \u2022 Treino v14.28";
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -7752,7 +7798,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     if (pageId.indexOf("adm-") === 0 && !adminMode) pageId = "treino";
     if (focusModeActive && pageId !== "treino" && typeof setFocusMode === "function") setFocusMode(false);
     if (pageId === "evolucao" && !_visitedPages.evolucao) setEvoSubTab(state.activeModel === "taf" ? "taf" : "objetivo");
-    else if (pageId === "classificacao") { commNav = "competir"; switchPage("comunidade"); return; }
+    else if (pageId === "classificacao") { commNav = "desafios"; switchPage("comunidade"); return; }
     else if (pageId === "rotina" && !_visitedPages.rotina) setAccountSubTab("perfil");
     else if (pageId === "timer" && !_visitedPages.timer) setTimerSubTab("esteira");
     else if (pageId === "comunidade") renderCommunity();
@@ -11825,7 +11871,7 @@ var ANIM_TARGET = {
     document.querySelectorAll("#commNav [data-comm-nav]").forEach(function (b) {
       b.classList.toggle("active", b.getAttribute("data-comm-nav") === commNav);
     });
-    var panes = { feed: "commPaneFeed", descobrir: "commPaneDescobrir", competir: "commPaneCompetir", perfil: "commPanePerfil" };
+    var panes = { feed: "commPaneFeed", buscar: "commPaneDescobrir", desafios: "commPaneDesafios", perfil: "commPanePerfil" };
     Object.keys(panes).forEach(function (k) {
       var el = document.getElementById(panes[k]);
       if (el) el.hidden = k !== commNav;
@@ -11839,12 +11885,19 @@ var ANIM_TARGET = {
       var pane = document.getElementById("commPaneFeed");
       if (feedHost && pane && feedHost.parentNode !== pane) pane.appendChild(feedHost);
       if (commNav === "feed" && commTab === "meus") { commTab = "todos"; loadCommunityFeed(true); }
-      if (commNav === "descobrir") { loadCommPeople(); }
-      if (commNav === "competir") { commLoadClubs(); try { fetchRankingEntries(); renderRankingPage(); } catch (e) {} }
+      if (commNav === "buscar") { loadCommPeople(); }
+      if (commNav === "desafios") { commLoadClubs(); renderCommChallengeCard(); try { fetchRankingEntries(); renderRankingPage(); } catch (e) {} }
     }
     document.querySelectorAll("#commTabs .chip").forEach(function (c) {
       c.classList.toggle("active", c.getAttribute("data-comm-tab") === commTab);
     });
+    var isProfile = commNav === "perfil";
+    var topbar = document.querySelector(".comm-topbar");
+    var commNavEl = document.getElementById("commNav");
+    var fabEl = document.getElementById("btnCommFab");
+    if (topbar) topbar.style.display = isProfile ? "none" : "";
+    if (commNavEl) commNavEl.style.display = isProfile ? "none" : "";
+    if (fabEl) fabEl.style.display = isProfile ? "none" : "";
   }
   // ---- tela / gate opt-in ----
   function renderCommunity() {
@@ -11853,7 +11906,7 @@ var ANIM_TARGET = {
     if (!gate || !main) return;
     ensureCommunityState();
     if (!currentUser) {
-      main.style.display = "none"; gate.style.display = "block"; commRankOutside();
+      main.style.display = "none"; gate.style.display = "block"; commRankOutside(); var _h=document.getElementById("commPageHead"); if(_h)_h.style.display="";
       gate.innerHTML = '<div class="card comm-gate">' +
         '<div style="font-size:38px;">👥</div>' +
         '<div class="section-label" style="margin-top:6px;">Comunidade</div>' +
@@ -11870,7 +11923,7 @@ var ANIM_TARGET = {
       return;
     }
     if (!commIsOptIn()) {
-      main.style.display = "none"; gate.style.display = "block"; commRankOutside();
+      main.style.display = "none"; gate.style.display = "block"; commRankOutside(); var _h=document.getElementById("commPageHead"); if(_h)_h.style.display="";
       gate.innerHTML = '<div class="card comm-gate">' +
         '<div style="font-size:38px;">👥</div>' +
         '<div class="section-label" style="margin-top:6px;">Comunidade</div>' +
@@ -11889,16 +11942,28 @@ var ANIM_TARGET = {
     var myPhoto = ensureCommunityState().photoDataUrl;
     var myBio = ensureCommunityState().bio || "";
     var mc = commMyCounts || { posts: "…", followers: "…", following: Object.keys(commFollowing).length };
-    gate.innerHTML = '<div class="card comm-profile-card">' +
-      commAvatarHtml(commDisplayName(), myPhoto) +
-      '<div class="comm-profile-name">' + escHtml(commDisplayName()) + '</div>' +
-      (myBio ? '<div class="comm-profile-bio">' + escHtml(myBio) + '</div>' : '<div class="comm-profile-bio">Conte em uma frase como você treina.</div>') +
-      '<div class="comm-counters">' +
-        '<button class="comm-counter" type="button" data-comm-my-tab="meus"><b>' + mc.posts + '</b><span>posts</span></button>' +
-        '<button class="comm-counter" type="button" data-comm-open-profile="' + escHtml(currentUser.uid) + '" data-comm-list="seguidores"><b>' + mc.followers + '</b><span>seguidores</span></button>' +
-        '<button class="comm-counter" type="button" data-comm-open-profile="' + escHtml(currentUser.uid) + '" data-comm-list="seguindo"><b>' + mc.following + '</b><span>seguindo</span></button>' +
+    var wk = commMyWeekStats();
+    var interests = [commModelLabel(state.activeModel, "treino")].concat(commMyClubs().map(function(c){return c.name;})).filter(Boolean);
+    gate.innerHTML =
+      '<div class="comm-profile-top">' +
+        '<button class="comm-icon-btn" id="btnCommProfileBack" type="button" aria-label="Voltar">←</button><b>Ver Perfil</b>' +
+        '<button class="comm-icon-btn" id="btnCommEditBio" type="button" aria-label="Editar perfil">⚙️</button></div>' +
+      '<div class="comm-hero-card">' + commHeroHtml(commDisplayName(), myPhoto, myBio || "Novo por aqui") +
+        '<div class="comm-hero-foot">' +
+          '<button type="button" data-comm-open-profile="' + escHtml(currentUser.uid) + '" data-comm-list="seguidores"><small>Seguidores</small><b>' + mc.followers + '</b></button>' +
+          '<button type="button" data-comm-open-profile="' + escHtml(currentUser.uid) + '" data-comm-list="seguindo"><small>Seguindo</small><b>' + mc.following + '</b></button>' +
+          '<button class="comm-share-btn" id="btnCommShareProfile" type="button">⇪ Compartilhar</button>' +
+        '</div></div>' +
+      '<button class="comm-activity-card" id="btnCommActivityFeed" type="button"><span>Feed de atividade →</span><span>🔥</span></button>' +
+      '<div style="font-weight:900;font-size:16px;">Interesses</div>' +
+      '<div class="comm-interest-chips">' + interests.map(function(i){return '<span>'+escHtml(i)+'</span>';}).join("") + '</div>' +
+      '<div style="font-weight:900;font-size:16px;margin-bottom:10px;">Visão geral</div>' +
+      '<div class="comm-overview">' +
+        '<div>🏋️<b>' + wk.weekWorkouts + '</b><small>treinos esta semana</small></div>' +
+        '<div>📍<b>' + String(wk.weekKm).replace(".", ",") + ' km</b><small>corrida esta semana</small></div>' +
+        '<div>📝<b>' + mc.posts + '</b><small>posts na comunidade</small></div>' +
+        '<div>👥<b>' + mc.followers + '</b><small>seguidores</small></div>' +
       '</div>' +
-      '<button class="comm-edit-btn" id="btnCommEditBio" type="button">Editar perfil</button>' +
       '<div id="commBioEditor" style="display:none;text-align:left;margin-top:12px;">' +
         '<div class="field"><label for="commBioInput">Bio</label>' +
         '<textarea class="input" id="commBioInput" maxlength="160" rows="3" placeholder="Ex.: Academia de manhã, corrida no fim de semana." style="width:100%;">' + escHtml(myBio) + '</textarea></div>' +
@@ -11909,16 +11974,19 @@ var ANIM_TARGET = {
         '<div class="comm-actions"><button class="mini-btn swap" id="btnCommSaveBio" type="button">Salvar</button>' +
         '<button class="mini-btn" id="btnCommCancelBio" type="button">Cancelar</button></div>' +
         '<button class="mini-btn danger" id="btnCommOptOut" type="button" style="margin-top:14px;">Desativar participação</button></div>' +
-      commPhotoPreviewHtml("perfil", null) + '</div>';
+      commPhotoPreviewHtml("perfil", null);
     loadCommMyProfile();
     gate.style.display = "none";
     var rankHost2 = document.getElementById("commRankHost");
-    var compPane = document.getElementById("commPaneCompetir");
+    var compPane = document.getElementById("commPaneDesafios");
     if (rankHost2 && compPane && rankHost2.parentNode !== compPane) compPane.appendChild(rankHost2);
     var myHost = document.getElementById("commMyProfile");
     if (myHost) myHost.innerHTML = gate.innerHTML;
     gate.innerHTML = "";
     main.style.display = "block";
+    var head = document.getElementById("commPageHead"); if (head) head.style.display = "none";
+    var topAv = document.getElementById("commTopAvatar");
+    if (topAv) topAv.innerHTML = commAvatarHtml(commDisplayName(), myPhoto);
     renderCommComposer();
     applyCommNav();
     var bx = document.getElementById("btnCommOptOut");
@@ -11928,7 +11996,13 @@ var ANIM_TARGET = {
     var bpr = document.getElementById("btnCommProfilePhotoRemove");
     if (bpr) bpr.onclick = function () { commRemovePhoto("perfil", null); };
     var beb = document.getElementById("btnCommEditBio");
-    if (beb) beb.onclick = function () { var e = document.getElementById("commBioEditor"); if (e) e.style.display = e.style.display === "none" ? "block" : "none"; };
+    if (beb) beb.onclick = function () { var e = document.getElementById("commBioEditor"); if (!e) return; var open = e.style.display === "none"; e.style.display = open ? "block" : "none"; if (open) setTimeout(function(){ e.scrollIntoView({behavior:"smooth",block:"start"}); },60); };
+    var bback = document.getElementById("btnCommProfileBack");
+    if (bback) bback.onclick = function () { commNav = "feed"; applyCommNav(); };
+    var bshare = document.getElementById("btnCommShareProfile");
+    if (bshare) bshare.onclick = function () { commShareProfile(commDisplayName()); };
+    var bact = document.getElementById("btnCommActivityFeed");
+    if (bact) bact.onclick = function () { var h=document.getElementById("commMyPostsHost"); if(h) h.scrollIntoView({behavior:"smooth"}); };
     var bcb = document.getElementById("btnCommCancelBio");
     if (bcb) bcb.onclick = function () { renderCommunity(); };
     var bsb = document.getElementById("btnCommSaveBio");
@@ -12032,6 +12106,54 @@ var ANIM_TARGET = {
         '<span style="font-weight:800;">' + label + '</span></div>';
     }).join("");
   }
+  function commChallengeDaysLeft() {
+    var end = commWeekStart(); end.setDate(end.getDate() + 7);
+    return Math.max(0, Math.floor((end.getTime() - 1 - Date.now()) / 86400000));
+  }
+  function renderCommChallengeCard() {
+    var host = document.getElementById("commChallengeCard");
+    if (!host) return;
+    var c = ensureCommunityState();
+    var ch = c.challenge && c.challenge.goal ? c.challenge : null;
+    var st = commMyWeekStats();
+    var participants = null;
+    if (commClubsData && commClubsData.profiles) {
+      participants = commClubsData.profiles.filter(function (p) {
+        return p.challenge && p.challenge.goal && p.weekKey === commWeekKey();
+      }).length;
+      // meu estado local manda, mesmo antes do sync voltar
+      var iAmIn = !!(ch && ch.goal);
+      var countedMe = commClubsData.profiles.some(function (p) {
+        return currentUser && p.uid === currentUser.uid && p.challenge && p.challenge.goal && p.weekKey === commWeekKey();
+      });
+      if (iAmIn && !countedMe) participants += 1;
+      if (!iAmIn && countedMe) participants = Math.max(0, participants - 1);
+    }
+    var days = commChallengeDaysLeft();
+    var prazo = days <= 0 ? "Acaba hoje" : days === 1 ? "Acaba em 1 dia" : "Acaba em " + days + " dias";
+    var title = ch ? ("Desafio da semana: " + ch.goal + (ch.type === "km" ? " km de corrida" : " treinos")) : "Desafio da semana";
+    var cur = ch ? (ch.type === "km" ? st.weekKm : st.weekWorkouts) : 0;
+    var meta = ch ? (String(cur).replace(".", ",") + " de " + ch.goal + " até agora") : "Escolha uma meta da semana e acompanhe seu progresso.";
+    host.innerHTML = '<div class="comm-challenge-card">' +
+      '<div class="comm-challenge-hero"><b>🏆 ' + escHtml(title) + '</b></div>' +
+      '<div class="comm-challenge-meta"><div style="flex:1;min-width:0;">' +
+      '<div>📅 ' + prazo + '</div>' +
+       '<div class="hint">' + (participants === null ? "👥 Carregando participantes..." : participants ? ("👥 " + participants + (participants === 1 ? " participante" : " participantes")) : "👥 Seja o primeiro a participar") + ' • ' + escHtml(meta) + '</div></div>' +
+      (ch ? '<button class="pill-btn" type="button" disabled style="opacity:.75;">Participando</button>'
+          : '<button class="pill-btn accent" id="btnCommJoinChallenge" type="button" style="padding:12px 18px;">Participar</button>') +
+      '</div></div>';
+    var join = document.getElementById("btnCommJoinChallenge");
+    if (join) join.onclick = commOpenChallengeCreator;
+  }
+  function commOpenChallengeCreator() {
+    commNav = "desafios"; applyCommNav();
+    window.__commClubsOpen = true;
+    if (commClubsData) renderCommClubs(); else commLoadClubs();
+    setTimeout(function () {
+      var el = document.getElementById("commClubs");
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
+  }
   function renderCommClubs() {
     var host = document.getElementById("commClubs");
     if (!host || !commClubsData) return;
@@ -12076,6 +12198,7 @@ var ANIM_TARGET = {
       '<div style="margin-top:14px;font-weight:800;">Clubes</div>' + clubsHtml +
       '<div class="row" style="gap:8px;margin-top:12px;"><input class="input" id="commClubName" type="text" maxlength="40" placeholder="Nome do clube (ex.: Academia do bairro)" style="flex:1;" />' +
       '<button class="pill-btn accent" id="btnCommCreateClub" type="button" style="padding:12px 16px;">Criar clube</button></div></div></details>';
+    renderCommChallengeCard();
     var clubsDetails = host.querySelector("details.comm-clubs-card");
     if (clubsDetails) clubsDetails.addEventListener("toggle", function () { window.__commClubsOpen = clubsDetails.open; });
     host.querySelectorAll("[data-challenge]").forEach(function (b) {
@@ -12264,6 +12387,18 @@ var ANIM_TARGET = {
     if (gate) gate.style.display = "block";
     renderCommunity();
   }
+  function commHeroHtml(name, photo, sub) {
+    var valid = commValidPhoto(photo, COMM_PROFILE_PHOTO_MAX);
+    return '<div class="comm-hero-photo">' + (valid ? '<img src="' + photo + '" alt="Foto do perfil" />' : "") +
+      '<div class="comm-hero-name"><b>' + escHtml(name || "Atleta") + '</b><span>' + escHtml(sub || "Novo por aqui") + '</span></div></div>';
+  }
+  function commShareProfile(name) {
+    var text = "Treine comigo no ApexFit: " + (name || "atleta") + " na Comunidade.";
+    var url = location.href.split("#")[0];
+    if (navigator.share) { navigator.share({ title: "ApexFit", text: text, url: url }).catch(function(){}); return; }
+    if (navigator.clipboard) navigator.clipboard.writeText(text + " " + url).then(function(){ showToast("Link copiado para compartilhar."); });
+    else showToast(text);
+  }
   function renderCommProfile() {
     var view = document.getElementById("commProfileView");
     if (!view || !commProfileData) return;
@@ -12293,11 +12428,11 @@ var ANIM_TARGET = {
         (liked ? "❤️ Curtido" : "🤍 Curtir") + (po.likeCount ? " (" + po.likeCount + ")" : "") + '</button></div>' +
         '</div></article>';
     }).join("") : '<div class="hint">Nenhum post ainda.</div>';
-    view.innerHTML = '<button class="comm-back-btn" type="button" data-comm-close-profile="1">← Voltar</button>' +
-      '<div class="card comm-profile-card">' +
-      commAvatarHtml(pr.displayName, mine ? ensureCommunityState().photoDataUrl : pr.photoDataUrl) +
-      '<div class="comm-profile-name">' + escHtml(pr.displayName || "Atleta") + '</div>' +
-      (bio ? '<div class="comm-profile-bio">' + escHtml(bio) + '</div>' : "") +
+    view.innerHTML = '<div class="comm-profile-top">' +
+      '<button class="comm-icon-btn" type="button" data-comm-close-profile="1" aria-label="Voltar">←</button><b>Ver Perfil</b>' +
+      '<button class="comm-icon-btn" type="button" data-comm-share-profile="' + escHtml(pr.displayName || "Atleta") + '" aria-label="Compartilhar perfil">⇪</button></div>' +
+      '<div class="comm-hero-card">' +
+      commHeroHtml(pr.displayName, mine ? ensureCommunityState().photoDataUrl : pr.photoDataUrl, bio || "Novo por aqui") +
       '<div class="comm-counters">' +
         '<button class="comm-counter' + (!commProfileList ? " on" : "") + '" type="button" data-comm-profile-list=""><b>' + commProfilePosts.length + '</b><span>posts</span></button>' +
         '<button class="comm-counter' + (commProfileList === "seguidores" ? " on" : "") + '" type="button" data-comm-profile-list="seguidores"><b>' + commProfileData.followers.length + '</b><span>seguidores</span></button>' +
@@ -12310,7 +12445,20 @@ var ANIM_TARGET = {
           '<button class="mini-btn danger" type="button" data-comm-block="' + escHtml(pr.uid) + '" data-comm-author-name="' + escHtml(pr.displayName || "este atleta") + '">Bloquear atleta</button>' +
           '</div></details>') +
       '</div>' +
-      '<div class="section-label" style="margin:4px 2px 10px;">Posts</div>' +
+      (function(){
+        var ints = [commModelLabel(pr.model, "treino")].concat((Array.isArray(pr.clubs)?pr.clubs:[]).map(function(c){return c && c.name;})).filter(Boolean);
+        var wkOk = pr.weekKey === commWeekKey();
+        return '<div style="font-weight:900;font-size:16px;">Interesses</div>' +
+          '<div class="comm-interest-chips">' + ints.map(function(i){return '<span>'+escHtml(i)+'</span>';}).join("") + '</div>' +
+          '<div style="font-weight:900;font-size:16px;margin-bottom:10px;">Visão geral</div>' +
+          '<div class="comm-overview">' +
+            '<div>🏋️<b>' + (wkOk ? (pr.weekWorkouts||0) : 0) + '</b><small>treinos esta semana</small></div>' +
+            '<div>📍<b>' + String(wkOk ? (pr.weekKm||0) : 0).replace(".", ",") + ' km</b><small>corrida esta semana</small></div>' +
+            '<div>📝<b>' + commProfilePosts.length + '</b><small>posts na comunidade</small></div>' +
+            '<div>👥<b>' + commProfileData.followers.length + '</b><small>seguidores</small></div>' +
+          '</div>';
+      })() +
+      '<div style="font-weight:900;font-size:17px;margin:4px 2px 10px;">Feed de atividade</div>' +
       '<div class="comm-profile-posts">' + postsHtml + '</div>';
   }
 
@@ -12691,7 +12839,7 @@ var ANIM_TARGET = {
     // Evolução: resumo e gráfico principal na frente; detalhe e postar dentro de botões
     archWrap([document.getElementById("tafIndividualChartsCard")], "Gráficos detalhados por prova", "Histórico de cada prova, um por um");
     archWrap([document.getElementById("runShareCard")], "Postar corrida", "Card para Stories e Feed");
-    // Classificação mora em Comunidade > Competir; Descobrir é só gente nova pra seguir
+    // Classificação mora em Comunidade > Desafios; busca de gente é pelo topo
     var rankPage = document.getElementById("page-classificacao");
     var rankHost = document.getElementById("commRankHost");
     if (rankPage && rankHost) {
@@ -12730,6 +12878,20 @@ var ANIM_TARGET = {
       });
       loadCommunityFeed(true);
     });
+    var searchTop = document.getElementById("btnCommSearchTop");
+    if (searchTop) searchTop.onclick = function () { commNav = "buscar"; applyCommNav(); var i=document.getElementById("commPeopleSearch"); if(i) setTimeout(function(){i.focus();},80); };
+    var profileTop = document.getElementById("btnCommProfileTop");
+    if (profileTop) profileTop.onclick = function () { commNav = "perfil"; applyCommNav(); };
+    var fab = document.getElementById("btnCommFab");
+    if (fab) fab.onclick = function () {
+      if (commNav === "desafios") { commOpenChallengeCreator(); return; }
+      commNav = "feed"; commComposerOpen = true; renderCommComposer(); applyCommNav();
+      var ta = document.querySelector("#commComposer textarea"); if (ta) setTimeout(function(){ta.focus();},120);
+    };
+    var createCh = document.getElementById("btnCommCreateChallenge");
+    if (createCh) createCh.onclick = commOpenChallengeCreator;
+    var inviteCh = document.getElementById("btnCommInviteChallenge");
+    if (inviteCh) inviteCh.onclick = commOpenChallengeCreator;
     var peopleSearch = document.getElementById("commPeopleSearch");
     if (peopleSearch) peopleSearch.addEventListener("input", renderCommPeople);
     var more = document.getElementById("btnCommMore");
@@ -12751,13 +12913,14 @@ var ANIM_TARGET = {
       else if ((b = t.closest("[data-comm-profile-list]"))) { commProfileList = b.getAttribute("data-comm-profile-list"); renderCommProfile(); }
       else if ((b = t.closest("[data-comm-my-tab]"))) { commNav = "perfil"; applyCommNav(); }
       else if ((b = t.closest("[data-comm-open-profile]"))) commOpenProfile(b.getAttribute("data-comm-open-profile"), b.getAttribute("data-comm-list") || "");
+      else if ((b = t.closest("[data-comm-share-profile]"))) commShareProfile(b.getAttribute("data-comm-share-profile"));
       else if ((b = t.closest("[data-comm-follow]"))) commToggleFollow(b.getAttribute("data-comm-follow"));
       else if ((b = t.closest("[data-comm-report]"))) commReport(b.getAttribute("data-comm-report"), b.getAttribute("data-comm-author"));
       else if ((b = t.closest("[data-comm-block]"))) commBlock(b.getAttribute("data-comm-block"), b.getAttribute("data-comm-author-name"));
       else if ((b = t.closest("[data-comm-delete]"))) commDeletePost(b.getAttribute("data-comm-delete"));
       else if ((b = t.closest("[data-comm-empty-action]"))) {
         if (b.getAttribute("data-comm-empty-action") === "people") {
-          commNav = "descobrir"; applyCommNav();
+          commNav = "buscar"; applyCommNav();
         } else {
           commNav = "feed"; commComposerOpen = true; renderCommComposer(); applyCommNav();
           var ta = document.querySelector("#commComposer textarea");
