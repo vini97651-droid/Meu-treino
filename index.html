@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit TAF Weekly Rotation v14.19 -->
+<!-- ApexFit TAF Weekly Rotation v14.20 — Comunidade rede social + compositor com foto -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.19</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.20</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -1271,6 +1271,29 @@ table{font-variant-numeric:tabular-nums;}
 .comm-photo-preview img{max-width:100%;max-height:320px;border-radius:12px;display:block;margin:0 auto 10px;object-fit:cover;}
 .comm-photo-preview .comm-avatar{width:84px;height:84px;margin:0 auto 10px;font-size:28px;}
 .comm-gate .field{text-align:left;margin-top:14px;}
+/* v14.20: Comunidade com cara de rede social esportiva */
+.comm-composer{padding:14px 16px;}
+.comm-composer-top{display:flex;gap:10px;align-items:flex-start;}
+.comm-composer textarea{flex:1;min-width:0;min-height:52px;resize:vertical;border:1px solid var(--border);border-radius:16px;background:var(--bg2,var(--card));color:var(--text);padding:12px 14px;font:inherit;font-size:14px;line-height:1.45;}
+.comm-composer-bar{display:flex;gap:8px;margin-top:10px;}
+.comm-photo-btn{flex:1;min-height:46px;border-radius:999px;border:1px solid rgba(163,230,53,.5);background:var(--accent-dim);color:var(--accent);font-weight:900;font-size:15px;cursor:pointer;}
+.comm-publish-btn{flex:1;min-height:46px;border-radius:999px;border:none;background:var(--accent);color:#0b0f14;font-weight:900;font-size:15px;cursor:pointer;}
+.comm-publish-btn:disabled{opacity:.55;}
+.comm-composer-preview{margin-top:10px;position:relative;}
+.comm-composer-preview img{width:100%;max-height:340px;object-fit:cover;border-radius:16px;display:block;border:1px solid var(--border);}
+.comm-composer-preview button{position:absolute;top:8px;right:8px;min-height:38px;border-radius:999px;border:none;background:rgba(0,0,0,.65);color:#fff;font-weight:800;padding:0 14px;cursor:pointer;}
+.comm-post{padding:16px;border-radius:20px;}
+.comm-post-head{margin-bottom:10px;}
+.comm-post .comm-avatar{width:46px;height:46px;font-size:16px;border:2px solid rgba(163,230,53,.45);}
+.comm-badge{display:inline-block;font-size:10.5px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);background:var(--accent-dim);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:1px;}
+.comm-title{font-size:16.5px;}
+.comm-summary{font-size:14px;}
+.comm-post-photo{max-height:480px;border-radius:16px;margin:12px 0 2px;}
+.comm-actions-main{display:flex;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);}
+.comm-actions-main .mini-btn{flex:1;min-height:44px;border-radius:999px;font-size:14px;font-weight:800;}
+.comm-actions-sub{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.comm-actions-sub .mini-btn{flex:1 1 auto;min-height:38px;border-radius:999px;font-size:12.5px;opacity:.92;}
+
 /* v14.18: Evolução > Corrida — texto nunca atrás/espremido pelo botão Postar */
 main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px));}
 .run-share-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
@@ -2381,6 +2404,7 @@ main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px));}
     <div class="page-head"><h2>Comunidade</h2><p>Treinos de quem optou por compartilhar. Foto só se você adicionar; sem localização.</p></div>
     <div id="commGate"></div>
     <div id="commMain" style="display:none;">
+      <div id="commComposer"></div>
       <div class="h-scroll" id="commTabs" style="margin-bottom:12px;">
         <button class="chip active" data-comm-tab="todos" type="button">Todos</button>
         <button class="chip" data-comm-tab="seguindo" type="button">Seguindo</button>
@@ -2543,7 +2567,7 @@ main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px));}
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.19</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.20</div>
       <div id="cfgAdminSlot"></div>
     </div>
 
@@ -11192,7 +11216,7 @@ var ANIM_TARGET = {
     };
   }
 
-  // ==================== v14.19: COMUNIDADE (feed social, opt-in, foto) ====================
+  // ==================== v14.20: COMUNIDADE (feed social, opt-in, foto) ====================
   // Perfil público desligado por padrão. Só posta quem ativar; foto do perfil/post
   // só se a pessoa adicionar (JPEG comprimido no aparelho); sem localização.
   var COMM_PAGE_SIZE = 20;
@@ -11208,7 +11232,9 @@ var ANIM_TARGET = {
   var commLoadedOnce = false;
   var commReportsLoaded = false;
   var commProfileLoaded = false;
-  var commPendingPhoto = null; // {kind:"perfil"|"post", postId, dataUrl} aguardando Salvar/Cancelar
+  var commPendingPhoto = null;
+  var commComposerPhoto = ""; // foto escolhida no compositor de novo post (v14.20)
+  var commComposerBusy = false; // {kind:"perfil"|"post", postId, dataUrl} aguardando Salvar/Cancelar
   var COMM_PROFILE_PHOTO_MAX = 120000;
   var COMM_POST_PHOTO_MAX = 320000;
   function commValidPhoto(v, max) {
@@ -11479,6 +11505,90 @@ var ANIM_TARGET = {
     if (post) communityPublishPost(post, currentUser.uid + "_r_" + (Number(run.ts) || Date.now()));
   }
 
+
+  // ---- compositor de novo post (v14.20): botão 📷 Foto sempre visível ----
+  function renderCommComposer() {
+    var host = document.getElementById("commComposer");
+    if (!host) return;
+    if (!currentUser || !commIsOptIn()) { host.innerHTML = ""; return; }
+    var myPhoto = ensureCommunityState().photoDataUrl;
+    host.innerHTML = '<div class="card comm-composer">' +
+      '<div class="comm-composer-top">' + commAvatarHtml(commDisplayName(), myPhoto) +
+      '<textarea id="commComposerText" maxlength="600" placeholder="Como foi o treino de hoje, ' + escHtml(commDisplayName().split(" ")[0]) + '? Conta pra galera..."></textarea></div>' +
+      (commValidPhoto(commComposerPhoto, COMM_POST_PHOTO_MAX)
+        ? '<div class="comm-composer-preview"><img src="' + commComposerPhoto + '" alt="Prévia da foto do novo post" />' +
+          '<button type="button" id="btnCommComposerPhotoRemove">✕ Tirar foto</button></div>'
+        : "") +
+      '<div class="comm-composer-bar">' +
+      '<button class="comm-photo-btn" id="btnCommComposerPhoto" type="button">📷 Foto</button>' +
+      '<button class="comm-publish-btn" id="btnCommPublish" type="button"' + (commComposerBusy ? " disabled" : "") + '>' + (commComposerBusy ? "Publicando..." : "Publicar") + '</button>' +
+      '</div></div>';
+    var bp = document.getElementById("btnCommComposerPhoto");
+    if (bp) bp.onclick = commPickComposerPhoto;
+    var br = document.getElementById("btnCommComposerPhotoRemove");
+    if (br) br.onclick = function () { commComposerPhoto = ""; renderCommComposer(); };
+    var pub = document.getElementById("btnCommPublish");
+    if (pub) pub.onclick = commPublishManualPost;
+  }
+  function commPickComposerPhoto() {
+    if (!currentUser || !fbDb) { showToast("Entre na sua conta para adicionar foto."); return; }
+    var input = document.createElement("input");
+    input.type = "file"; input.accept = "image/*";
+    input.onchange = function () {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      showToast("Preparando a foto...");
+      commCompressPhoto(file, "post").then(function (dataUrl) {
+        commComposerPhoto = dataUrl;
+        renderCommComposer();
+        showToast("Foto pronta! Escreva algo e toque em Publicar. 📷");
+      }).catch(function (err) {
+        var m = err && err.message;
+        showToast(m === "tipo" ? "Escolha um arquivo de imagem (foto da galeria ou câmera)."
+          : m === "tamanho" ? "Essa foto ficou grande demais mesmo comprimida. Tente outra imagem."
+          : "Não consegui ler essa foto. Tente outra imagem da galeria.");
+      });
+    };
+    input.click();
+  }
+  function commPublishManualPost() {
+    if (commComposerBusy) return;
+    if (!currentUser || !fbDb || !commIsOptIn()) { showToast("Ative sua participação na Comunidade para postar."); return; }
+    var ta = document.getElementById("commComposerText");
+    var text = commCleanText(ta ? ta.value : "", 600);
+    var hasPhoto = commValidPhoto(commComposerPhoto, COMM_POST_PHOTO_MAX);
+    if (!text && !hasPhoto) { showToast("Escreva algo ou adicione uma foto para publicar."); return; }
+    var model = ["taf", "emagrecer", "fortificar", "trincar"].indexOf(state.activeModel) !== -1 ? state.activeModel : "treino";
+    var post = {
+      uid: currentUser.uid,
+      displayName: commDisplayName(),
+      kind: "treino",
+      model: model,
+      title: text ? text.slice(0, 80) : "Foto do treino 📷",
+      summary: text,
+      visibility: "public",
+      photoDataUrl: hasPhoto ? commComposerPhoto : "",
+      authorPhotoDataUrl: commValidPhoto(ensureCommunityState().photoDataUrl, COMM_PROFILE_PHOTO_MAX) ? ensureCommunityState().photoDataUrl : "",
+      likeCount: 0,
+      commentCount: 0,
+      createdAtMs: Date.now()
+    };
+    commComposerBusy = true;
+    renderCommComposer();
+    fbDb.collection("posts").doc(currentUser.uid + "_m_" + Date.now()).set(post).then(function () {
+      commComposerBusy = false;
+      commComposerPhoto = "";
+      showToast("Post publicado na Comunidade! 👥");
+      commTab = "todos";
+      loadCommunityFeed(true);
+      renderCommunity();
+    }).catch(function (err) {
+      commComposerBusy = false;
+      renderCommComposer();
+      showToast(commErrMsg(err));
+    });
+  }
+
   // ---- tela / gate opt-in ----
   function renderCommunity() {
     var gate = document.getElementById("commGate");
@@ -11533,6 +11643,7 @@ var ANIM_TARGET = {
       '</div>' + commPhotoPreviewHtml("perfil", null) + '</div>';
     loadCommMyProfile();
     main.style.display = "block";
+    renderCommComposer();
     var bx = document.getElementById("btnCommOptOut");
     if (bx) bx.onclick = communityOptOut;
     var bp = document.getElementById("btnCommProfilePhoto");
@@ -11719,8 +11830,8 @@ var ANIM_TARGET = {
       var msg = commTab === "seguindo"
         ? "Você ainda não segue ninguém (ou quem você segue ainda não postou). Veja os atletas abaixo e siga alguém!"
         : (commTab === "meus"
-          ? "Você ainda não tem posts. Conclua um treino ou uma corrida e ele aparece aqui automaticamente."
-          : "Nenhum post ainda. Conclua um treino e seja o primeiro a postar!");
+          ? "Você ainda não tem posts. Use o botão 📷 Foto ali em cima para publicar o primeiro, ou conclua um treino que ele aparece aqui."
+          : "Nenhum post ainda. Seja o primeiro: escreva algo ou toque em 📷 Foto ali em cima!");
       host.innerHTML = '<div class="card hint" style="text-align:center;padding:22px 16px;">' + escHtml(msg) + '</div>';
       return;
     }
@@ -11728,31 +11839,33 @@ var ANIM_TARGET = {
       var mine = currentUser && p.uid === currentUser.uid;
       var liked = !!commLiked[p._id];
       var following = !!commFollowing[p.uid];
+      var sub = "";
       var actions = '<button class="mini-btn' + (liked ? " comm-kudos-on" : "") + '" type="button" data-comm-kudos="' + escHtml(p._id) + '">' + (liked ? "❤️ Curtido" : "🤍 Curtir") + (p.likeCount ? " (" + p.likeCount + ")" : "") + '</button>' +
         '<button class="mini-btn" type="button" data-comm-comments="' + escHtml(p._id) + '">💬 Comentários' + (p.commentCount ? " (" + p.commentCount + ")" : "") + '</button>';
       if (!mine) {
-        actions += '<button class="mini-btn' + (following ? "" : " swap") + '" type="button" data-comm-follow="' + escHtml(p.uid) + '">' + (following ? "Seguindo ✓" : "Seguir") + '</button>' +
+        sub += '<button class="mini-btn' + (following ? "" : " swap") + '" type="button" data-comm-follow="' + escHtml(p.uid) + '">' + (following ? "Seguindo ✓" : "Seguir") + '</button>' +
           '<button class="mini-btn" type="button" data-comm-report="' + escHtml(p._id) + '" data-comm-author="' + escHtml(p.uid) + '">Denunciar</button>' +
           '<button class="mini-btn danger" type="button" data-comm-block="' + escHtml(p.uid) + '" data-comm-author-name="' + escHtml(p.displayName || "este atleta") + '">Bloquear</button>';
       }
       if (mine) {
-        actions += '<button class="mini-btn swap" type="button" data-comm-post-photo="' + escHtml(p._id) + '">📷 ' + (commValidPhoto(p.photoDataUrl, COMM_POST_PHOTO_MAX) ? "Trocar foto" : "Adicionar foto") + '</button>';
+        sub += '<button class="mini-btn swap" type="button" data-comm-post-photo="' + escHtml(p._id) + '">📷 ' + (commValidPhoto(p.photoDataUrl, COMM_POST_PHOTO_MAX) ? "Trocar foto" : "Foto") + '</button>';
         if (commValidPhoto(p.photoDataUrl, COMM_POST_PHOTO_MAX)) {
-          actions += '<button class="mini-btn danger" type="button" data-comm-post-photo-remove="' + escHtml(p._id) + '">Remover foto</button>';
+          sub += '<button class="mini-btn danger" type="button" data-comm-post-photo-remove="' + escHtml(p._id) + '">Remover foto</button>';
         }
       }
       if (mine || isVerifiedAdmin()) {
-        actions += '<button class="mini-btn danger" type="button" data-comm-delete="' + escHtml(p._id) + '">Apagar post</button>';
+        sub += '<button class="mini-btn danger" type="button" data-comm-delete="' + escHtml(p._id) + '">Apagar post</button>';
       }
       return '<article class="card comm-post">' +
         '<div class="comm-post-head">' + commAvatarHtml(p.displayName, mine ? ensureCommunityState().photoDataUrl : p.authorPhotoDataUrl) +
         '<div style="flex:1;min-width:0;"><div class="comm-name">' + escHtml(p.displayName || "Atleta") + '</div>' +
-        '<div class="comm-when">' + escHtml(commModelLabel(p.model, p.kind)) + " • " + escHtml(commFmtWhen(p.createdAtMs)) + '</div></div></div>' +
+        '<div class="comm-when">' + escHtml(commFmtWhen(p.createdAtMs)) + '<span class="comm-badge">' + escHtml(commModelLabel(p.model, p.kind)) + '</span></div></div></div>' +
         '<div class="comm-title">' + escHtml(p.title || "Treino concluído") + '</div>' +
         '<div class="comm-summary">' + escHtml(p.summary || "") + '</div>' +
         (commValidPhoto(p.photoDataUrl, COMM_POST_PHOTO_MAX) ? '<img class="comm-post-photo" src="' + p.photoDataUrl + '" alt="Foto do post de ' + escHtml(p.displayName || "atleta") + '" />' : "") +
         commPhotoPreviewHtml("post", p._id) +
-        '<div class="comm-actions">' + actions + '</div>' +
+        '<div class="comm-actions-main">' + actions + '</div>' +
+        (sub ? '<div class="comm-actions-sub">' + sub + '</div>' : "") +
         '<div class="comm-comments" id="commComments-' + escHtml(p._id) + '" style="display:none;"></div>' +
         '</article>';
     }).join("");
