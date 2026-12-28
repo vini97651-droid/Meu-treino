@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit v14.33 — Comunidade: opt-in no servidor com retry e erro honesto por etapa; regras republicadas do repo -->
+<!-- ApexFit v14.34 — Vídeos 40/40: shuttle real (Pexels, ida/toque na linha/volta) fecha o último padrão; base v14.34 intacta -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.33</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.34</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -2831,7 +2831,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.33</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.34</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -5888,7 +5888,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     document.body.setAttribute("data-model",m);
     var chs=document.getElementById("corridaHeadSub");
     if(chs)chs.textContent=isTaf?"Esteira, GPS e atividades do TAF.":"Esteira, GPS e timer de treino.";
-    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.33":"ApexFit \u2022 Treino v14.33";
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.34":"ApexFit \u2022 Treino v14.34";
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -8815,7 +8815,7 @@ var ANIM_TARGET = {
   }
   // v14.6: vídeos realistas por padrão (exercicios-videos/<padrao>.js, MP4 base64 sob demanda).
   // Padrões sem vídeo (ou se o vídeo falhar) caem para o crossfade início<->fim.
-  var ANIM_VIDEO_PATTERNS={bench:1,incline:1,fly:1,overhead:1,lateral:1,frontRaise:1,rearDelt:1,pullup:1,pulldown:1,row:1,facePull:1,shrug:1,squat:1,legPress:1,legExt:1,legCurl:1,hinge:1,hipThrust:1,calf:1,lunge:1,abductor:1,curl:1,tricepsPush:1,tricepsOver:1,dip:1,crunch:1,legRaise:1,plank:1,sidePlank:1,run:1,bike:1,elliptical:1,swim:1,jump:1,sprint:1,farmer:1,wrist:1,mobility:1,pushup:1}; // 39/40 — falta shuttle (sem vídeo livre confiável ainda)
+  var ANIM_VIDEO_PATTERNS={bench:1,incline:1,fly:1,overhead:1,lateral:1,frontRaise:1,rearDelt:1,pullup:1,pulldown:1,row:1,facePull:1,shrug:1,squat:1,legPress:1,legExt:1,legCurl:1,hinge:1,hipThrust:1,calf:1,lunge:1,abductor:1,curl:1,tricepsPush:1,tricepsOver:1,dip:1,crunch:1,legRaise:1,plank:1,sidePlank:1,run:1,bike:1,elliptical:1,swim:1,jump:1,sprint:1,farmer:1,wrist:1,mobility:1,pushup:1,shuttle:1}; // 40/40 padrões com vídeo real (shuttle: Pexels 7263165, ida/toque/volta)
   function stopExAnim(){if(animState.raf)cancelAnimationFrame(animState.raf);animState.raf=0;if(animState.seqTimer){clearTimeout(animState.seqTimer);animState.seqTimer=0;}animState.seqAdvance=null;var v=document.getElementById("exAnimVideo");if(v){try{v.pause();}catch(e){}}}
   function startExAnim(patKey,exName){
     stopExAnim();animState.pattern=patKey;animState.exName=exName;animState.paused=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);animState.start=performance.now();
