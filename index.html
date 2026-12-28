@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit v14.31 — Desafios em balão, criar por linguagem natural, vários desafios, prova no feed do desafio -->
+<!-- ApexFit v14.32 — Comunidade: follow/like idempotentes, opt-in no servidor antes de interagir, erro honesto -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.31</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.32</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -11646,7 +11646,7 @@ var ANIM_TARGET = {
     var fail = function (err) {
       console.warn("commSavePendingPhoto", err && err.code);
       showToast(err && String(err.code || "").indexOf("permission-denied") !== -1
-        ? "O servidor ainda não liberou salvar foto. Tente de novo mais tarde — a prévia continua aqui."
+        ? "O servidor não permitiu salvar a foto agora. Confira sua participação na Comunidade e toque em Salvar foto de novo — a prévia continua aqui."
         : "Não consegui salvar a foto agora. Confira a internet e toque em Salvar foto de novo.");
     };
     if (pending.kind === "perfil") {
@@ -11752,7 +11752,16 @@ var ANIM_TARGET = {
   }
   function commIsBlocked(uid) { return ensureCommunityState().blocked.indexOf(uid) !== -1; }
   function commRulesPendingMsg() {
-    return "A Comunidade ainda está sendo liberada no servidor. Tente de novo mais tarde — o resto do app funciona normalmente.";
+    return "O servidor não permitiu essa ação agora. Confira se sua participação na Comunidade está ativada e tente de novo em instantes.";
+  }
+  // As regras exigem o perfil publico (optIn) NO SERVIDOR para seguir/curtir/
+  // comentar/postar. O opt-in local pode divergir (troca de conta, sync que
+  // falhou em silencio): garante o documento antes de interagir.
+  function commEnsureServerOptIn() {
+    if (!currentUser || !fbDb || !commIsOptIn()) return Promise.resolve(false);
+    return fbDb.collection("communityProfiles").doc(currentUser.uid).set({
+      uid: currentUser.uid, displayName: commDisplayName(), optIn: true, updatedAtMs: Date.now()
+    }, { merge: true }).then(function () { return true; }).catch(function () { return false; });
   }
   function commErrMsg(err) {
     var code = (err && err.code) || "";
@@ -11810,7 +11819,7 @@ var ANIM_TARGET = {
   function communityPublishPost(post, docId) {
     if (!post || !commIsOptIn() || !currentUser || !fbDb) return Promise.resolve(false);
     if (post.uid !== currentUser.uid) return Promise.resolve(false);
-    return fbDb.collection("posts").doc(docId).set(post).then(function () {
+    return commEnsureServerOptIn().then(function () { return fbDb.collection("posts").doc(docId).set(post); }).then(function () {
       showToast("Treino postado na Comunidade! 👥");
       commLoadedOnce = false;
       return true;
@@ -11915,7 +11924,7 @@ var ANIM_TARGET = {
     };
     commComposerBusy = true;
     renderCommComposer();
-    fbDb.collection("posts").doc(currentUser.uid + "_m_" + Date.now()).set(post).then(function () {
+    commEnsureServerOptIn().then(function () { return fbDb.collection("posts").doc(currentUser.uid + "_m_" + Date.now()).set(post); }).then(function () {
       commComposerBusy = false;
       commComposerPhoto = ""; commComposerOpen = false;
       showToast("Post publicado na Comunidade! 👥");
@@ -12126,7 +12135,9 @@ var ANIM_TARGET = {
     if (!currentUser || !fbDb || !commIsOptIn()) return Promise.resolve();
     var c = ensureCommunityState();
     var payload = { uid: currentUser.uid, displayName: commDisplayName(), optIn: true,
-      clubs: commMyClubs(), challenge: c.challenge || null, challengesCreated: (c.myChallenges || []).filter(function (x) { return !x.official; }).slice(0, 20), officialChallenges: isVerifiedAdmin() ? (c.myChallenges || []).filter(function (x) { return x.official; }).slice(0, 20) : [], challengesJoined: (c.joinedChallenges || []).slice(0, 30), updatedAtMs: Date.now() };
+      clubs: commMyClubs(), challenge: c.challenge || null, challengesCreated: (c.myChallenges || []).filter(function (x) { return !x.official; }).slice(0, 20), challengesJoined: (c.joinedChallenges || []).slice(0, 30), updatedAtMs: Date.now() };
+    var officialLocal = (c.myChallenges || []).filter(function (x) { return x.official; }).slice(0, 20);
+    if (isVerifiedAdmin() && officialLocal.length) payload.officialChallenges = officialLocal;
     var st = commMyWeekStats();
     payload.weekKey = st.weekKey; payload.weekKm = st.weekKm; payload.weekWorkouts = st.weekWorkouts;
     if (extra) for (var k in extra) payload[k] = extra[k];
@@ -12219,7 +12230,7 @@ var ANIM_TARGET = {
     renderCommChallengeList();
   }
 
-  // ===== Desafios v14.31: balão limpo, linguagem natural, vários desafios, prova =====
+  // ===== Desafios v14.32: balão limpo, linguagem natural, vários desafios, prova =====
   function commChModalOpen(html) {
     var m = document.getElementById("commChallengeModal");
     var sheet = document.getElementById("commChallengeSheet");
@@ -12586,7 +12597,8 @@ var ANIM_TARGET = {
         if (!file) return;
         sheet.querySelector("#commChProofFileName").textContent = file.name;
         if (file.type.indexOf("video/") === 0) {
-          if (file.size > 650000) { showToast("Vídeo grande demais pra prova (máx. ~650 KB). Grave um trecho curto ou poste uma foto."); return; }
+          if (!/^video\/(mp4|webm|quicktime)$/.test(file.type)) { showToast("Esse formato de vídeo não aparece no feed. Grave em MP4 ou poste uma foto."); return; }
+          if (file.size > 450000) { showToast("Vídeo grande demais pra prova (máx. ~450 KB). Grave um trecho curto ou poste uma foto."); return; }
           var reader = new FileReader();
           reader.onload = function () {
             fileData.video = String(reader.result || ""); fileData.photo = "";
@@ -12620,7 +12632,7 @@ var ANIM_TARGET = {
         challengeId: challengeId, challengeTitle: String(title).slice(0, 60),
         likeCount: 0, commentCount: 0, createdAtMs: Date.now()
       };
-      fbDb.collection("posts").doc(currentUser.uid + "_ch_" + Date.now()).set(post).then(function () {
+      commEnsureServerOptIn().then(function () { return fbDb.collection("posts").doc(currentUser.uid + "_ch_" + Date.now()).set(post); }).then(function () {
         showToast("Prova publicada no desafio! 🏆");
         commLoadedOnce = false;
         if (String(challengeId).indexOf("semana-") === 0) commOpenChallengeDetail();
@@ -13117,13 +13129,20 @@ var ANIM_TARGET = {
     var postRef = fbDb.collection("posts").doc(postId);
     var inc = window.firebase.firestore.FieldValue.increment;
     var wasLiked = !!commLiked[postId];
+    var alreadyLiked = false;
     var op = wasLiked
-      ? likeRef.delete().then(function () { return postRef.update({ likeCount: inc(-1) }); })
-      : likeRef.set({ uid: currentUser.uid, displayName: commDisplayName(), createdAtMs: Date.now() })
-          .then(function () { return postRef.update({ likeCount: inc(1) }); });
+      ? commEnsureServerOptIn().then(function () { return likeRef.delete(); })
+          .then(function () { return postRef.update({ likeCount: inc(-1) }); })
+      : commEnsureServerOptIn().then(function () { return likeRef.get(); }).then(function (d) {
+          if (d.exists) { alreadyLiked = true; commLiked[postId] = true; return null; }
+          return likeRef.set({ uid: currentUser.uid, displayName: commDisplayName(), createdAtMs: Date.now() })
+            .then(function () { return postRef.update({ likeCount: inc(1) }); });
+        });
     op.then(function () {
-      commLiked[postId] = !wasLiked;
-      if (post) post.likeCount = Math.max(0, (Number(post.likeCount) || 0) + (wasLiked ? -1 : 1));
+      if (!alreadyLiked) {
+        commLiked[postId] = !wasLiked;
+        if (post) post.likeCount = Math.max(0, (Number(post.likeCount) || 0) + (wasLiked ? -1 : 1));
+      }
       renderCommPosts();
       if (commProfileUid) renderCommProfile();
     }).catch(function (err) { showToast(commErrMsg(err)); });
@@ -13132,8 +13151,12 @@ var ANIM_TARGET = {
     if (!currentUser || !fbDb || uid === currentUser.uid) return;
     var ref = fbDb.collection("follows").doc(currentUser.uid + "_" + uid);
     var following = !!commFollowing[uid];
+    // Sem get-first: ler follows inexistente da permission-denied (resource
+    // null na regra). Create e update idempotente sao permitidos nas regras.
     var op = following ? ref.delete()
-      : ref.set({ followerUid: currentUser.uid, followingUid: uid, createdAtMs: Date.now() });
+      : commEnsureServerOptIn().then(function () {
+          return ref.set({ followerUid: currentUser.uid, followingUid: uid, createdAtMs: Date.now() });
+        });
     op.then(function () {
       if (following) delete commFollowing[uid]; else commFollowing[uid] = true;
       showToast(following ? "Você deixou de seguir este atleta." : "Agora você segue este atleta! 👥");
@@ -13174,8 +13197,10 @@ var ANIM_TARGET = {
     var text = commCleanText(input ? input.value : "", 300);
     if (!text) { showToast("Escreva um comentário antes de enviar."); return; }
     var inc = window.firebase.firestore.FieldValue.increment;
-    fbDb.collection("posts").doc(postId).collection("comments").add({
-      uid: currentUser.uid, displayName: commDisplayName(), text: text, createdAtMs: Date.now()
+    commEnsureServerOptIn().then(function () {
+      return fbDb.collection("posts").doc(postId).collection("comments").add({
+        uid: currentUser.uid, displayName: commDisplayName(), text: text, createdAtMs: Date.now()
+      });
     }).then(function () {
       return fbDb.collection("posts").doc(postId).update({ commentCount: inc(1) });
     }).then(function () {

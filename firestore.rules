@@ -23,6 +23,36 @@ service cloud.firestore {
       return v is string && v.size() <= max
         && (v == "" || v.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+'));
     }
+    // Video curto de prova de desafio (v14.32): data URL com teto de tamanho
+    // para o documento caber no limite de 1 MiB do Firestore.
+    function validVideo(v, max) {
+      return v is string && v.size() <= max
+        && (v == "" || v.matches('data:video/(mp4|webm|quicktime);base64,[A-Za-z0-9+/=]+'));
+    }
+    // Desafio oficial: so o ADM verificado CRIA/ALTERA officialChallenges.
+    // Update que mantem o campo como estava nao pode travar o perfil do dono
+    // (set com merge avalia o documento inteiro pos-merge).
+    function officialChallengesOk() {
+      return !('officialChallenges' in request.resource.data)
+        || isAdmin()
+        || (request.resource.data.officialChallenges is list
+            && request.resource.data.officialChallenges.size() == 0
+            && (resource == null
+                || !('officialChallenges' in resource.data)
+                || (resource.data.officialChallenges is list
+                    && resource.data.officialChallenges.size() == 0)))
+        || (resource != null
+            && 'officialChallenges' in resource.data
+            && request.resource.data.officialChallenges == resource.data.officialChallenges);
+    }
+    // Foto legada fora do padrao nao trava escrita que nao mexe na foto.
+    function profilePhotoOk() {
+      return !('photoDataUrl' in request.resource.data)
+        || validPhoto(request.resource.data.photoDataUrl, 130000)
+        || (resource != null
+            && 'photoDataUrl' in resource.data
+            && request.resource.data.photoDataUrl == resource.data.photoDataUrl);
+    }
 
     match /users/{userId} {
       allow read, write: if signedIn() && request.auth.uid == userId;
@@ -48,13 +78,8 @@ service cloud.firestore {
         && request.resource.data.uid == userId
         && request.resource.data.optIn is bool
         && validText(request.resource.data.displayName, 40)
-        && (!('photoDataUrl' in request.resource.data)
-            || validPhoto(request.resource.data.photoDataUrl, 130000))
-        // Desafio oficial (v14.30): so o ADM verificado grava officialChallenges.
-        && (!('officialChallenges' in request.resource.data)
-            || isAdmin()
-            || (request.resource.data.officialChallenges is list
-                && request.resource.data.officialChallenges.size() == 0));
+        && profilePhotoOk()
+        && officialChallengesOk();
       allow delete: if signedIn() && (request.auth.uid == userId || isAdmin());
     }
 
@@ -74,6 +99,13 @@ service cloud.firestore {
             || validPhoto(request.resource.data.photoDataUrl, 340000))
         && (!('authorPhotoDataUrl' in request.resource.data)
             || validPhoto(request.resource.data.authorPhotoDataUrl, 130000))
+        && (!('videoDataUrl' in request.resource.data)
+            || validVideo(request.resource.data.videoDataUrl, 650000))
+        && (!('challengeId' in request.resource.data)
+            || validText(request.resource.data.challengeId, 80))
+        && (!('challengeTitle' in request.resource.data)
+            || request.resource.data.challengeTitle is string
+               && request.resource.data.challengeTitle.size() <= 60)
         && request.resource.data.likeCount == 0
         && request.resource.data.commentCount == 0
         && request.resource.data.createdAtMs is number;
@@ -102,6 +134,14 @@ service cloud.firestore {
         allow create: if signedIn() && request.auth.uid == likeUid
           && communityOptIn(request.auth.uid)
           && request.resource.data.uid == likeUid;
+        // set() repetido (lista local desatualizada) nao pode dar permission-denied
+        allow update: if signedIn() && request.auth.uid == likeUid
+          && request.resource.data.uid == likeUid
+          && resource.data.uid == likeUid
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(["displayName", "createdAtMs"])
+          && validText(request.resource.data.displayName, 40)
+          && request.resource.data.createdAtMs is number;
         allow delete: if signedIn() && (request.auth.uid == likeUid || isAdmin());
       }
 
@@ -126,6 +166,13 @@ service cloud.firestore {
         && request.resource.data.followingUid is string
         && request.resource.data.followingUid != request.auth.uid
         && communityOptIn(request.auth.uid);
+      allow update: if signedIn()
+        && resource.data.followerUid == request.auth.uid
+        && request.resource.data.followerUid == request.auth.uid
+        && request.resource.data.followingUid == resource.data.followingUid
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(["createdAtMs"])
+        && request.resource.data.createdAtMs is number;
       allow delete: if signedIn()
         && (resource.data.followerUid == request.auth.uid || isAdmin());
     }
@@ -137,6 +184,13 @@ service cloud.firestore {
         && request.resource.data.blockerUid == request.auth.uid
         && request.resource.data.blockedUid is string
         && request.resource.data.blockedUid != request.auth.uid;
+      allow update: if signedIn()
+        && resource.data.blockerUid == request.auth.uid
+        && request.resource.data.blockerUid == request.auth.uid
+        && request.resource.data.blockedUid == resource.data.blockedUid
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(["createdAtMs"])
+        && request.resource.data.createdAtMs is number;
       allow delete: if signedIn()
         && (resource.data.blockerUid == request.auth.uid || isAdmin());
     }
