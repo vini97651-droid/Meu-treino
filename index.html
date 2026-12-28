@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit v14.29 — Comunidade auditada botão a botão: Participar entra no desafio, Criar só cria -->
+<!-- ApexFit v14.30 — Vídeos livres (CC0/Pexels) em 39/40 padrões; conjugados sequenciam 1/2 -> 2/2 -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.29</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.30</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -2806,7 +2806,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.29</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.30</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -5863,7 +5863,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     document.body.setAttribute("data-model",m);
     var chs=document.getElementById("corridaHeadSub");
     if(chs)chs.textContent=isTaf?"Esteira, GPS e atividades do TAF.":"Esteira, GPS e timer de treino.";
-    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.29":"ApexFit \u2022 Treino v14.29";
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.30":"ApexFit \u2022 Treino v14.30";
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -8601,7 +8601,9 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     if(has("peck deck","crossover","crucifixo")&&!has("inverso"))return "fly";
     if(has("crucifixo inverso"))return "rearDelt";
     if(has("desenvolvimento","arnold"))return "overhead";
-    if(has("elevacao lateral","lateral +"))return "lateral";
+    if(has("elevacao lateral","lateral +")||n==="lateral")return "lateral";
+    if(has("biceps"))return "curl";
+    if(n==="infra"||has("abdominal infra"))return "legRaise";
     if(has("elevacao frontal"))return "frontRaise";
     if(n==="flexao"||has("flexao de braco","flexao no solo","push-up","push up"))return "pushup";
     if(has("mergulho"))return "dip";
@@ -8788,8 +8790,8 @@ var ANIM_TARGET = {
   }
   // v14.6: vídeos realistas por padrão (exercicios-videos/<padrao>.js, MP4 base64 sob demanda).
   // Padrões sem vídeo (ou se o vídeo falhar) caem para o crossfade início<->fim.
-  var ANIM_VIDEO_PATTERNS={bench:1,incline:1,fly:1,overhead:1,pullup:1,pulldown:1,row:1,squat:1,curl:1,legPress:1,legExt:1,hinge:1,lunge:1,calf:1};
-  function stopExAnim(){if(animState.raf)cancelAnimationFrame(animState.raf);animState.raf=0;var v=document.getElementById("exAnimVideo");if(v){try{v.pause();}catch(e){}}}
+  var ANIM_VIDEO_PATTERNS={bench:1,incline:1,fly:1,overhead:1,lateral:1,frontRaise:1,rearDelt:1,pullup:1,pulldown:1,row:1,facePull:1,shrug:1,squat:1,legPress:1,legExt:1,legCurl:1,hinge:1,hipThrust:1,calf:1,lunge:1,abductor:1,curl:1,tricepsPush:1,tricepsOver:1,dip:1,crunch:1,legRaise:1,plank:1,sidePlank:1,run:1,bike:1,elliptical:1,swim:1,jump:1,sprint:1,farmer:1,wrist:1,mobility:1,pushup:1}; // 39/40 — falta shuttle (sem vídeo livre confiável ainda)
+  function stopExAnim(){if(animState.raf)cancelAnimationFrame(animState.raf);animState.raf=0;if(animState.seqTimer){clearTimeout(animState.seqTimer);animState.seqTimer=0;}animState.seqAdvance=null;var v=document.getElementById("exAnimVideo");if(v){try{v.pause();}catch(e){}}}
   function startExAnim(patKey,exName){
     stopExAnim();animState.pattern=patKey;animState.exName=exName;animState.paused=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);animState.start=performance.now();
     var stage=document.getElementById("exAnimStage");if(!stage)return;
@@ -8813,7 +8815,7 @@ var ANIM_TARGET = {
           vid.setAttribute("muted","");vid.setAttribute("playsinline","");
           vid.poster=imgSrc;
           vid.setAttribute("aria-label","Vídeo demonstrativo: "+(exName||pat.label));
-          vid.oncanplay=function(){if(animState.pattern!==patKey)return;vid.classList.add("on");var cap=document.getElementById("exAnimCaption");if(cap)cap.textContent="▶ Vídeo demonstrativo: "+pat.label.toLowerCase();if(!animState.paused){var p=vid.play();if(p&&p.catch)p.catch(function(){});}};
+          vid.oncanplay=function(){if(animState.pattern!==patKey)return;vid.classList.add("on");var cap=document.getElementById("exAnimCaption");if(cap)cap.textContent=animState.captionPrefix||("▶ Vídeo demonstrativo: "+pat.label.toLowerCase());if(!animState.paused){var p=vid.play();if(p&&p.catch)p.catch(function(){});}};
           vid.onerror=function(){if(vid.parentNode)vid.parentNode.removeChild(vid);};
           if(wrap)wrap.insertBefore(vid,wrap.querySelector(".anim-muscle-chip"));
           var setVidSrc=function(){var src=window.APEXFIT_EX_VIDEO&&window.APEXFIT_EX_VIDEO[patKey];if(src){vid.src=src;}else if(vid.parentNode){vid.parentNode.removeChild(vid);}};
@@ -8837,11 +8839,40 @@ var ANIM_TARGET = {
         else if(img){/* sem segunda pose: imagem parada, sem zoom falso */}
         else{var st2=document.getElementById("exAnimStage");if(st2)st2.innerHTML=animFrameSvg(patKey,t);}
         if(!vidOn){var cap=document.getElementById("exAnimCaption");
-        if(cap)cap.textContent=(ph<=1?"▶ Executando: ":"◀ Voltando controlando: ")+pat.label.toLowerCase();}
+        if(cap)cap.textContent=animState.captionPrefix||((ph<=1?"▶ Executando: ":"◀ Voltando controlando: ")+pat.label.toLowerCase());}
       }
       animState.raf=requestAnimationFrame(frame);
     }
     animState.raf=requestAnimationFrame(frame);
+  }
+
+  // v14.30: exercício conjugado (A + B) mostra os DOIS movimentos em sequência.
+  function animPatternsFor(name){
+    var parts=String(name||"").split("+").map(function(x){return x.replace(/\(bi-set\)/ig,"").trim();}).filter(Boolean);
+    if(parts.length<2)return [animPatternFor(name)];
+    var keys=parts.map(function(x){return animPatternFor(x);});
+    var out=[];keys.forEach(function(k){if(out[out.length-1]!==k)out.push(k);});
+    return out.length?out:[animPatternFor(name)];
+  }
+  function startExAnimSeq(keys,exName){
+    if(!keys||keys.length<2){animState.captionPrefix="";startExAnim(keys&&keys[0]||"generic",exName);return;}
+    var idx=0;
+    function show(){
+      if(!document.getElementById("exAnimStage"))return;
+      var key=keys[idx],pat=ANIM_PATTERNS[key]||ANIM_PATTERNS.generic;
+      animState.captionPrefix="Movimento "+(idx+1)+"/"+keys.length+": "+pat.label;
+      var wasPaused=!!animState.paused;
+      startExAnim(key,exName);
+      animState.paused=wasPaused||animState.paused;
+      var cap=document.getElementById("exAnimCaption");
+      if(cap)cap.textContent=animState.captionPrefix;
+      var bp2=document.getElementById("btnAnimPause");
+      if(bp2)bp2.textContent=animState.paused?"▶ Continuar":"⏸ Pausar";
+      animState.seqAdvance=function(){idx=(idx+1)%keys.length;show();};
+      animState.seqRemaining=5200;
+      if(!animState.paused){animState.seqDeadline=Date.now()+5200;animState.seqTimer=setTimeout(animState.seqAdvance,5200);}
+    }
+    show();
   }
   function exContentFor(ex){
     var key=animPatternFor(ex.name),pat=ANIM_PATTERNS[key],eq=equipWord(ex.name);
@@ -8850,7 +8881,13 @@ var ANIM_TARGET = {
     if(ex.note)steps.push("Dica do seu treino: "+ex.note.replace(/\.$/,"")+".");
     if(/bi-set/i.test(ex.name))steps.push("É bi-set: termine as séries deste e passe direto ao próximo exercício, descansando só no fim do par.");
     if(/drop/i.test(ex.name)||ex.isDropSet)steps.push("Drop set: na última série, reduza a carga ~30% e continue até perto da falha, sem descanso.");
-    return {key:key,pat:pat,muscles:pat.muscles,steps:steps,errors:pat.errors};
+    var keys=animPatternsFor(ex.name);
+    if(keys.length>1){
+      var labels=keys.map(function(k){return (ANIM_PATTERNS[k]||ANIM_PATTERNS.generic).label;});
+      pat=Object.assign({},pat,{label:labels.join(" → ")});
+      steps=["Exercício conjugado: o vídeo mostra os dois movimentos em sequência ("+labels.join(" → ")+"). Faça o primeiro e passe direto ao segundo, descansando só no fim."].concat(steps);
+    }
+    return {key:key,keys:keys,pat:pat,muscles:pat.muscles,steps:steps,errors:pat.errors};
   }
 
   function renderEvoSummaryByModel(host){
@@ -9082,12 +9119,14 @@ var ANIM_TARGET = {
     var doneBtn=document.getElementById("btnExDetailDone");
     doneBtn.textContent=ex.done?"Feito ✓ — voltar para a lista":"Exercício finalizado";
 
-    startExAnim(content.key,ex.name);
+    startExAnimSeq(content.keys,ex.name);
     var bp=document.getElementById("btnAnimPause");
     if(bp)bp.onclick=function(){
       animState.paused=!animState.paused;
-      if(animState.paused){animState.pauseAt=performance.now();}
-      else{animState.start+=performance.now()-animState.pauseAt;}
+      if(animState.paused){animState.pauseAt=performance.now();
+        if(animState.seqTimer){clearTimeout(animState.seqTimer);animState.seqTimer=0;animState.seqRemaining=Math.max(0,(animState.seqDeadline||Date.now())-Date.now());}}
+      else{animState.start+=performance.now()-animState.pauseAt;
+        if(animState.seqAdvance&&!animState.seqTimer){var rem=animState.seqRemaining||5200;animState.seqDeadline=Date.now()+rem;animState.seqTimer=setTimeout(animState.seqAdvance,rem);}}
       var vid=document.getElementById("exAnimVideo");
       if(vid){if(animState.paused){vid.pause();}else{var p=vid.play();if(p&&p.catch)p.catch(function(){});}}
       bp.textContent=animState.paused?"▶ Continuar":"⏸ Pausar";
