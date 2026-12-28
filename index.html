@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- ApexFit v14.22 — passada visual completa (Apex + Design) -->
+<!-- ApexFit v14.23 — trava única: TAF só no modo TAF -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="description" content="ApexFit: treino, corrida e preparação para TAF no Brasil." />
+<meta name="description" content="ApexFit: treino e corrida para todos os objetivos." />
 <meta name="theme-color" content="#0b0f14" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.22</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.23</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -221,6 +221,10 @@ main { max-width: 680px; margin: 0 auto; padding: 14px 14px 96px; }
   background: var(--card); border: 1px solid var(--border);
   border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
 }
+/* v14.23 TRAVA ÚNICA: conteúdo TAF só existe visualmente no modo TAF.
+   Qualquer elemento marcado data-taf-only some nos outros estilos,
+   mesmo se algum render tentar mostrar. Seletores de objetivo ficam fora. */
+body[data-model]:not([data-model="taf"]) [data-taf-only] { display: none !important; }
 .card.taf-box {
   border-color: rgba(251, 146, 60, 0.42);
   background: linear-gradient(180deg, rgba(251, 146, 60, 0.06), var(--card));
@@ -1303,7 +1307,7 @@ main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px));}
 .run-share-when{font-size:12px;color:var(--muted);margin-top:2px;}
 .run-share-btn{width:auto!important;flex:0 0 auto;padding:10px 16px;white-space:nowrap;}
 
-/* ==================== v14.22: passada visual completa (Apex + Design) ====================
+/* ==================== v14.23: passada visual completa (Apex + Design) ====================
    Hierarquia, respiro e toque confortável em TODAS as telas.
    Só camada visual: nenhuma regra de negócio, Firebase ou modo muda aqui. */
 :root{--radius:18px;--space:14px}
@@ -1426,7 +1430,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   <div class="initial-login-card">
     <div class="initial-login-logo">AF</div>
     <h1 class="initial-login-title">ApexFit</h1>
-    <p class="initial-login-sub">Treino, corrida e TAF no seu ritmo.<br/>Entre na sua conta para sincronizar seus dados ou continue sem login.</p>
+    <p class="initial-login-sub">Treino e corrida no seu ritmo.<br/>Entre na sua conta para sincronizar seus dados ou continue sem login.</p>
     <div class="initial-login-actions">
       <button class="btn-primary" id="btnInitialOpenLogin" type="button" style="padding:14px 16px;font-size:15px;">Entrar / Criar Conta</button>
       <button class="btn-anon" id="btnInitialContinueAnon" type="button">Entrar como an&ocirc;nimo</button>
@@ -1506,14 +1510,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     <div class="ob-step" id="ob-step-2">
       <div class="ob-hero-badge">&#128075; Prazer em te conhecer</div>
       <h1 class="ob-title">Como podemos te chamar?</h1>
-      <p class="ob-sub">Personalizamos seu painel, o ritmo do treino e os &iacute;ndices do TAF (Masculino/Feminino).</p>
+      <p class="ob-sub">Personalizamos seu painel e o ritmo do treino para o seu objetivo.</p>
 
       <div class="field">
         <label for="obName">Seu primeiro nome</label>
         <input class="input" id="obName" type="text" placeholder="Ex: Seu nome" style="padding:13px;font-size:16px;font-weight:700;" />
       </div>
 
-      <div class="section-label" style="margin:10px 0 6px;">Sexo biol&oacute;gico (&iacute;ndices TAF e gasto cal&oacute;rico)</div>
+      <div class="section-label" style="margin:10px 0 6px;">Sexo biol&oacute;gico (gasto cal&oacute;rico e metas)</div>
       <div class="ob-sex-grid">
         <button class="ob-choice-btn selected" data-sex="M" type="button">&#9794; Masculino</button>
         <button class="ob-choice-btn" data-sex="F" type="button">&#9792; Feminino</button>
@@ -1629,7 +1633,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
         <p style="margin:0 0 18px;font-size:13px;color:var(--muted);">Ajustando exerc&iacute;cios, editais e seguran&ccedil;a</p>
         <div class="ob-build-item" id="buildStep1">&#9203; Definindo ficha semanal e descansos</div>
         <div class="ob-build-item" id="buildStep2">&#9203; Calculando metas de &aacute;gua, prote&iacute;na e IMC</div>
-        <div class="ob-build-item" id="buildStep3">&#9203; Sincronizando editais TAF e alertas de sa&uacute;de</div>
+        <div class="ob-build-item" id="buildStep3">&#9203; Sincronizando seu plano e alertas de sa&uacute;de</div>
       </div>
 
       <div id="obSummaryPane" style="display:none;flex:1;flex-direction:column;">
@@ -1734,10 +1738,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 
   <!-- PAGE 2: ESTEIRA & TIMER -->
   <section class="page" id="page-timer">
-    <div class="page-head"><h2>Corrida e timer</h2><p>Esteira, GPS e atividades do TAF.</p></div>
+    <div class="page-head"><h2>Corrida e timer</h2><p id="corridaHeadSub">Esteira, GPS e timer de treino.</p></div>
     <div class="h-scroll" id="timerSubTabs" style="margin-bottom:12px;">
       <button class="chip blue-chip active" data-tsub="esteira" type="button">Esteira</button>
-      <button class="chip taf-chip" data-tsub="taf" type="button">TAF</button>
+      <button class="chip taf-chip" data-tsub="taf" data-taf-only type="button">TAF</button>
     </div>
 
     <div class="timer-subpane active" id="tsub-esteira">
@@ -1798,7 +1802,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
       <div id="runLiveInfo" style="font-size:12.5px;color:var(--muted);text-align:center;margin:4px 0 8px;">Parciais por km e pace necessário aparecem aqui durante a corrida.</div>
       <div id="runSplits" style="font-size:12px;color:var(--text);text-align:center;margin-bottom:8px;"></div>
       <div class="row-wrap" style="gap:8px;">
-        <button class="mini-btn" id="btnSaveRunFromBt" type="button" style="flex:1;padding:9px;">Salvar dist&acirc;ncia no TAF</button>
+        <button class="mini-btn" id="btnSaveRunFromBt" data-taf-only type="button" style="flex:1;padding:9px;">Salvar dist&acirc;ncia no TAF</button>
 
       </div>
       <div class="row-wrap" style="gap:8px;margin-top:6px;">
@@ -1874,7 +1878,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
       </div>
     </div>
 
-    <div class="timer-subpane" id="tsub-taf">
+    <div class="timer-subpane" id="tsub-taf" data-taf-only>
       <div class="card">
         <div class="section-label" style="margin-bottom:8px;">Atividades do TAF</div>
         <div class="h-scroll" id="tafActTabs" style="margin-bottom:10px;">
@@ -2139,15 +2143,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     <div class="page-head"><h2>Evolução</h2><p>Seu progresso em números, sem ruído.</p></div>
     <div class="card" id="evoSummaryCard"></div>
     <div class="h-scroll" id="evoSubTabs" style="margin-bottom:12px;">
-      <button class="chip taf-chip active" data-esub="taf" type="button">TAF</button>
+      <button class="chip taf-chip active" data-esub="taf" data-taf-only type="button">TAF</button>
       <button class="chip blue-chip" data-esub="corrida" type="button">Corrida</button>
       <button class="chip" data-esub="peso" type="button">Peso</button>
       <button class="chip" data-esub="objetivo" type="button">Objetivo</button>
     </div>
 
     <!-- SUB-ABA: TAF -->
-    <div class="evo-subpane active" id="esub-taf">
-      <div id="modoEditalCard"></div>
+    <div class="evo-subpane active" id="esub-taf" data-taf-only>
+      <div id="modoEditalCard" data-taf-only></div>
       <div id="evoViewTaf">
         <div class="card taf-box">
           <div class="row" style="margin-bottom:8px;">
@@ -2402,7 +2406,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
           <div class="opt-row">
             <label><input type="checkbox" id="shareOptStreak" checked /> Sequência</label>
             <label><input type="checkbox" id="shareOptWeek" checked /> Treinos/corrida</label>
-            <label><input type="checkbox" id="shareOptTaf" /> Índice TAF</label>
+            <label id="shareOptTafLabel" data-taf-only><input type="checkbox" id="shareOptTaf" /> Índice TAF</label>
             <label><input type="checkbox" id="shareOptLoad" checked /> Maior carga</label>
             <label><input type="checkbox" id="shareOptWeight" /> Peso</label>
             <label><input type="checkbox" id="shareOptName" /> Meu nome</label>
@@ -2613,7 +2617,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 
       <!-- EDITAIS (dentro de Treino) -->
       <!-- TAF UNIVERSAL SEARCH BOX -->
-      <div class="card taf-box" id="tafSelectorCard">
+      <div class="card taf-box" id="tafSelectorCard" data-taf-only>
         <div class="row" style="margin-bottom:8px;">
           <div>
             <div class="section-label">Editais TAF ativos</div>
@@ -2679,7 +2683,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.22</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.23</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -2827,7 +2831,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 </nav>
 
 <!-- ==================== MODAL: PESQUISA UNIVERSAL DE TAF & ULTIMO EDITAL ==================== -->
-<div class="modal-backdrop" id="modalTafFinder">
+<div class="modal-backdrop" id="modalTafFinder" data-taf-only>
   <div class="modal-sheet">
     <div class="sheet-handle"></div>
     <div class="row" style="margin-bottom:10px;">
@@ -5737,6 +5741,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     var timerInfo=document.getElementById("timerTargetInfo");
     if(timerInfo&&!isTaf)timerInfo.textContent="";
     document.body.setAttribute("data-model",m);
+    var chs=document.getElementById("corridaHeadSub");
+    if(chs)chs.textContent=isTaf?"Esteira, GPS e atividades do TAF.":"Esteira, GPS e timer de treino.";
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.23":"ApexFit \u2022 Treino v14.23";
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -6152,6 +6159,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   }
   function renderModoEdital(){
     var host=document.getElementById("modoEditalCard"); if(!host)return;
+    if(state.activeModel!=="taf"){host.innerHTML="";host.style.display="none";return;}
     var goals=getCombinedTafGoals(),provas=tafProvasStatus(goals),pct=tafOverallPct(provas);
     var days=daysUntilDate(state.tafProvaDate);
     var weeksLeft=days!==null&&days>0?Math.max(1,Math.ceil(days/7)):null;
@@ -6237,6 +6245,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   function renderJornadaCard(){
     var host=document.getElementById("jornadaCard"); if(!host)return;
     var info=jornadaInfo();
+    if(info&&info.j.model==="taf"&&state.activeModel!=="taf"){host.innerHTML="";return;}
     var fb=state.feedbackAdjust;
     var fbHtml=fb&&fb.msg?'<div style="font-size:12px;color:var(--blue);font-weight:700;margin-top:8px;">🧭 '+escHtml(fb.msg)+'</div>':"";
     if(!info){
@@ -6609,7 +6618,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   function catGroupLabel(g){ return (g==="TAF & Cardio" && state.activeModel!=="taf") ? "Cardio" : g; }
   function catItemVisible(item){
     if(state.activeModel==="taf")return true;
-    return !/simulado|shuttle|salto|impuls|tiro de velocidade|nata|barra fixa pronada/i.test(item.n);
+    return !/simulado|shuttle|salto|impuls|tiro|nata|barra fixa pronada/i.test(item.n);
   }
   function renderCatGroups() {
     var cont = document.getElementById("catGroups"); cont.innerHTML = "";
@@ -6719,8 +6728,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   }
 
   function updateTimerTargetText() {
-    var goals = getCombinedTafGoals();
     var el = document.getElementById("timerTargetInfo");
+    if (state.activeModel !== "taf") { if (el) el.textContent = ""; return; }
+    var goals = getCombinedTafGoals();
     if (el) el.textContent = "Meta ativa: " + goals.runDesc + " \u2022 Alvo: " + goals.targetKmh.toFixed(1) + " km/h (" + calcPaceStr(goals.targetKmh) + "/km)";
     if (!timerRunning && timerMode === "tiros") renderMainTimer();
   }
@@ -6749,13 +6759,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
       ? (tiroPhase === "run"
           ? "Tiro " + tiroRound + "/" + tiroTotalRounds + " (" + tiroDistM + "m) \u2022 Alvo: " + goals.targetKmh.toFixed(1) + " km/h"
           : "Recupera\u00e7\u00e3o " + tiroRound + "/" + tiroTotalRounds + " \u2022 Caminhe " + fmtSec(tiroRestSec))
-      : (timerMode === "taf12" ? "Simulado TAF 12 min \u2022 Meta: " + goals.maxDist + "m" : "Cron\u00f4metro de descanso");
+      : (timerMode === "taf12" && state.activeModel === "taf" ? "Simulado TAF 12 min \u2022 Meta: " + goals.maxDist + "m" : "Cron\u00f4metro de descanso");
     var syncInfo = document.getElementById("mainClockSyncInfo");
     if (syncInfo) {
       if (btState.speedKmh > 0.2) {
         syncInfo.textContent = "Esteira: " + btState.speedKmh.toFixed(1) + " km/h \u2022 Pace: " + calcPaceStr(btState.speedKmh) + "/km \u2022 " + Math.round(btState.distM) + "m";
       } else {
-        syncInfo.textContent = "Pace alvo: " + calcPaceStr(goals.targetKmh) + "/km";
+        syncInfo.textContent = state.activeModel === "taf" ? ("Pace alvo: " + calcPaceStr(goals.targetKmh) + "/km") : "";
       }
     }
   }
@@ -7284,7 +7294,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   function renderEvolution() {
     ensureEvoDefaults();
     var m = state.activeModel || "taf";
-    document.getElementById("evoViewTaf").style.display = "block";
+    document.getElementById("evoViewTaf").style.display = m === "taf" ? "block" : "none";
     document.getElementById("evoViewEmagrecer").style.display = m === "emagrecer" ? "block" : "none";
     document.getElementById("evoViewFortificar").style.display = m === "fortificar" ? "block" : "none";
     document.getElementById("evoViewTrincar").style.display = m === "trincar" ? "block" : "none";
@@ -9232,7 +9242,9 @@ var ANIM_TARGET = {
     if(dist<=0&&elapsed<=0){el.textContent="Parciais por km e pace necessário aparecem aqui durante a corrida.";return;}
     var falta=Math.max(0,target-dist);
     var txt=dist+" m • "+fmtSec(elapsed);
-    if(timerMode==="taf12"&&timerRunning){
+    if(state.activeModel!=="taf"){
+      if(elapsed>0&&dist>0)txt+=" • pace médio "+calcPaceStr((dist/1000)/(elapsed/3600))+"/km";
+    }else if(timerMode==="taf12"&&timerRunning){
       var remainSec=Math.max(0,timerSec);
       if(falta>0&&remainSec>0){var needKmh=(falta/1000)/(remainSec/3600);txt+=" • faltam "+falta+" m para a meta • pace necessário "+calcPaceStr(needKmh)+"/km ("+needKmh.toFixed(1)+" km/h)";}
       else if(falta<=0)txt+=" • meta de "+target+" m atingida ✓";
@@ -9295,7 +9307,7 @@ var ANIM_TARGET = {
     var tafTouched=!!(tafEl&&tafEl.dataset&&tafEl.dataset.touched==="1");
     var tafChecked=tafEl?!!tafEl.checked:(state.activeModel==="taf");
     return {streak:chk("shareOptStreak",true),week:chk("shareOptWeek",true),
-      taf:tafChecked&&(state.activeModel==="taf"||tafTouched),tafExplicit:tafChecked&&tafTouched,
+      taf:tafChecked&&state.activeModel==="taf",tafExplicit:false,
       load:chk("shareOptLoad",true),weight:chk("shareOptWeight",false),name:chk("shareOptName",false)};
   }
   function shareFooterText(model){
@@ -9305,7 +9317,7 @@ var ANIM_TARGET = {
     var map={taf:"#taf #concurso #concursopublico",emagrecer:"#emagrecimento #queimadecalorias #saude",
       fortificar:"#hipertrofia #forca #musculacao",trincar:"#definicao #cutting #musculacao"};
     var tags=map[model]||"#treino #academia";
-    if(includeTaf&&model!=="taf")tags+=" #taf";
+    
     return tags+" #apexfit";
   }
   function bestLoadProgress(){
@@ -9335,7 +9347,7 @@ var ANIM_TARGET = {
       if(monthRunM>0)lines.push({label:"Corrida nos últimos 30 dias",value:(monthRunM/1000).toFixed(1).replace(".",",")+" km"});
       if((state.activeModel==="emagrecer"||state.activeModel==="trincar")&&monthRunM>0&&state.profile&&state.profile.weight)
         lines.push({label:"Calorias estimadas (corrida, 30 dias)",value:Math.round(state.profile.weight*(monthRunM/1000)*1.036)+" kcal"});}
-    if(opts.taf&&(state.activeModel==="taf"||opts.tafExplicit)){
+    if(opts.taf&&state.activeModel==="taf"){
       try{var provas=tafProvasStatus(getCombinedTafGoals());
         if(provas.some(function(p){return p.has;})){
           var apto=provas.filter(function(p){return p.apto;}).length;
@@ -10004,7 +10016,7 @@ var ANIM_TARGET = {
     if(cardEditor.kind==="corrida")return runCardData(cardEditor.run);
     var o=shareOptsFromUI();
     PROGRESS_TOGGLES.forEach(function(t){o[t[0]]=cardEditor.show[t[0]]!==false&&!!cardEditor.show[t[0]];});
-    o.tafExplicit=!!cardEditor.show.taf; // toggle visível no editor = escolha explícita
+    o.taf=!!cardEditor.show.taf&&state.activeModel==="taf";o.tafExplicit=false;
     return progressShareData(o);
   }
   function renderCardEditor(){
@@ -10022,7 +10034,7 @@ var ANIM_TARGET = {
   }
   function renderCardToggles(){
     var host=document.getElementById("cardEditorToggles");if(!host)return;
-    var list=cardEditor.kind==="corrida"?RUN_TOGGLES:PROGRESS_TOGGLES;
+    var list=cardEditor.kind==="corrida"?RUN_TOGGLES:PROGRESS_TOGGLES.filter(function(t){return t[0]!=="taf"||state.activeModel==="taf";});
     host.innerHTML=list.map(function(t){
       return '<label><input type="checkbox" data-card-toggle="'+t[0]+'"'+(cardEditor.show[t[0]]?" checked":"")+' /> '+t[1]+'</label>';
     }).join("");
@@ -11529,6 +11541,7 @@ var ANIM_TARGET = {
   }
   function commModelLabel(model, kind) {
     if (kind === "corrida") return "Corrida";
+    if (model === "taf" && state.activeModel !== "taf") return "Treino";
     var meta = MODELS_META[model];
     return meta ? meta.name : "Treino";
   }
@@ -12698,7 +12711,7 @@ var ANIM_TARGET = {
     ];
     var tipPick = tips[Math.floor(Math.random() * tips.length)];
     var dCard = document.createElement("div");
-    dCard.id = "cardDicasConcurseiro";
+    dCard.id = "cardDicasConcurseiro"; dCard.setAttribute("data-taf-only","");
     dCard.className = "card";
     dCard.style.marginTop = "12px";
     dCard.innerHTML =
@@ -12706,7 +12719,7 @@ var ANIM_TARGET = {
       '<div style="font-size:13px;line-height:1.45;">' + tipPick + '</div>';
 
     var eCard = document.createElement("div");
-    eCard.id = "cardEditaisStatus";
+    eCard.id = "cardEditaisStatus"; eCard.setAttribute("data-taf-only","");
     eCard.className = "card";
     eCard.style.marginTop = "10px";
     eCard.innerHTML =
