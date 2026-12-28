@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit v14.25 — Comunidade enxuta: Feed / Descobrir / Perfil separados (padrão Instagram/Strava), perfil fora do feed -->
+<!-- ApexFit v14.26 — Comunidade enxuta: Feed / Descobrir / Perfil separados (padrão Instagram/Strava), perfil fora do feed -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.25</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.26</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -221,7 +221,7 @@ main { max-width: 680px; margin: 0 auto; padding: 14px 14px 96px; }
   background: var(--card); border: 1px solid var(--border);
   border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
 }
-/* v14.25 TRAVA ÚNICA: conteúdo TAF só existe visualmente no modo TAF.
+/* v14.26 TRAVA ÚNICA: conteúdo TAF só existe visualmente no modo TAF.
    Qualquer elemento marcado data-taf-only some nos outros estilos,
    mesmo se algum render tentar mostrar. Seletores de objetivo ficam fora. */
 body[data-model]:not([data-model="taf"]) [data-taf-only] { display: none !important; }
@@ -400,7 +400,7 @@ body[data-model]:not([data-model="taf"]) [data-taf-only] { display: none !import
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
   background: rgba(11, 15, 20, 0.96); backdrop-filter: blur(12px);
   border-top: 1px solid var(--border);
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: grid; grid-template-columns: repeat(5, 1fr);
   padding: 6px 6px calc(8px + env(safe-area-inset-bottom, 0px));
 }
 .nav-btn {
@@ -1247,7 +1247,7 @@ details.share-import[open]>summary .si-chev{transform:rotate(180deg);}
 table{font-variant-numeric:tabular-nums;}
 
 /* ==================== v14.18: comunidade ==================== */
-#mainNav{grid-template-columns:repeat(6,1fr);}
+#mainNav{grid-template-columns:repeat(5,1fr);} /* v14.26: 5 itens, sem coluna vazia da Classificacao removida */
 #mainNav .nav-btn{font-size:10.5px;padding:7px 1px;}
 #mainNav .nav-icon{font-size:18px;}
 .comm-post{padding:14px 16px;}
@@ -1307,7 +1307,7 @@ main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px));}
 .run-share-when{font-size:12px;color:var(--muted);margin-top:2px;}
 .run-share-btn{width:auto!important;flex:0 0 auto;padding:10px 16px;white-space:nowrap;}
 
-/* ==================== v14.25: passada visual completa (Apex + Design) ====================
+/* ==================== v14.26: passada visual completa (Apex + Design) ====================
    Hierarquia, respiro e toque confortável em TODAS as telas.
    Só camada visual: nenhuma regra de negócio, Firebase ou modo muda aqui. */
 :root{--radius:18px;--space:14px}
@@ -1446,7 +1446,7 @@ details.arch-details:has(> .arch-body > #jornadaCard:empty){display:none}
 .comm-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:4px;margin-bottom:14px;position:sticky;top:8px;z-index:15}
 .comm-nav button{min-height:46px;border:none;border-radius:12px;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:800;cursor:pointer}
 .comm-nav button.active{background:var(--accent);color:#0b0f14}
-#commTabs{grid-template-columns:repeat(2,1fr)!important;max-width:340px}
+#commTabs{grid-template-columns:repeat(2,1fr)!important;width:100%} /* v14.26: sem vao a direita */
 .comm-composer-mini{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:10px 12px;cursor:pointer;color:var(--muted);font:inherit;font-size:14px;margin-bottom:14px}
 .comm-composer-mini .comm-avatar{width:38px;height:38px;font-size:14px;flex:0 0 auto}
 .comm-composer-mini .grow{flex:1}
@@ -1455,6 +1455,17 @@ details.arch-details:has(> .arch-body > #jornadaCard:empty){display:none}
 .comm-pane[hidden]{display:none!important}
 @media (max-width:380px){.page-head h2{font-size:21px}.timer-clock{font-size:46px}.metric-val{font-size:23px}main{padding-left:11px;padding-right:11px}.card{padding:14px}}
 
+
+/* v14.26: fechar buracos de layout (botao removido nao deixa vao) */
+body[data-model]:not([data-model="taf"]) #evoSubTabs{grid-template-columns:repeat(3,1fr)}
+#esub-taf .grid-2>.field.field-span{grid-column:1/-1}
+.bottom-nav{grid-auto-flow:column}
+/* v14.26 (Fiscal): sub-abas sem vao quando um chip some */
+#timerSubTabs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;overflow:visible}
+body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr}
+#timerSubTabs .chip{width:100%}
+#styleTimerTabs .chip,#objSubTabs .chip{flex:1}
+.ex-opts-grid>*:last-child{grid-column:1/-1}
 </style>
 <!-- Firebase SDK (Auth + Firestore) - compat v10.14.1 -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -1905,7 +1916,7 @@ details.arch-details:has(> .arch-body > #jornadaCard:empty){display:none}
       <div class="grid-2" style="gap:8px;">
         <button class="btn-primary" id="btnShareRunCard" type="button" style="padding:12px;font-size:13.5px;">Compartilhar corrida</button>
         <button class="btn-secondary" id="btnDownloadRunImg" type="button" style="padding:10px;font-size:12.5px;">&#128229; Baixar Print (Imagem)</button>
-        <button class="mini-btn danger" id="btnClearLastRun" type="button" style="padding:10px;font-size:12.5px;">Limpar resumo</button>
+        <button class="mini-btn danger" id="btnClearLastRun" type="button" style="padding:10px;font-size:12.5px;grid-column:1/-1;">Limpar resumo</button>
       </div>
     </div>
       </div>
@@ -2740,7 +2751,7 @@ details.arch-details:has(> .arch-body > #jornadaCard:empty){display:none}
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.25</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.26</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -5797,7 +5808,7 @@ details.arch-details:has(> .arch-body > #jornadaCard:empty){display:none}
     document.body.setAttribute("data-model",m);
     var chs=document.getElementById("corridaHeadSub");
     if(chs)chs.textContent=isTaf?"Esteira, GPS e atividades do TAF.":"Esteira, GPS e timer de treino.";
-    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.25":"ApexFit \u2022 Treino v14.25";
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.26":"ApexFit \u2022 Treino v14.26";
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -7386,6 +7397,8 @@ details.arch-details:has(> .arch-body > #jornadaCard:empty){display:none}
     document.getElementById("wrapFlexao").style.display = goals.flexao !== null ? "block" : "none";
     document.getElementById("wrapTiro50").style.display = goals.tiro50 !== null ? "block" : "none";
     document.getElementById("wrapNatacao").style.display = goals.hasNatacao ? "block" : "none";
+    // v14.26 (Fiscal): ultimo campo visivel ocupa a linha se a contagem for impar (sem buraco)
+    (function(){var g=document.querySelector("#esub-taf .grid-2");if(!g)return;var vis=[].filter.call(g.children,function(el){return el.style.display!=="none";});[].forEach.call(g.children,function(el){el.classList.remove("field-span");});if(vis.length%2===1&&vis.length)vis[vis.length-1].classList.add("field-span");})();
 
     var rows = [];
     if (goals.barra !== null) rows.push({ name: goals.sex === "F" ? "Isometria Barra" : "Barra Fixa", cur: (r.barra || 0) + " " + goals.barraUnit, meta: "\u2265 " + goals.barra + " " + goals.barraUnit, apto: (r.barra || 0) >= goals.barra });
@@ -12135,7 +12148,7 @@ var ANIM_TARGET = {
   }
 
 
-  // ---- perfil do atleta (v14.25: rede social esportiva) ----
+  // ---- perfil do atleta (v14.26: rede social esportiva) ----
   // Seguidores/seguindo reais sem regra nova: cada perfil público guarda
   // followingUids (quem o dono segue); seguidores = perfis opt-in cuja lista
   // contém o uid. Quem não ativou perfil não aparece em lista nenhuma.
@@ -12627,7 +12640,7 @@ var ANIM_TARGET = {
     });
   }
 
-  // ---- v14.25 arquitetura de informação: principal na tela, secundário em botão/aba ----
+  // ---- v14.26 arquitetura de informação: principal na tela, secundário em botão/aba ----
   // Move nós existentes (ids e handlers preservados) para dentro de <details>.
   function archWrap(nodes, title, sub) {
     nodes = nodes.filter(Boolean);
