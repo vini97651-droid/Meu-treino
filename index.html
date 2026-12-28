@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit v14.30 — Vídeos livres (CC0/Pexels) em 39/40 padrões; conjugados sequenciam 1/2 -> 2/2 -->
+<!-- ApexFit v14.31 — Desafios em balão, criar por linguagem natural, vários desafios, prova no feed do desafio -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.30</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.31</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -1455,6 +1455,30 @@ details.arch-details:has(> .arch-body > #jornadaCard:empty){display:none}
 .comm-challenge-hero{min-height:150px;display:flex;align-items:flex-end;padding:18px;background:linear-gradient(135deg,rgba(163,230,53,.85),rgba(20,60,30,.95));color:#fff}
 .comm-challenge-hero b{font-size:21px;text-shadow:0 2px 10px rgba(0,0,0,.45)}
 .comm-challenge-meta{display:flex;align-items:center;gap:10px;padding:14px 16px}
+
+.comm-ch-modal{position:fixed;inset:0;z-index:300;background:rgba(3,6,10,.92);display:none;align-items:flex-end;justify-content:center}
+.comm-ch-modal.open{display:flex}
+body:has(.comm-ch-modal.open){overflow:hidden}
+.comm-ch-sheet{background:var(--card);color:var(--text);width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;border-radius:26px 26px 0 0;padding:14px 18px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 40px rgba(0,0,0,.5)}
+.comm-ch-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.comm-ch-head b{flex:1;font-size:18px;font-weight:900}
+.comm-ch-close{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--card-2);color:var(--text);font-size:17px;cursor:pointer;flex-shrink:0}
+.comm-ch-sheet textarea{width:100%;min-height:96px;border-radius:16px;border:1px solid var(--border);background:var(--card-2);color:var(--text);font:inherit;padding:14px;box-sizing:border-box}
+.comm-ch-examples{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.comm-ch-struct{background:var(--card-2);border:1px solid var(--border);border-radius:18px;padding:14px;margin:12px 0}
+.comm-ch-struct .row{justify-content:space-between;padding:5px 0}
+.comm-ch-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.comm-ch-grid label{font-size:12px;color:var(--muted);font-weight:700;display:block;margin-bottom:5px}
+.comm-ch-grid input,.comm-ch-grid select{width:100%;box-sizing:border-box}
+.comm-ch-goals{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.comm-ch-goal{min-height:52px;border-radius:999px;border:1px solid var(--border);background:var(--card-2);color:var(--text);font:inherit;font-weight:800;padding:10px 18px;cursor:pointer}
+.comm-ch-goal.active{background:var(--accent);color:#0b0f14;border-color:var(--accent)}
+.comm-ch-list-card{border-radius:22px;border:1px solid var(--border);background:var(--card);padding:16px;margin-bottom:12px}
+.comm-ch-badge{display:inline-block;background:var(--accent);color:#0b0f14;font-weight:900;font-size:11px;border-radius:999px;padding:4px 10px;margin-bottom:8px}
+.comm-ch-badge.friends{background:var(--card-2);color:var(--muted);border:1px solid var(--border)}
+.comm-proof-post{border:1px solid var(--border);border-radius:16px;padding:12px;margin-bottom:10px;background:var(--card-2)}
+.comm-proof-post img,.comm-proof-post video{width:100%;border-radius:12px;margin-top:8px;max-height:320px;object-fit:cover}
+.comm-post-video{width:100%;border-radius:16px;margin-bottom:10px;max-height:380px;object-fit:cover;background:#000}
 .comm-invite{border-radius:22px;padding:22px 18px;text-align:center;background:linear-gradient(120deg,#f5d67b,#fdf6e3 55%,#dbeafe);color:#111;margin-bottom:14px}
 .comm-invite b{font-size:19px;display:block;margin-bottom:14px}
 .comm-profile-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
@@ -2640,8 +2664,8 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
           <button class="pill-btn" id="btnCommCreateChallenge" type="button" style="padding:12px 18px;">+ Criar desafio</button>
         </div>
         <div id="commChallengeCard"></div>
-        <div id="commChallengeDetail"></div>
-        <div id="commChallengeCreator"></div>
+        <div class="section-label" style="margin:16px 2px 10px;">Desafios da comunidade</div>
+        <div id="commChallengeList"><div class="hint">Carregando desafios...</div></div>
         <div class="comm-invite">
           <b>Entre no desafio da semana e convide seus amigos!</b>
           <button id="btnCommInviteChallenge" type="button">Ver o desafio da semana</button>
@@ -2655,6 +2679,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
         <div class="section-label" style="margin:4px 2px 10px;">Meus posts</div>
         <div id="commMyPostsHost"></div>
       </div>
+      <div class="comm-ch-modal" id="commChallengeModal" role="dialog" aria-modal="true"><div class="comm-ch-sheet" id="commChallengeSheet"></div></div>
       <button class="comm-fab" id="btnCommFab" type="button" aria-label="Criar post">+</button>
     </div>
   </section>
@@ -11691,6 +11716,8 @@ var ANIM_TARGET = {
     if (typeof state.community.bio !== "string") state.community.bio = "";
     if (!Array.isArray(state.community.clubs)) state.community.clubs = [];
     if (!state.community.challenge || typeof state.community.challenge !== "object") state.community.challenge = null;
+    if (!Array.isArray(state.community.myChallenges)) state.community.myChallenges = [];
+    if (!Array.isArray(state.community.joinedChallenges)) state.community.joinedChallenges = [];
     state.community.blocked = state.community.blocked.filter(function (u) { return typeof u === "string" && u; }).slice(0, 200);
     return state.community;
   }
@@ -12099,7 +12126,7 @@ var ANIM_TARGET = {
     if (!currentUser || !fbDb || !commIsOptIn()) return Promise.resolve();
     var c = ensureCommunityState();
     var payload = { uid: currentUser.uid, displayName: commDisplayName(), optIn: true,
-      clubs: commMyClubs(), challenge: c.challenge || null, updatedAtMs: Date.now() };
+      clubs: commMyClubs(), challenge: c.challenge || null, challengesCreated: (c.myChallenges || []).filter(function (x) { return !x.official; }).slice(0, 20), officialChallenges: isVerifiedAdmin() ? (c.myChallenges || []).filter(function (x) { return x.official; }).slice(0, 20) : [], challengesJoined: (c.joinedChallenges || []).slice(0, 30), updatedAtMs: Date.now() };
     var st = commMyWeekStats();
     payload.weekKey = st.weekKey; payload.weekKm = st.weekKm; payload.weekWorkouts = st.weekWorkouts;
     if (extra) for (var k in extra) payload[k] = extra[k];
@@ -12189,6 +12216,155 @@ var ANIM_TARGET = {
       '</div></div>';
     var join = document.getElementById("btnCommJoinChallenge");
     if (join) join.onclick = commOpenChallengeDetail;
+    renderCommChallengeList();
+  }
+
+  // ===== Desafios v14.31: balão limpo, linguagem natural, vários desafios, prova =====
+  function commChModalOpen(html) {
+    var m = document.getElementById("commChallengeModal");
+    var sheet = document.getElementById("commChallengeSheet");
+    if (!m || !sheet) return null;
+    sheet.innerHTML = html;
+    m.classList.add("open");
+    sheet.scrollTop = 0;
+    m.onclick = function (ev) { if (ev.target === m) commChModalClose(); };
+    var x = sheet.querySelector("[data-ch-close]");
+    if (x) x.onclick = commChModalClose;
+    return sheet;
+  }
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") commChModalClose(); });
+  function commChModalClose() {
+    var m = document.getElementById("commChallengeModal");
+    if (m) m.classList.remove("open");
+  }
+  function commChHead(title) {
+    return '<div class="sheet-handle"></div><div class="comm-ch-head"><b>' + escHtml(title) + '</b>' +
+      '<button class="comm-ch-close" type="button" data-ch-close aria-label="Fechar">✕</button></div>';
+  }
+  function commValidVideo(v) {
+    return typeof v === "string" && v.length <= 900000 &&
+      /^data:video\/(mp4|webm|quicktime);base64,[A-Za-z0-9+/=]+$/.test(v);
+  }
+  function commProofLabel(proof) {
+    return proof === "video" ? "Vídeo no feed do desafio" : proof === "foto" ? "Foto no feed do desafio" : "Registro no feed do desafio";
+  }
+  function commFreqLabel(freq) {
+    return freq === "dia" ? "por dia" : freq === "semana" ? "por semana" : "no total";
+  }
+  // Interpretador local (sem IA externa): entende a frase e monta o desafio.
+  function commParseChallenge(text) {
+    var raw = commCleanText(text, 300);
+    var t = raw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    var exercises = [
+      [/flexao|flexoes|push/, "Flexões", "repetições"], [/agachamento/, "Agachamentos", "repetições"],
+      [/abdominai|abdominal/, "Abdominais", "repetições"], [/burpee/, "Burpees", "repetições"],
+      [/polichinelo/, "Polichinelos", "repetições"], [/barra fixa|barras/, "Barras", "repetições"],
+      [/prancha/, "Prancha", "minutos"], [/passos/, "Passos", "passos"],
+      [/corrida|correr|km/, "Corrida", "km"], [/treino/, "Treinos", "treinos"],
+      [/minutos? de (cardio|esteira|bike|bicicleta)/, "Cardio", "minutos"]
+    ];
+    var exercise = "Treino", unit = "repetições";
+    for (var i = 0; i < exercises.length; i++) if (exercises[i][0].test(t)) { exercise = exercises[i][1]; unit = exercises[i][2]; break; }
+    var qty = 0;
+    var milM = t.match(/(\d+(?:[.,]\d+)?)\s*mil\s*passos/);
+    if (milM) qty = Number(String(milM[1]).replace(",", ".")) * 1000;
+    if (!qty) {
+      var nearM = t.match(/(\d+(?:[.,]\d+)?)\s*(?:km|flex|agach|abdominai|abdominal|burpee|polichinelo|barra|passos|min|treino)/);
+      if (nearM) qty = Number(String(nearM[1]).replace(",", "."));
+    }
+    if (!qty) {
+      var nums = (t.match(/\d+(?:[.,]\d+)?/g) || []).map(function (n) { return Number(n.replace(",", ".")); })
+        .filter(function (n) { return n > 0; });
+      // ignora numero que e duracao (ex.: "7 dias com 30 flexoes")
+      var durNums = [];
+      var dm; var durRe = /(\d+)\s*(?:dias|semanas|meses)/g;
+      while ((dm = durRe.exec(t))) durNums.push(Number(dm[1]));
+      var rest = nums.filter(function (n) { return durNums.indexOf(n) === -1; });
+      qty = rest.length ? rest[0] : 0;
+    }
+    if (!qty || qty <= 0) qty = unit === "km" ? 10 : unit === "treinos" ? 3 : 20;
+    var freq = "total";
+    if (/por dia|todo dia|todos os dias|diariamente|ao dia/.test(t)) freq = "dia";
+    else if (/por semana|semanal|na semana/.test(t)) freq = "semana";
+    var durM = t.match(/(?:por|durante|em)\s+(\d+)\s*(dias|semanas|mes|meses)/);
+    var durationDays = 7;
+    if (durM) durationDays = Number(durM[1]) * (durM[2].indexOf("semana") === 0 ? 7 : durM[2].indexOf("mes") === 0 ? 30 : 1);
+    else if (freq === "semana") durationDays = 7;
+    else if (freq === "dia") durationDays = 7;
+    var proof = "registro";
+    if (/video|filmando|gravar|gravando/.test(t)) proof = "video";
+    else if (/foto|print|imagem|selfie/.test(t)) proof = "foto";
+    var title = exercise === "Corrida" ? ("Correr " + qty + " km") : (qty + " " + exercise.toLowerCase()) + (freq !== "total" ? " " + commFreqLabel(freq) : "") + " por " + durationDays + " dias";
+    return { title: title.slice(0, 60), exercise: exercise, qty: qty, unit: unit, freq: freq,
+             durationDays: Math.min(90, Math.max(1, durationDays)), proof: proof, description: raw };
+  }
+  function commAllChallenges() {
+    var c = ensureCommunityState();
+    var byId = {}, order = [];
+    function add(ch, creatorName, creatorUid, officialField) {
+      if (!ch || !ch.id || !ch.title) return;
+      var clean = {
+        id: String(ch.id).slice(0, 60), title: commCleanText(ch.title, 60),
+        exercise: commCleanText(ch.exercise || "Treino", 40),
+        qty: Math.min(100000, Math.max(1, Number(ch.qty) || 1)),
+        unit: ["repetições", "km", "treinos", "minutos", "passos"].indexOf(ch.unit) !== -1 ? ch.unit : "repetições",
+        freq: ["dia", "semana", "total"].indexOf(ch.freq) !== -1 ? ch.freq : "total",
+        durationDays: Math.min(90, Math.max(1, Math.round(Number(ch.durationDays) || 7))),
+        proof: ["video", "foto", "registro"].indexOf(ch.proof) !== -1 ? ch.proof : "registro",
+        description: commCleanText(ch.description || "", 300),
+        official: officialField === true,
+        createdAtMs: Number(ch.createdAtMs) || 0,
+        creatorName: commCleanText(creatorName || "Atleta", 40), creatorUid: String(creatorUid || ""), participants: 0
+      };
+      if (!byId[clean.id]) { byId[clean.id] = clean; order.push(clean.id); }
+    }
+    var profiles = (commClubsData && commClubsData.profiles) || [];
+    profiles.forEach(function (pr) {
+      (Array.isArray(pr.challengesCreated) ? pr.challengesCreated : []).forEach(function (ch) { add(ch, pr.displayName, pr.uid, false); });
+      (Array.isArray(pr.officialChallenges) ? pr.officialChallenges : []).forEach(function (ch) { add(ch, pr.displayName, pr.uid, true); });
+    });
+    (c.myChallenges || []).forEach(function (ch) { add(ch, commDisplayName(), currentUser && currentUser.uid, ch.official === true && isVerifiedAdmin()); });
+    var counted = {};
+    profiles.forEach(function (pr) {
+      (Array.isArray(pr.challengesJoined) ? pr.challengesJoined : []).forEach(function (j) {
+        if (j && j.id && byId[j.id] && !counted[pr.uid + ":" + j.id]) { byId[j.id].participants++; counted[pr.uid + ":" + j.id] = true; }
+      });
+    });
+    (c.joinedChallenges || []).forEach(function (j) {
+      if (j && j.id && byId[j.id] && currentUser && !counted[currentUser.uid + ":" + j.id]) byId[j.id].participants++;
+    });
+    return order.map(function (id) { return byId[id]; }).sort(function (a, b) {
+      if (!!b.official !== !!a.official) return b.official ? 1 : -1;
+      return (b.createdAtMs || 0) - (a.createdAtMs || 0);
+    });
+  }
+  function commJoinedChallenge(id) {
+    return (ensureCommunityState().joinedChallenges || []).filter(function (j) { return j && j.id === id; })[0] || null;
+  }
+  function renderCommChallengeList() {
+    var host = document.getElementById("commChallengeList");
+    if (!host) return;
+    var list = commAllChallenges();
+    if (!list.length && !commClubsData) { host.innerHTML = '<div class="hint">Carregando desafios...</div>'; return; }
+    if (!list.length) {
+      host.innerHTML = '<div class="card"><div class="hint">Nenhum desafio criado ainda. Toque em <b>+ Criar desafio</b>, descreva do seu jeito — ex.: “30 flexões por dia, provado com vídeo” — e chame seus amigos.</div></div>';
+      return;
+    }
+    host.innerHTML = list.map(function (ch) {
+      var joined = !!commJoinedChallenge(ch.id);
+      var mine = currentUser && ch.creatorUid === currentUser.uid;
+      return '<div class="comm-ch-list-card">' +
+        '<span class="comm-ch-badge' + (ch.official ? "" : " friends") + '">' + (ch.official ? "⭐ Desafio oficial ApexFit" : mine ? "Seu desafio" : "Desafio da galera") + '</span>' +
+        '<div style="font-weight:900;font-size:17px;">🏆 ' + escHtml(ch.title) + '</div>' +
+        '<div class="hint" style="margin:6px 0;">' + escHtml(ch.qty + " " + ch.unit + " " + commFreqLabel(ch.freq) + " • " + ch.durationDays + " dias • prova: " + commProofLabel(ch.proof).toLowerCase()) + '</div>' +
+        '<div class="hint">Por ' + escHtml(ch.creatorName) + ' • 👥 ' + ch.participants + (ch.participants === 1 ? " participante" : " participantes") + (joined ? " • você está dentro ✓" : "") + '</div>' +
+        '<div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap;">' +
+        '<button class="pill-btn accent" type="button" data-ch-open="' + escHtml(ch.id) + '" style="padding:12px 18px;">' + (joined ? "Ver desafio" : "Participar") + '</button>' +
+        (joined ? '<button class="mini-btn swap" type="button" data-ch-proof="' + escHtml(ch.id) + '">📸 Postar prova</button>' : "") +
+        '</div></div>';
+    }).join("");
+    host.querySelectorAll("[data-ch-open]").forEach(function (b) { b.onclick = function () { commOpenCustomChallenge(b.getAttribute("data-ch-open")); }; });
+    host.querySelectorAll("[data-ch-proof]").forEach(function (b) { b.onclick = function () { commOpenProof(b.getAttribute("data-ch-proof")); }; });
   }
   function commJoinChallenge(type, goal, name, created) {
     var c = ensureCommunityState();
@@ -12197,81 +12373,265 @@ var ANIM_TARGET = {
     saveState();
     commSyncClubProfile().catch(function () {});
     showToast(created ? "Desafio criado! Boa semana 💪" : "Você entrou no desafio da semana! 💪");
-    var cr = document.getElementById("commChallengeCreator"); if (cr) cr.innerHTML = "";
+    commChModalClose();
     renderCommChallengeCard();
-    commOpenChallengeDetail();
   }
-  // Participar = detalhe DESTE desafio, com ação de entrar. Nunca abre o criador.
+  // Participar (semana) = balão limpo, escolher meta e confirmar.
   function commOpenChallengeDetail() {
     commNav = "desafios"; applyCommNav();
-    var host = document.getElementById("commChallengeDetail");
-    if (!host) return;
-    var _cr = document.getElementById("commChallengeCreator"); if (_cr) _cr.innerHTML = "";
     var c = ensureCommunityState();
     var ch = c.challenge && c.challenge.goal ? c.challenge : null;
     var st = commMyWeekStats();
     var days = commChallengeDaysLeft();
     var prazo = days <= 0 ? "Acaba hoje" : days === 1 ? "Acaba em 1 dia" : "Acaba em " + days + " dias";
-    var body;
     if (ch) {
       var cur = ch.type === "km" ? st.weekKm : st.weekWorkouts;
       var pct = Math.min(100, Math.round(cur / ch.goal * 100));
-      body = '<div style="font-weight:800;">🎯 ' + escHtml(ch.name || "Desafio da semana") + ": " + ch.goal + (ch.type === "km" ? " km de corrida" : " treinos") + '</div>' +
-        '<div style="height:10px;background:var(--border);border-radius:99px;margin:8px 0;overflow:hidden;"><div style="height:100%;width:' + pct + '%;background:var(--accent);border-radius:99px;"></div></div>' +
+      var sheet = commChModalOpen(commChHead("Meu desafio da semana") +
+        '<div style="font-weight:800;">🎯 ' + escHtml(ch.name || "Desafio da semana") + ": " + ch.goal + (ch.type === "km" ? " km de corrida" : " treinos") + '</div>' +
+        '<div style="height:10px;background:var(--border);border-radius:99px;margin:10px 0;overflow:hidden;"><div style="height:100%;width:' + pct + '%;background:var(--accent);border-radius:99px;"></div></div>' +
         '<div class="hint">' + String(cur).replace(".", ",") + " de " + ch.goal + " (" + pct + "%)" + (pct >= 100 ? " — meta batida! 🏆" : "") + " • " + prazo + '</div>' +
-        '<button class="mini-btn danger" id="btnCommChallengeOff" type="button" style="margin-top:10px;">Sair do desafio</button>';
-    } else {
-      body = '<div style="font-weight:800;">🏆 Desafio da semana</div>' +
-        '<div class="hint" style="margin:4px 0 10px;">' + prazo + ". Escolha sua meta para entrar. Seu progresso da semana já conta: " +
-        String(st.weekKm).replace(".", ",") + " km • " + st.weekWorkouts + ' treino(s).</div>' +
-        '<div class="row" style="gap:8px;flex-wrap:wrap;">' +
-        [10, 20, 30].map(function (g) { return '<button class="mini-btn swap" data-join-challenge="km:' + g + '" type="button">Participar com ' + g + ' km</button>'; }).join("") +
-        [3, 4, 5].map(function (g) { return '<button class="mini-btn swap" data-join-challenge="treinos:' + g + '" type="button">Participar com ' + g + ' treinos</button>'; }).join("") +
-        '</div>';
+        '<div class="row" style="gap:8px;margin-top:16px;flex-wrap:wrap;">' +
+        '<button class="pill-btn accent" id="btnChWeeklyProof" type="button" style="padding:12px 18px;">📸 Postar prova</button>' +
+        '<button class="mini-btn danger" id="btnCommChallengeOff" type="button">Sair do desafio</button></div>' +
+        '<div class="section-label" style="margin:18px 0 8px;">Provas da galera</div><div id="commChProofFeed"><div class="hint">Carregando...</div></div>');
+      if (!sheet) return;
+      sheet.querySelector("#btnChWeeklyProof").onclick = function () { commOpenProof("semana-" + commWeekKey(), ch.name || "Desafio da semana"); };
+      sheet.querySelector("#btnCommChallengeOff").onclick = function () {
+        c.challenge = null; saveState(); commSyncClubProfile().catch(function(){});
+        commChModalClose(); renderCommChallengeCard(); showToast("Você saiu do desafio.");
+      };
+      commLoadProofFeed("semana-" + commWeekKey());
+      return;
     }
-    host.innerHTML = '<div class="card">' + body +
-      '<div style="margin-top:12px;"><button class="mini-btn" id="btnCommChallengeDetailClose" type="button">Fechar</button></div></div>';
-    host.querySelectorAll("[data-join-challenge]").forEach(function (b) {
+    var selected = "km:10";
+    var sheet2 = commChModalOpen(commChHead("Participar do desafio da semana") +
+      '<div class="hint">' + prazo + '. Escolha sua meta e confirme. Seu progresso da semana já conta: ' +
+      String(st.weekKm).replace(".", ",") + " km • " + st.weekWorkouts + ' treino(s).</div>' +
+      '<div class="comm-ch-goals" id="commChGoalPick">' +
+      [10, 20, 30].map(function (g) { return '<button class="comm-ch-goal' + (selected === "km:" + g ? " active" : "") + '" data-goal="km:' + g + '" type="button">' + g + ' km</button>'; }).join("") +
+      [3, 4, 5].map(function (g) { return '<button class="comm-ch-goal" data-goal="treinos:' + g + '" type="button">' + g + ' treinos</button>'; }).join("") +
+      '</div><button class="btn-primary" id="btnChJoinConfirm" type="button" style="width:100%;">Confirmar participação</button>');
+    if (!sheet2) return;
+    sheet2.querySelectorAll("[data-goal]").forEach(function (b) {
       b.onclick = function () {
-        var parts = b.getAttribute("data-join-challenge").split(":");
-        commJoinChallenge(parts[0], Number(parts[1]), "", false);
+        selected = b.getAttribute("data-goal");
+        sheet2.querySelectorAll("[data-goal]").forEach(function (x) { x.classList.toggle("active", x === b); });
       };
     });
-    var off = document.getElementById("btnCommChallengeOff");
-    if (off) off.onclick = function () {
-      c.challenge = null; saveState(); commSyncClubProfile().catch(function(){});
-      host.innerHTML = ""; renderCommChallengeCard(); showToast("Você saiu do desafio.");
+    sheet2.querySelector("#btnChJoinConfirm").onclick = function () {
+      var parts = selected.split(":");
+      commJoinChallenge(parts[0], Number(parts[1]), "", false);
     };
-    var close = document.getElementById("btnCommChallengeDetailClose");
-    if (close) close.onclick = function () { host.innerHTML = ""; };
-    setTimeout(function () { host.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
   }
-  // Criar = formulário próprio (nome + meta). Só este botão cria desafio novo.
+  // Criar = descrever do seu jeito; o app interpreta e você confirma.
   function commOpenChallengeCreator() {
     commNav = "desafios"; applyCommNav();
-    var host = document.getElementById("commChallengeCreator");
-    if (!host) return;
-    var _dt = document.getElementById("commChallengeDetail"); if (_dt) _dt.innerHTML = "";
-    host.innerHTML = '<div class="card">' +
-      '<div style="font-weight:900;font-size:16px;">Criar desafio</div>' +
-      '<div class="hint" style="margin:4px 0 10px;">Dê um nome e escolha a meta da semana. Ele vira o seu desafio em Meus desafios.</div>' +
-      '<input class="input" id="commChallengeName" type="text" maxlength="40" placeholder="Nome do desafio (ex.: Semana sem faltar)" style="width:100%;margin-bottom:10px;" />' +
-      '<div class="row" style="gap:8px;flex-wrap:wrap;">' +
-      [10, 20, 30].map(function (g) { return '<button class="mini-btn swap" data-create-challenge="km:' + g + '" type="button">Criar: ' + g + ' km/semana</button>'; }).join("") +
-      [3, 4, 5].map(function (g) { return '<button class="mini-btn swap" data-create-challenge="treinos:' + g + '" type="button">Criar: ' + g + ' treinos/semana</button>'; }).join("") +
-      '</div><div style="margin-top:12px;"><button class="mini-btn" id="btnCommChallengeCreatorClose" type="button">Cancelar</button></div></div>';
-    host.querySelectorAll("[data-create-challenge]").forEach(function (b) {
+    var examples = ["30 flexões por dia, provado com vídeo no feed", "Correr 20 km por semana durante 2 semanas, prova com foto", "100 abdominais por dia por 7 dias"];
+    var sheet = commChModalOpen(commChHead("Criar desafio") +
+      '<div class="hint" style="margin-bottom:10px;">Descreva do seu jeito o que vai contabilizar. O app interpreta exercício, quantidade, frequência, duração e prova — você confere e confirma antes de criar.' +
+      (isVerifiedAdmin() ? ' <b>Como administrador, o seu entra como desafio oficial pra comunidade toda.</b>' : ' Ele aparece pra comunidade e seus amigos podem entrar.') + '</div>' +
+      '<label class="section-label" for="commChDesc">Descreva seu desafio</label>' +
+      '<textarea id="commChDesc" maxlength="300" placeholder="Ex.: Quero um desafio de 30 flexões por dia, sendo provada com vídeo no feed, dentro do desafio"></textarea>' +
+      '<div class="comm-ch-examples">' + examples.map(function (e) { return '<button class="mini-btn swap" type="button" data-ch-example="' + escHtml(e) + '">' + escHtml(e) + '</button>'; }).join("") + '</div>' +
+      '<button class="btn-primary" id="btnChParse" type="button" style="width:100%;">Interpretar desafio ✨</button>' +
+      '<div id="commChParsed"></div>');
+    if (!sheet) return;
+    sheet.querySelectorAll("[data-ch-example]").forEach(function (b) {
+      b.onclick = function () { sheet.querySelector("#commChDesc").value = b.getAttribute("data-ch-example"); };
+    });
+    sheet.querySelector("#btnChParse").onclick = function () {
+      var text = sheet.querySelector("#commChDesc").value;
+      if (!commCleanText(text, 300)) { showToast("Descreva o desafio primeiro."); return; }
+      var d = commParseChallenge(text);
+      var host = sheet.querySelector("#commChParsed");
+      host.innerHTML = '<div class="comm-ch-struct"><div style="font-weight:900;margin-bottom:6px;">Entendi assim — confere aí 👇</div>' +
+        '<div class="row"><span>Exercício</span><b>' + escHtml(d.exercise) + '</b></div>' +
+        '<div class="row"><span>Meta</span><b>' + d.qty + " " + escHtml(d.unit) + " " + commFreqLabel(d.freq) + '</b></div>' +
+        '<div class="row"><span>Duração</span><b>' + d.durationDays + ' dias</b></div>' +
+        '<div class="row"><span>Prova</span><b>' + commProofLabel(d.proof) + '</b></div></div>' +
+        '<div class="comm-ch-grid">' +
+        '<div style="grid-column:1/-1;"><label for="commChTitle">Nome do desafio</label><input class="input" id="commChTitle" maxlength="60" value="' + escHtml(d.title) + '" /></div>' +
+        '<div><label for="commChQty">Quantidade (' + escHtml(d.unit) + ')</label><input class="input" id="commChQty" type="number" min="1" value="' + d.qty + '" /></div>' +
+        '<div><label for="commChDays">Duração (dias)</label><input class="input" id="commChDays" type="number" min="1" max="90" value="' + d.durationDays + '" /></div>' +
+        '<div><label for="commChFreq">Frequência</label><select class="input" id="commChFreq">' +
+        '<option value="dia"' + (d.freq === "dia" ? " selected" : "") + '>Por dia</option>' +
+        '<option value="semana"' + (d.freq === "semana" ? " selected" : "") + '>Por semana</option>' +
+        '<option value="total"' + (d.freq === "total" ? " selected" : "") + '>No total</option></select></div>' +
+        '<div><label for="commChProof">Forma de prova</label><select class="input" id="commChProof">' +
+        '<option value="video"' + (d.proof === "video" ? " selected" : "") + '>Vídeo no feed do desafio</option>' +
+        '<option value="foto"' + (d.proof === "foto" ? " selected" : "") + '>Foto no feed do desafio</option>' +
+        '<option value="registro"' + (d.proof === "registro" ? " selected" : "") + '>Registro no feed do desafio</option></select></div></div>' +
+        '<button class="btn-primary" id="btnChCreateConfirm" type="button" style="width:100%;">Criar desafio 🏆</button>';
+      if (host.scrollIntoView) host.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      host.querySelector("#btnChCreateConfirm").onclick = function () {
+        var title = commCleanText(host.querySelector("#commChTitle").value, 60) || d.title;
+        var qty = Math.max(1, Number(host.querySelector("#commChQty").value) || d.qty);
+        var days = Math.min(90, Math.max(1, Number(host.querySelector("#commChDays").value) || d.durationDays));
+        var ch = { id: "ch_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7),
+          title: title, exercise: d.exercise, qty: qty, unit: d.unit,
+          freq: host.querySelector("#commChFreq").value, durationDays: days,
+          proof: host.querySelector("#commChProof").value, description: d.description,
+          official: isVerifiedAdmin(), createdAtMs: Date.now() };
+        var c = ensureCommunityState();
+        c.myChallenges = (c.myChallenges || []).concat([ch]).slice(-20);
+        c.joinedChallenges = (c.joinedChallenges || []).filter(function (j) { return j.id !== ch.id; })
+          .concat([{ id: ch.id, goalQty: qty, joinedAtMs: Date.now() }]).slice(-30);
+        saveState();
+        commSyncClubProfile().then(function () {
+          showToast(ch.official ? "Desafio oficial criado pra comunidade toda! ⭐" : "Desafio criado! Chame seus amigos 🏆");
+        }).catch(function () {
+          showToast("Desafio salvo neste aparelho; sem conexão pra publicar agora.");
+        });
+        commChModalClose();
+        renderCommChallengeList();
+      };
+    };
+  }
+  function commOpenCustomChallenge(id) {
+    var ch = commAllChallenges().filter(function (x) { return x.id === id; })[0];
+    if (!ch) { showToast("Desafio não encontrado."); return; }
+    var joined = commJoinedChallenge(id);
+    var mine = currentUser && ch.creatorUid === currentUser.uid;
+    var goalOptions = [Math.max(1, Math.ceil(ch.qty / 2)), ch.qty, Math.ceil(ch.qty * 1.5)]
+      .filter(function (v, i, a) { return a.indexOf(v) === i; });
+    var selectedGoal = joined ? joined.goalQty : ch.qty;
+    var sheet = commChModalOpen(commChHead(ch.title) +
+      '<span class="comm-ch-badge' + (ch.official ? "" : " friends") + '">' + (ch.official ? "⭐ Desafio oficial ApexFit" : mine ? "Seu desafio" : "Desafio da galera") + '</span>' +
+      '<div class="hint">' + escHtml(ch.description || "") + '</div>' +
+      '<div class="comm-ch-struct">' +
+      '<div class="row"><span>Meta</span><b>' + ch.qty + " " + escHtml(ch.unit) + " " + commFreqLabel(ch.freq) + '</b></div>' +
+      '<div class="row"><span>Duração</span><b>' + ch.durationDays + ' dias</b></div>' +
+      '<div class="row"><span>Prova</span><b>' + commProofLabel(ch.proof) + '</b></div>' +
+      '<div class="row"><span>Criado por</span><b>' + escHtml(ch.creatorName) + '</b></div>' +
+      '<div class="row"><span>Participantes</span><b>👥 ' + ch.participants + '</b></div></div>' +
+      (joined
+        ? '<div class="hint">Você está dentro com meta de <b>' + Math.min(100000, Math.max(1, Number(joined.goalQty) || ch.qty)) + " " + escHtml(ch.unit) + " " + commFreqLabel(ch.freq) + '</b> ✓</div>' +
+          '<div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap;">' +
+          '<button class="pill-btn accent" id="btnChProof" type="button" style="padding:12px 18px;">📸 Postar prova</button>' +
+          '<button class="mini-btn danger" id="btnChLeave" type="button">Sair do desafio</button></div>'
+        : '<div style="font-weight:800;margin-top:6px;">Escolha sua meta</div><div class="comm-ch-goals">' +
+          goalOptions.map(function (g) { return '<button class="comm-ch-goal' + (g === selectedGoal ? " active" : "") + '" data-ch-goal="' + g + '" type="button">' + g + " " + escHtml(ch.unit) + '</button>'; }).join("") +
+          '</div><button class="btn-primary" id="btnChJoinCustom" type="button" style="width:100%;">Confirmar participação</button>') +
+      '<div class="section-label" style="margin:18px 0 8px;">Feed de provas</div><div id="commChProofFeed"><div class="hint">Carregando...</div></div>');
+    if (!sheet) return;
+    sheet.querySelectorAll("[data-ch-goal]").forEach(function (b) {
       b.onclick = function () {
-        var input = document.getElementById("commChallengeName");
-        var name = commCleanText(input ? input.value : "", 40);
-        var parts = b.getAttribute("data-create-challenge").split(":");
-        commJoinChallenge(parts[0], Number(parts[1]), name || "Meu desafio", true);
+        selectedGoal = Number(b.getAttribute("data-ch-goal"));
+        sheet.querySelectorAll("[data-ch-goal]").forEach(function (x) { x.classList.toggle("active", x === b); });
       };
     });
-    var close = document.getElementById("btnCommChallengeCreatorClose");
-    if (close) close.onclick = function () { host.innerHTML = ""; };
-    setTimeout(function () { host.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
+    var joinBtn = sheet.querySelector("#btnChJoinCustom");
+    if (joinBtn) joinBtn.onclick = function () {
+      var c = ensureCommunityState();
+      c.joinedChallenges = (c.joinedChallenges || []).filter(function (j) { return j.id !== id; })
+        .concat([{ id: id, goalQty: selectedGoal, joinedAtMs: Date.now() }]).slice(-30);
+      saveState();
+      commSyncClubProfile().then(function () { showToast("Você entrou no desafio! 🏆"); })
+        .catch(function () { showToast("Entrada salva neste aparelho; sem conexão pra sincronizar agora."); });
+      renderCommChallengeList();
+      commOpenCustomChallenge(id);
+    };
+    var proofBtn = sheet.querySelector("#btnChProof");
+    if (proofBtn) proofBtn.onclick = function () { commOpenProof(id, ch.title); };
+    var leaveBtn = sheet.querySelector("#btnChLeave");
+    if (leaveBtn) leaveBtn.onclick = function () {
+      var c = ensureCommunityState();
+      c.joinedChallenges = (c.joinedChallenges || []).filter(function (j) { return j.id !== id; });
+      saveState(); commSyncClubProfile().catch(function () {});
+      renderCommChallengeList(); commChModalClose(); showToast("Você saiu do desafio.");
+    };
+    commLoadProofFeed(id);
   }
+  function commLoadProofFeed(challengeId) {
+    var host = document.getElementById("commChProofFeed");
+    if (!host || !fbDb) return;
+    fbDb.collection("posts").where("challengeId", "==", challengeId).limit(50).get().then(function (snap) {
+      var proofs = [];
+      snap.forEach(function (d) { var p = d.data() || {}; if (p.challengeId === challengeId && !commIsBlocked(p.uid)) proofs.push(p); });
+      var el = document.getElementById("commChProofFeed");
+      if (!el) return;
+      proofs.sort(function (a, b) { return (b.createdAtMs || 0) - (a.createdAtMs || 0); });
+      el.innerHTML = proofs.length ? proofs.map(function (p) {
+        return '<div class="comm-proof-post"><b>' + escHtml(p.displayName || "Atleta") + '</b> <span class="hint">' + escHtml(commFmtWhen(p.createdAtMs)) + '</span>' +
+          '<div style="margin-top:4px;">' + escHtml(p.summary || p.title || "") + '</div>' +
+          (commValidPhoto(p.photoDataUrl, COMM_POST_PHOTO_MAX) ? '<img src="' + p.photoDataUrl + '" alt="Foto da prova" />' : "") +
+          (commValidVideo(p.videoDataUrl) ? '<video src="' + p.videoDataUrl + '" controls playsinline preload="metadata"></video>' : "") +
+          '</div>';
+      }).join("") : '<div class="hint">Nenhuma prova ainda. Seja o primeiro a postar! 💪</div>';
+    }).catch(function () {
+      var el = document.getElementById("commChProofFeed");
+      if (el) el.innerHTML = '<div class="hint">Não consegui carregar as provas agora.</div>';
+    });
+  }
+  function commOpenProof(challengeId, challengeTitle) {
+    var ch = commAllChallenges().filter(function (x) { return x.id === challengeId; })[0];
+    var title = challengeTitle || (ch && ch.title) || "Desafio";
+    var proofKind = ch ? ch.proof : "foto";
+    var fileData = { photo: "", video: "" };
+    var sheet = commChModalOpen(commChHead("Postar prova") +
+      '<div class="hint" style="margin-bottom:10px;">Prova do desafio <b>' + escHtml(title) + '</b> — ' + commProofLabel(proofKind).toLowerCase() + '. Ela aparece no feed do desafio e no feed da Comunidade.</div>' +
+      '<textarea id="commChProofText" maxlength="600" placeholder="Conta como foi: ex.: 30 flexões feitas hoje 💪"></textarea>' +
+      '<div class="row" style="gap:8px;margin:12px 0;flex-wrap:wrap;">' +
+      '<button class="mini-btn swap" id="btnChProofFile" type="button">📷🎥 Foto ou vídeo curto</button>' +
+      '<span class="hint" id="commChProofFileName"></span></div>' +
+      '<div id="commChProofPreview"></div>' +
+      '<button class="btn-primary" id="btnChProofPublish" type="button" style="width:100%;">Publicar prova 🏆</button>');
+    if (!sheet) return;
+    sheet.querySelector("#btnChProofFile").onclick = function () {
+      var input = document.createElement("input");
+      input.type = "file"; input.accept = "image/*,video/*";
+      input.onchange = function () {
+        var file = input.files && input.files[0];
+        if (!file) return;
+        sheet.querySelector("#commChProofFileName").textContent = file.name;
+        if (file.type.indexOf("video/") === 0) {
+          if (file.size > 650000) { showToast("Vídeo grande demais pra prova (máx. ~650 KB). Grave um trecho curto ou poste uma foto."); return; }
+          var reader = new FileReader();
+          reader.onload = function () {
+            fileData.video = String(reader.result || ""); fileData.photo = "";
+            sheet.querySelector("#commChProofPreview").innerHTML = '<video class="comm-post-video" src="' + fileData.video + '" controls playsinline></video>';
+          };
+          reader.readAsDataURL(file);
+        } else {
+          commCompressPhoto(file, "post").then(function (dataUrl) {
+            fileData.photo = dataUrl; fileData.video = "";
+            sheet.querySelector("#commChProofPreview").innerHTML = '<img class="comm-post-photo" src="' + dataUrl + '" alt="Prévia da prova" />';
+          }).catch(function () { showToast("Não consegui ler essa foto. Tente outra imagem."); });
+        }
+      };
+      input.click();
+    };
+    sheet.querySelector("#btnChProofPublish").onclick = function () {
+      if (!currentUser || !fbDb || !commIsOptIn()) { showToast("Ative sua participação na Comunidade para postar."); return; }
+      var text = commCleanText(sheet.querySelector("#commChProofText").value, 600);
+      if (String(challengeId).indexOf("semana-") !== 0 && !commJoinedChallenge(challengeId)) { showToast("Entre no desafio antes de postar a prova."); return; }
+      if (proofKind === "video" && !fileData.video) { showToast("Este desafio pede prova em vídeo curto. Adicione o vídeo."); return; }
+      if (proofKind === "foto" && !fileData.photo) { showToast("Este desafio pede prova em foto. Adicione a foto."); return; }
+      if (!text && !fileData.photo && !fileData.video) { showToast("Escreva algo ou adicione foto/vídeo da prova."); return; }
+      var btn = sheet.querySelector("#btnChProofPublish");
+      btn.disabled = true; btn.textContent = "Publicando...";
+      var post = {
+        uid: currentUser.uid, displayName: commDisplayName(), kind: "treino",
+        model: ["taf", "emagrecer", "fortificar", "trincar"].indexOf(state.activeModel) !== -1 ? state.activeModel : "treino",
+        title: ("🏆 Prova: " + title).slice(0, 80), summary: text, visibility: "public",
+        photoDataUrl: fileData.photo || "", videoDataUrl: fileData.video || "",
+        authorPhotoDataUrl: commValidPhoto(ensureCommunityState().photoDataUrl, COMM_PROFILE_PHOTO_MAX) ? ensureCommunityState().photoDataUrl : "",
+        challengeId: challengeId, challengeTitle: String(title).slice(0, 60),
+        likeCount: 0, commentCount: 0, createdAtMs: Date.now()
+      };
+      fbDb.collection("posts").doc(currentUser.uid + "_ch_" + Date.now()).set(post).then(function () {
+        showToast("Prova publicada no desafio! 🏆");
+        commLoadedOnce = false;
+        if (String(challengeId).indexOf("semana-") === 0) commOpenChallengeDetail();
+        else commOpenCustomChallenge(challengeId);
+      }).catch(function (err) {
+        btn.disabled = false; btn.textContent = "Publicar prova 🏆";
+        showToast(commErrMsg(err));
+      });
+    };
+  }
+
   function renderCommClubs() {
     var host = document.getElementById("commClubs");
     if (!host || !commClubsData) return;
@@ -12354,7 +12714,7 @@ var ANIM_TARGET = {
     var c = ensureCommunityState();
     var done = function () {
       c.optIn = false;
-      c.clubs = []; c.challenge = null; commClubsData = null;
+      c.clubs = []; c.challenge = null; c.myChallenges = []; c.joinedChallenges = []; commClubsData = null;
       saveState();
       commLoadedOnce = false;
       commPosts = []; commBuffer = []; commCursor = null;
@@ -12728,6 +13088,8 @@ var ANIM_TARGET = {
       }
       return '<article class="card comm-post">' +
         (commValidPhoto(p.photoDataUrl, COMM_POST_PHOTO_MAX) ? '<img class="comm-post-photo" src="' + p.photoDataUrl + '" alt="Foto do post de ' + escHtml(p.displayName || "atleta") + '" />' : "") +
+        (commValidVideo(p.videoDataUrl) ? '<video class="comm-post-video" src="' + p.videoDataUrl + '" controls playsinline preload="metadata"></video>' : "") +
+        (p.challengeTitle ? '<div><span class="comm-ch-badge">🏆 Prova do desafio: ' + escHtml(String(p.challengeTitle).slice(0, 60)) + '</span></div>' : "") +
         '<div class="comm-result"><div class="comm-title">' + escHtml(p.title || "Treino concluído") + '</div>' +
         '<div class="comm-summary">' + escHtml(p.summary || "") + '</div></div>' +
         '<div class="comm-post-head"><button class="comm-author-btn" type="button" data-comm-open-profile="' + escHtml(p.uid) + '">' +
