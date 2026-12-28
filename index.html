@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit v14.28 — Comunidade enxuta Feed | Desafios; busca de atletas e perfil no topo; FAB + -->
+<!-- ApexFit v14.29 — Comunidade auditada botão a botão: Participar entra no desafio, Criar só cria -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.28</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.29</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -2640,9 +2640,11 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
           <button class="pill-btn" id="btnCommCreateChallenge" type="button" style="padding:12px 18px;">+ Criar desafio</button>
         </div>
         <div id="commChallengeCard"></div>
+        <div id="commChallengeDetail"></div>
+        <div id="commChallengeCreator"></div>
         <div class="comm-invite">
-          <b>Entre em um desafio e convide seus amigos!</b>
-          <button id="btnCommInviteChallenge" type="button">Crie ou entre em um desafio</button>
+          <b>Entre no desafio da semana e convide seus amigos!</b>
+          <button id="btnCommInviteChallenge" type="button">Ver o desafio da semana</button>
         </div>
         <div id="commClubs"></div>
         <div class="section-label" style="margin:18px 2px 10px;">Classificação</div>
@@ -2653,7 +2655,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
         <div class="section-label" style="margin:4px 2px 10px;">Meus posts</div>
         <div id="commMyPostsHost"></div>
       </div>
-      <button class="comm-fab" id="btnCommFab" type="button" aria-label="Criar">+</button>
+      <button class="comm-fab" id="btnCommFab" type="button" aria-label="Criar post">+</button>
     </div>
   </section>
 
@@ -2804,7 +2806,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.28</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.29</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -5861,7 +5863,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     document.body.setAttribute("data-model",m);
     var chs=document.getElementById("corridaHeadSub");
     if(chs)chs.textContent=isTaf?"Esteira, GPS e atividades do TAF.":"Esteira, GPS e timer de treino.";
-    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.28":"ApexFit \u2022 Treino v14.28";
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.29":"ApexFit \u2022 Treino v14.29";
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -11897,7 +11899,11 @@ var ANIM_TARGET = {
     var fabEl = document.getElementById("btnCommFab");
     if (topbar) topbar.style.display = isProfile ? "none" : "";
     if (commNavEl) commNavEl.style.display = isProfile ? "none" : "";
-    if (fabEl) fabEl.style.display = isProfile ? "none" : "";
+    if (fabEl) {
+      fabEl.style.display = (isProfile || commNav === "buscar") ? "none" : "";
+      fabEl.setAttribute("aria-label", commNav === "desafios" ? "Criar desafio" : "Criar post");
+      fabEl.title = commNav === "desafios" ? "Criar desafio" : "Criar post";
+    }
   }
   // ---- tela / gate opt-in ----
   function renderCommunity() {
@@ -11998,7 +12004,7 @@ var ANIM_TARGET = {
     var beb = document.getElementById("btnCommEditBio");
     if (beb) beb.onclick = function () { var e = document.getElementById("commBioEditor"); if (!e) return; var open = e.style.display === "none"; e.style.display = open ? "block" : "none"; if (open) setTimeout(function(){ e.scrollIntoView({behavior:"smooth",block:"start"}); },60); };
     var bback = document.getElementById("btnCommProfileBack");
-    if (bback) bback.onclick = function () { commNav = "feed"; applyCommNav(); };
+    if (bback) bback.onclick = function () { commNav = window.__commPrevNav || "feed"; applyCommNav(); };
     var bshare = document.getElementById("btnCommShareProfile");
     if (bshare) bshare.onclick = function () { commShareProfile(commDisplayName()); };
     var bact = document.getElementById("btnCommActivityFeed");
@@ -12064,7 +12070,7 @@ var ANIM_TARGET = {
     var host = document.getElementById("commClubs");
     if (!host || !currentUser || !fbDb || commClubsLoading) return;
     commClubsLoading = true;
-    if (!commClubsData) host.innerHTML = '<div class="card"><div class="hint">Carregando clubes e desafios...</div></div>';
+    if (!commClubsData) host.innerHTML = '<div class="card"><div class="hint">Carregando clubes...</div></div>';
     // sincroniza meu progresso da semana 1x por abertura/semana
     var sync = (commWeekSyncedKey !== commWeekKey()) ? commSyncClubProfile().catch(function(){}) : Promise.resolve();
     commWeekSyncedKey = commWeekKey();
@@ -12088,7 +12094,7 @@ var ANIM_TARGET = {
       renderCommClubs();
     }).catch(function (err) {
       commClubsLoading = false;
-      host.innerHTML = '<div class="card"><div class="section-label">Clubes e desafios</div><div class="hint">' + escHtml(commErrMsg(err)) + '</div></div>';
+      host.innerHTML = '<div class="card"><div class="section-label">Clubes</div><div class="hint">' + escHtml(commErrMsg(err)) + '</div></div>';
     });
   }
   function commRankRows(members, metric) {
@@ -12131,7 +12137,7 @@ var ANIM_TARGET = {
     }
     var days = commChallengeDaysLeft();
     var prazo = days <= 0 ? "Acaba hoje" : days === 1 ? "Acaba em 1 dia" : "Acaba em " + days + " dias";
-    var title = ch ? ("Desafio da semana: " + ch.goal + (ch.type === "km" ? " km de corrida" : " treinos")) : "Desafio da semana";
+    var title = ch ? ((ch.name ? ch.name + ": " : "Desafio da semana: ") + ch.goal + (ch.type === "km" ? " km de corrida" : " treinos")) : "Desafio da semana";
     var cur = ch ? (ch.type === "km" ? st.weekKm : st.weekWorkouts) : 0;
     var meta = ch ? (String(cur).replace(".", ",") + " de " + ch.goal + " até agora") : "Escolha uma meta da semana e acompanhe seu progresso.";
     host.innerHTML = '<div class="comm-challenge-card">' +
@@ -12139,20 +12145,93 @@ var ANIM_TARGET = {
       '<div class="comm-challenge-meta"><div style="flex:1;min-width:0;">' +
       '<div>📅 ' + prazo + '</div>' +
        '<div class="hint">' + (participants === null ? "👥 Carregando participantes..." : participants ? ("👥 " + participants + (participants === 1 ? " participante" : " participantes")) : "👥 Seja o primeiro a participar") + ' • ' + escHtml(meta) + '</div></div>' +
-      (ch ? '<button class="pill-btn" type="button" disabled style="opacity:.75;">Participando</button>'
+      (ch ? '<button class="pill-btn accent" id="btnCommJoinChallenge" type="button" style="padding:12px 18px;">Ver meu desafio</button>'
           : '<button class="pill-btn accent" id="btnCommJoinChallenge" type="button" style="padding:12px 18px;">Participar</button>') +
       '</div></div>';
     var join = document.getElementById("btnCommJoinChallenge");
-    if (join) join.onclick = commOpenChallengeCreator;
+    if (join) join.onclick = commOpenChallengeDetail;
   }
+  function commJoinChallenge(type, goal, name, created) {
+    var c = ensureCommunityState();
+    c.challenge = { type: type, goal: goal, weekKey: commWeekKey() };
+    if (name) c.challenge.name = name;
+    saveState();
+    commSyncClubProfile().catch(function () {});
+    showToast(created ? "Desafio criado! Boa semana 💪" : "Você entrou no desafio da semana! 💪");
+    var cr = document.getElementById("commChallengeCreator"); if (cr) cr.innerHTML = "";
+    renderCommChallengeCard();
+    commOpenChallengeDetail();
+  }
+  // Participar = detalhe DESTE desafio, com ação de entrar. Nunca abre o criador.
+  function commOpenChallengeDetail() {
+    commNav = "desafios"; applyCommNav();
+    var host = document.getElementById("commChallengeDetail");
+    if (!host) return;
+    var _cr = document.getElementById("commChallengeCreator"); if (_cr) _cr.innerHTML = "";
+    var c = ensureCommunityState();
+    var ch = c.challenge && c.challenge.goal ? c.challenge : null;
+    var st = commMyWeekStats();
+    var days = commChallengeDaysLeft();
+    var prazo = days <= 0 ? "Acaba hoje" : days === 1 ? "Acaba em 1 dia" : "Acaba em " + days + " dias";
+    var body;
+    if (ch) {
+      var cur = ch.type === "km" ? st.weekKm : st.weekWorkouts;
+      var pct = Math.min(100, Math.round(cur / ch.goal * 100));
+      body = '<div style="font-weight:800;">🎯 ' + escHtml(ch.name || "Desafio da semana") + ": " + ch.goal + (ch.type === "km" ? " km de corrida" : " treinos") + '</div>' +
+        '<div style="height:10px;background:var(--border);border-radius:99px;margin:8px 0;overflow:hidden;"><div style="height:100%;width:' + pct + '%;background:var(--accent);border-radius:99px;"></div></div>' +
+        '<div class="hint">' + String(cur).replace(".", ",") + " de " + ch.goal + " (" + pct + "%)" + (pct >= 100 ? " — meta batida! 🏆" : "") + " • " + prazo + '</div>' +
+        '<button class="mini-btn danger" id="btnCommChallengeOff" type="button" style="margin-top:10px;">Sair do desafio</button>';
+    } else {
+      body = '<div style="font-weight:800;">🏆 Desafio da semana</div>' +
+        '<div class="hint" style="margin:4px 0 10px;">' + prazo + ". Escolha sua meta para entrar. Seu progresso da semana já conta: " +
+        String(st.weekKm).replace(".", ",") + " km • " + st.weekWorkouts + ' treino(s).</div>' +
+        '<div class="row" style="gap:8px;flex-wrap:wrap;">' +
+        [10, 20, 30].map(function (g) { return '<button class="mini-btn swap" data-join-challenge="km:' + g + '" type="button">Participar com ' + g + ' km</button>'; }).join("") +
+        [3, 4, 5].map(function (g) { return '<button class="mini-btn swap" data-join-challenge="treinos:' + g + '" type="button">Participar com ' + g + ' treinos</button>'; }).join("") +
+        '</div>';
+    }
+    host.innerHTML = '<div class="card">' + body +
+      '<div style="margin-top:12px;"><button class="mini-btn" id="btnCommChallengeDetailClose" type="button">Fechar</button></div></div>';
+    host.querySelectorAll("[data-join-challenge]").forEach(function (b) {
+      b.onclick = function () {
+        var parts = b.getAttribute("data-join-challenge").split(":");
+        commJoinChallenge(parts[0], Number(parts[1]), "", false);
+      };
+    });
+    var off = document.getElementById("btnCommChallengeOff");
+    if (off) off.onclick = function () {
+      c.challenge = null; saveState(); commSyncClubProfile().catch(function(){});
+      host.innerHTML = ""; renderCommChallengeCard(); showToast("Você saiu do desafio.");
+    };
+    var close = document.getElementById("btnCommChallengeDetailClose");
+    if (close) close.onclick = function () { host.innerHTML = ""; };
+    setTimeout(function () { host.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
+  }
+  // Criar = formulário próprio (nome + meta). Só este botão cria desafio novo.
   function commOpenChallengeCreator() {
     commNav = "desafios"; applyCommNav();
-    window.__commClubsOpen = true;
-    if (commClubsData) renderCommClubs(); else commLoadClubs();
-    setTimeout(function () {
-      var el = document.getElementById("commClubs");
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 80);
+    var host = document.getElementById("commChallengeCreator");
+    if (!host) return;
+    var _dt = document.getElementById("commChallengeDetail"); if (_dt) _dt.innerHTML = "";
+    host.innerHTML = '<div class="card">' +
+      '<div style="font-weight:900;font-size:16px;">Criar desafio</div>' +
+      '<div class="hint" style="margin:4px 0 10px;">Dê um nome e escolha a meta da semana. Ele vira o seu desafio em Meus desafios.</div>' +
+      '<input class="input" id="commChallengeName" type="text" maxlength="40" placeholder="Nome do desafio (ex.: Semana sem faltar)" style="width:100%;margin-bottom:10px;" />' +
+      '<div class="row" style="gap:8px;flex-wrap:wrap;">' +
+      [10, 20, 30].map(function (g) { return '<button class="mini-btn swap" data-create-challenge="km:' + g + '" type="button">Criar: ' + g + ' km/semana</button>'; }).join("") +
+      [3, 4, 5].map(function (g) { return '<button class="mini-btn swap" data-create-challenge="treinos:' + g + '" type="button">Criar: ' + g + ' treinos/semana</button>'; }).join("") +
+      '</div><div style="margin-top:12px;"><button class="mini-btn" id="btnCommChallengeCreatorClose" type="button">Cancelar</button></div></div>';
+    host.querySelectorAll("[data-create-challenge]").forEach(function (b) {
+      b.onclick = function () {
+        var input = document.getElementById("commChallengeName");
+        var name = commCleanText(input ? input.value : "", 40);
+        var parts = b.getAttribute("data-create-challenge").split(":");
+        commJoinChallenge(parts[0], Number(parts[1]), name || "Meu desafio", true);
+      };
+    });
+    var close = document.getElementById("btnCommChallengeCreatorClose");
+    if (close) close.onclick = function () { host.innerHTML = ""; };
+    setTimeout(function () { host.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
   }
   function renderCommClubs() {
     var host = document.getElementById("commClubs");
@@ -12162,22 +12241,6 @@ var ANIM_TARGET = {
     mine.forEach(function (x) { myIds[x.id] = true; });
     var st = commMyWeekStats();
     var ch = c.challenge && c.challenge.goal ? c.challenge : null;
-    var chHtml;
-    if (ch) {
-      var cur = ch.type === "km" ? st.weekKm : st.weekWorkouts;
-      var pct = Math.min(100, Math.round(cur / ch.goal * 100));
-      chHtml = '<div style="margin-top:10px;"><div style="font-weight:800;">🎯 Desafio da semana: ' + ch.goal + (ch.type === "km" ? " km de corrida" : " treinos") + '</div>' +
-        '<div style="height:10px;background:var(--border);border-radius:99px;margin:8px 0;overflow:hidden;"><div style="height:100%;width:' + pct + '%;background:var(--accent);border-radius:99px;"></div></div>' +
-        '<div class="hint">' + String(cur).replace(".", ",") + " de " + ch.goal + " (" + pct + "%)" + (pct >= 100 ? " — meta batida! 🏆" : "") + '</div>' +
-        '<button class="mini-btn danger" id="btnCommChallengeOff" type="button" style="margin-top:6px;">Encerrar desafio</button></div>';
-    } else {
-      chHtml = '<div style="margin-top:10px;"><div style="font-weight:800;">🎯 Desafio da semana</div>' +
-        '<div class="hint" style="margin:4px 0 8px;">Escolha uma meta e acompanhe aqui. Seu progresso da semana: ' + String(st.weekKm).replace(".", ",") + ' km • ' + st.weekWorkouts + ' treino(s).</div>' +
-        '<div class="row" style="gap:8px;flex-wrap:wrap;">' +
-        [10, 20, 30].map(function (g) { return '<button class="mini-btn swap" data-challenge="km:' + g + '" type="button">' + g + ' km/semana</button>'; }).join("") +
-        [3, 4, 5].map(function (g) { return '<button class="mini-btn swap" data-challenge="treinos:' + g + '" type="button">' + g + ' treinos/semana</button>'; }).join("") +
-        '</div></div>';
-    }
     var clubsHtml = commClubsData.clubs.length ? commClubsData.clubs.map(function (cl) {
       var joined = !!myIds[cl.id];
       return '<div style="padding:10px 0;border-bottom:1px solid var(--border);">' +
@@ -12188,31 +12251,17 @@ var ANIM_TARGET = {
         (joined ? '<div style="margin-top:6px;">' + commRankRows(cl.members, "weekWorkouts") + '</div>' : "") +
         '</div>';
     }).join("") : '<div class="hint" style="margin-top:8px;">Nenhum clube ainda. Crie o primeiro e chame a galera!</div>';
-    var clubsSub = mine.length ? (mine.length + (mine.length === 1 ? " clube seu" : " clubes seus") + (ch ? " • desafio da semana ativo" : ""))
-      : (ch ? "Desafio da semana ativo" : "Ranking semanal com a galera");
+    var clubsSub = mine.length ? (mine.length + (mine.length === 1 ? " clube seu" : " clubes seus")) : "Ranking semanal com a galera";
     host.innerHTML = '<details class="card comm-clubs-card"' + (window.__commClubsOpen ? " open" : "") + '>' +
-      '<summary><span><span class="si-title">Clubes e desafios</span><div class="si-sub">' + escHtml(clubsSub) + '</div></span><span class="si-chev">▾</span></summary>' +
+      '<summary><span><span class="si-title">Clubes</span><div class="si-sub">' + escHtml(clubsSub) + '</div></span><span class="si-chev">▾</span></summary>' +
       '<div class="comm-clubs-body">' +
       '<div class="hint">Clube é um grupo de atletas com ranking semanal. Só aparece quem ativou o perfil público; sem localização.</div>' +
-      chHtml +
       '<div style="margin-top:14px;font-weight:800;">Clubes</div>' + clubsHtml +
       '<div class="row" style="gap:8px;margin-top:12px;"><input class="input" id="commClubName" type="text" maxlength="40" placeholder="Nome do clube (ex.: Academia do bairro)" style="flex:1;" />' +
       '<button class="pill-btn accent" id="btnCommCreateClub" type="button" style="padding:12px 16px;">Criar clube</button></div></div></details>';
     renderCommChallengeCard();
     var clubsDetails = host.querySelector("details.comm-clubs-card");
     if (clubsDetails) clubsDetails.addEventListener("toggle", function () { window.__commClubsOpen = clubsDetails.open; });
-    host.querySelectorAll("[data-challenge]").forEach(function (b) {
-      b.onclick = function () {
-        var parts = b.getAttribute("data-challenge").split(":");
-        c.challenge = { type: parts[0], goal: Number(parts[1]), weekKey: commWeekKey() };
-        saveState();
-        commSyncClubProfile().catch(function () {});
-        showToast("Desafio aceito! Boa semana 💪");
-        renderCommClubs();
-      };
-    });
-    var off = document.getElementById("btnCommChallengeOff");
-    if (off) off.onclick = function () { c.challenge = null; saveState(); commSyncClubProfile().catch(function(){}); renderCommClubs(); };
     host.querySelectorAll("[data-club]").forEach(function (b) {
       b.onclick = function () {
         var id = b.getAttribute("data-club"), name = b.getAttribute("data-club-name");
@@ -12881,7 +12930,7 @@ var ANIM_TARGET = {
     var searchTop = document.getElementById("btnCommSearchTop");
     if (searchTop) searchTop.onclick = function () { commNav = "buscar"; applyCommNav(); var i=document.getElementById("commPeopleSearch"); if(i) setTimeout(function(){i.focus();},80); };
     var profileTop = document.getElementById("btnCommProfileTop");
-    if (profileTop) profileTop.onclick = function () { commNav = "perfil"; applyCommNav(); };
+    if (profileTop) profileTop.onclick = function () { window.__commPrevNav = commNav; commNav = "perfil"; applyCommNav(); };
     var fab = document.getElementById("btnCommFab");
     if (fab) fab.onclick = function () {
       if (commNav === "desafios") { commOpenChallengeCreator(); return; }
@@ -12891,7 +12940,7 @@ var ANIM_TARGET = {
     var createCh = document.getElementById("btnCommCreateChallenge");
     if (createCh) createCh.onclick = commOpenChallengeCreator;
     var inviteCh = document.getElementById("btnCommInviteChallenge");
-    if (inviteCh) inviteCh.onclick = commOpenChallengeCreator;
+    if (inviteCh) inviteCh.onclick = commOpenChallengeDetail;
     var peopleSearch = document.getElementById("commPeopleSearch");
     if (peopleSearch) peopleSearch.addEventListener("input", renderCommPeople);
     var more = document.getElementById("btnCommMore");
