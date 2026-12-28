@@ -49,7 +49,12 @@ service cloud.firestore {
         && request.resource.data.optIn is bool
         && validText(request.resource.data.displayName, 40)
         && (!('photoDataUrl' in request.resource.data)
-            || validPhoto(request.resource.data.photoDataUrl, 130000));
+            || validPhoto(request.resource.data.photoDataUrl, 130000))
+        // Desafio oficial (v14.30): so o ADM verificado grava officialChallenges.
+        && (!('officialChallenges' in request.resource.data)
+            || isAdmin()
+            || (request.resource.data.officialChallenges is list
+                && request.resource.data.officialChallenges.size() == 0));
       allow delete: if signedIn() && (request.auth.uid == userId || isAdmin());
     }
 
