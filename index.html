@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit v14.23 — trava única: TAF só no modo TAF -->
+<!-- ApexFit v14.24 — Comunidade rede social esportiva: perfil, seguidores/seguindo (trava TAF da v14.23 mantida) -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.23</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.24</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -221,7 +221,7 @@ main { max-width: 680px; margin: 0 auto; padding: 14px 14px 96px; }
   background: var(--card); border: 1px solid var(--border);
   border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
 }
-/* v14.23 TRAVA ÚNICA: conteúdo TAF só existe visualmente no modo TAF.
+/* v14.24 TRAVA ÚNICA: conteúdo TAF só existe visualmente no modo TAF.
    Qualquer elemento marcado data-taf-only some nos outros estilos,
    mesmo se algum render tentar mostrar. Seletores de objetivo ficam fora. */
 body[data-model]:not([data-model="taf"]) [data-taf-only] { display: none !important; }
@@ -1307,7 +1307,7 @@ main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px));}
 .run-share-when{font-size:12px;color:var(--muted);margin-top:2px;}
 .run-share-btn{width:auto!important;flex:0 0 auto;padding:10px 16px;white-space:nowrap;}
 
-/* ==================== v14.23: passada visual completa (Apex + Design) ====================
+/* ==================== v14.24: passada visual completa (Apex + Design) ====================
    Hierarquia, respiro e toque confortável em TODAS as telas.
    Só camada visual: nenhuma regra de negócio, Firebase ou modo muda aqui. */
 :root{--radius:18px;--space:14px}
@@ -1414,6 +1414,24 @@ details.comm-clubs-card[open]>summary .si-chev{transform:rotate(180deg)}
 /* foco visível e movimento reduzido */
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.comm-author-btn{display:flex;align-items:center;gap:10px;flex:1;min-width:0;background:none;border:none;color:inherit;text-align:left;padding:0;cursor:pointer;font:inherit}
+.comm-profile-card{padding:20px 16px 16px;text-align:center}
+.comm-profile-card .comm-avatar{width:92px;height:92px;font-size:32px;margin:0 auto 10px;border:3px solid rgba(163,230,53,.5)}
+.comm-profile-name{font-size:20px;font-weight:900;line-height:1.2;overflow-wrap:anywhere}
+.comm-profile-bio{font-size:14px;line-height:1.5;color:var(--muted);margin:6px auto 0;max-width:420px;overflow-wrap:anywhere;white-space:pre-line}
+.comm-counters{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:16px 0 4px}
+.comm-counter{background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:11px 4px;cursor:pointer;color:inherit;font:inherit;min-height:58px}
+.comm-counter b{display:block;font-size:17px;font-weight:900;line-height:1.1}
+.comm-counter span{font-size:11.5px;color:var(--muted);font-weight:700}
+.comm-counter.on{border-color:rgba(163,230,53,.55);background:var(--accent-dim)}
+.comm-follow-big{width:100%;min-height:50px;border-radius:999px;border:none;background:var(--accent);color:#0b0f14;font-weight:900;font-size:15px;cursor:pointer;margin-top:12px}
+.comm-follow-big.following{background:var(--card-2);color:var(--text);border:1px solid var(--border-hi)}
+.comm-back-btn{background:none;border:none;color:var(--accent);font-weight:900;font-size:14.5px;cursor:pointer;padding:6px 2px;margin-bottom:8px;font:inherit}
+.comm-profile-posts{margin-top:14px;text-align:left}
+.comm-mini-post{padding:0;overflow:hidden;border-radius:18px;margin-bottom:12px}
+.comm-mini-post img{width:100%;max-height:380px;object-fit:cover;display:block}
+.comm-mini-body{padding:13px 15px}
+.comm-people-list{text-align:left;margin-top:10px}
 @media (max-width:380px){.page-head h2{font-size:21px}.timer-clock{font-size:46px}.metric-val{font-size:23px}main{padding-left:11px;padding-right:11px}.card{padding:14px}}
 
 </style>
@@ -2515,7 +2533,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 
   <!-- PAGE: COMUNIDADE (v14.18) -->
   <section class="page" id="page-comunidade">
-    <div class="page-head"><h2>Comunidade</h2><p>Treinos de quem optou por compartilhar. Foto só se você adicionar; sem localização.</p></div>
+    <div class="page-head"><h2>Comunidade</h2><p>Atletas, treinos e clubes. Toque num atleta para ver o perfil.</p></div>
+    <div id="commProfileView" style="display:none;"></div>
     <div id="commGate"></div>
     <div id="commMain" style="display:none;">
       <div id="commComposer"></div>
@@ -2529,7 +2548,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
       <div id="commFeed"></div>
       <button class="btn-secondary" id="btnCommMore" type="button" style="display:none;margin-bottom:14px;">Carregar mais posts</button>
       <div class="card" id="commPeopleCard">
-        <div class="section-label" style="margin-bottom:4px;">Atletas na comunidade</div>
+        <div class="section-label" style="margin-bottom:4px;">Descobrir atletas</div>
         <div class="hint" style="margin-bottom:8px;">Siga atletas para ver os treinos deles na aba Seguindo.</div>
         <div id="commPeople"><div class="hint">Carregando...</div></div>
       </div>
@@ -2683,7 +2702,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.23</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.24</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -5743,7 +5762,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     document.body.setAttribute("data-model",m);
     var chs=document.getElementById("corridaHeadSub");
     if(chs)chs.textContent=isTaf?"Esteira, GPS e atividades do TAF.":"Esteira, GPS e timer de treino.";
-    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.23":"ApexFit \u2022 Treino v14.23";
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.24":"ApexFit \u2022 Treino v14.24";
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -11368,7 +11387,8 @@ var ANIM_TARGET = {
   var commProfileLoaded = false;
   var commPendingPhoto = null;
   var commComposerPhoto = ""; // foto escolhida no compositor de novo post (v14.21)
-  var commComposerBusy = false; // {kind:"perfil"|"post", postId, dataUrl} aguardando Salvar/Cancelar
+  var commComposerBusy = false;
+  var commProfileUid = null; var commProfileData = null; var commProfilePosts = []; var commProfileList = ""; var commMyCounts = null; var commCountsLoading = false; // {kind:"perfil"|"post", postId, dataUrl} aguardando Salvar/Cancelar
   var COMM_PROFILE_PHOTO_MAX = 120000;
   var COMM_POST_PHOTO_MAX = 320000;
   function commValidPhoto(v, max) {
@@ -11513,6 +11533,7 @@ var ANIM_TARGET = {
       var changed = false;
       if (commValidPhoto(p.photoDataUrl, COMM_PROFILE_PHOTO_MAX) && c.photoDataUrl !== p.photoDataUrl) { c.photoDataUrl = p.photoDataUrl; changed = true; }
       if (p.photoDataUrl === "" && c.photoDataUrl) { c.photoDataUrl = ""; changed = true; }
+      if (typeof p.bio === "string" && c.bio !== p.bio) { c.bio = p.bio.slice(0, 160); changed = true; }
       if (changed) { saveState(); renderCommunity(); }
     }).catch(function () { commProfileLoaded = false; });
   }
@@ -11525,6 +11546,7 @@ var ANIM_TARGET = {
     if (typeof state.community.displayName !== "string") state.community.displayName = "";
     if (!Array.isArray(state.community.blocked)) state.community.blocked = [];
     if (typeof state.community.photoDataUrl !== "string") state.community.photoDataUrl = "";
+    if (typeof state.community.bio !== "string") state.community.bio = "";
     if (!Array.isArray(state.community.clubs)) state.community.clubs = [];
     if (!state.community.challenge || typeof state.community.challenge !== "object") state.community.challenge = null;
     state.community.blocked = state.community.blocked.filter(function (u) { return typeof u === "string" && u; }).slice(0, 200);
@@ -11768,17 +11790,28 @@ var ANIM_TARGET = {
       return;
     }
     var myPhoto = ensureCommunityState().photoDataUrl;
-    gate.innerHTML = '<div class="card" style="padding:12px 16px;">' +
-      '<div class="row" style="align-items:center;gap:10px;">' +
-        commAvatarHtml(commDisplayName(), myPhoto) +
-        '<div style="flex:1;min-width:0;"><div class="comm-name">' + escHtml(commDisplayName()) + '</div>' +
-        '<div class="comm-when">Perfil público ativo • treinos concluídos viram post</div></div>' +
+    var myBio = ensureCommunityState().bio || "";
+    var mc = commMyCounts || { posts: "…", followers: "…", following: Object.keys(commFollowing).length };
+    gate.innerHTML = '<div class="card comm-profile-card">' +
+      commAvatarHtml(commDisplayName(), myPhoto) +
+      '<div class="comm-profile-name">' + escHtml(commDisplayName()) + '</div>' +
+      (myBio ? '<div class="comm-profile-bio">' + escHtml(myBio) + '</div>' : '<div class="comm-profile-bio">Conte em uma frase como você treina.</div>') +
+      '<div class="comm-counters">' +
+        '<button class="comm-counter" type="button" data-comm-my-tab="meus"><b>' + mc.posts + '</b><span>posts</span></button>' +
+        '<button class="comm-counter" type="button" data-comm-open-profile="' + escHtml(currentUser.uid) + '" data-comm-list="seguidores"><b>' + mc.followers + '</b><span>seguidores</span></button>' +
+        '<button class="comm-counter" type="button" data-comm-open-profile="' + escHtml(currentUser.uid) + '" data-comm-list="seguindo"><b>' + mc.following + '</b><span>seguindo</span></button>' +
+      '</div>' +
+      '<div class="comm-actions" style="justify-content:center;">' +
+        '<button class="mini-btn swap" id="btnCommEditBio" type="button">Editar bio</button>' +
+        '<button class="mini-btn swap" id="btnCommProfilePhoto" type="button">📷 ' + (commValidPhoto(myPhoto, COMM_PROFILE_PHOTO_MAX) ? "Trocar foto" : "Foto do perfil") + '</button>' +
+        (commValidPhoto(myPhoto, COMM_PROFILE_PHOTO_MAX) ? '<button class="mini-btn danger" id="btnCommProfilePhotoRemove" type="button">Remover foto</button>' : "") +
         '<button class="mini-btn danger" id="btnCommOptOut" type="button">Desativar</button>' +
       '</div>' +
-      '<div class="comm-actions">' +
-        '<button class="mini-btn swap" id="btnCommProfilePhoto" type="button">📷 ' + (commValidPhoto(myPhoto, COMM_PROFILE_PHOTO_MAX) ? "Trocar foto do perfil" : "Adicionar foto do perfil") + '</button>' +
-        (commValidPhoto(myPhoto, COMM_PROFILE_PHOTO_MAX) ? '<button class="mini-btn danger" id="btnCommProfilePhotoRemove" type="button">Remover foto</button>' : "") +
-      '</div>' + commPhotoPreviewHtml("perfil", null) + '</div>';
+      '<div id="commBioEditor" style="display:none;text-align:left;margin-top:12px;">' +
+        '<textarea class="input" id="commBioInput" maxlength="160" rows="3" placeholder="Ex.: Academia de manhã, corrida no fim de semana." style="width:100%;">' + escHtml(myBio) + '</textarea>' +
+        '<div class="comm-actions"><button class="mini-btn swap" id="btnCommSaveBio" type="button">Salvar bio</button>' +
+        '<button class="mini-btn" id="btnCommCancelBio" type="button">Cancelar</button></div></div>' +
+      commPhotoPreviewHtml("perfil", null) + '</div>';
     loadCommMyProfile();
     main.style.display = "block";
     renderCommComposer();
@@ -11788,6 +11821,13 @@ var ANIM_TARGET = {
     if (bp) bp.onclick = function () { commPickPhoto("perfil", null); };
     var bpr = document.getElementById("btnCommProfilePhotoRemove");
     if (bpr) bpr.onclick = function () { commRemovePhoto("perfil", null); };
+    var beb = document.getElementById("btnCommEditBio");
+    if (beb) beb.onclick = function () { var e = document.getElementById("commBioEditor"); if (e) e.style.display = e.style.display === "none" ? "block" : "none"; };
+    var bcb = document.getElementById("btnCommCancelBio");
+    if (bcb) bcb.onclick = function () { renderCommunity(); };
+    var bsb = document.getElementById("btnCommSaveBio");
+    if (bsb) bsb.onclick = commSaveBio;
+    loadCommMyCounts();
     document.querySelectorAll("#commTabs .chip").forEach(function (c) {
       c.classList.toggle("active", c.getAttribute("data-comm-tab") === commTab);
     });
@@ -12009,6 +12049,165 @@ var ANIM_TARGET = {
     } else done();
   }
 
+
+  // ---- perfil do atleta (v14.24: rede social esportiva) ----
+  // Seguidores/seguindo reais sem regra nova: cada perfil público guarda
+  // followingUids (quem o dono segue); seguidores = perfis opt-in cuja lista
+  // contém o uid. Quem não ativou perfil não aparece em lista nenhuma.
+  function commSaveBio() {
+    var input = document.getElementById("commBioInput");
+    var bio = commCleanText(input ? input.value : "", 160);
+    if (!currentUser || !fbDb) return;
+    fbDb.collection("communityProfiles").doc(currentUser.uid).set({
+      uid: currentUser.uid, displayName: commDisplayName(), optIn: true, bio: bio, updatedAtMs: Date.now()
+    }, { merge: true }).then(function () {
+      ensureCommunityState().bio = bio; saveState();
+      showToast("Bio salva!"); renderCommunity();
+    }).catch(function (err) { showToast(commErrMsg(err)); });
+  }
+  function commSyncFollowing() {
+    if (!currentUser || !fbDb || !commIsOptIn()) return Promise.resolve();
+    return fbDb.collection("communityProfiles").doc(currentUser.uid).set({
+      uid: currentUser.uid, displayName: commDisplayName(), optIn: true,
+      followingUids: Object.keys(commFollowing).slice(0, 200), updatedAtMs: Date.now()
+    }, { merge: true }).catch(function () {});
+  }
+  function commFetchProfiles() {
+    return fbDb.collection("communityProfiles").where("optIn", "==", true).limit(100).get().then(function (snap) {
+      var list = [];
+      snap.forEach(function (d) { var pr = d.data() || {}; if (pr.uid && !commIsBlocked(pr.uid)) list.push(pr); });
+      return list;
+    });
+  }
+  function commFollowersOf(profiles, uid) {
+    return profiles.filter(function (pr) {
+      return pr.uid !== uid && Array.isArray(pr.followingUids) && pr.followingUids.indexOf(uid) !== -1;
+    });
+  }
+  function loadCommMyCounts() {
+    if (!currentUser || !fbDb || !commIsOptIn() || commProfileUid || commMyCounts || commCountsLoading) return;
+    commCountsLoading = true;
+    Promise.all([
+      fbDb.collection("posts").where("uid", "==", currentUser.uid).limit(200).get(),
+      commFetchProfiles()
+    ]).then(function (res) {
+      commMyCounts = { posts: res[0].size, followers: commFollowersOf(res[1], currentUser.uid).length,
+        following: Object.keys(commFollowing).length };
+      commCountsLoading = false;
+      if (!commProfileUid) renderCommunity();
+    }).catch(function () { commCountsLoading = false; });
+  }
+  function commPersonRow(pr) {
+    var mine = currentUser && pr.uid === currentUser.uid;
+    var following = !!commFollowing[pr.uid];
+    return '<div class="comm-person">' +
+      '<button class="comm-author-btn" type="button" data-comm-open-profile="' + escHtml(pr.uid) + '">' +
+      commAvatarHtml(pr.displayName, pr.photoDataUrl) +
+      '<span style="flex:1;min-width:0;"><span class="comm-name" style="display:block;">' + escHtml(pr.displayName || "Atleta") + (mine ? " (você)" : "") + '</span>' +
+      '<span class="comm-when">' + escHtml(commCleanText(pr.bio || "", 60) || commModelLabel(pr.model, "treino")) + '</span></span></button>' +
+      (mine ? "" : '<button class="mini-btn' + (following ? "" : " swap") + '" type="button" data-comm-follow="' + escHtml(pr.uid) + '">' + (following ? "Seguindo ✓" : "Seguir") + '</button>') +
+      '</div>';
+  }
+  function commOpenProfile(uid, list) {
+    if (!currentUser || !fbDb || !uid) return;
+    if (commIsBlocked(uid) && uid !== currentUser.uid) { showToast("Você bloqueou este atleta."); return; }
+    commProfileUid = uid; commProfileList = list || ""; commProfileData = null; commProfilePosts = [];
+    var view = document.getElementById("commProfileView");
+    var gate = document.getElementById("commGate"), main = document.getElementById("commMain");
+    if (gate) gate.style.display = "none";
+    if (main) main.style.display = "none";
+    if (view) { view.style.display = "block"; view.innerHTML = '<div class="card hint" style="text-align:center;">Carregando perfil...</div>'; }
+    window.scrollTo(0, 0);
+    Promise.all([
+      fbDb.collection("communityProfiles").doc(uid).get(),
+      fbDb.collection("posts").where("uid", "==", uid).limit(50).get(),
+      commFetchProfiles()
+    ]).then(function (res) {
+      if (commProfileUid !== uid) return;
+      var pr = res[0].exists ? (res[0].data() || {}) : null;
+      if (!pr || pr.optIn !== true) {
+        commProfileData = null;
+        if (view) view.innerHTML = '<button class="comm-back-btn" type="button" data-comm-close-profile="1">← Voltar</button>' +
+          '<div class="card comm-empty"><div class="comm-empty-title">Perfil indisponível</div>' +
+          '<div class="hint">Este atleta não está com o perfil público ativo.</div></div>';
+        return;
+      }
+      var posts = [];
+      res[1].forEach(function (d) { var po = d.data() || {}; po._id = d.id; posts.push(po); });
+      posts.sort(function (a, b) { return (b.createdAtMs || 0) - (a.createdAtMs || 0); });
+      commProfilePosts = posts;
+      var profiles = res[2];
+      var byUid = {}; profiles.forEach(function (x) { byUid[x.uid] = x; });
+      var followingUids = Array.isArray(pr.followingUids) ? pr.followingUids : null;
+      commProfileData = { profile: pr, profiles: profiles, byUid: byUid,
+        followers: commFollowersOf(profiles, uid),
+        following: followingUids ? followingUids.map(function (u) { return byUid[u]; }).filter(Boolean) : null,
+        followingCount: uid === currentUser.uid ? Object.keys(commFollowing).length
+          : (followingUids ? followingUids.length : null) };
+      renderCommProfile();
+    }).catch(function (err) {
+      if (view) view.innerHTML = '<button class="comm-back-btn" type="button" data-comm-close-profile="1">← Voltar</button>' +
+        '<div class="card hint" style="text-align:center;">' + escHtml(commErrMsg(err)) + '</div>';
+    });
+  }
+  function commCloseProfile() {
+    commProfileUid = null; commProfileData = null; commProfilePosts = []; commProfileList = "";
+    var view = document.getElementById("commProfileView");
+    if (view) { view.style.display = "none"; view.innerHTML = ""; }
+    var gate = document.getElementById("commGate");
+    if (gate) gate.style.display = "block";
+    renderCommunity();
+  }
+  function renderCommProfile() {
+    var view = document.getElementById("commProfileView");
+    if (!view || !commProfileData) return;
+    var pr = commProfileData.profile;
+    var mine = pr.uid === currentUser.uid;
+    var following = !!commFollowing[pr.uid];
+    var bio = commCleanText(pr.bio || "", 160);
+    var listHtml = "";
+    if (commProfileList === "seguidores" || commProfileList === "seguindo") {
+      var people = commProfileList === "seguidores" ? commProfileData.followers : (commProfileData.following || []);
+      listHtml = '<div class="comm-people-list"><div class="section-label">' +
+        (commProfileList === "seguidores" ? "Seguidores" : "Seguindo") + '</div>' +
+        (people.length ? people.map(commPersonRow).join("")
+          : '<div class="hint">' + (commProfileList === "seguidores" ? "Ninguém segue ainda. Compartilhe um treino!" : "Ainda não segue ninguém por aqui.") + '</div>') +
+        '</div>';
+    }
+    var postsHtml = commProfilePosts.length ? commProfilePosts.map(function (po) {
+      var liked = !!commLiked[po._id];
+      return '<article class="card comm-mini-post">' +
+        (commValidPhoto(po.photoDataUrl, COMM_POST_PHOTO_MAX) ? '<img src="' + po.photoDataUrl + '" alt="Foto do post" />' : "") +
+        '<div class="comm-mini-body"><div class="comm-title">' + escHtml(po.title || "Treino concluído") + '</div>' +
+        '<div class="comm-summary">' + escHtml(po.summary || "") + '</div>' +
+        '<div class="comm-when" style="margin-top:6px;">' + escHtml(commFmtWhen(po.createdAtMs)) +
+        '<span class="comm-badge">' + escHtml(commModelLabel(po.model, po.kind)) + '</span></div>' +
+        '<div class="comm-actions-main" style="margin:12px 0 0;">' +
+        '<button class="mini-btn' + (liked ? " comm-kudos-on" : "") + '" type="button" data-comm-kudos="' + escHtml(po._id) + '">' +
+        (liked ? "❤️ Curtido" : "🤍 Curtir") + (po.likeCount ? " (" + po.likeCount + ")" : "") + '</button></div>' +
+        '</div></article>';
+    }).join("") : '<div class="hint">Nenhum post ainda.</div>';
+    view.innerHTML = '<button class="comm-back-btn" type="button" data-comm-close-profile="1">← Voltar</button>' +
+      '<div class="card comm-profile-card">' +
+      commAvatarHtml(pr.displayName, mine ? ensureCommunityState().photoDataUrl : pr.photoDataUrl) +
+      '<div class="comm-profile-name">' + escHtml(pr.displayName || "Atleta") + '</div>' +
+      (bio ? '<div class="comm-profile-bio">' + escHtml(bio) + '</div>' : "") +
+      '<div class="comm-counters">' +
+        '<button class="comm-counter' + (!commProfileList ? " on" : "") + '" type="button" data-comm-profile-list=""><b>' + commProfilePosts.length + '</b><span>posts</span></button>' +
+        '<button class="comm-counter' + (commProfileList === "seguidores" ? " on" : "") + '" type="button" data-comm-profile-list="seguidores"><b>' + commProfileData.followers.length + '</b><span>seguidores</span></button>' +
+        '<button class="comm-counter' + (commProfileList === "seguindo" ? " on" : "") + '" type="button" data-comm-profile-list="seguindo"><b>' + (commProfileData.followingCount === null ? "—" : commProfileData.followingCount) + '</b><span>seguindo</span></button>' +
+      '</div>' + listHtml +
+      (mine ? '<div class="hint" style="margin-top:10px;">Este é o seu perfil público. Edite a bio e a foto na tela anterior.</div>'
+        : '<button class="comm-follow-big' + (following ? " following" : "") + '" type="button" data-comm-follow="' + escHtml(pr.uid) + '">' +
+          (following ? "Seguindo ✓ — toque para deixar de seguir" : "Seguir") + '</button>' +
+          '<details class="comm-menu" style="margin-top:10px;text-align:left;"><summary aria-label="Mais opções">⋯</summary><div class="comm-menu-box">' +
+          '<button class="mini-btn danger" type="button" data-comm-block="' + escHtml(pr.uid) + '" data-comm-author-name="' + escHtml(pr.displayName || "este atleta") + '">Bloquear atleta</button>' +
+          '</div></details>') +
+      '</div>' +
+      '<div class="section-label" style="margin:4px 2px 10px;">Posts</div>' +
+      '<div class="comm-profile-posts">' + postsHtml + '</div>';
+  }
+
   // ---- dados: seguindo / bloqueios / pessoas ----
   function loadCommSocial() {
     if (!currentUser || !fbDb) return Promise.resolve();
@@ -12021,6 +12220,7 @@ var ANIM_TARGET = {
       var blocked = [];
       snaps[1].forEach(function (d) { var b = d.data() || {}; if (b.blockedUid) blocked.push(b.blockedUid); });
       ensureCommunityState().blocked = blocked;
+      commSyncFollowing();
     }).catch(function () {});
   }
   function loadCommPeople() {
@@ -12044,15 +12244,7 @@ var ANIM_TARGET = {
       host.innerHTML = '<div class="hint">Ainda não há outros atletas por aqui. Convide alguém para treinar junto!</div>';
       return;
     }
-    host.innerHTML = commPeople.map(function (p) {
-      var following = !!commFollowing[p.uid];
-      return '<div class="comm-person">' +
-        commAvatarHtml(p.displayName, p.photoDataUrl) +
-        '<div style="flex:1;min-width:0;"><div class="comm-name">' + escHtml(p.displayName || "Atleta") + '</div>' +
-        '<div class="comm-when">' + escHtml(commModelLabel(p.model, "treino")) + '</div></div>' +
-        '<button class="mini-btn' + (following ? "" : " swap") + '" type="button" data-comm-follow="' + escHtml(p.uid) + '">' + (following ? "Seguindo ✓" : "Seguir") + '</button>' +
-        '</div>';
-    }).join("");
+    host.innerHTML = commPeople.map(commPersonRow).join("");
   }
 
   // ---- feed ----
@@ -12178,9 +12370,10 @@ var ANIM_TARGET = {
         (commValidPhoto(p.photoDataUrl, COMM_POST_PHOTO_MAX) ? '<img class="comm-post-photo" src="' + p.photoDataUrl + '" alt="Foto do post de ' + escHtml(p.displayName || "atleta") + '" />' : "") +
         '<div class="comm-result"><div class="comm-title">' + escHtml(p.title || "Treino concluído") + '</div>' +
         '<div class="comm-summary">' + escHtml(p.summary || "") + '</div></div>' +
-        '<div class="comm-post-head">' + commAvatarHtml(p.displayName, mine ? ensureCommunityState().photoDataUrl : p.authorPhotoDataUrl) +
-        '<div style="flex:1;min-width:0;"><div class="comm-name">' + escHtml(p.displayName || "Atleta") + '</div>' +
-        '<div class="comm-when">' + escHtml(commFmtWhen(p.createdAtMs)) + '<span class="comm-badge">' + escHtml(commModelLabel(p.model, p.kind)) + '</span></div></div>' + menu + '</div>' +
+        '<div class="comm-post-head"><button class="comm-author-btn" type="button" data-comm-open-profile="' + escHtml(p.uid) + '">' +
+        commAvatarHtml(p.displayName, mine ? ensureCommunityState().photoDataUrl : p.authorPhotoDataUrl) +
+        '<span style="flex:1;min-width:0;"><span class="comm-name" style="display:block;">' + escHtml(p.displayName || "Atleta") + '</span>' +
+        '<span class="comm-when">' + escHtml(commFmtWhen(p.createdAtMs)) + '<span class="comm-badge">' + escHtml(commModelLabel(p.model, p.kind)) + '</span></span></span></button>' + menu + '</div>' +
         '<div class="comm-photo-wrap">' + commPhotoPreviewHtml("post", p._id) + '</div>' +
         '<div class="comm-actions-main">' + actions + '</div>' +
         (sub ? '<div class="comm-actions-sub">' + sub + '</div>' : "") +
@@ -12192,6 +12385,7 @@ var ANIM_TARGET = {
   // ---- interações ----
   function commFindPost(id) {
     for (var i = 0; i < commPosts.length; i++) if (commPosts[i]._id === id) return commPosts[i];
+    for (var j = 0; j < commProfilePosts.length; j++) if (commProfilePosts[j]._id === id) return commProfilePosts[j];
     return null;
   }
   function commToggleKudos(postId) {
@@ -12209,6 +12403,7 @@ var ANIM_TARGET = {
       commLiked[postId] = !wasLiked;
       if (post) post.likeCount = Math.max(0, (Number(post.likeCount) || 0) + (wasLiked ? -1 : 1));
       renderCommPosts();
+      if (commProfileUid) renderCommProfile();
     }).catch(function (err) { showToast(commErrMsg(err)); });
   }
   function commToggleFollow(uid) {
@@ -12220,8 +12415,12 @@ var ANIM_TARGET = {
     op.then(function () {
       if (following) delete commFollowing[uid]; else commFollowing[uid] = true;
       showToast(following ? "Você deixou de seguir este atleta." : "Agora você segue este atleta! 👥");
+      commSyncFollowing();
+      commMyCounts = null;
       renderCommPosts();
       renderCommPeople();
+      if (commProfileUid) commOpenProfile(commProfileUid, commProfileList);
+      else renderCommunity();
     }).catch(function (err) { showToast(commErrMsg(err)); });
   }
   function commToggleComments(postId) {
@@ -12301,6 +12500,7 @@ var ANIM_TARGET = {
       saveState();
       commPeople = commPeople.filter(function (p) { return p.uid !== uid; });
       showToast("Atleta bloqueado.");
+      if (commProfileUid === uid) commCloseProfile();
       renderCommPosts();
       renderCommPeople();
     }).catch(function (err) { showToast(commErrMsg(err)); });
@@ -12368,6 +12568,10 @@ var ANIM_TARGET = {
       else if ((b = t.closest("[data-comm-comments]"))) commToggleComments(b.getAttribute("data-comm-comments"));
       else if ((b = t.closest("[data-comm-send-comment]"))) commSendComment(b.getAttribute("data-comm-send-comment"));
       else if ((b = t.closest("[data-comm-del-comment]"))) { var p1 = b.getAttribute("data-comm-del-comment").split("|"); commDeleteComment(p1[0], p1[1]); }
+      else if ((b = t.closest("[data-comm-close-profile]"))) commCloseProfile();
+      else if ((b = t.closest("[data-comm-profile-list]"))) { commProfileList = b.getAttribute("data-comm-profile-list"); renderCommProfile(); }
+      else if ((b = t.closest("[data-comm-my-tab]"))) { commTab = b.getAttribute("data-comm-my-tab"); document.querySelectorAll("#commTabs .chip").forEach(function (c) { c.classList.toggle("active", c.getAttribute("data-comm-tab") === commTab); }); loadCommunityFeed(true); var fd = document.getElementById("commFeed"); if (fd) fd.scrollIntoView({ behavior: "smooth" }); }
+      else if ((b = t.closest("[data-comm-open-profile]"))) commOpenProfile(b.getAttribute("data-comm-open-profile"), b.getAttribute("data-comm-list") || "");
       else if ((b = t.closest("[data-comm-follow]"))) commToggleFollow(b.getAttribute("data-comm-follow"));
       else if ((b = t.closest("[data-comm-report]"))) commReport(b.getAttribute("data-comm-report"), b.getAttribute("data-comm-author"));
       else if ((b = t.closest("[data-comm-block]"))) commBlock(b.getAttribute("data-comm-block"), b.getAttribute("data-comm-author-name"));
