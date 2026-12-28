@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit v14.24 — Comunidade rede social esportiva: perfil, seguidores/seguindo (trava TAF da v14.23 mantida) -->
+<!-- ApexFit v14.25 — Comunidade enxuta: Feed / Descobrir / Perfil separados (padrão Instagram/Strava), perfil fora do feed -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.24</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.25</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -221,7 +221,7 @@ main { max-width: 680px; margin: 0 auto; padding: 14px 14px 96px; }
   background: var(--card); border: 1px solid var(--border);
   border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
 }
-/* v14.24 TRAVA ÚNICA: conteúdo TAF só existe visualmente no modo TAF.
+/* v14.25 TRAVA ÚNICA: conteúdo TAF só existe visualmente no modo TAF.
    Qualquer elemento marcado data-taf-only some nos outros estilos,
    mesmo se algum render tentar mostrar. Seletores de objetivo ficam fora. */
 body[data-model]:not([data-model="taf"]) [data-taf-only] { display: none !important; }
@@ -1307,7 +1307,7 @@ main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px));}
 .run-share-when{font-size:12px;color:var(--muted);margin-top:2px;}
 .run-share-btn{width:auto!important;flex:0 0 auto;padding:10px 16px;white-space:nowrap;}
 
-/* ==================== v14.24: passada visual completa (Apex + Design) ====================
+/* ==================== v14.25: passada visual completa (Apex + Design) ====================
    Hierarquia, respiro e toque confortável em TODAS as telas.
    Só camada visual: nenhuma regra de negócio, Firebase ou modo muda aqui. */
 :root{--radius:18px;--space:14px}
@@ -1443,6 +1443,16 @@ details.arch-details[open]>summary .arch-chev{transform:rotate(180deg)}
 .arch-body>.card{box-shadow:none;margin-bottom:10px}
 .arch-body>.card:last-child{margin-bottom:2px}
 details.arch-details:has(> .arch-body > #jornadaCard:empty){display:none}
+.comm-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:4px;margin-bottom:14px;position:sticky;top:8px;z-index:15}
+.comm-nav button{min-height:46px;border:none;border-radius:12px;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.comm-nav button.active{background:var(--accent);color:#0b0f14}
+#commTabs{grid-template-columns:repeat(2,1fr)!important;max-width:340px}
+.comm-composer-mini{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:10px 12px;cursor:pointer;color:var(--muted);font:inherit;font-size:14px;margin-bottom:14px}
+.comm-composer-mini .comm-avatar{width:38px;height:38px;font-size:14px;flex:0 0 auto}
+.comm-composer-mini .grow{flex:1}
+.comm-composer-mini .plus{width:36px;height:36px;border-radius:50%;background:var(--accent);color:#0b0f14;display:grid;place-items:center;font-size:22px;font-weight:900;flex:0 0 auto}
+.comm-edit-btn{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--border-hi);background:var(--card-2);color:var(--text);font:inherit;font-weight:800;cursor:pointer;margin-top:12px}
+.comm-pane[hidden]{display:none!important}
 @media (max-width:380px){.page-head h2{font-size:21px}.timer-clock{font-size:46px}.metric-val{font-size:23px}main{padding-left:11px;padding-right:11px}.card{padding:14px}}
 
 </style>
@@ -2544,24 +2554,41 @@ details.arch-details:has(> .arch-body > #jornadaCard:empty){display:none}
 
   <!-- PAGE: COMUNIDADE (v14.18) -->
   <section class="page" id="page-comunidade">
-    <div class="page-head"><h2>Comunidade</h2><p>Atletas, treinos e clubes. Toque num atleta para ver o perfil.</p></div>
+    <div class="page-head"><h2>Comunidade</h2><p>Atletas e treinos. Toque num atleta para ver o perfil.</p></div>
     <div id="commProfileView" style="display:none;"></div>
     <div id="commGate"></div>
     <div id="commMain" style="display:none;">
-      <div id="commComposer"></div>
-      <div id="commClubs"></div>
-      <div class="h-scroll" id="commTabs" style="margin-bottom:12px;">
-        <button class="chip active" data-comm-tab="todos" type="button">Todos</button>
-        <button class="chip" data-comm-tab="seguindo" type="button">Seguindo</button>
-        <button class="chip" data-comm-tab="meus" type="button">Meus posts</button>
+      <nav class="comm-nav" id="commNav" aria-label="Comunidade">
+        <button type="button" data-comm-nav="feed" class="active">Feed</button>
+        <button type="button" data-comm-nav="descobrir">Descobrir</button>
+        <button type="button" data-comm-nav="perfil">Perfil</button>
+      </nav>
+      <div class="comm-pane" id="commPaneFeed">
+        <div id="commComposer"></div>
+        <div class="h-scroll" id="commTabs" style="margin-bottom:12px;">
+          <button class="chip active" data-comm-tab="todos" type="button">Todos</button>
+          <button class="chip" data-comm-tab="seguindo" type="button">Seguindo</button>
+        </div>
+        <div id="commFeedHost">
+          <div id="commStatus"></div>
+          <div id="commFeed"></div>
+          <button class="btn-secondary" id="btnCommMore" type="button" style="display:none;margin-bottom:14px;">Carregar mais posts</button>
+        </div>
       </div>
-      <div id="commStatus"></div>
-      <div id="commFeed"></div>
-      <button class="btn-secondary" id="btnCommMore" type="button" style="display:none;margin-bottom:14px;">Carregar mais posts</button>
-      <div class="card" id="commPeopleCard">
-        <div class="section-label" style="margin-bottom:4px;">Descobrir atletas</div>
-        <div class="hint" style="margin-bottom:8px;">Siga atletas para ver os treinos deles na aba Seguindo.</div>
-        <div id="commPeople"><div class="hint">Carregando...</div></div>
+      <div class="comm-pane" id="commPaneDescobrir" hidden>
+        <div class="card" id="commPeopleCard">
+          <div class="section-label" style="margin-bottom:4px;">Atletas para seguir</div>
+          <div class="hint" style="margin-bottom:8px;">Siga atletas para ver os treinos deles no Feed, em Seguindo.</div>
+          <div id="commPeople"><div class="hint">Carregando...</div></div>
+        </div>
+        <div id="commClubs"></div>
+        <div class="section-label" style="margin:18px 2px 10px;">Classificação</div>
+        <div id="commRankHost"></div>
+      </div>
+      <div class="comm-pane" id="commPanePerfil" hidden>
+        <div id="commMyProfile"></div>
+        <div class="section-label" style="margin:4px 2px 10px;">Meus posts</div>
+        <div id="commMyPostsHost"></div>
       </div>
     </div>
   </section>
@@ -2713,7 +2740,7 @@ details.arch-details:has(> .arch-body > #jornadaCard:empty){display:none}
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.24</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.25</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -2827,10 +2854,7 @@ details.arch-details:has(> .arch-body > #jornadaCard:empty){display:none}
     <span class="nav-icon">&#127947;</span><span>Treino</span>
   </button>
   <button class="nav-btn" data-page="timer" type="button">
-    <span class="nav-icon">&#9201;</span><span>Esteira</span>
-  </button>
-  <button class="nav-btn" data-page="classificacao" type="button">
-    <span class="nav-icon">&#127942;</span><span>Classifica&ccedil;&atilde;o</span>
+    <span class="nav-icon">&#9201;</span><span>Corrida</span>
   </button>
   <button class="nav-btn" data-page="comunidade" type="button">
     <span class="nav-icon">&#128101;</span><span>Comunidade</span>
@@ -5773,7 +5797,7 @@ details.arch-details:has(> .arch-body > #jornadaCard:empty){display:none}
     document.body.setAttribute("data-model",m);
     var chs=document.getElementById("corridaHeadSub");
     if(chs)chs.textContent=isTaf?"Esteira, GPS e atividades do TAF.":"Esteira, GPS e timer de treino.";
-    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.24":"ApexFit \u2022 Treino v14.24";
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.25":"ApexFit \u2022 Treino v14.25";
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -7708,7 +7732,7 @@ details.arch-details:has(> .arch-body > #jornadaCard:empty){display:none}
     if (pageId.indexOf("adm-") === 0 && !adminMode) pageId = "treino";
     if (focusModeActive && pageId !== "treino" && typeof setFocusMode === "function") setFocusMode(false);
     if (pageId === "evolucao" && !_visitedPages.evolucao) setEvoSubTab(state.activeModel === "taf" ? "taf" : "objetivo");
-    else if (pageId === "classificacao") { fetchRankingEntries(); renderRankingPage(); }
+    else if (pageId === "classificacao") { commNav = "descobrir"; switchPage("comunidade"); return; }
     else if (pageId === "rotina" && !_visitedPages.rotina) setAccountSubTab("perfil");
     else if (pageId === "timer" && !_visitedPages.timer) setTimerSubTab("esteira");
     else if (pageId === "comunidade") renderCommunity();
@@ -11220,7 +11244,7 @@ var ANIM_TARGET = {
     if (!mainEl) return;
 
     var startX = 0, startY = 0, startTime = 0, tracking = false;
-    function mainOrder() { return adminMode ? ["adm-painel", "adm-clientes", "adm-ranking", "adm-saude"] : ["treino", "timer", "classificacao", "evolucao", "rotina"]; }
+    function mainOrder() { return adminMode ? ["adm-painel", "adm-clientes", "adm-ranking", "adm-saude"] : ["treino", "timer", "comunidade", "evolucao", "rotina"]; }
     function getEvoOrder() { return state.activeModel === "taf" ? ["taf", "corrida", "peso", "objetivo"] : ["corrida", "peso", "objetivo"]; }
     function getTimerOrder() { return state.activeModel === "taf" ? ["esteira", "taf"] : ["esteira"]; }
     function getAcctOrder() { return ["perfil", "treino", "config"]; }
@@ -11384,7 +11408,7 @@ var ANIM_TARGET = {
   // Perfil público desligado por padrão. Só posta quem ativar; foto do perfil/post
   // só se a pessoa adicionar (JPEG comprimido no aparelho); sem localização.
   var COMM_PAGE_SIZE = 20;
-  var commTab = "todos";
+  var commTab = "todos"; var commNav = commNav || "feed"; var commComposerOpen = false;
   var commPosts = [];        // posts já carregados (aba atual)
   var commBuffer = [];       // reserva local (abas Seguindo/Meus)
   var commCursor = null;     // último doc da aba Todos (paginação no servidor)
@@ -11682,6 +11706,14 @@ var ANIM_TARGET = {
     if (!host) return;
     if (!currentUser || !commIsOptIn()) { host.innerHTML = ""; return; }
     var myPhoto = ensureCommunityState().photoDataUrl;
+    if (!commComposerOpen && !commComposerPhoto && !commComposerBusy) {
+      host.innerHTML = '<button class="comm-composer-mini" id="btnCommComposerOpen" type="button">' +
+        commAvatarHtml(commDisplayName(), myPhoto) +
+        '<span class="grow">Compartilhar treino ou foto...</span><span class="plus">+</span></button>';
+      var bo = document.getElementById("btnCommComposerOpen");
+      if (bo) bo.onclick = function () { commComposerOpen = true; renderCommComposer(); var ta = document.getElementById("commComposerText"); if (ta) ta.focus(); };
+      return;
+    }
     host.innerHTML = '<div class="card comm-composer">' +
       '<div class="comm-composer-top">' + commAvatarHtml(commDisplayName(), myPhoto) +
       '<textarea id="commComposerText" maxlength="600" placeholder="Como foi o treino de hoje, ' + escHtml(commDisplayName().split(" ")[0]) + '? Conta pra galera..."></textarea></div>' +
@@ -11691,6 +11723,7 @@ var ANIM_TARGET = {
         : "") +
       '<div class="comm-composer-bar">' +
       '<button class="comm-photo-btn" id="btnCommComposerPhoto" type="button">📷 Foto</button>' +
+      '<button class="mini-btn" id="btnCommComposerClose" type="button" style="min-height:52px;border-radius:999px;padding:0 16px;">Fechar</button>' +
       '<button class="comm-publish-btn" id="btnCommPublish" type="button"' + (commComposerBusy ? " disabled" : "") + '>' + (commComposerBusy ? "Publicando..." : "Publicar") + '</button>' +
       '</div></div>';
     var bp = document.getElementById("btnCommComposerPhoto");
@@ -11699,6 +11732,8 @@ var ANIM_TARGET = {
     if (br) br.onclick = function () { commComposerPhoto = ""; renderCommComposer(); };
     var pub = document.getElementById("btnCommPublish");
     if (pub) pub.onclick = commPublishManualPost;
+    var pcl = document.getElementById("btnCommComposerClose");
+    if (pcl) pcl.onclick = function () { if (!commComposerBusy) commComposerPhoto = ""; commComposerOpen = false; renderCommComposer(); };
   }
   function commPickComposerPhoto() {
     if (!currentUser || !fbDb) { showToast("Entre na sua conta para adicionar foto."); return; }
@@ -11748,9 +11783,9 @@ var ANIM_TARGET = {
     renderCommComposer();
     fbDb.collection("posts").doc(currentUser.uid + "_m_" + Date.now()).set(post).then(function () {
       commComposerBusy = false;
-      commComposerPhoto = "";
+      commComposerPhoto = ""; commComposerOpen = false;
       showToast("Post publicado na Comunidade! 👥");
-      commTab = "todos";
+      commTab = "todos"; commNav = "feed";
       loadCommunityFeed(true);
       renderCommunity();
     }).catch(function (err) {
@@ -11760,6 +11795,36 @@ var ANIM_TARGET = {
     });
   }
 
+  function commRankOutside() {
+    var host = document.getElementById("commRankHost");
+    var gate = document.getElementById("commGate");
+    if (host && gate && host.parentNode !== gate.parentNode) gate.parentNode.insertBefore(host, gate.nextSibling);
+    try { fetchRankingEntries(); renderRankingPage(); } catch (e) {}
+  }
+  function applyCommNav() {
+    document.querySelectorAll("#commNav [data-comm-nav]").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-comm-nav") === commNav);
+    });
+    var panes = { feed: "commPaneFeed", descobrir: "commPaneDescobrir", perfil: "commPanePerfil" };
+    Object.keys(panes).forEach(function (k) {
+      var el = document.getElementById(panes[k]);
+      if (el) el.hidden = k !== commNav;
+    });
+    var feedHost = document.getElementById("commFeedHost");
+    var myHost = document.getElementById("commMyPostsHost");
+    if (commNav === "perfil") {
+      if (feedHost && myHost && feedHost.parentNode !== myHost) myHost.appendChild(feedHost);
+      if (commTab !== "meus") { commTab = "meus"; loadCommunityFeed(true); }
+    } else {
+      var pane = document.getElementById("commPaneFeed");
+      if (feedHost && pane && feedHost.parentNode !== pane) pane.appendChild(feedHost);
+      if (commNav === "feed" && commTab === "meus") { commTab = "todos"; loadCommunityFeed(true); }
+      if (commNav === "descobrir") { loadCommPeople(); commLoadClubs(); try { fetchRankingEntries(); renderRankingPage(); } catch (e) {} }
+    }
+    document.querySelectorAll("#commTabs .chip").forEach(function (c) {
+      c.classList.toggle("active", c.getAttribute("data-comm-tab") === commTab);
+    });
+  }
   // ---- tela / gate opt-in ----
   function renderCommunity() {
     var gate = document.getElementById("commGate");
@@ -11767,7 +11832,7 @@ var ANIM_TARGET = {
     if (!gate || !main) return;
     ensureCommunityState();
     if (!currentUser) {
-      main.style.display = "none";
+      main.style.display = "none"; gate.style.display = "block"; commRankOutside();
       gate.innerHTML = '<div class="card comm-gate">' +
         '<div style="font-size:38px;">👥</div>' +
         '<div class="section-label" style="margin-top:6px;">Comunidade</div>' +
@@ -11784,7 +11849,7 @@ var ANIM_TARGET = {
       return;
     }
     if (!commIsOptIn()) {
-      main.style.display = "none";
+      main.style.display = "none"; gate.style.display = "block"; commRankOutside();
       gate.innerHTML = '<div class="card comm-gate">' +
         '<div style="font-size:38px;">👥</div>' +
         '<div class="section-label" style="margin-top:6px;">Comunidade</div>' +
@@ -11812,20 +11877,29 @@ var ANIM_TARGET = {
         '<button class="comm-counter" type="button" data-comm-open-profile="' + escHtml(currentUser.uid) + '" data-comm-list="seguidores"><b>' + mc.followers + '</b><span>seguidores</span></button>' +
         '<button class="comm-counter" type="button" data-comm-open-profile="' + escHtml(currentUser.uid) + '" data-comm-list="seguindo"><b>' + mc.following + '</b><span>seguindo</span></button>' +
       '</div>' +
-      '<div class="comm-actions" style="justify-content:center;">' +
-        '<button class="mini-btn swap" id="btnCommEditBio" type="button">Editar bio</button>' +
+      '<button class="comm-edit-btn" id="btnCommEditBio" type="button">Editar perfil</button>' +
+      '<div id="commBioEditor" style="display:none;text-align:left;margin-top:12px;">' +
+        '<div class="field"><label for="commBioInput">Bio</label>' +
+        '<textarea class="input" id="commBioInput" maxlength="160" rows="3" placeholder="Ex.: Academia de manhã, corrida no fim de semana." style="width:100%;">' + escHtml(myBio) + '</textarea></div>' +
+        '<div class="comm-actions">' +
         '<button class="mini-btn swap" id="btnCommProfilePhoto" type="button">📷 ' + (commValidPhoto(myPhoto, COMM_PROFILE_PHOTO_MAX) ? "Trocar foto" : "Foto do perfil") + '</button>' +
         (commValidPhoto(myPhoto, COMM_PROFILE_PHOTO_MAX) ? '<button class="mini-btn danger" id="btnCommProfilePhotoRemove" type="button">Remover foto</button>' : "") +
-        '<button class="mini-btn danger" id="btnCommOptOut" type="button">Desativar</button>' +
-      '</div>' +
-      '<div id="commBioEditor" style="display:none;text-align:left;margin-top:12px;">' +
-        '<textarea class="input" id="commBioInput" maxlength="160" rows="3" placeholder="Ex.: Academia de manhã, corrida no fim de semana." style="width:100%;">' + escHtml(myBio) + '</textarea>' +
-        '<div class="comm-actions"><button class="mini-btn swap" id="btnCommSaveBio" type="button">Salvar bio</button>' +
-        '<button class="mini-btn" id="btnCommCancelBio" type="button">Cancelar</button></div></div>' +
+        '</div>' +
+        '<div class="comm-actions"><button class="mini-btn swap" id="btnCommSaveBio" type="button">Salvar</button>' +
+        '<button class="mini-btn" id="btnCommCancelBio" type="button">Cancelar</button></div>' +
+        '<button class="mini-btn danger" id="btnCommOptOut" type="button" style="margin-top:14px;">Desativar participação</button></div>' +
       commPhotoPreviewHtml("perfil", null) + '</div>';
     loadCommMyProfile();
+    gate.style.display = "none";
+    var rankHost2 = document.getElementById("commRankHost");
+    var discPane = document.getElementById("commPaneDescobrir");
+    if (rankHost2 && discPane && rankHost2.parentNode !== discPane) discPane.appendChild(rankHost2);
+    var myHost = document.getElementById("commMyProfile");
+    if (myHost) myHost.innerHTML = gate.innerHTML;
+    gate.innerHTML = "";
     main.style.display = "block";
     renderCommComposer();
+    applyCommNav();
     var bx = document.getElementById("btnCommOptOut");
     if (bx) bx.onclick = communityOptOut;
     var bp = document.getElementById("btnCommProfilePhoto");
@@ -12061,7 +12135,7 @@ var ANIM_TARGET = {
   }
 
 
-  // ---- perfil do atleta (v14.24: rede social esportiva) ----
+  // ---- perfil do atleta (v14.25: rede social esportiva) ----
   // Seguidores/seguindo reais sem regra nova: cada perfil público guarda
   // followingUids (quem o dono segue); seguidores = perfis opt-in cuja lista
   // contém o uid. Quem não ativou perfil não aparece em lista nenhuma.
@@ -12553,7 +12627,7 @@ var ANIM_TARGET = {
     });
   }
 
-  // ---- v14.24 arquitetura de informação: principal na tela, secundário em botão/aba ----
+  // ---- v14.25 arquitetura de informação: principal na tela, secundário em botão/aba ----
   // Move nós existentes (ids e handlers preservados) para dentro de <details>.
   function archWrap(nodes, title, sub) {
     nodes = nodes.filter(Boolean);
@@ -12578,8 +12652,20 @@ var ANIM_TARGET = {
     // Evolução: resumo e gráfico principal na frente; detalhe e postar dentro de botões
     archWrap([document.getElementById("tafIndividualChartsCard")], "Gráficos detalhados por prova", "Histórico de cada prova, um por um");
     archWrap([document.getElementById("runShareCard")], "Postar corrida", "Card para Stories e Feed");
-    // Comunidade: feed na frente; descobrir atletas dentro de botão
-    archWrap([document.getElementById("commPeopleCard")], "Descobrir atletas", "Quem mais está treinando por aqui");
+    // Classificação mora em Comunidade > Descobrir (ranking é social, padrão Strava Groups)
+    var rankPage = document.getElementById("page-classificacao");
+    var rankHost = document.getElementById("commRankHost");
+    if (rankPage && rankHost) {
+      Array.prototype.slice.call(rankPage.children).forEach(function (n) {
+        if (!n.classList || !n.classList.contains("page-head")) rankHost.appendChild(n);
+      });
+      rankPage.style.display = "none";
+    }
+    // Conta > Perfil: checklist diário recolhido, perfil na frente
+    var routine = document.getElementById("routineList");
+    archWrap([routine ? routine.closest(".card") : null], "Checklist diário", "Água, sono e metas do dia");
+    // Evolução: relógio/pulseira dentro de botão, gráfico na frente
+    archWrap([document.getElementById("btnOpenWearableHub")], "Relógio e pulseira", "Receber dados de FC e treino");
     // Conta > Configurações: conta na frente; tema, instalação e perigo recolhidos
     var themeBtn = document.querySelector("[data-theme]");
     archWrap([themeBtn ? themeBtn.closest(".card") : null], "Tema do app", "Cores da interface");
@@ -12588,6 +12674,13 @@ var ANIM_TARGET = {
   }
   function initCommunity() {
     ensureCommunityState();
+    var nav = document.getElementById("commNav");
+    if (nav) nav.addEventListener("click", function (ev) {
+      var btn = ev.target.closest ? ev.target.closest("[data-comm-nav]") : null;
+      if (!btn) return;
+      commNav = btn.getAttribute("data-comm-nav");
+      applyCommNav();
+    });
     var tabs = document.getElementById("commTabs");
     if (tabs) tabs.addEventListener("click", function (ev) {
       var btn = ev.target.closest ? ev.target.closest("[data-comm-tab]") : null;
@@ -12615,7 +12708,7 @@ var ANIM_TARGET = {
       else if ((b = t.closest("[data-comm-del-comment]"))) { var p1 = b.getAttribute("data-comm-del-comment").split("|"); commDeleteComment(p1[0], p1[1]); }
       else if ((b = t.closest("[data-comm-close-profile]"))) commCloseProfile();
       else if ((b = t.closest("[data-comm-profile-list]"))) { commProfileList = b.getAttribute("data-comm-profile-list"); renderCommProfile(); }
-      else if ((b = t.closest("[data-comm-my-tab]"))) { commTab = b.getAttribute("data-comm-my-tab"); document.querySelectorAll("#commTabs .chip").forEach(function (c) { c.classList.toggle("active", c.getAttribute("data-comm-tab") === commTab); }); loadCommunityFeed(true); var fd = document.getElementById("commFeed"); if (fd) fd.scrollIntoView({ behavior: "smooth" }); }
+      else if ((b = t.closest("[data-comm-my-tab]"))) { commNav = "perfil"; applyCommNav(); }
       else if ((b = t.closest("[data-comm-open-profile]"))) commOpenProfile(b.getAttribute("data-comm-open-profile"), b.getAttribute("data-comm-list") || "");
       else if ((b = t.closest("[data-comm-follow]"))) commToggleFollow(b.getAttribute("data-comm-follow"));
       else if ((b = t.closest("[data-comm-report]"))) commReport(b.getAttribute("data-comm-report"), b.getAttribute("data-comm-author"));
@@ -12623,15 +12716,11 @@ var ANIM_TARGET = {
       else if ((b = t.closest("[data-comm-delete]"))) commDeletePost(b.getAttribute("data-comm-delete"));
       else if ((b = t.closest("[data-comm-empty-action]"))) {
         if (b.getAttribute("data-comm-empty-action") === "people") {
-          var pc = document.getElementById("commPeopleCard");
-          var det = pc ? pc.closest("details") : null;
-          if (det) { det.open = true; det.scrollIntoView({ behavior: "smooth", block: "start" }); }
-          else if (pc) pc.scrollIntoView({ behavior: "smooth", block: "start" });
+          commNav = "descobrir"; applyCommNav();
         } else {
-          var comp = document.getElementById("commComposer");
-          if (comp) comp.scrollIntoView({ behavior: "smooth", block: "start" });
-          var ta = comp ? comp.querySelector("textarea") : null;
-          if (ta) setTimeout(function () { ta.focus(); }, 350);
+          commNav = "feed"; commComposerOpen = true; renderCommComposer(); applyCommNav();
+          var ta = document.querySelector("#commComposer textarea");
+          if (ta) setTimeout(function () { ta.focus(); }, 150);
         }
       }
     });
