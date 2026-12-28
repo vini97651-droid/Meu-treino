@@ -1432,6 +1432,17 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .comm-mini-post img{width:100%;max-height:380px;object-fit:cover;display:block}
 .comm-mini-body{padding:13px 15px}
 .comm-people-list{text-align:left;margin-top:10px}
+details.arch-details{padding:0;overflow:hidden}
+details.arch-details>summary{list-style:none;cursor:pointer;padding:15px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px}
+details.arch-details>summary::-webkit-details-marker{display:none}
+details.arch-details>summary .arch-title{font-size:15px;font-weight:900}
+details.arch-details>summary .arch-sub{font-size:12.5px;color:var(--muted);margin-top:2px;font-weight:500}
+details.arch-details>summary .arch-chev{color:var(--muted);font-size:17px;transition:transform .2s;flex-shrink:0}
+details.arch-details[open]>summary .arch-chev{transform:rotate(180deg)}
+.arch-body{padding:2px 14px 14px;border-top:1px solid var(--border)}
+.arch-body>.card{box-shadow:none;margin-bottom:10px}
+.arch-body>.card:last-child{margin-bottom:2px}
+details.arch-details:has(> .arch-body > #jornadaCard:empty){display:none}
 @media (max-width:380px){.page-head h2{font-size:21px}.timer-clock{font-size:46px}.metric-val{font-size:23px}main{padding-left:11px;padding-right:11px}.card{padding:14px}}
 
 </style>
@@ -12541,6 +12552,40 @@ var ANIM_TARGET = {
       host.innerHTML = '<div class="hint">' + escHtml(commErrMsg(err)) + '</div>';
     });
   }
+
+  // ---- v14.24 arquitetura de informação: principal na tela, secundário em botão/aba ----
+  // Move nós existentes (ids e handlers preservados) para dentro de <details>.
+  function archWrap(nodes, title, sub) {
+    nodes = nodes.filter(Boolean);
+    if (!nodes.length || !nodes[0].parentNode) return;
+    var details = document.createElement("details");
+    details.className = "card arch-details";
+    details.innerHTML = '<summary><span><span class="arch-title"></span><div class="arch-sub"></div></span><span class="arch-chev">▾</span></summary><div class="arch-body"></div>';
+    details.querySelector(".arch-title").textContent = title;
+    details.querySelector(".arch-sub").textContent = sub || "";
+    nodes[0].parentNode.insertBefore(details, nodes[0]);
+    var body = details.querySelector(".arch-body");
+    nodes.forEach(function (n) { body.appendChild(n); });
+  }
+  function archRowOf(id) { var el = document.getElementById(id); return el ? el.closest(".row, .row-wrap") || el : null; }
+  function initArchCleanup() {
+    // Treino: jornada/plano sai da frente dos exercícios do dia
+    archWrap([document.getElementById("jornadaCard")], "Jornada e plano", "Meta, fases e semana atual");
+    // Corrida: conectar e métricas na frente; relógio e extras dentro de botões
+    archWrap([archRowOf("btnHrConnectTimer")], "Relógio e frequência cardíaca", "Pulseira, relógio ou cinta Bluetooth");
+    archWrap([archRowOf("btnResetBtDist"), archRowOf("btnBtReconnect"), document.getElementById("manualRunBox")],
+      "Mais opções da corrida", "Modo manual, zerar distância e ajuda para conectar");
+    // Evolução: resumo e gráfico principal na frente; detalhe e postar dentro de botões
+    archWrap([document.getElementById("tafIndividualChartsCard")], "Gráficos detalhados por prova", "Histórico de cada prova, um por um");
+    archWrap([document.getElementById("runShareCard")], "Postar corrida", "Card para Stories e Feed");
+    // Comunidade: feed na frente; descobrir atletas dentro de botão
+    archWrap([document.getElementById("commPeopleCard")], "Descobrir atletas", "Quem mais está treinando por aqui");
+    // Conta > Configurações: conta na frente; tema, instalação e perigo recolhidos
+    var themeBtn = document.querySelector("[data-theme]");
+    archWrap([themeBtn ? themeBtn.closest(".card") : null], "Tema do app", "Cores da interface");
+    archWrap([document.getElementById("installPwaCard")], "Instalar app no celular", "Ícone na tela inicial, abre como app");
+    archWrap([document.querySelector("#asub-config .danger-zone")], "Zona de perigo", "Excluir conta e resetar o app");
+  }
   function initCommunity() {
     ensureCommunityState();
     var tabs = document.getElementById("commTabs");
@@ -12579,7 +12624,9 @@ var ANIM_TARGET = {
       else if ((b = t.closest("[data-comm-empty-action]"))) {
         if (b.getAttribute("data-comm-empty-action") === "people") {
           var pc = document.getElementById("commPeopleCard");
-          if (pc) pc.scrollIntoView({ behavior: "smooth", block: "start" });
+          var det = pc ? pc.closest("details") : null;
+          if (det) { det.open = true; det.scrollIntoView({ behavior: "smooth", block: "start" }); }
+          else if (pc) pc.scrollIntoView({ behavior: "smooth", block: "start" });
         } else {
           var comp = document.getElementById("commComposer");
           if (comp) comp.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -12618,6 +12665,7 @@ var ANIM_TARGET = {
     pageSize: COMM_PAGE_SIZE
   };
 
+  try { initArchCleanup(); } catch (e) { console.warn("initArchCleanup error:", e); }
   try { initCommunity(); } catch (e) { console.warn("initCommunity error:", e); }
   try {
     var authDone = false;
