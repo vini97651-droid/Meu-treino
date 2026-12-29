@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit v14.40 — Fatia 3, etapa C1: pausa de corrida (tempo em movimento x total, sem salto na retomada, notificacao do APK coerente) + GPS que degrada com aviso honesto e filtro anti-jitter tambem no PWA (parado ~0m sem APK). Base v14.39 (etapa B) preservada. -->
+<!-- ApexFit v14.41 — Fatia 3, etapa C2 (fechamento): desafio com progresso/ranking/prazo e prova viavel, link do personal inteiro, termos/LGPD + apagar de verdade, acessibilidade (fonte do sistema no APK v11, tema claro legivel, alvos 44px) e sanidade anti-APTO-falso. Base v14.40 (C1) preservada. -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino v14.40</title>
+<title>ApexFit &bull; Treino v14.41</title>
 <style>
 /* FATIA2-A3: splash no primeiro paint (CSS inline, sem depender do JS do app) */
 #apexSplash{position:fixed;inset:0;z-index:1000;background:#0b0f14;color:#f3f6fa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;transition:opacity .35s ease}
@@ -888,8 +888,20 @@ body[data-theme="light"] {
   --border-hi: #94a3b8;
   --text: #0f172a;
   --muted: #475569;
-  --accent: #65a30d;
-  --accent-dim: rgba(101, 163, 13, 0.14);
+  --accent: #4d7c0f;
+  --accent-dim: rgba(77, 124, 15, 0.14);
+  /* C2 acessibilidade: no claro, azul/laranja/vermelho/amarelo/verde do
+     tema escuro nao tem contraste (1,5-2,8:1 no branco). Versoes escuras
+     das mesmas cores: >=4,5:1 no branco e no fundo claro. */
+  --blue: #0369a1;
+  --blue-dim: rgba(3, 105, 161, 0.12);
+  --orange: #c2410c;
+  --orange-dim: rgba(194, 65, 12, 0.12);
+  --red: #b91c1c;
+  --red-dim: rgba(185, 28, 28, 0.10);
+  --yellow: #854d0e;
+  --yellow-dim: rgba(161, 98, 7, 0.12);
+  --green: #166534;
 }
 body[data-theme="light"] .app-header { background: rgba(241, 245, 249, 0.95); }
 body[data-theme="light"] .bottom-nav { background: rgba(241, 245, 249, 0.97); }
@@ -981,8 +993,17 @@ body[data-theme="sand"] {
   --border-hi: #b8a488;
   --text: #292218;
   --muted: #6e5e48;
-  --accent: #d97706;
-  --accent-dim: rgba(217, 119, 6, 0.14);
+  --accent: #92400e;
+  --accent-dim: rgba(180, 83, 9, 0.14);
+  --blue: #0369a1;
+  --blue-dim: rgba(3, 105, 161, 0.12);
+  --orange: #c2410c;
+  --orange-dim: rgba(194, 65, 12, 0.12);
+  --red: #b91c1c;
+  --red-dim: rgba(185, 28, 28, 0.10);
+  --yellow: #854d0e;
+  --yellow-dim: rgba(161, 98, 7, 0.12);
+  --green: #166534;
 }
 body[data-theme="sand"] .app-header { background: rgba(246, 241, 233, 0.95); }
 body[data-theme="sand"] .bottom-nav { background: rgba(246, 241, 233, 0.97); }
@@ -1621,6 +1642,29 @@ button.hoje-bloco{width:100%;text-align:left;cursor:pointer;color:var(--text);fo
 .hoje-amanha{font-size:13px;font-weight:800;color:var(--muted);text-align:center;margin:4px 0 14px}
 @media (max-width:340px){.hoje-title{font-size:19px}.hoje-prog-big{font-size:23px}.hoje-chip{font-size:12.5px}}
 body.focus-mode #hojeHome,body.focus-mode #hojeRest{display:none!important} /* foco = so exercicio */
+/* ===== C2 acessibilidade: alvo de toque >=44px nos controles principais.
+   Com a fonte grande do sistema (textZoom do APK / zoom do navegador) o
+   texto cresce dentro do botao; min-height + wrap evitam corte em 320px. */
+.chip,.mini-btn,.pill-btn,.nav-btn,.theme-btn,.checkin-btn,.day-pill,
+.btn-primary,.btn-secondary,.btn-orange,.btn-blue,.btn-google,
+.btn-continue-local,.btn-anon,.ob-back-btn,.comm-ch-goal,
+details.auth-more>summary{min-height:44px}
+.chip,.mini-btn,.pill-btn{display:inline-flex;align-items:center;justify-content:center}
+.ob-back-btn{min-width:44px}
+input.input,select.input,textarea.input,textarea.textarea{min-height:44px}
+.btn-primary,.btn-secondary,.theme-btn{overflow-wrap:anywhere}
+.chip{white-space:nowrap}
+.check-btn{width:44px;height:44px;flex:0 0 44px}
+.load-input,.rest-chip,.set-type-btn{min-height:44px}
+@media (max-width:340px){#accountSubTabs .chip,#commTabs .chip{font-size:12px;padding:11px 2px}}
+@media (max-width:340px){.theme-grid{grid-template-columns:1fr 1fr}.checkin-grid{gap:6px}}
+/* Termos/LGPD (C2) */
+.terms-body{font-size:13.5px;line-height:1.55;color:var(--text);overflow-wrap:anywhere}
+.terms-body h3{font-size:15px;margin:16px 0 6px}
+.terms-body p,.terms-body li{color:var(--muted)}
+.terms-body b,.terms-body strong{color:var(--text)}
+.terms-body ul{margin:6px 0;padding-left:20px}
+.terms-link{min-height:44px;border:none;background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:800;cursor:pointer;padding:10px 6px;text-decoration:underline}
 </style>
 <!-- Firebase SDK (Auth + Firestore) - compat v10.14.1 -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -1698,6 +1742,7 @@ setTimeout(window.__apexHideSplash, 6000);
     <div style="font-size:11px;color:var(--muted);margin-top:14px;">
       No modo an&ocirc;nimo, seus dados ficam salvos apenas neste aparelho.
     </div>
+    <div style="text-align:center;"><button class="terms-link" id="btnOpenTermsInitial" type="button">Termos de uso e privacidade (LGPD)</button></div>
   </div>
 </div>
 
@@ -2864,7 +2909,7 @@ setTimeout(window.__apexHideSplash, 6000);
     <div id="cfgAdminSlot"></div>
     <button id="btnOpenFixMap" type="button" aria-label="Abrir o mapa de correções do app">
       <span class="fm-ico">&#10003;</span>
-      <span><span class="fm-t">Mapa de correções</span><span class="fm-s" style="display:block;">Onde cada erro mora, o que já foi corrigido e o que vem na fatia 3. Toque pra ver o esboço.</span></span>
+      <span><span class="fm-t">Mapa de correções</span><span class="fm-s" style="display:block;">Onde cada erro mora e o que já foi corrigido. Toque pra ver o esboço.</span></span>
       <span class="fm-arr">&#8250;</span>
     </button>
     <div class="h-scroll" id="accountSubTabs" style="margin-bottom:12px;">
@@ -3004,13 +3049,19 @@ setTimeout(window.__apexHideSplash, 6000);
           <button class="btn-secondary" id="btnCfgRankOff" type="button" style="padding:11px;">Não participar</button>
         </div>
       </div>
+      <div class="cfg-section-title">Termos e privacidade</div>
+      <div class="card">
+        <div class="section-label" style="margin-bottom:6px;">Termos de uso e privacidade (LGPD)</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">O que o ApexFit guarda, onde guarda, com quem compartilha (ninguém — seus dados não são vendidos) e como apagar sua conta e seus dados.</div>
+        <button class="btn-secondary" id="btnOpenTerms" type="button" style="padding:12px;">Ler termos de uso e privacidade</button>
+      </div>
       <div class="cfg-section-title">Zona de perigo</div>
       <div class="card danger-zone">
-        <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Excluir a conta apaga seus dados da nuvem. Essa ação pede confirmação.</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Excluir a conta apaga seus dados deste aparelho e da nuvem (perfil, treinos sincronizados, ranking, perfil da comunidade e seus posts). Essa ação pede confirmação e não tem volta.</div>
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.40</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.41</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -3061,7 +3112,7 @@ setTimeout(window.__apexHideSplash, 6000);
       </div>
     </div>
     <div class="fm-phone" aria-label="Esboço das telas do app">
-      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.40</span></div>
+      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.41</span></div>
       <div class="fm-sketch">
         <div class="sk"><b>Entrada / Hoje?</b>primeira tela, sem nascer TAF</div>
         <div class="sk"><b>Treino</b>ficha do dia e anotar série</div>
@@ -3072,9 +3123,9 @@ setTimeout(window.__apexHideSplash, 6000);
       </div>
       <div class="fm-tabs"><span>Treino</span><span>Corrida</span><span>Comunid.</span><span>Evolução</span><span class="on">Conta</span></div>
     </div>
-    <div class="fm-legend"><span><span class="fm-ok">&#10003;</span> corrigido e publicado</span><span><span class="fm-pend">&#9679;</span> pendente (fatia 3)</span><span>Toque num cartão pra abrir/fechar.</span></div>
+    <div class="fm-legend"><span><span class="fm-ok">&#10003;</span> corrigido e publicado</span><span><span class="fm-pend">&#9679;</span> pendente</span><span>Toque num cartão pra abrir/fechar.</span></div>
     <div id="fixMapAreas"></div>
-    <div class="fm-note"><b style="color:var(--text);">Leitura rápida:</b> a <b style="color:var(--text);">confiança</b> (fatia 1), a <b style="color:var(--text);">primeira impressão</b> (fatia 2), a <b style="color:var(--text);">etapa A da fatia 3</b> (número honesto) e a <b style="color:var(--text);">tela inicial Hoje</b> (etapa B, v14.39) estão fechadas e publicadas. A pausa/GPS honesto entrou na v14.40 (APK v10). O que sobra da fatia 3: desafio com progresso, acessibilidade, LGPD, link do personal e sanidade do TAF. Cada ● acima diz como vai ser corrigido.</div>
+    <div class="fm-note"><b style="color:var(--text);">Leitura rápida:</b> as três fatias estão fechadas e publicadas — <b style="color:var(--text);">confiança</b> (fatia 1), <b style="color:var(--text);">primeira impressão</b> (fatia 2) e <b style="color:var(--text);">ficar/pagar</b> (fatia 3: número honesto, tela Hoje, pausa/GPS e, na v14.41, desafio com progresso, link do personal inteiro, termos/LGPD, acessibilidade e sanidade do TAF). O que só o aparelho confirma está dito em cada entrega.</div>
   </section>
 
   <!-- ==================== MODO ADM (abas trocam no login do administrador) ==================== -->
@@ -3349,6 +3400,7 @@ setTimeout(window.__apexHideSplash, 6000);
       </button>
       <button class="btn-continue-local" id="btnAuthContinueLocal" type="button">Continuar sem conta</button>
       <div style="font-size:12px;color:var(--muted);text-align:center;margin-top:8px;">Sem conta, tudo funciona e fica salvo neste aparelho. A conta s&oacute; sincroniza entre aparelhos.</div>
+      <div style="text-align:center;"><button class="terms-link" id="btnOpenTermsAuth" type="button">Termos de uso e privacidade (LGPD)</button></div>
 
       <details class="auth-more" id="authMoreBox">
         <summary>Outras formas de entrar</summary>
@@ -3385,6 +3437,48 @@ setTimeout(window.__apexHideSplash, 6000);
           </div>
         </details>
       </details>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: TERMOS DE USO + PRIVACIDADE/LGPD (C2 v14.41) -->
+<div class="modal-backdrop" id="modalTerms">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="row" style="margin-bottom:10px;">
+      <div style="font-size:17px;font-weight:900;">Termos de uso e privacidade</div>
+      <button class="mini-btn" id="btnCloseTerms" type="button">Fechar</button>
+    </div>
+    <div class="terms-body" id="termsBody">
+      <p><strong>Responsável pelo ApexFit:</strong> Vinicius Costa (ApexFit), pessoa física — o app ainda não tem empresa/CNPJ. Contato para assuntos de privacidade: <strong>vini97651@gmail.com</strong> (e-mail já usado na administração do app). Última atualização: dezembro de 2026 (v14.41).</p>
+      <h3>1. O que é o ApexFit</h3>
+      <p>Um app de treino, corrida e preparação para TAF. Ele <strong>não é</strong> serviço médico, não diagnostica nada e não substitui profissional de saúde ou de educação física. Treine dentro do seu limite; se sentir dor ou mal-estar, pare e procure um profissional.</p>
+      <h3>2. Seus dados e onde ficam</h3>
+      <ul>
+        <li><strong>Sem conta:</strong> tudo fica <strong>só neste aparelho</strong> (armazenamento local do navegador/app). Nada sai daqui.</li>
+        <li><strong>Com conta:</strong> seus dados de treino sincronizam no <strong>Firebase (Google)</strong>, no documento da sua conta, para você acessar de outro aparelho. Login por Google, e-mail/senha, link no e-mail ou SMS — a senha nunca fica visível para o ApexFit.</li>
+        <li><strong>Dados de saúde que você mesmo informa:</strong> peso, altura, idade, sexo, objetivo, condições/dores que você escrever, treinos, cargas, corridas (incluindo o trajeto GPS da corrida registrada), resultados de TAF e frequência cardíaca se você conectar um relógio/esteira por Bluetooth. São dados sensíveis pela LGPD e só são usados para o app funcionar para você.</li>
+        <li><strong>Localização:</strong> o GPS só é usado durante a corrida que você iniciar, para medir distância e pace. Sem corrida aberta, o app não rastreia você.</li>
+        <li><strong>Comunidade (opcional, desligada por padrão):</strong> se você ativar, seu nome de exibição, foto (se adicionar), posts, provas de desafio, clubes/desafios e progresso que você postar ficam visíveis para outros usuários logados. Nunca sua localização.</li>
+        <li><strong>Ranking (opcional):</strong> só entra quem aceitar participar; dá para sair em Conta &rarr; Configurações &rarr; Privacidade.</li>
+      </ul>
+      <h3>3. Com quem compartilhamos</h3>
+      <p><strong>Com ninguém para venda ou publicidade.</strong> Seus dados não são vendidos nem usados para anúncios. Eles só passam pelos serviços necessários para o app funcionar: <strong>Google Firebase</strong> (login e banco de dados) e <strong>GitHub Pages</strong> (hospedagem da página do app). O que você postar na Comunidade é visível para outros usuários porque você escolheu postar.</p>
+      <h3>4. Seus direitos (LGPD)</h3>
+      <p>Você pode pedir, a qualquer momento: saber quais dados seus existem, corrigir dados errados, exportar seu histórico (o app tem exportação em CSV na Evolução) e <strong>apagar sua conta e seus dados</strong>. Para pedidos que o app não resolve sozinho, escreva para o e-mail de contato acima.</p>
+      <h3>5. Como apagar sua conta e seus dados</h3>
+      <ul>
+        <li><strong>Com conta:</strong> Conta &rarr; Configurações &rarr; Zona de perigo &rarr; <strong>Excluir conta</strong>. Isso apaga, na hora: seus dados deste aparelho, seu documento de treinos na nuvem, seu ranking, seu perfil da comunidade, seus posts, quem você segue e sua lista de bloqueios — e encerra seu login. Por segurança, o Firebase pode pedir para você entrar de novo antes de excluir; nesse caso, entre de novo e repita a exclusão.</li>
+        <li><strong>Sem conta:</strong> Conta &rarr; Configurações &rarr; <strong>Resetar app neste aparelho</strong> apaga tudo que está salvo aqui.</li>
+        <li><strong>Limites honestos:</strong> curtidas e comentários que <em>outras pessoas</em> fizeram nos seus posts, denúncias que você enviou e registros de quem segue você são controlados pelo servidor e podem não sair no mesmo toque; se restar algo, peça pelo e-mail de contato que o responsável apaga manualmente. Cópias de segurança do Google podem levar um tempo para expirar nos servidores dele.</li>
+      </ul>
+      <h3>6. Regras de uso</h3>
+      <ul>
+        <li>Use o app para o seu treino. Não poste conteúdo ofensivo, ilegal ou de outra pessoa sem permissão na Comunidade — posts podem ser removidos e contas, bloqueadas.</li>
+        <li>Resultados de TAF e índices são estimativas de treino: quem decide aprovação é o edital e a banca do concurso, não o app.</li>
+        <li>O app é oferecido como está, em fase de teste; pode mudar ou sair do ar. Seus dados sincronizados podem ser exportados em CSV a qualquer momento.</li>
+      </ul>
+      <p>Continuar usando o ApexFit significa concordar com estes termos. Se algo mudar de forma importante, o texto aqui será atualizado com a nova data.</p>
     </div>
   </div>
 </div>
@@ -7518,7 +7612,7 @@ setTimeout(window.__apexHideSplash, 6000);
     document.body.setAttribute("data-model",m);
     var chs=document.getElementById("corridaHeadSub");
     if(chs)chs.textContent=isTaf?"Esteira, GPS e atividades do TAF.":"Esteira, GPS e timer de treino.";
-    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.40":"ApexFit \u2022 Treino v14.40"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.41":"ApexFit \u2022 Treino v14.41"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -7821,6 +7915,53 @@ setTimeout(window.__apexHideSplash, 6000);
   // FATIA1-TAF-C3C4 (C3): semáforo por prova — 100% só com APTO de verdade
   // (tafPctHonesto: piso com teto 99% para quem não está apto), corrida
   // incompleta/projeção rotuladas, prova sem índice não entra no semáforo.
+  /* C2 sanidade anti-APTO-falso: valor digitado implausivel (salto 205 em
+     vez de 2,05, tempo absurdo) pede conferencia ao salvar e, mesmo se a
+     pessoa confirmar, o semaforo mostra CONFERIR — nunca APTO calado.
+     Vale tambem pra valor antigo ja salvo. Limites generosos (elite
+     mundial passa), so pega erro de digitacao/unidade. */
+  function tafImplausible(key,value,ctx){
+    ctx=ctx||{};
+    var v=Number(value);
+    if(!(v>0))return "";
+    function num(x,d){return fmtNumBR(x,d==null?0:d);}
+    if(key==="salto"&&v>3.2)return "Salto de "+num(v,2)+"m não parece real — você quis dizer "+num(v/100,2)+"m? Confira a digitação.";
+    if(key==="salto"&&v<0.15)return "Salto de "+num(v,2)+"m parece erro de unidade — confira (ex.: 2,05).";
+    if(key==="barra"&&ctx.barraUnit!=="seg"&&v>60)return v+" barras seguidas não parece real — confira a digitação.";
+    if(key==="barra"&&ctx.barraUnit==="seg"&&v>900)return v+"s de isometria não parece real — confira a digitação.";
+    if(key==="flexao"&&v>250)return v+" flexões não parece real — confira a digitação.";
+    if(key==="abd"&&v>150)return v+" abdominais em 1 min não parece real — confira a digitação.";
+    if(key==="shuttle"&&(v<6.5||v>90))return "Shuttle de "+num(v,1)+"s não parece real — confira a digitação.";
+    if(key==="tiro50"&&(v<5.5||v>60))return "Tiro de 50m em "+num(v,1)+"s não parece real — confira a digitação.";
+    if(key==="natacao"&&(v<21||v>900))return "Natação 50m em "+num(v)+"s não parece real — confira a digitação.";
+    if(key==="corrida"){
+      var dist=Number(ctx.corridaDist)||0, sec=Number(ctx.tempoSec)||0;
+      if(dist>0&&dist<50)return "Corrida de "+dist+"m parece km digitado como metro — confira (ex.: 2400).";
+      if(dist>60000)return "Corrida de "+dist+"m não parece prova de TAF — confira a digitação.";
+      if(dist>0&&sec>0&&sec/dist*1000<140)return "Ritmo de "+fmtMinSec(sec/dist*1000)+"/km não parece real — confira distância e tempo.";
+      if(dist>0&&sec>0&&sec/dist*1000>1500)return "Ritmo de "+fmtMinSec(sec/dist*1000)+"/km parece erro de tempo — confira (formato mm:ss).";
+    }
+    return "";
+  }
+  function tafTempoFormatoSuspeito(t){
+    var m=String(t||"").trim().match(/^(\d{1,2})[:'](\d{1,2})/);
+    return !!(m&&Number(m[2])>=60);
+  }
+  function tafSanityWarnings(r,goals,onlyKeys){
+    r=r||{};goals=goals||{};
+    var ctx={barraUnit:goals.barraUnit,corridaDist:r.corrida,tempoSec:parseTempoCorridaSec(r.tempoCorrida)};
+    var vals={barra:r.barra,flexao:r.flexao,abd:r.abd,shuttle:r.shuttle,salto:r.salto,tiro50:r.tiro50,natacao:r.natacao,corrida:r.corrida};
+    var out=[];
+    Object.keys(vals).forEach(function(k){
+      if(onlyKeys&&onlyKeys.indexOf(k)===-1)return;
+      var w=tafImplausible(k,vals[k],ctx);
+      if(w)out.push({key:k,msg:w});
+    });
+    if((!onlyKeys||onlyKeys.indexOf("corrida")!==-1)&&tafTempoFormatoSuspeito(r.tempoCorrida))
+      out.push({key:"corrida",msg:"Tempo \""+r.tempoCorrida+"\" tem segundos acima de 59 — confira o formato mm:ss."});
+    return out;
+  }
+  window.__apexTafSanity={tafImplausible:tafImplausible,tafSanityWarnings:tafSanityWarnings};
   function tafProvasStatus(goals,r){
     goals=goals||getCombinedTafGoals(); r=r||state.tafResults||{};
     var out=[];
@@ -7888,11 +8029,18 @@ setTimeout(window.__apexHideSplash, 6000);
           curTxt:nc>0?nc+"s":"sem registro",metaTxt:"completar (tempo livre)",falta:nc>0?"":"registre uma travessia",
           gap:null,unit:"s",dec:0,lower:true,cur:nc,meta:null}); }
     }
+    var _warns={};
+    tafSanityWarnings(r,goals).forEach(function(w){_warns[w.key]=w.msg;});
     out.forEach(function(p){
-      p.status=!p.has?"sem":(p.apto?"verde":((p.incomplete||p.projection||p.pct>=85)?"amarelo":"vermelho"));
+      if(p.has&&_warns[p.key]){
+        p.conferir=true;p.apto=false;p.label="CONFERIR \u26a0";p.state="conferir";
+        p.pct=Math.min(p.pct,99);p.falta=_warns[p.key];
+      }
+      p.status=!p.has?"sem":(p.apto?"verde":((p.conferir||p.incomplete||p.projection||p.pct>=85)?"amarelo":"vermelho"));
     });
     return out;
   }
+  window.__apexTafSanity.tafProvasStatus = tafProvasStatus;
   function tafOverallPct(provas){
     if(!provas||!provas.length)return 0;
     if(provas.every(function(p){return p.apto;}))return 100;
@@ -7961,7 +8109,7 @@ setTimeout(window.__apexHideSplash, 6000);
     var names=goals.list.map(function(e){return escHtml(e.name);}).join(" + ");
     var apto=provas.filter(function(p){return p.apto;}).length;
     var anyHas=provas.some(function(p){return p.has;});
-    var dot={verde:"#4ade80",amarelo:"#facc15",vermelho:"#f87171",sem:"#64748b"};
+    var dot={verde:"var(--green)",amarelo:"var(--yellow)",vermelho:"var(--red)",sem:"var(--muted)"};
     var lbl={verde:"APTO ✓",amarelo:"PERTO",vermelho:"FALTA",sem:"SEM REGISTRO"};
     var html='<div class="card taf-box"><div class="row" style="margin-bottom:6px;"><div>'+
       '<div class="section-label orange">🎯 Modo Edital TAF</div>'+
@@ -8642,17 +8790,31 @@ setTimeout(window.__apexHideSplash, 6000);
 
         /* ---------- Bloco 4: Desafio/comunidade em 1 card ---------- */
         var comm = state.community || {};
-        var ch = comm.challenge && comm.challenge.goal ? comm.challenge : null;
+        var ch = null;
+        try { ch = comm.challenge && comm.challenge.goal && comm.challenge.weekKey === commWeekKey() ? comm.challenge : null; } catch (e) { ch = null; }
         var joined = Array.isArray(comm.joinedChallenges) ? comm.joinedChallenges.filter(Boolean) : [];
         var chHtml;
         if (ch) {
           var cur = 0;
           try { var ws = commMyWeekStats(); cur = ch.type === "km" ? ws.weekKm : ws.weekWorkouts; } catch (e) { cur = 0; }
+          var pctW = Math.min(100, Math.round(cur / ch.goal * 100));
           chHtml = '<strong>🏆 ' + escHtml((ch.name ? ch.name + ": " : "Desafio da semana: ") + ch.goal + (ch.type === "km" ? " km de corrida" : " treinos")) + '</strong>'
-            + '<span>' + String(cur).replace(".", ",") + ' de ' + escHtml(String(ch.goal)) + ' até agora — toque para ver e postar prova.</span>';
+            + '<span>' + String(cur).replace(".", ",") + ' de ' + escHtml(String(ch.goal)) + ' (' + pctW + '%)' +
+            (pctW >= 100 ? ' — meta batida! 🏆' : ' — toque para ver ranking e postar prova.') + '</span>';
         } else if (joined.length) {
-          chHtml = '<strong>🏆 ' + escHtml(String(joined[0].title || joined[0].name || "Desafio em andamento")) + '</strong>'
-            + '<span>Você está participando — toque para ver o desafio e postar prova.</span>';
+          var j0 = joined.slice().sort(function (a, b) {
+            var ea = Number(a.endsAtMs) || Infinity, eb = Number(b.endsAtMs) || Infinity;
+            var xa = ea < Date.now() ? 1 : 0, xb = eb < Date.now() ? 1 : 0;
+            return (xa - xb) || (ea - eb);
+          })[0];
+          var stH = null;
+          try { stH = commChallengeStatus({ qty: j0.goalQty, freq: j0.freq, durationDays: j0.durationDays, endsAtMs: j0.endsAtMs }, j0); } catch (e) {}
+          chHtml = '<strong>🏆 ' + escHtml(String(j0.title || j0.name || "Desafio em andamento")) + '</strong>'
+            + '<span>' + (stH
+                ? String(stH.progress).replace(".", ",") + ' de ' + stH.target + ' ' + escHtml(String(j0.unit || "")) +
+                  ' (' + stH.pct + '%) • ' + escHtml(stH.prazoTxt) +
+                  (stH.expired && !stH.done ? ' — toque para ver o ranking final.' : ' — toque para registrar progresso e postar prova.')
+                : 'Você está participando — toque para ver o desafio e postar prova.') + '</span>';
         } else if (comm.optIn) {
           chHtml = '<strong>🏆 Desafio da semana</strong><span>Escolha uma meta da semana e treine junto com a comunidade.</span>';
         } else {
@@ -10745,7 +10907,7 @@ setTimeout(window.__apexHideSplash, 6000);
       { s:"ok",   t:"Anotar série cabe em tela de 320px", ver:"v14.36", how:"Linha de série refeita e provada em 320px e 360px." },
       { s:"ok",   t:"Treino marcado não some sem Encerrar", ver:"v14.38", how:"Exercício/série marcados entram no histórico na hora e a virada do dia confirma ontem." },
       { s:"ok",   t:"Check-in do iniciante coerente e selecionado", ver:"v14.38", how:"Botões mostram 4/5/5 (teto), o escolhido fica marcado e descanso não abre modal." },
-      { s:"pend", t:"Link de treino do personal corta exercícios sem avisar", ver:"fatia 3", how:"Link leva a ficha inteira e o dia certo, ou avisa o que ficou de fora." }
+      { s:"ok",   t:"Link de treino do personal corta exercícios sem avisar", ver:"v14.41", how:"Link leva a ficha inteira (sem corte do check-in), o dia/modelo certo, carga, alternativas e instruções; reenvio atualiza o que já existe. Link antigo continua abrindo." }
     ]},
     { area: "Corrida / GPS", items: [
       { s:"ok",   t:"Parado conta 0m e tela bloqueada registra", ver:"v14.40/APK v10", how:"Filtro anti-jitter no APK e agora também no navegador/PWA: parado ~0m nos dois." },
@@ -10756,20 +10918,20 @@ setTimeout(window.__apexHideSplash, 6000);
     { area: "TAF / Edital", items: [
       { s:"ok",   t:"APTO só com a prova realmente feita", ver:"v14.35", how:"Sem tempo vira INCOMPLETO; projeção aparece rotulada como estimativa." },
       { s:"ok",   t:"Parser de edital não inventa índice", ver:"v14.35", how:"Não achou = campo vazio pra conferir; tabela M/F respeita o sexo." },
-      { s:"pend", t:"Digitação errada ainda pode dar APTO falso", ver:"fatia 3", how:"Validação de sanidade: tempo/distância absurdos pedem conferência antes do veredito." }
+      { s:"ok",   t:"Digitação errada ainda pode dar APTO falso", ver:"v14.41", how:"Valor implausível (salto 205, tempo absurdo) pede conferência ao salvar e fica CONFERIR no semáforo — nunca APTO calado." }
     ]},
     { area: "Comunidade", items: [
       { s:"ok",   t:"Seguir, curtir e postar liberados", ver:"v14.35", how:"Regras do servidor publicadas e verificadas: tudo respondendo 200." },
       { s:"ok",   t:"Erro não culpa o usuário e post avisa se falhar", ver:"v14.35", how:"“NÃO foi postado” com tentar de novo, sem duplicar." },
-      { s:"pend", t:"Desafio sem progresso, ranking nem prazo", ver:"fatia 3", how:"Progresso de cada um, classificação do desafio e data pra acabar." }
+      { s:"ok",   t:"Desafio sem progresso, ranking nem prazo", ver:"v14.41", how:"Progresso registrado por participante, ranking do desafio, prazo com conclusão/expiração e prova por foto ou vídeo curto (limite dito antes)." }
     ]},
     { area: "Conta / Sync", items: [
       { s:"ok",   t:"Login Google nativo e folha que fecha sozinha", ver:"APK v5/v6", how:"Seletor de contas do Android; logou, cai direto no app." },
       { s:"ok",   t:"Sync não apaga treino feito offline", ver:"v14.35", how:"Mescla por item ou pergunta antes, com cópia de segurança." },
       { s:"ok",   t:"Erros em português e login enxuto", ver:"v14.36", how:"Google primeiro, secundários recolhidos, nenhum código cru em inglês." },
       { s:"ok",   t:"Sem peso/altura inventados na Evolução", ver:"v14.38", how:"Sem medida informada é “não informado”; caloria sem peso não chuta 70kg." },
-      { s:"pend", t:"Fonte grande do sistema ignorada e tema claro fraco", ver:"fatia 3", how:"Respeitar o tamanho de fonte do celular e subir o contraste do tema claro." },
-      { s:"pend", t:"Termos de uso e LGPD ainda não existem", ver:"fatia 3", how:"Página de termos/privacidade dentro do app, ligada na Conta." }
+      { s:"ok",   t:"Fonte grande do sistema ignorada e tema claro fraco", ver:"v14.41/APK v11", how:"APK respeita o tamanho de fonte do Android, tema claro com contraste de verdade e alvos de toque de 44px." },
+      { s:"ok",   t:"Termos de uso e LGPD ainda não existem", ver:"v14.41", how:"Termos/privacidade na Conta e no cadastro; excluir conta apaga aparelho + nuvem (posts, perfil, ranking), com limites ditos no texto." }
     ]}
   ];
   function renderFixMap() {
@@ -10961,6 +11123,11 @@ setTimeout(window.__apexHideSplash, 6000);
     if (btnSaltoSave) btnSaltoSave.onclick = function () {
       var v = parseFloat(document.getElementById("inpSaltoAtual").value);
       if (!v || v <= 0) { showToast("Informe a marca em metros."); return; }
+      var _wSalto = tafImplausible("salto", v, {});
+      if (_wSalto && !window.confirm("Confira antes de salvar:\n\n• " + _wSalto +
+          "\n\nOK = salvar mesmo assim (fica CONFERIR, sem APTO). Cancelar = corrigir.")) {
+        showToast("Nada foi salvo — corrija a marca e salve de novo."); return;
+      }
       state.tafResults.salto = v;
       pushTafHistory("salto", v);
       renderEvolution(); saveState();
@@ -12722,43 +12889,68 @@ var ANIM_TARGET = {
     for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
     return new TextDecoder().decode(bytes);
   }
+  /* C2 link do personal: v2 leva a ficha INTEIRA do dia (sem o corte do
+     check-in 6/8/10), o dia/modelo certo, carga, alternativas e instrucoes.
+     Link antigo (v1, sem day/load/alts) continua abrindo no dia atual.
+     Teto de seguranca alto (80 exercicios) e, se passar, quem compartilha
+     e avisado na hora — nunca corte silencioso. */
+  var ROUTINE_LINK_MAX_ITEMS = 80;
+  var ROUTINE_LINK_MAX_HASH = 60000;
   function sanitizeRoutineData(raw){
     if(!raw||typeof raw!=="object")return null;
     var items=Array.isArray(raw.items)?raw.items:[];
     var clean=[];
-    items.slice(0,30).forEach(function(it){
+    function txt(v,max){return String(v==null?"":v).replace(/[<>"']/g,"").trim().slice(0,max);}
+    items.slice(0,ROUTINE_LINK_MAX_ITEMS).forEach(function(it){
       if(!it||typeof it!=="object")return;
-      var name=String(it.name||"").replace(/[<>"']/g,"").trim().slice(0,80);
+      var name=txt(it.name,80);
       if(!name)return;
+      var alts=(Array.isArray(it.alts)?it.alts:[]).map(function(a){return txt(a,80);})
+        .filter(function(a){return !!a;}).slice(0,6);
       clean.push({name:name,
-        sets:String(it.sets||"3x 10-12 reps").replace(/[<>"']/g,"").trim().slice(0,40)||"3x 10-12 reps",
-        note:String(it.note||"").replace(/[<>"']/g,"").trim().slice(0,120)});
+        sets:txt(it.sets,40)||"3x 10-12 reps",
+        note:txt(it.note,300),
+        load:txt(it.load,40),
+        alts:alts,
+        isTaf:it.isTaf===true});
     });
     if(!clean.length)return null;
-    return {v:1,title:String(raw.title||"Treino compartilhado").replace(/[<>"']/g,"").trim().slice(0,80)||"Treino compartilhado",
-      model:["taf","emagrecer","fortificar","trincar"].indexOf(raw.model)!==-1?raw.model:null,items:clean};
+    return {v:2,title:txt(raw.title,80)||"Treino compartilhado",
+      model:["taf","emagrecer","fortificar","trincar"].indexOf(raw.model)!==-1?raw.model:null,
+      day:["seg","ter","qua","qui","sex","sab","dom"].indexOf(raw.day)!==-1?raw.day:null,
+      items:clean,
+      truncated:items.length>ROUTINE_LINK_MAX_ITEMS?items.length-ROUTINE_LINK_MAX_ITEMS:0};
   }
   function currentRoutineData(){
-    var dayObj=state.models[state.activeModel][state.activeDay]||{title:"Treino do dia",items:[]};
-    var items=getVisibleDayItems();
-    if(!items.length)items=dayObj.items||[];
-    if(!items.length){ // dia de descanso: compartilha o próximo dia com treino
+    var model=state.activeModel, dayKey=state.activeDay;
+    var dayObj=state.models[model][dayKey]||{title:"Treino do dia",items:[]};
+    /* Ficha inteira do dia, NAO a lista visivel do check-in (que corta em
+       6/8/10 e era o bug do personal). */
+    var items=(dayObj.items||[]).filter(function(ex){return !ex.isTaf;});
+    if(!items.length){ // dia de descanso: compartilha o proximo dia com treino, dizendo qual
       var order=["seg","ter","qua","qui","sex","sab","dom"];
-      for(var i=0;i<order.length;i++){var d=state.models[state.activeModel][order[i]];
-        if(d&&d.items&&d.items.length){dayObj=d;items=d.items;break;}}
+      for(var i=0;i<order.length;i++){var d=state.models[model][order[i]];
+        var di=d?(d.items||[]).filter(function(ex){return !ex.isTaf;}):[];
+        if(di.length){dayObj=d;items=di;dayKey=order[i];break;}}
     }
-    return sanitizeRoutineData({title:dayObj.title||"Treino do dia",model:state.activeModel,
-      items:items.map(function(ex){return{name:ex.name,sets:ex.sets,note:ex.note};})});
+    return sanitizeRoutineData({title:dayObj.title||"Treino do dia",model:model,day:dayKey,
+      items:items.map(function(ex){return{name:ex.name,sets:ex.sets,note:ex.note,
+        load:ex.load||"",alts:ex.alts||[],isTaf:!!ex.isTaf};})});
   }
   function routineShareLink(){
     var data=currentRoutineData();if(!data)return "";
     var base=window.location.origin+window.location.pathname;
-    return base+"#rotina="+b64urlEncode(JSON.stringify(data));
+    var hash=b64urlEncode(JSON.stringify(data));
+    if(hash.length>ROUTINE_LINK_MAX_HASH)return ""; /* grande demais: quem chama avisa, sem cortar calado */
+    return base+"#rotina="+hash;
   }
   function shareRoutineLink(){
     var link=routineShareLink();
-    if(!link){showToast("Nenhum exercício neste dia para compartilhar.");return;}
+    if(!link){var d0=currentRoutineData();
+      showToast(d0?"Ficha grande demais para caber num link ("+d0.items.length+" exercícios). Encurte as instruções ou divida o dia."
+                  :"Nenhum exercício neste dia para compartilhar.");return;}
     var data=currentRoutineData();
+    if(data.truncated)showToast("Atenção: o link levou "+data.items.length+" exercícios; "+data.truncated+" ficaram de fora pelo tamanho.");
     var txt="🏋️ Treino no ApexFit: "+data.title+" ("+data.items.length+" exercícios). Abra o link e toque em “Adicionar à minha ficha”: "+link;
     if(navigator.share){navigator.share({title:"Treino ApexFit",text:txt,url:link}).catch(function(){});return;}
     copyTextToClipboard(txt,"Link do treino copiado! Cole no WhatsApp.");
@@ -12767,28 +12959,39 @@ var ANIM_TARGET = {
   function checkRoutineLinkOnLoad(){
     var m=String(window.location.hash||"").match(/#rotina=([A-Za-z0-9\-_]+)/);
     if(!m)return;
-    if(m[1].length>12000){showToast("Link de treino grande demais.");return;}
+    if(m[1].length>ROUTINE_LINK_MAX_HASH){showToast("Link de treino grande demais para abrir aqui.");return;}
     var data=null;
     try{data=sanitizeRoutineData(JSON.parse(b64urlDecode(m[1])));}catch(e){}
     if(!data){showToast("Link de treino inválido.");return;}
     pendingRoutineImport=data;renderRoutineImportPreview();
   }
+  function routineImportTarget(){
+    var d=pendingRoutineImport||{};
+    var model=d.model&&state.models[d.model]?d.model:state.activeModel;
+    var day=d.day&&state.models[model][d.day]?d.day:state.activeDay;
+    return {model:model,day:day};
+  }
   function renderRoutineImportPreview(){
     var host=document.getElementById("routineImportHost");if(!host||!pendingRoutineImport)return;
     var d=pendingRoutineImport;
-    var dayLbl=DAY_SHORT[state.activeDay]||state.activeDay;
+    var tgt=routineImportTarget();
+    var dayLbl=DAY_SHORT[tgt.day]||tgt.day;
+    var modelLbl=(MODELS_META[tgt.model]||{}).name||tgt.model;
     host.innerHTML='<div class="card" style="border:2px solid var(--accent);margin-bottom:12px;">'
       +'<div class="section-label accent">Treino recebido por link</div>'
       +'<div style="font-size:16px;font-weight:800;margin:6px 0;">'+escHtml(d.title)+'</div>'
-      +'<div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">'+d.items.length+' exercícios. Confira antes de adicionar — nada é apagado sem você escolher.</div>'
-      +d.items.map(function(it){return '<div style="font-size:13px;padding:5px 0;border-bottom:1px solid var(--border);"><strong>'+escHtml(it.name)+'</strong> <span style="color:var(--muted);">'+escHtml(it.sets)+(it.note?" • "+escHtml(it.note):"")+'</span></div>';}).join("")
+      +'<div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">'+d.items.length+' exercícios para <strong style="color:var(--text);">'+escHtml(dayLbl)+' • '+escHtml(modelLbl)+'</strong>. Confira antes de adicionar — nada é apagado sem você escolher.'
+      +(d.truncated?' <strong style="color:var(--orange);">'+d.truncated+' exercício(s) ficaram de fora pelo tamanho do link.</strong>':'')+'</div>'
+      +d.items.map(function(it){return '<div style="font-size:13px;padding:5px 0;border-bottom:1px solid var(--border);"><strong>'+escHtml(it.name)+'</strong> <span style="color:var(--muted);">'+escHtml(it.sets)
+        +(it.load?" • carga "+escHtml(it.load):"")+(it.note?" • "+escHtml(it.note):"")
+        +(it.alts&&it.alts.length?"<br/>Alternativas: "+escHtml(it.alts.join(", ")):"")+'</span></div>';}).join("")
       +'<div class="row-wrap" style="margin-top:12px;gap:8px;">'
-      +'<button class="btn-primary" id="btnRoutineAddMerge" type="button" style="flex:1;padding:12px;">Adicionar à minha ficha ('+dayLbl+')</button>'
+      +'<button class="btn-primary" id="btnRoutineAddMerge" type="button" style="flex:1;padding:12px;">Adicionar/atualizar minha ficha ('+dayLbl+')</button>'
       +'<button class="btn-secondary" id="btnRoutineReplace" type="button" style="flex:1;padding:12px;">Substituir treino de '+dayLbl+'</button>'
       +'<button class="mini-btn" id="btnRoutineDismiss" type="button">Agora não</button></div></div>';
     document.getElementById("btnRoutineAddMerge").onclick=function(){applyRoutineImport(false);};
     document.getElementById("btnRoutineReplace").onclick=function(){
-      if(window.confirm("Substituir o treino de "+dayLbl+" pelo treino do link? Os exercícios atuais desse dia serão trocados."))
+      if(window.confirm("Substituir o treino de "+dayLbl+" ("+modelLbl+") pelo treino do link? Os exercícios atuais desse dia serão trocados."))
         applyRoutineImport(true);
     };
     document.getElementById("btnRoutineDismiss").onclick=function(){dismissRoutineImport();};
@@ -12803,22 +13006,38 @@ var ANIM_TARGET = {
   function applyRoutineImport(replace){
     if(!pendingRoutineImport)return;
     var d=pendingRoutineImport;
-    var dayObj=state.models[state.activeModel][state.activeDay];
+    var tgt=routineImportTarget();
+    var dayObj=state.models[tgt.model][tgt.day];
     if(!dayObj)return;
     var stamp=Date.now();
-    var newItems=d.items.map(function(it,i){
-      return mkEx("imp_"+stamp+"_"+i,it.name,it.sets,it.note,[],false);
-    });
-    if(replace){dayObj.items=newItems;dayObj.title=d.title;}
-    else{
-      var existing={};dayObj.items.forEach(function(ex){existing[exLogKey(ex.name)]=true;});
-      var added=0;
-      newItems.forEach(function(ex){if(!existing[exLogKey(ex.name)]){dayObj.items.push(ex);added++;}});
-      if(!added){showToast("Esses exercícios já estão na sua ficha de hoje.");dismissRoutineImport();return;}
+    function toEx(it,i){
+      var ex=mkEx("imp_"+stamp+"_"+i,it.name,it.sets,it.note,it.alts||[],!!it.isTaf);
+      ex.load=it.load||"";
+      return ex;
     }
+    var added=0,updated=0;
+    if(replace){dayObj.items=d.items.map(toEx);dayObj.title=d.title;added=d.items.length;}
+    else{
+      /* Reenvio de atualizacao: exercicio que ja existe e ATUALIZADO
+         (series/nota/carga/alternativas), nao ignorado pelo dedupe. */
+      var byKey={};
+      dayObj.items.forEach(function(ex){byKey[exLogKey(ex.name)]=ex;});
+      d.items.forEach(function(it,i){
+        var cur=byKey[exLogKey(it.name)];
+        if(cur){
+          var changed=cur.sets!==it.sets||(cur.note||"")!==(it.note||"")||
+            (cur.load||"")!==(it.load||"")||JSON.stringify(cur.alts||[])!==JSON.stringify(it.alts||[]);
+          if(changed){cur.sets=it.sets;cur.note=it.note;cur.load=it.load||"";cur.alts=it.alts||[];updated++;}
+        }else{var ex=toEx(it,i);dayObj.items.push(ex);byKey[exLogKey(ex.name)]=ex;added++;}
+      });
+      if(!added&&!updated){showToast("Sua ficha já está igual à do link — nada para atualizar.");dismissRoutineImport();return;}
+    }
+    /* Leva a pessoa pro dia/modelo do link, pra ela ver onde entrou. */
+    state.activeModel=tgt.model;state.activeDay=tgt.day;
     saveState();dismissRoutineImport();
-    try{renderDayTabs();renderExercises();}catch(e){}
-    showToast(replace?"Treino substituído pelo do link! 💪":"Treino do link adicionado à sua ficha! 💪");
+    try{renderAll();switchPage("treino");}catch(e){}
+    showToast(replace?"Treino substituído pelo do link! 💪"
+      :"Ficha atualizada pelo link: "+added+" novo(s), "+updated+" atualizado(s)! 💪");
   }
   function initShareRoutine(){
     var tafChk=document.getElementById("shareOptTaf");
@@ -12829,12 +13048,13 @@ var ANIM_TARGET = {
     var b4=document.getElementById("btnShareRoutine");if(b4)b4.onclick=shareRoutineLink;
     var b5=document.getElementById("btnCopyRoutine");if(b5)b5.onclick=function(){
       var link=routineShareLink();
-      if(!link){showToast("Nenhum exercício neste dia para compartilhar.");return;}
+      if(!link){showToast(currentRoutineData()?"Ficha grande demais para caber num link.":"Nenhum exercício neste dia para compartilhar.");return;}
       copyTextToClipboard(link,"Link do treino copiado!");};
     checkRoutineLinkOnLoad();
   }
   window.__apexShareRoutine={progressShareData:progressShareData,progressShareText:progressShareText,
-    routineShareLink:routineShareLink,sanitizeRoutineData:sanitizeRoutineData,
+    routineShareLink:routineShareLink,sanitizeRoutineData:sanitizeRoutineData,applyRoutineImport:applyRoutineImport,
+    setPendingRoutineImport:function(d){pendingRoutineImport=d;},routineImportTarget:routineImportTarget,
     b64urlEncode:b64urlEncode,b64urlDecode:b64urlDecode,currentRoutineData:currentRoutineData,
     getState:function(){return state;}};
 
@@ -14010,19 +14230,77 @@ var ANIM_TARGET = {
       });
     };
 
+    /* C2 LGPD: apagar de verdade, dentro das regras atuais do Firestore
+       (sem console, sem regra nova): documentos do proprio usuario em
+       users/ranking/communityProfiles + posts proprios + follows/blocks
+       proprios. Falha nao e engolida: se algo nao apagar, a conta NAO e
+       encerrada e a pessoa sabe o que restou pra tentar de novo.
+       Limites das regras atuais (ditos nos termos): curtidas/comentarios
+       de outras pessoas, denuncias enviadas e quem segue voce nao saem
+       por aqui — pedido manual ao responsavel. */
+    function apexDeleteAccountData(db, user) {
+      var uid = user.uid;
+      var deleted = [], failed = [];
+      function attempt(label, promise) {
+        return Promise.resolve(promise).then(function () { deleted.push(label); })
+          .catch(function (err) { failed.push(label + (err && err.code ? " (" + err.code + ")" : "")); });
+      }
+      function deleteQuery(label, query) {
+        return attempt(label, query.get().then(function (snap) {
+          var jobs = [];
+          snap.forEach(function (d) { jobs.push(d.ref.delete()); });
+          return Promise.all(jobs);
+        }));
+      }
+      return Promise.all([
+        attempt("treinos sincronizados", db.collection("users").doc(uid).delete()),
+        attempt("ranking", db.collection("ranking").doc(uid).delete()),
+        attempt("perfil da comunidade", db.collection("communityProfiles").doc(uid).delete()),
+        deleteQuery("seus posts", db.collection("posts").where("uid", "==", uid)),
+        deleteQuery("quem você segue", db.collection("follows").where("followerUid", "==", uid)),
+        deleteQuery("sua lista de bloqueios", db.collection("blocks").where("blockerUid", "==", uid))
+      ]).then(function () { return { deleted: deleted, failed: failed }; });
+    }
+    function apexClearLocalData(storage) {
+      var removed = [];
+      try {
+        var keys = [];
+        for (var i = 0; i < storage.length; i++) keys.push(storage.key(i));
+        keys.forEach(function (k) {
+          if (k && (k.indexOf("apexfit") === 0 || k === "fort_progression_history_v1" || k === "custom_account_name")) {
+            storage.removeItem(k); removed.push(k);
+          }
+        });
+      } catch (e) {}
+      return removed;
+    }
+    window.__apexDeleteAccount = { apexDeleteAccountData: apexDeleteAccountData, apexClearLocalData: apexClearLocalData };
+
+    function openTermsModal() {
+      var m = document.getElementById("modalTerms");
+      if (m) { m.classList.add("open"); var sh = m.querySelector(".modal-sheet"); if (sh) sh.scrollTop = 0; }
+    }
+    ["btnOpenTerms", "btnOpenTermsAuth", "btnOpenTermsInitial"].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) b.onclick = openTermsModal;
+    });
+    var btnCloseTerms = document.getElementById("btnCloseTerms");
+    if (btnCloseTerms) btnCloseTerms.onclick = function () {
+      var m = document.getElementById("modalTerms");
+      if (m) m.classList.remove("open");
+    };
+    var modalTermsEl = document.getElementById("modalTerms");
+    if (modalTermsEl) modalTermsEl.addEventListener("click", function (ev) {
+      if (ev.target === modalTermsEl) modalTermsEl.classList.remove("open");
+    });
+
     var btnDelAcc = document.getElementById("btnDeleteAccount");
     if (btnDelAcc) btnDelAcc.onclick = function () {
-      if (!window.confirm("Tem certeza que deseja EXCLUIR sua conta e todos os dados salvos?")) return;
+      if (!window.confirm("Excluir sua conta e seus dados?\n\nApaga deste aparelho e da nuvem: treinos sincronizados, ranking, perfil da comunidade, seus posts, quem você segue e bloqueios. Não tem volta.")) return;
       var finishLocalDelete = function () {
         clearTimeout(cloudSyncTimer); clearTimeout(rankingSyncTimer);
         if (rankingUnsubscribe) { try { rankingUnsubscribe(); } catch (e) {} rankingUnsubscribe = null; }
-        try {
-          localStorage.removeItem(STORAGE_KEY);
-          localStorage.removeItem(SESSION_KEY);
-          localStorage.removeItem(RANK_CACHE_KEY);
-          localStorage.removeItem("fort_progression_history_v1");
-          localStorage.removeItem("custom_account_name");
-        } catch (e) {}
+        apexClearLocalData(localStorage);
         remoteRankingEntries = [];
         currentUser = null;
         state = createDefaultState();
@@ -14030,21 +14308,35 @@ var ANIM_TARGET = {
         renderAll();
         updateCloudStatusUI();
         openOnboarding(false);
-        showToast("Conta exclu\u00edda.");
+        showToast("Conta e dados excluídos.");
       };
       if (isCloudReady() && currentUser) {
-        var uid = currentUser.uid;
-        Promise.all([
-          fbDb.collection("users").doc(uid).delete().catch(function () {}),
-          fbDb.collection("ranking").doc(uid).delete().catch(function () {})
-        ]).then(function () {
-          return currentUser.delete();
-        }).then(finishLocalDelete).catch(function (err) {
-          if (err && err.code === "auth/requires-recent-login") {
-            showToast("Por seguran\u00e7a, saia e entre de novo na conta e tente excluir outra vez.");
-          } else {
-            showToast("N\u00e3o foi poss\u00edvel excluir a conta agora. Tente de novo.");
+        var user = currentUser;
+        var lastSignIn = user.metadata && user.metadata.lastSignInTime
+          ? Date.parse(user.metadata.lastSignInTime) : 0;
+        if (lastSignIn && Date.now() - lastSignIn > 4 * 60 * 1000) {
+          showToast("Por segurança, saia e entre de novo na conta e toque em Excluir conta logo em seguida — assim o login também é encerrado na mesma hora.");
+          return;
+        }
+        showToast("Apagando seus dados da nuvem...");
+        apexDeleteAccountData(fbDb, user).then(function (res) {
+          if (res.failed.length) {
+            showToast("Não consegui apagar tudo agora: " + res.failed.join(", ") +
+              ". Sua conta continua ativa — confira a internet e tente de novo.");
+            return null;
           }
+          return user.delete().then(function () { return "ok"; }).catch(function (err) {
+            if (err && err.code === "auth/requires-recent-login") {
+              showToast("Seus dados já foram apagados da nuvem. Por segurança, saia, entre de novo e toque em Excluir conta outra vez para encerrar o login.");
+            } else {
+              showToast("Dados apagados, mas não consegui encerrar o login agora. Tente Excluir conta de novo em instantes.");
+            }
+            return null;
+          });
+        }).then(function (done) {
+          if (done === "ok") finishLocalDelete();
+        }).catch(function () {
+          showToast("Não foi possível excluir agora. Confira a internet e tente de novo.");
         });
       } else {
         finishLocalDelete();
@@ -14503,6 +14795,26 @@ var ANIM_TARGET = {
       var vTiro50 = document.getElementById("inpTiro50").value.trim();
       var vNatacao = document.getElementById("inpNatacao").value.trim();
 
+      /* C2 sanidade: confere os campos digitados ANTES de salvar. */
+      var _cand = Object.assign({}, state.tafResults);
+      var _keys = [];
+      if (vBarra !== "") { _cand.barra = parseInt(vBarra, 10) || 0; _keys.push("barra"); }
+      if (vAbd !== "") { _cand.abd = parseInt(vAbd, 10) || 0; _keys.push("abd"); }
+      if (vCorrida !== "") { _cand.corrida = parseInt(vCorrida, 10) || 0; _keys.push("corrida"); }
+      if (vTempo !== "") { _cand.tempoCorrida = vTempo; if (_keys.indexOf("corrida") === -1) _keys.push("corrida"); }
+      if (vShuttle !== "") { _cand.shuttle = parseFloat(vShuttle) || 0; _keys.push("shuttle"); }
+      if (vSalto !== "") { _cand.salto = parseFloat(vSalto) || 0; _keys.push("salto"); }
+      if (vFlexao !== "") { _cand.flexao = parseInt(vFlexao, 10) || 0; _keys.push("flexao"); }
+      if (vTiro50 !== "") { _cand.tiro50 = parseFloat(vTiro50) || 0; _keys.push("tiro50"); }
+      if (vNatacao !== "") { _cand.natacao = parseFloat(vNatacao) || 0; _keys.push("natacao"); }
+      var _warns = tafSanityWarnings(_cand, getCombinedTafGoals(), _keys);
+      if (_warns.length && !window.confirm("Confira antes de salvar:\n\n" +
+          _warns.map(function (w) { return "• " + w.msg; }).join("\n") +
+          "\n\nOK = salvar mesmo assim (fica marcado CONFERIR, sem APTO). Cancelar = corrigir a digitação.")) {
+        showToast("Nada foi salvo — corrija o valor e salve de novo.");
+        return;
+      }
+
       var updated = false;
       if (vBarra !== "") { state.tafResults.barra = parseInt(vBarra, 10) || 0; if (state.tafResults.barra > 0) pushTafHistory("barra", state.tafResults.barra); updated = true; }
       if (vAbd !== "") { state.tafResults.abd = parseInt(vAbd, 10) || 0; if (state.tafResults.abd > 0) pushTafHistory("abdominal", state.tafResults.abd); updated = true; }
@@ -14522,7 +14834,7 @@ var ANIM_TARGET = {
         if (el) el.value = "";
       });
 
-      renderEvolution(); saveState(); showToast("Resultados TAF salvos!");
+      renderEvolution(); saveState(); showToast(_warns.length ? "Salvo, mas marcado CONFERIR — sem APTO até corrigir o valor." : "Resultados TAF salvos!");
     };
 
     document.getElementById("btnAddWeight").onclick = function () {
@@ -15409,7 +15721,7 @@ var ANIM_TARGET = {
     var host = document.getElementById("commChallengeCard");
     if (!host) return;
     var c = ensureCommunityState();
-    var ch = c.challenge && c.challenge.goal ? c.challenge : null;
+    var ch = c.challenge && c.challenge.goal && c.challenge.weekKey === commWeekKey() ? c.challenge : null;
     var st = commMyWeekStats();
     var participants = null;
     if (commClubsData && commClubsData.profiles) {
@@ -15469,7 +15781,7 @@ var ANIM_TARGET = {
       /^data:video\/(mp4|webm|quicktime);base64,[A-Za-z0-9+/=]+$/.test(v);
   }
   function commProofLabel(proof) {
-    return proof === "video" ? "Vídeo no feed do desafio" : proof === "foto" ? "Foto no feed do desafio" : "Registro no feed do desafio";
+    return proof === "video" ? "Vídeo curto ou foto no feed do desafio" : proof === "foto" ? "Foto no feed do desafio" : "Registro no feed do desafio";
   }
   function commFreqLabel(freq) {
     return freq === "dia" ? "por dia" : freq === "semana" ? "por semana" : "no total";
@@ -15521,6 +15833,111 @@ var ANIM_TARGET = {
     return { title: title.slice(0, 60), exercise: exercise, qty: qty, unit: unit, freq: freq,
              durationDays: Math.min(90, Math.max(1, durationDays)), proof: proof, description: raw };
   }
+  /* ===== C2 desafio de verdade: progresso, ranking, prazo =====
+     Progresso vive no joinedChallenges de cada um (sincroniza no proprio
+     communityProfiles, regras atuais ja permitem — sem colecao nova).
+     Meta total: por dia = meta x dias; por semana = meta x semanas;
+     no total = meta. Prazo = criacao + duracao (endsAtMs gravado). */
+  function commChallengeEndsAt(ch) {
+    if (!ch) return 0;
+    if (Number(ch.endsAtMs) > 0) return Number(ch.endsAtMs);
+    if (Number(ch.createdAtMs) > 0) return Number(ch.createdAtMs) + (Number(ch.durationDays) || 7) * 86400000;
+    return 0;
+  }
+  function commChallengeTotalTarget(ch, goalQty) {
+    var g = Math.max(1, Number(goalQty) || Number(ch && ch.qty) || 1);
+    var days = Math.min(90, Math.max(1, Number(ch && ch.durationDays) || 7));
+    if (ch && ch.freq === "dia") return g * days;
+    if (ch && ch.freq === "semana") return g * Math.ceil(days / 7);
+    return g;
+  }
+  function commFmtDateMs(ms) {
+    var d = new Date(ms);
+    function pp(n) { return (n < 10 ? "0" : "") + n; }
+    return pp(d.getDate()) + "/" + pp(d.getMonth() + 1) + "/" + d.getFullYear();
+  }
+  function commChallengeStatus(ch, joined, nowMs) {
+    var now = nowMs || Date.now();
+    var ends = commChallengeEndsAt(ch) || Number(joined && joined.endsAtMs) || 0;
+    var progress = Math.max(0, Number(joined && joined.progress) || 0);
+    var target = commChallengeTotalTarget(ch, joined && joined.goalQty);
+    var pct = target > 0 ? Math.min(100, Math.round(progress / target * 100)) : 0;
+    var expired = ends > 0 && now > ends;
+    var done = progress >= target;
+    var daysLeft = ends > 0 ? Math.max(0, Math.ceil((ends - now) / 86400000)) : null;
+    var prazoTxt = !ends ? "sem prazo definido"
+      : done ? "Meta batida 🏆"
+      : expired ? "Prazo encerrado em " + commFmtDateMs(ends)
+      : daysLeft <= 1 ? "Acaba hoje (" + commFmtDateMs(ends) + ")"
+      : "Acaba em " + daysLeft + " dias (" + commFmtDateMs(ends) + ")";
+    return { endsAtMs: ends, progress: progress, target: target, pct: pct,
+             expired: expired, done: done, daysLeft: daysLeft, prazoTxt: prazoTxt };
+  }
+  function commChallengeRanking(ch) {
+    var rows = {}, order = [];
+    function put(uid, name, joined, me) {
+      if (!uid || !joined) return;
+      var st = commChallengeStatus(ch, joined);
+      var row = { uid: uid, name: commCleanText(name || "Atleta", 40), me: !!me,
+                  progress: st.progress, target: st.target, pct: st.pct, done: st.done };
+      if (!rows[uid]) order.push(uid);
+      rows[uid] = row;
+    }
+    var profiles = (commClubsData && commClubsData.profiles) || [];
+    profiles.forEach(function (pr) {
+      (Array.isArray(pr.challengesJoined) ? pr.challengesJoined : []).forEach(function (j) {
+        if (j && j.id === ch.id) put(pr.uid, pr.displayName, j, currentUser && pr.uid === currentUser.uid);
+      });
+    });
+    var mine = commJoinedChallenge(ch.id);
+    if (mine && currentUser) put(currentUser.uid, commDisplayName(), mine, true);
+    return order.map(function (u) { return rows[u]; }).sort(function (a, b) {
+      return (b.pct - a.pct) || (b.progress - a.progress) || a.name.localeCompare(b.name);
+    });
+  }
+  function commChallengeRankingHtml(ch) {
+    var rows = commChallengeRanking(ch);
+    var loadingNote = commClubsData ? "" : '<div class="hint">Carregando participantes...</div>';
+    if (!rows.length) return '<div class="hint">Ninguém registrou progresso ainda. Seja o primeiro!</div>';
+    return loadingNote + rows.slice(0, 10).map(function (r, i) {
+      return '<div class="row" style="padding:6px 0;border-bottom:1px solid var(--border);">' +
+        '<span style="font-weight:900;width:30px;">' + (i + 1) + 'º</span>' +
+        '<span style="flex:1;min-width:0;font-weight:' + (r.me ? "900" : "600") + ';overflow-wrap:anywhere;">' +
+        escHtml(r.name) + (r.me ? " (você)" : "") + (r.done ? " 🏆" : "") + '</span>' +
+        '<span style="font-weight:800;">' + String(r.progress).replace(".", ",") + "/" + r.target +
+        " " + escHtml(ch.unit) + " (" + r.pct + "%)</span></div>";
+    }).join("") + (rows.length > 10 ? '<div class="hint">Mostrando os 10 primeiros de ' + rows.length + ' participantes.</div>' : "");
+  }
+  function commAddChallengeProgress(id, amount) {
+    var amt = Number(String(amount).replace(",", "."));
+    if (!(amt > 0) || amt > 100000) return null;
+    var c = ensureCommunityState();
+    var j = commJoinedChallenge(id);
+    if (!j) return null;
+    j.progress = Math.round(((Number(j.progress) || 0) + amt) * 100) / 100;
+    if (!Array.isArray(j.log)) j.log = [];
+    j.log.push({ t: Date.now(), v: amt });
+    if (j.log.length > 60) j.log = j.log.slice(-60);
+    j.progressUpdatedAtMs = Date.now();
+    saveState();
+    commSyncClubProfile().catch(function () {});
+    return j;
+  }
+  function commJoinedSnapshot(ch, goalQty) {
+    return { id: ch.id, goalQty: goalQty, joinedAtMs: Date.now(), progress: 0, log: [],
+             title: ch.title, unit: ch.unit, freq: ch.freq,
+             durationDays: ch.durationDays, endsAtMs: commChallengeEndsAt(ch) };
+  }
+  window.__apexChallenge = { commChallengeStatus: commChallengeStatus,
+    commChallengeTotalTarget: commChallengeTotalTarget,
+    commChallengeRanking: commChallengeRanking, commAddChallengeProgress: commAddChallengeProgress,
+    commParseChallenge: commParseChallenge, commJoinedSnapshot: commJoinedSnapshot,
+    commAllChallenges: commAllChallenges, commOpenCustomChallenge: commOpenCustomChallenge,
+    commOpenChallengeCreator: commOpenChallengeCreator, commOpenProof: commOpenProof,
+    commWeeklyRankingHtml: commWeeklyRankingHtml,
+    setCommClubsData: function (d) { commClubsData = d; },
+    getState: function () { return state; },
+    setCurrentUser: function (u) { currentUser = u; } };
   function commAllChallenges() {
     var c = ensureCommunityState();
     var byId = {}, order = [];
@@ -15537,6 +15954,7 @@ var ANIM_TARGET = {
         description: commCleanText(ch.description || "", 300),
         official: officialField === true,
         createdAtMs: Number(ch.createdAtMs) || 0,
+        endsAtMs: Number(ch.endsAtMs) || (Number(ch.createdAtMs) ? Number(ch.createdAtMs) + Math.min(90, Math.max(1, Math.round(Number(ch.durationDays) || 7))) * 86400000 : 0),
         creatorName: commCleanText(creatorName || "Atleta", 40), creatorUid: String(creatorUid || ""), participants: 0
       };
       if (!byId[clean.id]) { byId[clean.id] = clean; order.push(clean.id); }
@@ -15581,9 +15999,14 @@ var ANIM_TARGET = {
         '<div style="font-weight:900;font-size:17px;">🏆 ' + escHtml(ch.title) + '</div>' +
         '<div class="hint" style="margin:6px 0;">' + escHtml(ch.qty + " " + ch.unit + " " + commFreqLabel(ch.freq) + " • " + ch.durationDays + " dias • prova: " + commProofLabel(ch.proof).toLowerCase()) + '</div>' +
         '<div class="hint">Por ' + escHtml(ch.creatorName) + ' • 👥 ' + ch.participants + (ch.participants === 1 ? " participante" : " participantes") + (joined ? " • você está dentro ✓" : "") + '</div>' +
+        (function () { var st = commChallengeStatus(ch, commJoinedChallenge(ch.id));
+          return '<div class="hint" style="margin-top:4px;">📅 ' + escHtml(st.prazoTxt) +
+            (joined ? ' • seu progresso: <b style="color:var(--text);">' + String(st.progress).replace(".", ",") + "/" + st.target + " " + escHtml(ch.unit) + " (" + st.pct + "%)</b>" : "") + '</div>' +
+            (joined ? '<div style="height:8px;background:var(--border);border-radius:99px;margin-top:6px;overflow:hidden;"><div style="height:100%;width:' + st.pct + '%;background:var(--accent);border-radius:99px;"></div></div>' : "");
+        })() +
         '<div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap;">' +
         '<button class="pill-btn accent" type="button" data-ch-open="' + escHtml(ch.id) + '" style="padding:12px 18px;">' + (joined ? "Ver desafio" : "Participar") + '</button>' +
-        (joined ? '<button class="mini-btn swap" type="button" data-ch-proof="' + escHtml(ch.id) + '">📸 Postar prova</button>' : "") +
+        (joined && !commChallengeStatus(ch, commJoinedChallenge(ch.id)).expired ? '<button class="mini-btn swap" type="button" data-ch-proof="' + escHtml(ch.id) + '">📸 Postar prova</button>' : "") +
         '</div></div>';
     }).join("");
     host.querySelectorAll("[data-ch-open]").forEach(function (b) { b.onclick = function () { commOpenCustomChallenge(b.getAttribute("data-ch-open")); }; });
@@ -15599,11 +16022,43 @@ var ANIM_TARGET = {
     commChModalClose();
     renderCommChallengeCard();
   }
+  function commWeeklyRankingHtml() {
+    var wk = commWeekKey();
+    var rows = {};
+    var profiles = (commClubsData && commClubsData.profiles) || [];
+    profiles.forEach(function (pr) {
+      var cch = pr.challenge;
+      if (!cch || !cch.goal || cch.weekKey !== wk || pr.weekKey !== wk) return;
+      var cur = cch.type === "km" ? (Number(pr.weekKm) || 0) : (Number(pr.weekWorkouts) || 0);
+      rows[pr.uid] = { uid: pr.uid, name: commCleanText(pr.displayName || "Atleta", 40),
+        me: !!(currentUser && pr.uid === currentUser.uid), cur: cur, goal: cch.goal,
+        type: cch.type, pct: Math.min(100, Math.round(cur / cch.goal * 100)) };
+    });
+    var c = ensureCommunityState();
+    if (c.challenge && c.challenge.goal && c.challenge.weekKey === wk && currentUser) {
+      var st = commMyWeekStats();
+      var curMe = c.challenge.type === "km" ? st.weekKm : st.weekWorkouts;
+      rows[currentUser.uid] = { uid: currentUser.uid, name: commDisplayName(), me: true,
+        cur: curMe, goal: c.challenge.goal, type: c.challenge.type,
+        pct: Math.min(100, Math.round(curMe / c.challenge.goal * 100)) };
+    }
+    var list = Object.keys(rows).map(function (k) { return rows[k]; })
+      .sort(function (a, b) { return (b.pct - a.pct) || (b.cur - a.cur); });
+    if (!list.length) return '<div class="hint">Ninguém no desafio desta semana ainda.</div>';
+    return list.slice(0, 10).map(function (r, i) {
+      return '<div class="row" style="padding:6px 0;border-bottom:1px solid var(--border);">' +
+        '<span style="font-weight:900;width:30px;">' + (i + 1) + 'º</span>' +
+        '<span style="flex:1;min-width:0;font-weight:' + (r.me ? "900" : "600") + ';overflow-wrap:anywhere;">' +
+        escHtml(r.name) + (r.me ? " (você)" : "") + (r.pct >= 100 ? " 🏆" : "") + '</span>' +
+        '<span style="font-weight:800;">' + String(r.cur).replace(".", ",") + "/" + r.goal +
+        (r.type === "km" ? " km" : " treinos") + " (" + r.pct + "%)</span></div>";
+    }).join("");
+  }
   // Participar (semana) = balão limpo, escolher meta e confirmar.
   function commOpenChallengeDetail() {
     commNav = "desafios"; applyCommNav();
     var c = ensureCommunityState();
-    var ch = c.challenge && c.challenge.goal ? c.challenge : null;
+    var ch = c.challenge && c.challenge.goal && c.challenge.weekKey === commWeekKey() ? c.challenge : null;
     var st = commMyWeekStats();
     var days = commChallengeDaysLeft();
     var prazo = days <= 0 ? "Acaba hoje" : days === 1 ? "Acaba em 1 dia" : "Acaba em " + days + " dias";
@@ -15617,6 +16072,8 @@ var ANIM_TARGET = {
         '<div class="row" style="gap:8px;margin-top:16px;flex-wrap:wrap;">' +
         '<button class="pill-btn accent" id="btnChWeeklyProof" type="button" style="padding:12px 18px;">📸 Postar prova</button>' +
         '<button class="mini-btn danger" id="btnCommChallengeOff" type="button">Sair do desafio</button></div>' +
+        '<div class="section-label" style="margin:18px 0 8px;">Ranking da semana (% da própria meta)</div>' +
+        '<div id="commChWeeklyRanking">' + commWeeklyRankingHtml() + '</div>' +
         '<div class="section-label" style="margin:18px 0 8px;">Provas da galera</div><div id="commChProofFeed"><div class="hint">Carregando...</div></div>');
       if (!sheet) return;
       sheet.querySelector("#btnChWeeklyProof").onclick = function () { commOpenProof("semana-" + commWeekKey(), ch.name || "Desafio da semana"); };
@@ -15670,19 +16127,24 @@ var ANIM_TARGET = {
       var host = sheet.querySelector("#commChParsed");
       host.innerHTML = '<div class="comm-ch-struct"><div style="font-weight:900;margin-bottom:6px;">Entendi assim — confere aí 👇</div>' +
         '<div class="row"><span>Exercício</span><b>' + escHtml(d.exercise) + '</b></div>' +
+        '<div class="hint" style="margin:4px 0;">Entendeu errado? Corrija exercício, unidade e meta abaixo antes de criar.</div>' +
         '<div class="row"><span>Meta</span><b>' + d.qty + " " + escHtml(d.unit) + " " + commFreqLabel(d.freq) + '</b></div>' +
         '<div class="row"><span>Duração</span><b>' + d.durationDays + ' dias</b></div>' +
         '<div class="row"><span>Prova</span><b>' + commProofLabel(d.proof) + '</b></div></div>' +
         '<div class="comm-ch-grid">' +
         '<div style="grid-column:1/-1;"><label for="commChTitle">Nome do desafio</label><input class="input" id="commChTitle" maxlength="60" value="' + escHtml(d.title) + '" /></div>' +
-        '<div><label for="commChQty">Quantidade (' + escHtml(d.unit) + ')</label><input class="input" id="commChQty" type="number" min="1" value="' + d.qty + '" /></div>' +
+        '<div><label for="commChExercise">Exercício</label><input class="input" id="commChExercise" maxlength="40" value="' + escHtml(d.exercise) + '" /></div>' +
+        '<div><label for="commChUnit">Unidade</label><select class="input" id="commChUnit">' +
+        ["repetições", "km", "treinos", "minutos", "passos"].map(function (u) {
+          return '<option value="' + u + '"' + (d.unit === u ? " selected" : "") + '>' + u + '</option>'; }).join("") + '</select></div>' +
+        '<div><label for="commChQty">Quantidade</label><input class="input" id="commChQty" type="number" min="1" value="' + d.qty + '" /></div>' +
         '<div><label for="commChDays">Duração (dias)</label><input class="input" id="commChDays" type="number" min="1" max="90" value="' + d.durationDays + '" /></div>' +
         '<div><label for="commChFreq">Frequência</label><select class="input" id="commChFreq">' +
         '<option value="dia"' + (d.freq === "dia" ? " selected" : "") + '>Por dia</option>' +
         '<option value="semana"' + (d.freq === "semana" ? " selected" : "") + '>Por semana</option>' +
         '<option value="total"' + (d.freq === "total" ? " selected" : "") + '>No total</option></select></div>' +
         '<div><label for="commChProof">Forma de prova</label><select class="input" id="commChProof">' +
-        '<option value="video"' + (d.proof === "video" ? " selected" : "") + '>Vídeo no feed do desafio</option>' +
+        '<option value="video"' + (d.proof === "video" ? " selected" : "") + '>Vídeo curto ou foto no feed</option>' +
         '<option value="foto"' + (d.proof === "foto" ? " selected" : "") + '>Foto no feed do desafio</option>' +
         '<option value="registro"' + (d.proof === "registro" ? " selected" : "") + '>Registro no feed do desafio</option></select></div></div>' +
         '<button class="btn-primary" id="btnChCreateConfirm" type="button" style="width:100%;">Criar desafio 🏆</button>';
@@ -15691,15 +16153,18 @@ var ANIM_TARGET = {
         var title = commCleanText(host.querySelector("#commChTitle").value, 60) || d.title;
         var qty = Math.max(1, Number(host.querySelector("#commChQty").value) || d.qty);
         var days = Math.min(90, Math.max(1, Number(host.querySelector("#commChDays").value) || d.durationDays));
+        var exercise = commCleanText(host.querySelector("#commChExercise").value, 40) || d.exercise;
+        var unit = host.querySelector("#commChUnit").value;
         var ch = { id: "ch_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7),
-          title: title, exercise: d.exercise, qty: qty, unit: d.unit,
+          title: title, exercise: exercise, qty: qty, unit: unit,
           freq: host.querySelector("#commChFreq").value, durationDays: days,
           proof: host.querySelector("#commChProof").value, description: d.description,
-          official: isVerifiedAdmin(), createdAtMs: Date.now() };
+          official: isVerifiedAdmin(), createdAtMs: Date.now(),
+          endsAtMs: Date.now() + days * 86400000 };
         var c = ensureCommunityState();
         c.myChallenges = (c.myChallenges || []).concat([ch]).slice(-20);
         c.joinedChallenges = (c.joinedChallenges || []).filter(function (j) { return j.id !== ch.id; })
-          .concat([{ id: ch.id, goalQty: qty, joinedAtMs: Date.now() }]).slice(-30);
+          .concat([commJoinedSnapshot(ch, qty)]).slice(-30);
         saveState();
         commSyncClubProfile().then(function () {
           showToast(ch.official ? "Desafio oficial criado pra comunidade toda! ⭐" : "Desafio criado! Chame seus amigos 🏆");
@@ -15716,6 +16181,7 @@ var ANIM_TARGET = {
     if (!ch) { showToast("Desafio não encontrado."); return; }
     var joined = commJoinedChallenge(id);
     var mine = currentUser && ch.creatorUid === currentUser.uid;
+    var st = commChallengeStatus(ch, joined);
     var goalOptions = [Math.max(1, Math.ceil(ch.qty / 2)), ch.qty, Math.ceil(ch.qty * 1.5)]
       .filter(function (v, i, a) { return a.indexOf(v) === i; });
     var selectedGoal = joined ? joined.goalQty : ch.qty;
@@ -15724,18 +16190,33 @@ var ANIM_TARGET = {
       '<div class="hint">' + escHtml(ch.description || "") + '</div>' +
       '<div class="comm-ch-struct">' +
       '<div class="row"><span>Meta</span><b>' + ch.qty + " " + escHtml(ch.unit) + " " + commFreqLabel(ch.freq) + '</b></div>' +
-      '<div class="row"><span>Duração</span><b>' + ch.durationDays + ' dias</b></div>' +
+      '<div class="row"><span>Prazo</span><b>' + escHtml(st.prazoTxt) + '</b></div>' +
       '<div class="row"><span>Prova</span><b>' + commProofLabel(ch.proof) + '</b></div>' +
       '<div class="row"><span>Criado por</span><b>' + escHtml(ch.creatorName) + '</b></div>' +
       '<div class="row"><span>Participantes</span><b>👥 ' + ch.participants + '</b></div></div>' +
+      (st.done && joined ? '<div class="hint" style="font-weight:900;color:var(--green);">🏆 Você concluiu este desafio!</div>'
+        : st.expired ? '<div class="hint" style="font-weight:900;color:var(--orange);">⏰ Prazo encerrado — não dá mais para entrar, registrar progresso ou postar prova. O ranking final fica abaixo.</div>' : "") +
       (joined
-        ? '<div class="hint">Você está dentro com meta de <b>' + Math.min(100000, Math.max(1, Number(joined.goalQty) || ch.qty)) + " " + escHtml(ch.unit) + " " + commFreqLabel(ch.freq) + '</b> ✓</div>' +
+        ? '<div style="font-weight:800;margin-top:10px;">Seu progresso</div>' +
+          '<div style="height:10px;background:var(--border);border-radius:99px;margin:8px 0;overflow:hidden;"><div style="height:100%;width:' + st.pct + '%;background:var(--accent);border-radius:99px;"></div></div>' +
+          '<div class="hint">' + String(st.progress).replace(".", ",") + " de " + st.target + " " + escHtml(ch.unit) +
+          " (" + st.pct + "%) • meta de " + Math.min(100000, Math.max(1, Number(joined.goalQty) || ch.qty)) + " " + escHtml(ch.unit) + " " + commFreqLabel(ch.freq) + '</div>' +
+          (!st.expired
+            ? '<div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap;align-items:flex-end;">' +
+              '<div style="flex:1;min-width:130px;"><label for="commChProgressAmt" style="font-size:12px;font-weight:800;color:var(--muted);">Registrar progresso (' + escHtml(ch.unit) + ')</label>' +
+              '<input class="input" id="commChProgressAmt" type="number" min="0" step="any" inputmode="decimal" placeholder="Ex.: ' + ch.qty + '" style="width:100%;" /></div>' +
+              '<button class="pill-btn accent" id="btnChAddProgress" type="button" style="padding:12px 18px;">Somar</button></div>'
+            : "") +
           '<div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap;">' +
-          '<button class="pill-btn accent" id="btnChProof" type="button" style="padding:12px 18px;">📸 Postar prova</button>' +
+          (!st.expired ? '<button class="pill-btn accent" id="btnChProof" type="button" style="padding:12px 18px;">📸 Postar prova</button>' : "") +
           '<button class="mini-btn danger" id="btnChLeave" type="button">Sair do desafio</button></div>'
-        : '<div style="font-weight:800;margin-top:6px;">Escolha sua meta</div><div class="comm-ch-goals">' +
-          goalOptions.map(function (g) { return '<button class="comm-ch-goal' + (g === selectedGoal ? " active" : "") + '" data-ch-goal="' + g + '" type="button">' + g + " " + escHtml(ch.unit) + '</button>'; }).join("") +
-          '</div><button class="btn-primary" id="btnChJoinCustom" type="button" style="width:100%;">Confirmar participação</button>') +
+        : st.expired
+          ? '<div class="hint" style="margin-top:10px;">Este desafio já acabou. Crie um novo ou entre em outro da lista.</div>'
+          : '<div style="font-weight:800;margin-top:6px;">Escolha sua meta</div><div class="comm-ch-goals">' +
+            goalOptions.map(function (g) { return '<button class="comm-ch-goal' + (g === selectedGoal ? " active" : "") + '" data-ch-goal="' + g + '" type="button">' + g + " " + escHtml(ch.unit) + '</button>'; }).join("") +
+            '</div><button class="btn-primary" id="btnChJoinCustom" type="button" style="width:100%;">Confirmar participação</button>') +
+      '<div class="section-label" style="margin:18px 0 8px;">Ranking do desafio</div>' +
+      '<div id="commChRanking">' + commChallengeRankingHtml(ch) + '</div>' +
       '<div class="section-label" style="margin:18px 0 8px;">Feed de provas</div><div id="commChProofFeed"><div class="hint">Carregando...</div></div>');
     if (!sheet) return;
     sheet.querySelectorAll("[data-ch-goal]").forEach(function (b) {
@@ -15746,12 +16227,23 @@ var ANIM_TARGET = {
     });
     var joinBtn = sheet.querySelector("#btnChJoinCustom");
     if (joinBtn) joinBtn.onclick = function () {
+      if (commChallengeStatus(ch, null).expired) { showToast("Este desafio já encerrou."); return; }
       var c = ensureCommunityState();
       c.joinedChallenges = (c.joinedChallenges || []).filter(function (j) { return j.id !== id; })
-        .concat([{ id: id, goalQty: selectedGoal, joinedAtMs: Date.now() }]).slice(-30);
+        .concat([commJoinedSnapshot(ch, selectedGoal)]).slice(-30);
       saveState();
       commSyncClubProfile().then(function () { showToast("Você entrou no desafio! 🏆"); })
         .catch(function () { showToast("Entrada salva neste aparelho; sem conexão pra sincronizar agora."); });
+      renderCommChallengeList();
+      commOpenCustomChallenge(id);
+    };
+    var addBtn = sheet.querySelector("#btnChAddProgress");
+    if (addBtn) addBtn.onclick = function () {
+      var amt = sheet.querySelector("#commChProgressAmt").value;
+      var j = commAddChallengeProgress(id, amt);
+      if (!j) { showToast("Digite quanto você fez (maior que zero)."); return; }
+      var st2 = commChallengeStatus(ch, j);
+      showToast(st2.done ? "Meta batida! Desafio concluído 🏆" : "Progresso registrado: " + String(st2.progress).replace(".", ",") + "/" + st2.target + " " + ch.unit + " (" + st2.pct + "%)");
       renderCommChallengeList();
       commOpenCustomChallenge(id);
     };
@@ -15792,9 +16284,15 @@ var ANIM_TARGET = {
     var title = challengeTitle || (ch && ch.title) || "Desafio";
     var proofKind = ch ? ch.proof : "foto";
     var fileData = { photo: "", video: "" };
+    if (ch && commChallengeStatus(ch, commJoinedChallenge(challengeId)).expired) {
+      showToast("Prazo deste desafio encerrado — prova não entra mais."); return;
+    }
     var sheet = commChModalOpen(commChHead("Postar prova") +
       '<div class="hint" style="margin-bottom:10px;">Prova do desafio <b>' + escHtml(title) + '</b> — ' + commProofLabel(proofKind).toLowerCase() + '. Ela aparece no feed do desafio e no feed da Comunidade.</div>' +
+      '<div class="hint" style="margin-bottom:10px;">📷 <b>Foto</b> é comprimida no aparelho e sempre funciona. 🎥 <b>Vídeo</b> só cabe bem curto (até ~450 KB, poucos segundos) por limite do banco de dados — se o seu passar disso, poste uma foto da prova, que vale igual.</div>' +
       '<textarea id="commChProofText" maxlength="600" placeholder="Conta como foi: ex.: 30 flexões feitas hoje 💪"></textarea>' +
+      (ch ? '<div style="margin-top:10px;"><label for="commChProofQty" style="font-size:12px;font-weight:800;color:var(--muted);">Quanto você fez nesta prova (' + escHtml(ch.unit) + ') — soma no seu progresso</label>' +
+        '<input class="input" id="commChProofQty" type="number" min="0" step="any" inputmode="decimal" placeholder="Ex.: ' + ch.qty + '" style="width:100%;" /></div>' : "") +
       '<div class="row" style="gap:8px;margin:12px 0;flex-wrap:wrap;">' +
       '<button class="mini-btn swap" id="btnChProofFile" type="button">📷🎥 Foto ou vídeo curto</button>' +
       '<span class="hint" id="commChProofFileName"></span></div>' +
@@ -15810,7 +16308,7 @@ var ANIM_TARGET = {
         sheet.querySelector("#commChProofFileName").textContent = file.name;
         if (file.type.indexOf("video/") === 0) {
           if (!/^video\/(mp4|webm|quicktime)$/.test(file.type)) { showToast("Esse formato de vídeo não aparece no feed. Grave em MP4 ou poste uma foto."); return; }
-          if (file.size > 450000) { showToast("Vídeo grande demais pra prova (máx. ~450 KB). Grave um trecho curto ou poste uma foto."); return; }
+          if (file.size > 450000) { showToast("Vídeo grande demais pra prova (máx. ~450 KB, poucos segundos). Poste uma foto da prova — vale igual."); return; }
           var reader = new FileReader();
           reader.onload = function () {
             fileData.video = String(reader.result || ""); fileData.photo = "";
@@ -15830,8 +16328,8 @@ var ANIM_TARGET = {
       if (!currentUser || !fbDb || !commIsOptIn()) { showToast("Ative sua participação na Comunidade para postar."); return; }
       var text = commCleanText(sheet.querySelector("#commChProofText").value, 600);
       if (String(challengeId).indexOf("semana-") !== 0 && !commJoinedChallenge(challengeId)) { showToast("Entre no desafio antes de postar a prova."); return; }
-      if (proofKind === "video" && !fileData.video) { showToast("Este desafio pede prova em vídeo curto. Adicione o vídeo."); return; }
-      if (proofKind === "foto" && !fileData.photo) { showToast("Este desafio pede prova em foto. Adicione a foto."); return; }
+      if ((proofKind === "video" || proofKind === "foto") && !fileData.video && !fileData.photo) {
+        showToast("Adicione uma foto ou um vídeo curto da prova."); return; }
       if (!text && !fileData.photo && !fileData.video) { showToast("Escreva algo ou adicione foto/vídeo da prova."); return; }
       var btn = sheet.querySelector("#btnChProofPublish");
       btn.disabled = true; btn.textContent = "Publicando...";
@@ -15842,9 +16340,18 @@ var ANIM_TARGET = {
         photoDataUrl: fileData.photo || "", videoDataUrl: fileData.video || "",
         authorPhotoDataUrl: commValidPhoto(ensureCommunityState().photoDataUrl, COMM_PROFILE_PHOTO_MAX) ? ensureCommunityState().photoDataUrl : "",
         challengeId: challengeId, challengeTitle: String(title).slice(0, 60),
+        challengeProgress: 0,
         likeCount: 0, commentCount: 0, createdAtMs: Date.now()
       };
+      var qtyEl = sheet.querySelector("#commChProofQty");
+      var proofQty = qtyEl ? Number(String(qtyEl.value).replace(",", ".")) : 0;
+      if (proofQty > 0 && proofQty <= 100000) post.challengeProgress = proofQty;
+      /* Documento do Firestore tem teto de 1 MiB: se vídeo+foto do autor
+         estourarem, a foto do autor sai (a prova fica). */
+      if ((post.videoDataUrl.length + post.photoDataUrl.length + post.authorPhotoDataUrl.length) > 900000)
+        post.authorPhotoDataUrl = "";
       commEnsureServerOptIn().then(function () { return fbDb.collection("posts").doc(currentUser.uid + "_ch_" + Date.now()).set(post); }).then(function () {
+        if (post.challengeProgress > 0 && ch) commAddChallengeProgress(challengeId, post.challengeProgress);
         showToast("Prova publicada no desafio! 🏆");
         commLoadedOnce = false;
         if (String(challengeId).indexOf("semana-") === 0) commOpenChallengeDetail();
