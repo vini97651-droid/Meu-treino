@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit v14.38 — Fatia 3, etapa A: número honesto (treino sem Encerrar persiste, sequência conta corrida com meta dos dias escolhidos, descanso sem 0/0, sem peso inventado, check-in do iniciante coerente). Base v14.37 preservada. -->
+<!-- ApexFit v14.39 — Fatia 3, etapa B: tela inicial Hoje fundida a primeira aba (Começar em 1 toque, check-in inline sem modal, semana com meta dos dias, um número de progresso, desafio em 1 card, atalhos + amanhã nomeado). Base v14.38 (etapa A) preservada. -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino v14.38</title>
+<title>ApexFit &bull; Treino v14.39</title>
 <style>
 /* FATIA2-A3: splash no primeiro paint (CSS inline, sem depender do JS do app) */
 #apexSplash{position:fixed;inset:0;z-index:1000;background:#0b0f14;color:#f3f6fa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;transition:opacity .35s ease}
@@ -1575,6 +1575,52 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
   .set-row{grid-template-columns:44px 30px minmax(0,1fr) minmax(0,1fr) 40px;grid-template-areas:"check badge load reps del"}
   .set-row .set-badge{width:30px;height:30px}
 }
+
+/* ===== v14.39 ETAPA B: tela inicial Hoje (fundida à 1ª aba) ===== */
+.hoje-hero{padding:16px;margin-bottom:12px}
+.hoje-greet{font-size:13px;font-weight:800;color:var(--muted)}
+.hoje-greet-sub{font-weight:700}
+.hoje-title{font-size:21px;font-weight:900;line-height:1.2;margin-top:4px;overflow-wrap:anywhere}
+.hoje-sub{font-size:13px;color:var(--muted);line-height:1.5;margin-top:5px}
+.hoje-sub strong{color:var(--text)}
+.hoje-taf-count{font-size:15px;font-weight:800;margin-top:8px}
+.hoje-taf-semaforo{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.5}
+.hoje-taf-semaforo strong{color:var(--text)}
+.hoje-prog{margin-top:10px}
+.hoje-checkin-lbl{font-size:12px;font-weight:800;color:var(--muted);margin:13px 0 7px}
+.hoje-checkin{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hoje-chip{min-height:52px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:13.5px;font-weight:800;padding:7px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.hoje-chip span{font-size:11px;color:var(--muted);font-weight:700}
+.hoje-chip.active{border-color:var(--accent);background:var(--accent-dim);color:var(--accent)}
+.hoje-chip.active span{color:var(--text)}
+.hoje-cta{display:block;width:100%;min-height:56px;margin-top:13px;border:none;border-radius:16px;background:var(--accent);color:#0b0f14;font-size:16.5px;font-weight:900;cursor:pointer;padding:14px 12px}
+.hoje-cta-run{background:var(--orange,#fb923c);color:#1a1005}
+.hoje-row2{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.hoje-cta2{min-height:48px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:14px;font-weight:800;padding:11px 14px;cursor:pointer}
+.hoje-cta2-full{display:block;width:100%;margin-top:10px}
+.hoje-link{min-height:48px;border:none;background:none;color:var(--accent);font-size:14px;font-weight:800;cursor:pointer;padding:11px 8px}
+.hoje-bloco{padding:14px 16px;margin-bottom:12px}
+.hoje-bloco-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:13px;font-weight:900}
+.hoje-bloco-head strong{color:var(--accent);font-size:13px}
+.hoje-dots{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:11px 0 9px}
+.hoje-dot{text-align:center;border-radius:12px;padding:6px 0 5px;border:1px solid var(--border);color:var(--muted)}
+.hoje-dot span{display:block;font-size:10.5px;font-weight:800}
+.hoje-dot b{display:block;font-size:14px;line-height:1.25}
+.hoje-dot.done{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+.hoje-dot.rest{opacity:.55}
+.hoje-dot.missed{opacity:.75}
+.hoje-dot.today{outline:2px solid var(--accent);outline-offset:1px}
+button.hoje-bloco{width:100%;text-align:left;cursor:pointer;color:var(--text);font:inherit;display:flex;align-items:center;gap:13px}
+.hoje-prog-big{font-size:27px;font-weight:900;color:var(--accent);white-space:nowrap}
+.hoje-prog-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.hoje-prog-txt strong{font-size:14.5px;overflow-wrap:anywhere}
+.hoje-prog-txt span{font-size:12.5px;color:var(--muted);line-height:1.45}
+.hoje-chev{font-size:22px;color:var(--muted);flex-shrink:0}
+.hoje-atalhos{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:8px}
+.hoje-atalho{min-height:48px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:13.5px;font-weight:800;padding:11px 8px;cursor:pointer}
+.hoje-amanha{font-size:13px;font-weight:800;color:var(--muted);text-align:center;margin:4px 0 14px}
+@media (max-width:340px){.hoje-title{font-size:19px}.hoje-prog-big{font-size:23px}.hoje-chip{font-size:12.5px}}
+body.focus-mode #hojeHome,body.focus-mode #hojeRest{display:none!important} /* foco = so exercicio */
 </style>
 <!-- Firebase SDK (Auth + Firestore) - compat v10.14.1 -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -1935,11 +1981,9 @@ setTimeout(window.__apexHideSplash, 6000);
       <span class="fsp-pct" id="statDonePct">0%</span>
     </div>
 
+    <!-- ETAPA B v14.39: tela inicial Hoje fundida a esta aba (renderHoje) -->
+    <div id="hojeHome"></div>
     <div class="row" style="margin-bottom:12px;align-items:center;"><div style="font-size:13px;color:var(--muted);font-weight:700;" id="todayLineLabel">Treino de hoje</div><button class="today-btn" id="btnTodayCal" type="button">Hoje</button></div>
-    <div id="firstRunBanner"></div>
-    <div id="beginnerBanner"></div>
-    <div id="warmupCard"></div>
-    <div id="jornadaCard"></div>
     <div id="routineImportHost"></div>
 
     <div class="card">
@@ -1962,6 +2006,13 @@ setTimeout(window.__apexHideSplash, 6000);
     <div id="exerciseList"></div>
 
     <button class="add-ex-btn" id="btnOpenCatalog" type="button">+ Adicionar exerc&iacute;cio</button>
+
+    <!-- ETAPA B: blocos 2-5 da Hoje depois da lista; banner/aquecimento/jornada fora da frente -->
+    <div id="hojeRest" style="margin-top:14px;"></div>
+    <div id="firstRunBanner"></div>
+    <div id="beginnerBanner"></div>
+    <div id="warmupCard"></div>
+    <div id="jornadaCard"></div>
   </section>
 
   <!-- PAGE 2: ESTEIRA & TIMER -->
@@ -2954,7 +3005,7 @@ setTimeout(window.__apexHideSplash, 6000);
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.38</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.39</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -3005,7 +3056,7 @@ setTimeout(window.__apexHideSplash, 6000);
       </div>
     </div>
     <div class="fm-phone" aria-label="Esboço das telas do app">
-      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.38</span></div>
+      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.39</span></div>
       <div class="fm-sketch">
         <div class="sk"><b>Entrada / Hoje?</b>primeira tela, sem nascer TAF</div>
         <div class="sk"><b>Treino</b>ficha do dia e anotar série</div>
@@ -3018,7 +3069,7 @@ setTimeout(window.__apexHideSplash, 6000);
     </div>
     <div class="fm-legend"><span><span class="fm-ok">&#10003;</span> corrigido e publicado</span><span><span class="fm-pend">&#9679;</span> pendente (fatia 3)</span><span>Toque num cartão pra abrir/fechar.</span></div>
     <div id="fixMapAreas"></div>
-    <div class="fm-note"><b style="color:var(--text);">Leitura rápida:</b> a <b style="color:var(--text);">confiança</b> (fatia 1), a <b style="color:var(--text);">primeira impressão</b> (fatia 2) e a <b style="color:var(--text);">etapa A da fatia 3</b> (número honesto: histórico sem Encerrar, sequência com corrida e meta certa, descanso útil, sem peso inventado, check-in coerente) estão fechadas e publicadas. O que sobra da fatia 3: tela inicial “Hoje”, desafio com progresso, GPS/pausa, acessibilidade e LGPD. Cada ● acima diz como vai ser corrigido.</div>
+    <div class="fm-note"><b style="color:var(--text);">Leitura rápida:</b> a <b style="color:var(--text);">confiança</b> (fatia 1), a <b style="color:var(--text);">primeira impressão</b> (fatia 2), a <b style="color:var(--text);">etapa A da fatia 3</b> (número honesto) e a <b style="color:var(--text);">tela inicial Hoje</b> (etapa B, v14.39) estão fechadas e publicadas. O que sobra da fatia 3: desafio com progresso, GPS/pausa, acessibilidade e LGPD. A tela inicial “Hoje” entrou na v14.39. Cada ● acima diz como vai ser corrigido.</div>
   </section>
 
   <!-- ==================== MODO ADM (abas trocam no login do administrador) ==================== -->
@@ -3092,7 +3143,7 @@ setTimeout(window.__apexHideSplash, 6000);
 
 <nav class="bottom-nav" id="mainNav">
   <button class="nav-btn active" data-page="treino" type="button">
-    <span class="nav-icon">&#127947;</span><span>Treino</span>
+    <span class="nav-icon">&#127968;</span><span>Hoje</span>
   </button>
   <button class="nav-btn" data-page="timer" type="button">
     <span class="nav-icon">&#9201;</span><span>Corrida</span>
@@ -3570,6 +3621,7 @@ setTimeout(window.__apexHideSplash, 6000);
     ensureSessionTicker();
     updateSessionUI();
     updateCompactStats();
+    try { renderHoje(); } catch (e) {}
     showToast("Treino iniciado! Bom treino!");
   }
 
@@ -3581,6 +3633,7 @@ setTimeout(window.__apexHideSplash, 6000);
     saveSessionData();
     updateSessionUI();
     updateCompactStats();
+    try { renderHoje(); } catch (e) {}
     showToast("Treino pausado.");
   }
 
@@ -6734,10 +6787,10 @@ setTimeout(window.__apexHideSplash, 6000);
   /* Abertura automática: nunca em dia de descanso. Editar na mão pela
      Conta continua possível (toque explícito da pessoa). */
   function maybeOpenDailyCheckin() {
-    if (!state.onboarded) return;
-    if (state.checkinDoneDate === getTodayDateStr()) return;
-    if (isRestDayKey(getTodayDayId())) return;
-    openDailyCheckinModal();
+    /* ETAPA B v14.39: check-in virou chips inline na tela Hoje.
+       Nenhum modal antes do primeiro exercicio; a abertura automatica
+       foi aposentada. Editar pela Conta continua sendo toque explicito. */
+    return;
   }
 
 
@@ -7460,7 +7513,7 @@ setTimeout(window.__apexHideSplash, 6000);
     document.body.setAttribute("data-model",m);
     var chs=document.getElementById("corridaHeadSub");
     if(chs)chs.textContent=isTaf?"Esteira, GPS e atividades do TAF.":"Esteira, GPS e timer de treino.";
-    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.38":"ApexFit \u2022 Treino v14.38"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.39":"ApexFit \u2022 Treino v14.39"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -8055,7 +8108,9 @@ setTimeout(window.__apexHideSplash, 6000);
   function renderFirstRunAndBeginner() {
     var fr = document.getElementById("firstRunBanner");
     if (fr) {
-      if (!state.onboarded) {
+      /* ETAPA B: o convite mora no heroi da Hoje; banner nao duplica. */
+      fr.innerHTML = "";
+      if (false) {
         fr.innerHTML = '<div class="card first-run-card">' +
           '<div class="section-label accent">Bem-vindo(a) ao ApexFit</div>' +
           '<div style="font-size:14px;font-weight:800;margin-top:4px;">Este é um treino de exemplo — já pode olhar e usar, sem conta.</div>' +
@@ -8301,6 +8356,7 @@ setTimeout(window.__apexHideSplash, 6000);
       };
       var _bPlan = document.getElementById("btnRestBuildPlan");
       if (_bPlan) _bPlan.onclick = function () { openOnboarding(false); };
+      try { renderHoje(); } catch (e) { console.warn("hoje", e); }
       return;
     }
 
@@ -8338,6 +8394,362 @@ setTimeout(window.__apexHideSplash, 6000);
     }
     appendGroup("Muscula\u00e7\u00e3o", visibleItems.filter(function (x) { return !x.isTaf; }), false);
     appendGroup("Bloco TAF (Sincronizado)", visibleItems.filter(function (x) { return x.isTaf; }), true);
+    try { renderHoje(); } catch (e) { console.warn("hoje", e); }
+  }
+
+  /* ==================== ETAPA B: tela inicial "Hoje" (v14.39) ====================
+     Fundida à primeira aba (substitui a entrada, navegação continua com 5
+     itens, Começar em 1 toque). Blocos: 1 Hoje acionável (check-in inline,
+     sem modal automático) 2 Minha semana (meta dos dias escolhidos)
+     3 Um número de progresso (sem dado = bloco some) 4 Desafio/comunidade
+     em 1 card (sem feed) 5 Atalhos miúdos + amanhã nomeado.
+     Só lê estado local existente; não duplica estado nem cria dado novo.
+     TAF só aparece no modo TAF. */
+  var _hojeRendering = false;
+  function hojeDayItems(dk) {
+    var d = state.models && state.models[state.activeModel] && state.models[state.activeModel][dk];
+    return d && Array.isArray(d.items) ? d.items : [];
+  }
+  function hojeVisibleItems(dk) {
+    /* Mesma regra de getVisibleDayItems, mas para qualquer dia e sem
+       depender de state.activeDay (a Hoje mostra HOJE mesmo se a pessoa
+       estiver espiando outro dia no calendário). Somente leitura. */
+    var items = hojeDayItems(dk);
+    if (!items.length) return [];
+    if (dk === "sab" || dk === "dom") return items.filter(function (x) { return !x.isTaf; });
+    var gym = items.filter(function (x) { return !x.isTaf; });
+    var taf = items.filter(function (x) { return x.isTaf; });
+    var target = getCheckinTarget();
+    var visibleGym;
+    if (gym.length <= target) visibleGym = gym;
+    else {
+      var doneGym = gym.filter(function (x) { return x.done; });
+      var undoneGym = gym.filter(function (x) { return !x.done; });
+      visibleGym = doneGym.concat(undoneGym).slice(0, Math.max(target, doneGym.length));
+    }
+    if (state.activeModel === "taf" && taf.length) {
+      if (isBeginner()) {
+        var iniTaf = taf.slice(0, 2);
+        return visibleGym.slice(0, Math.max(3, 5 - iniTaf.length)).concat(iniTaf);
+      }
+      return visibleGym.concat(taf.slice(0, Math.min(3, Math.max(1, taf.length))));
+    }
+    return visibleGym;
+  }
+  function hojeNextWorkout(fromDk) {
+    var ordem = ["seg", "ter", "qua", "qui", "sex", "sab", "dom"];
+    var nomes = { seg: "segunda", ter: "terça", qua: "quarta", qui: "quinta", sex: "sexta", sab: "sábado", dom: "domingo" };
+    var idx = ordem.indexOf(fromDk);
+    for (var di = 1; di <= 7; di++) {
+      var dk = ordem[(idx + di) % 7];
+      var d = state.models && state.models[state.activeModel] && state.models[state.activeModel][dk];
+      if (d && (d.items || []).some(function (it) { return !it.isTaf; })) {
+        return { dk: dk, nome: nomes[dk], data: d, emDias: di };
+      }
+    }
+    return null;
+  }
+  function hojeIsRunner() {
+    /* Não existe objetivo "corrida" no onboarding; corredor é quem corre
+       de verdade no app (histórico real), não chute por objetivo. */
+    var runs = (state.runHistory || []).filter(function (r) { return r && (r.distM || 0) > 0; });
+    return runs.length >= 2;
+  }
+  function hojeScrollToList() {
+    var el = document.getElementById("exerciseList");
+    if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function hojeGoToday() {
+    var todayId = getTodayDayId();
+    if (state.activeDay !== todayId) {
+      state.activeDay = todayId;
+      saveState(); renderDayTabs(); renderExercises();
+    }
+  }
+  function renderHoje() {
+    var host = document.getElementById("hojeHome");
+    if (!host || _hojeRendering) return;
+    _hojeRendering = true;
+    try {
+      var todayId = getTodayDayId();
+      var dayData = (state.models && state.models[state.activeModel] && state.models[state.activeModel][todayId]) || { title: "Treino", sub: "", items: [] };
+      var visible = hojeVisibleItems(todayId);
+      var total = visible.length;
+      var done = visible.filter(function (x) { return exIsDoneToday(x); }).length;
+      var isRest = total === 0;
+      var runner = hojeIsRunner();
+      var isTaf = state.activeModel === "taf" && !!state.onboarded;
+      var hour = new Date().getHours();
+      var greet = hour < 12 ? "Bom dia" : (hour < 18 ? "Boa tarde" : "Boa noite");
+      var nome = state.onboarded && state.profile && state.profile.name ? ", " + escHtml(String(state.profile.name).split(/\s+/)[0]) : "";
+      var sessionActive = sessionData && (sessionData.status === "running" || sessionData.status === "paused");
+      var html = "";
+
+      /* ---------- Bloco 1: Hoje acionável ---------- */
+      html += '<div class="card hoje-hero" data-hoje-bloco="1">';
+      html += '<div class="hoje-greet">' + greet + nome + ' <span class="hoje-greet-sub">• ' + DAY_SHORT[todayId] + ' ' + new Date().getDate() + '</span></div>';
+
+      if (isTaf) {
+        var goals = getCombinedTafGoals();
+        var provas = tafProvasStatus(goals);
+        var days = daysUntilDate(state.tafProvaDate);
+        if (days !== null && days >= 0) {
+          html += '<div class="hoje-taf-count">⏳ Faltam <strong>' + days + (days === 1 ? ' dia' : ' dias') + '</strong> para a prova' + (days === 0 ? ' — é hoje, boa sorte!' : '') + '</div>';
+        } else if (days !== null && days < 0) {
+          html += '<div class="hoje-taf-count">A data da prova já passou — atualize em Evolução.</div>';
+        }
+        if (provas.length) {
+          var aptoN = provas.filter(function (p) { return p.apto; }).length;
+          var anyHas = provas.some(function (p) { return p.has; });
+          html += '<div class="hoje-taf-semaforo">🎯 ' + (anyHas
+            ? '<strong>' + tafOverallPct(provas) + '% do índice</strong> • ' + aptoN + '/' + provas.length + ' provas APTO'
+            : 'Semáforo esperando seu primeiro teste — nenhum número inventado aqui.') + '</div>';
+        } else {
+          html += '<div class="hoje-taf-semaforo">🎯 Escolha seu edital para o semáforo acender com suas provas.</div>';
+        }
+      }
+
+      if (!state.onboarded) {
+        /* Novato sem plano: convite (valor antes de conta mantido). */
+        var nextNv = isRest ? hojeNextWorkout(todayId) : null;
+        html += '<div class="hoje-title">Monte seu plano em 1 minuto</div>'
+          + '<div class="hoje-sub">Você está vendo um treino de exemplo — já pode olhar e usar, sem conta. '
+          + (isRest && nextNv
+              ? 'Hoje o exemplo descansa; o próximo treino do exemplo é <strong>' + escHtml(nextNv.data.title || "Treino") + '</strong> (' + nextNv.nome + ').'
+              : 'O de hoje é <strong>' + escHtml(dayData.title || "Treino") + '</strong>, com ' + total + ' exercícios logo abaixo.')
+          + ' Conta é opcional: só sincroniza entre aparelhos.</div>'
+          + '<button class="hoje-cta" id="btnHojePlan" type="button">Montar meu plano (1 min)</button>'
+          + '<div class="hoje-row2"><button class="hoje-cta2" id="btnHojeExample" type="button">' + (isRest && nextNv ? 'Ver o treino de ' + nextNv.nome : 'Ver o treino de exemplo') + '</button>'
+          + '<button class="hoje-link" id="btnHojeLogin" type="button">Já tenho conta</button></div>';
+      } else if (isRest) {
+        var next = hojeNextWorkout(todayId);
+        html += '<div class="hoje-title">Hoje é descanso 😴</div>'
+          + '<div class="hoje-sub">Recuperação também é treino — e descanso planejado não quebra sua sequência.'
+          + (next ? ' Próximo treino: <strong>' + escHtml(next.data.title || "Treino") + '</strong> ' + (next.emDias === 1 ? 'amanhã' : 'na ' + next.nome) + ' (' + (next.data.items || []).filter(function (it) { return !it.isTaf; }).length + ' exercícios).' : '')
+          + '</div>';
+        if (runner) html += '<button class="hoje-cta hoje-cta-run" id="btnHojeRun" type="button">▶ Correr GPS</button>';
+        if (next) html += '<button class="' + (runner ? 'hoje-cta2 hoje-cta2-full' : 'hoje-cta') + '" id="btnHojeNext" type="button">Ver o treino de ' + next.nome + '</button>';
+      } else {
+        var setsTotal = visible.reduce(function (a, ex) { return a + (parseSetCount(ex.sets) || 0); }, 0);
+        var estMin = setsTotal ? Math.max(10, Math.round(setsTotal * 2.5 / 5) * 5) : 0;
+        html += '<div class="hoje-title">' + escHtml(dayData.title || "Treino de hoje") + '</div>'
+          + '<div class="hoje-sub">' + total + ' exercícios' + (estMin ? ' • ≈' + estMin + ' min (estimativa)' : '')
+          + (done ? ' • <strong>' + done + '/' + total + ' feitos</strong>' : '') + '</div>';
+        if (done) html += '<div class="prog-track hoje-prog"><div class="prog-fill" style="width:' + Math.round(done / total * 100) + '%;"></div></div>';
+        /* Check-in inline (aposenta o modal automático). */
+        var spanMap = isBeginner() ? { 6: "4 ex.", 8: "5 ex.", 10: "5 ex. (teto)" } : { 6: "6 ex.", 8: "8 ex.", 10: "10 ex." };
+        var lblMap = { 6: "😴 Leve", 8: "💪 Normal", 10: "🔥 No gás" };
+        html += '<div class="hoje-checkin-lbl">Como você está hoje?</div><div class="hoje-checkin" role="group" aria-label="Check-in de hoje">'
+          + [6, 8, 10].map(function (v) {
+              var on = checkinChoice() === v;
+              return '<button class="hoje-chip' + (on ? ' active' : '') + '" data-hoje-checkin="' + v + '" type="button" aria-pressed="' + (on ? 'true' : 'false') + '">' + lblMap[v] + '<span>' + spanMap[v] + '</span></button>';
+            }).join("")
+          + '</div>';
+        var ctaLabel = sessionActive
+          ? (sessionData.status === "paused" ? "▶ Continuar treino" : "▶ Treino em andamento — ver exercícios")
+          : (done >= total ? "✓ Treino de hoje feito — ver ficha" : (done > 0 ? "▶ Continuar treino" : "▶ Começar treino"));
+        html += '<button class="hoje-cta" id="btnHojeStart" type="button">' + ctaLabel + '</button>';
+        if (runner && !isTaf) html += '<button class="hoje-cta hoje-cta-run" id="btnHojeRun" type="button">▶ Correr GPS</button>';
+      }
+      html += '</div>';
+      /* Blocos 2-5 vao DEPOIS da lista de exercicios (hojeRest): a lista
+         fica logo abaixo do heroi, nao depois da home inteira. */
+      var rest = "";
+
+      if (state.onboarded) {
+        /* ---------- Bloco 2: Minha semana ---------- */
+        var st = workoutStreak();
+        var dates = activeDatesMap();
+        var ordem = ["seg", "ter", "qua", "qui", "sex", "sab", "dom"];
+        var monday = new Date(); monday.setHours(12, 0, 0, 0);
+        monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+        var dots = ordem.map(function (dk, i) {
+          var dd = new Date(monday); dd.setDate(monday.getDate() + i);
+          var ds = dateStrOf(dd);
+          var planned = hojeDayItems(dk).some(function (it) { return !it.isTaf; });
+          var cls = dates[ds] ? "done" : (!planned ? "rest" : (ds < getTodayDateStr() ? "missed" : "todo"));
+          var mark = dates[ds] ? "✓" : (!planned ? "·" : "○");
+          return '<div class="hoje-dot ' + cls + (dk === todayId ? ' today' : '') + '" title="' + DAY_SHORT[dk] + (dates[ds] ? ' — feito' : (!planned ? ' — descanso' : '')) + '"><span>' + DAY_SHORT[dk].charAt(0) + '</span><b>' + mark + '</b></div>';
+        }).join("");
+        var weekKm = 0;
+        var weekStart = new Date(monday); weekStart.setHours(0, 0, 0, 0); /* segunda 00:00, nao meio-dia */
+        (state.runHistory || []).forEach(function (r) { if (r && (r.ts || 0) >= weekStart.getTime()) weekKm += (r.distM || 0) / 1000; });
+        rest += '<div class="card hoje-bloco" data-hoje-bloco="2"><div class="hoje-bloco-head"><span>Minha semana</span>'
+          + '<strong>' + st.week + '/' + st.goal + ' dias ativos (' + st.pct + '%)</strong></div>'
+          + '<div class="hoje-dots">' + dots + '</div>'
+          + '<div class="hoje-sub">' + (st.streak > 0
+              ? '🔥 Sequência de <strong>' + st.streak + (st.streak === 1 ? ' dia ativo' : ' dias ativos') + '</strong> — descanso planejado não quebra.'
+              : 'Sua sequência começa no próximo treino ou corrida — hoje conta.')
+          + (weekKm > 0 ? ' • 🏃 ' + String(Math.round(weekKm * 10) / 10).replace(".", ",") + ' km na semana.' : '')
+          + '</div></div>';
+
+        /* ---------- Bloco 3: Um número de progresso ---------- */
+        var prog = null;
+        if (isTaf) {
+          var provas3 = tafProvasStatus(getCombinedTafGoals());
+          var comDado = provas3.filter(function (p) { return p.has; });
+          if (comDado.length) {
+            var pior = comDado.slice().sort(function (a, b) { return a.pct - b.pct; })[0];
+            prog = { big: pior.pct + "%", lbl: "na prova mais fraca: " + pior.name,
+              sub: pior.apto ? "Todas as provas com registro estão APTO ✓" : (pior.falta || ("Atual: " + pior.curTxt + " • Índice: " + pior.metaTxt)) };
+          }
+        } else if (runner) {
+          var runs = (state.runHistory || []).filter(function (r) { return r && (r.distM || 0) > 0; })
+            .slice().sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });
+          var last = runs[runs.length - 1], prev = runs[runs.length - 2];
+          if (last) {
+            var kmTxt = String(Math.round(last.distM / 100) / 10).replace(".", ",") + " km";
+            var trend = "";
+            if (prev && last.avgPace && prev.avgPace && last.avgPace !== prev.avgPace) {
+              trend = " • pace " + last.avgPace + "/km (antes " + prev.avgPace + "/km)";
+            } else if (last.avgPace) trend = " • pace " + last.avgPace + "/km";
+            prog = { big: kmTxt, lbl: "na sua última corrida", sub: trend.replace(/^ • /, "") || "Registre a próxima e a tendência aparece aqui." };
+          }
+        }
+        if (!prog) {
+          var jInfo = null;
+          try { jInfo = jornadaInfo(); } catch (e) { jInfo = null; }
+          if (jInfo && !jInfo.done && jInfo.j.model === state.activeModel) {
+            prog = { big: "Semana " + jInfo.week + "/" + jInfo.weeks, lbl: "da jornada " + jInfo.cat.name, sub: "Fase: " + jInfo.phase.name + " • " + jInfo.pct + "% do caminho." };
+          }
+        }
+        if (!prog && state.activeModel === "emagrecer" && Array.isArray(state.weights) && state.weights.length >= 2) {
+          var w0 = state.weights[0].val, w1 = state.weights[state.weights.length - 1].val;
+          if (w0 > 0 && w1 > 0 && w0 !== w1) {
+            var diff = Math.round((w1 - w0) * 10) / 10;
+            prog = { big: (diff < 0 ? "−" : "+") + String(Math.abs(diff)).replace(".", ",") + " kg",
+              lbl: "desde o primeiro peso registrado", sub: "Atual: " + String(w1).replace(".", ",") + " kg (do seu registro)." };
+          }
+        }
+        if (!prog) {
+          var hist = (state.workoutHistory || []).filter(function (h) { return h && (h.doneCount || 0) > 0; });
+          if (hist.length) {
+            prog = { big: String(hist.length), lbl: hist.length === 1 ? "treino registrado" : "treinos registrados",
+              sub: "Cada treino marcado conta — mesmo sem apertar Encerrar." };
+          }
+        }
+        if (prog) {
+          rest += '<button class="card hoje-bloco hoje-prog-card" data-hoje-bloco="3" id="btnHojeProg" type="button">'
+            + '<div class="hoje-prog-big">' + escHtml(prog.big) + '</div>'
+            + '<div class="hoje-prog-txt"><strong>' + escHtml(prog.lbl) + '</strong><span>' + escHtml(prog.sub) + '</span></div>'
+            + '<span class="hoje-chev">›</span></button>';
+        }
+
+        /* ---------- Bloco 4: Desafio/comunidade em 1 card ---------- */
+        var comm = state.community || {};
+        var ch = comm.challenge && comm.challenge.goal ? comm.challenge : null;
+        var joined = Array.isArray(comm.joinedChallenges) ? comm.joinedChallenges.filter(Boolean) : [];
+        var chHtml;
+        if (ch) {
+          var cur = 0;
+          try { var ws = commMyWeekStats(); cur = ch.type === "km" ? ws.weekKm : ws.weekWorkouts; } catch (e) { cur = 0; }
+          chHtml = '<strong>🏆 ' + escHtml((ch.name ? ch.name + ": " : "Desafio da semana: ") + ch.goal + (ch.type === "km" ? " km de corrida" : " treinos")) + '</strong>'
+            + '<span>' + String(cur).replace(".", ",") + ' de ' + escHtml(String(ch.goal)) + ' até agora — toque para ver e postar prova.</span>';
+        } else if (joined.length) {
+          chHtml = '<strong>🏆 ' + escHtml(String(joined[0].title || joined[0].name || "Desafio em andamento")) + '</strong>'
+            + '<span>Você está participando — toque para ver o desafio e postar prova.</span>';
+        } else if (comm.optIn) {
+          chHtml = '<strong>🏆 Desafio da semana</strong><span>Escolha uma meta da semana e treine junto com a comunidade.</span>';
+        } else {
+          chHtml = '<strong>👥 Treine com a comunidade</strong><span>Desafios e provas de quem treina como você. Participar é opcional.</span>';
+        }
+        rest += '<button class="card hoje-bloco hoje-comm-card" data-hoje-bloco="4" id="btnHojeComm" type="button">'
+          + '<div class="hoje-prog-txt">' + chHtml + '</div><span class="hoje-chev">›</span></button>';
+      }
+
+      /* ---------- Bloco 5: Atalhos miúdos + amanhã nomeado ---------- */
+      var amanhaTxt = "";
+      if (state.onboarded) {
+        var ordem5 = ["seg", "ter", "qua", "qui", "sex", "sab", "dom"];
+        var dkAmanha = ordem5[(ordem5.indexOf(todayId) + 1) % 7];
+        var dAmanha = state.models && state.models[state.activeModel] && state.models[state.activeModel][dkAmanha];
+        var temAmanha = dAmanha && (dAmanha.items || []).some(function (it) { return !it.isTaf; });
+        amanhaTxt = temAmanha ? "Amanhã: " + (dAmanha.title || "Treino") : "Amanhã: descanso";
+      }
+      rest += '<div class="hoje-atalhos" data-hoje-bloco="5">'
+        + '<button class="hoje-atalho" id="btnHojeGps" type="button">🏃 Corrida GPS</button>'
+        + '<button class="hoje-atalho" id="btnHojeTimer" type="button">⏱ Timer/esteira</button>'
+        + '<button class="hoje-atalho" id="btnHojeWarmup" type="button">🔥 Aquecimento</button>'
+        + '<button class="hoje-atalho" id="btnHojeWeight" type="button">' + (isTaf ? '🎯 Registrar teste' : '⚖ Registrar peso') + '</button>'
+        + '</div>'
+        + (amanhaTxt ? '<div class="hoje-amanha">' + escHtml(amanhaTxt) + '</div>' : '');
+
+      host.innerHTML = html;
+      var restHost = document.getElementById("hojeRest");
+      if (restHost) restHost.innerHTML = rest;
+
+      /* ----- Ligações (1 toque até Começar/Correr) ----- */
+      var bPlan = document.getElementById("btnHojePlan");
+      if (bPlan) bPlan.onclick = function () { openOnboarding(false); };
+      var bLogin = document.getElementById("btnHojeLogin");
+      if (bLogin) bLogin.onclick = function () { openAuthModal(); };
+      var bExample = document.getElementById("btnHojeExample");
+      if (bExample) bExample.onclick = function () {
+        if (isRest) { var nx = hojeNextWorkout(todayId); if (nx) { state.activeDay = nx.dk; saveState(); renderDayTabs(); renderExercises(); } }
+        hojeScrollToList();
+      };
+      var bNext = document.getElementById("btnHojeNext");
+      if (bNext) bNext.onclick = function () {
+        var nx2 = hojeNextWorkout(todayId);
+        if (nx2) { state.activeDay = nx2.dk; saveState(); renderDayTabs(); renderExercises(); hojeScrollToList(); }
+      };
+      var bStart = document.getElementById("btnHojeStart");
+      if (bStart) bStart.onclick = function () {
+        hojeGoToday();
+        if (!sessionActive && done < total) startWorkoutSession();
+        renderHoje();
+        hojeScrollToList();
+      };
+      var bRun = document.getElementById("btnHojeRun");
+      if (bRun) bRun.onclick = function () {
+        switchPage("timer");
+        var g = document.getElementById("btnGpsToggle");
+        /* FISCAL: toggle com corrida ativa ENCERRA a corrida. So clica
+           se o botao estiver no estado de comecar; senao so mostra. */
+        if (g && /^Corrida GPS/.test(g.textContent || "")) g.click();
+      };
+      host.querySelectorAll("[data-hoje-checkin]").forEach(function (btn) {
+        btn.onclick = function () {
+          var val = parseInt(btn.getAttribute("data-hoje-checkin"), 10);
+          if (val !== 6 && val !== 8 && val !== 10) return;
+          state.dailyCheckin = val;
+          state.checkinDoneDate = getTodayDateStr();
+          applyCheckinToDay(todayId);
+          updateCheckinUI();
+          saveState();
+          renderExercises(); /* re-renderiza lista + Hoje (progresso/chips) */
+          showToast("Salvo! Treino ajustado para " + getCheckinTarget() + " exercícios hoje.");
+        };
+      });
+      var bProg = document.getElementById("btnHojeProg");
+      if (bProg) bProg.onclick = function () { switchPage("evolucao"); };
+      var bComm = document.getElementById("btnHojeComm");
+      if (bComm) bComm.onclick = function () {
+        try { commNav = "desafios"; } catch (e) {}
+        switchPage("comunidade");
+      };
+      var bGps = document.getElementById("btnHojeGps");
+      if (bGps) bGps.onclick = function () { switchPage("timer"); };
+      var bTimer = document.getElementById("btnHojeTimer");
+      if (bTimer) bTimer.onclick = function () { switchPage("timer"); };
+      var bWarm = document.getElementById("btnHojeWarmup");
+      if (bWarm) bWarm.onclick = function () {
+        hojeGoToday();
+        var w = document.getElementById("warmupCard");
+        if (w && !(w.textContent || "").trim()) { showToast("Hoje é descanso — aquecimento volta no próximo treino."); return; }
+        if (w) {
+          var det = w.closest ? w.closest("details") : null;
+          if (det) det.open = true;
+          w.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      };
+      var bWeight = document.getElementById("btnHojeWeight");
+      if (bWeight) bWeight.onclick = function () { switchPage("evolucao"); };
+    } catch (e) {
+      console.warn("renderHoje", e);
+    } finally {
+      _hojeRendering = false;
+    }
   }
 
   // ==================== MODALS: SWAP / CATALOG / MODELS ====================
@@ -9841,7 +10253,7 @@ setTimeout(window.__apexHideSplash, 6000);
       { s:"ok",   t:"Não nasce mais TAF — nada pré-marcado no onboarding", ver:"v14.36", how:"Objetivo, sexo e nível começam vazios; Continuar sem escolher avisa." },
       { s:"ok",   t:"Valor antes de conta, com splash na abertura", ver:"v14.36", how:"Primeira tela é treino de exemplo. Ressalva: em rede muito ruim o splash pode demorar a aparecer (fatia 3)." },
       { s:"ok",   t:"Sequência conta corrida e meta usa seus dias", ver:"v14.38", how:"Corrida entra na sequência; quem treina 3x vê 3/3 = 100%, nunca /7." },
-      { s:"pend", t:"Tela inicial “Hoje” fundida ao Treino", ver:"fatia 3", how:"Aba Hoje substituindo a entrada atual, Começar em 1 toque — aguardando decisão." },
+      { s:"ok",   t:"Tela inicial “Hoje” fundida ao Treino", ver:"v14.39", how:"Primeira aba virou Hoje: treino do dia com Começar em 1 toque, check-in inline sem modal, semana, progresso, desafio e atalhos — navegação continua com 5 itens." },
       { s:"ok",   t:"Descanso mostra o próximo treino, sem “0/0”", ver:"v14.38", how:"Sábado/descanso mostra próximo treino, semana e convite — nunca tela vazia." }
     ]},
     { area: "Treino", items: [
@@ -9910,6 +10322,7 @@ setTimeout(window.__apexHideSplash, 6000);
     else if (pageId === "classificacao") { commNav = "desafios"; switchPage("comunidade"); return; }
     else if (pageId === "rotina" && !_visitedPages.rotina) setAccountSubTab("perfil");
     else if (pageId === "timer" && !_visitedPages.timer) setTimerSubTab("esteira");
+    else if (pageId === "treino") { try { renderHoje(); } catch (e) {} }
     else if (pageId === "comunidade") renderCommunity();
     else if (pageId === "mapa") renderFixMap();
     else if (pageId === "adm-saude" && !commReportsLoaded) loadAdminCommunityReports();
