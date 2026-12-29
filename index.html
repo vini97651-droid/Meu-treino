@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit v14.39 — Fatia 3, etapa B: tela inicial Hoje fundida a primeira aba (Começar em 1 toque, check-in inline sem modal, semana com meta dos dias, um número de progresso, desafio em 1 card, atalhos + amanhã nomeado). Base v14.38 (etapa A) preservada. -->
+<!-- ApexFit v14.40 — Fatia 3, etapa C1: pausa de corrida (tempo em movimento x total, sem salto na retomada, notificacao do APK coerente) + GPS que degrada com aviso honesto e filtro anti-jitter tambem no PWA (parado ~0m sem APK). Base v14.39 (etapa B) preservada. -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino v14.39</title>
+<title>ApexFit &bull; Treino v14.40</title>
 <style>
 /* FATIA2-A3: splash no primeiro paint (CSS inline, sem depender do JS do app) */
 #apexSplash{position:fixed;inset:0;z-index:1000;background:#0b0f14;color:#f3f6fa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;transition:opacity .35s ease}
@@ -2043,6 +2043,11 @@ setTimeout(window.__apexHideSplash, 6000);
         <button class="btn-blue big-run-btn" id="btnBtConnect" type="button">Conectar Esteira</button>
         <button class="btn-orange big-run-btn" id="btnGpsToggle" type="button">Corrida GPS (Rua)</button>
       </div>
+      <div id="gpsRunControls" style="display:none;margin-bottom:10px;">
+        <button class="btn-secondary big-run-btn" id="btnGpsPause" type="button" style="width:100%;">Pausar corrida</button>
+        <div id="gpsTimesLine" style="font-size:12.5px;color:var(--muted);text-align:center;margin-top:6px;"></div>
+        <div id="gpsSignalText" aria-live="polite" style="font-size:12.5px;font-weight:700;color:var(--yellow,#facc15);text-align:center;margin-top:2px;"></div>
+      </div>
       <div class="row" style="gap:8px;margin-bottom:10px;align-items:center;">
         <div style="flex:1;min-width:0;">
           <div style="font-size:13px;font-weight:800;">&#10084;&#65039; Frequ&ecirc;ncia card&iacute;aca <span id="hrBpmTimer" style="color:var(--red,#f87171);">-- bpm</span></div>
@@ -2129,7 +2134,7 @@ setTimeout(window.__apexHideSplash, 6000);
         </div>
         <div class="metric-box">
           <div class="metric-val" id="lastRunTime" style="color:var(--green);font-size:22px;">00:00</div>
-          <div class="metric-lbl">tempo total</div>
+          <div class="metric-lbl">tempo em movimento</div>
         </div>
       </div>
       <div class="grid-2" style="margin-bottom:10px;">
@@ -3005,7 +3010,7 @@ setTimeout(window.__apexHideSplash, 6000);
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.39</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.40</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -3056,7 +3061,7 @@ setTimeout(window.__apexHideSplash, 6000);
       </div>
     </div>
     <div class="fm-phone" aria-label="Esboço das telas do app">
-      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.39</span></div>
+      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.40</span></div>
       <div class="fm-sketch">
         <div class="sk"><b>Entrada / Hoje?</b>primeira tela, sem nascer TAF</div>
         <div class="sk"><b>Treino</b>ficha do dia e anotar série</div>
@@ -3069,7 +3074,7 @@ setTimeout(window.__apexHideSplash, 6000);
     </div>
     <div class="fm-legend"><span><span class="fm-ok">&#10003;</span> corrigido e publicado</span><span><span class="fm-pend">&#9679;</span> pendente (fatia 3)</span><span>Toque num cartão pra abrir/fechar.</span></div>
     <div id="fixMapAreas"></div>
-    <div class="fm-note"><b style="color:var(--text);">Leitura rápida:</b> a <b style="color:var(--text);">confiança</b> (fatia 1), a <b style="color:var(--text);">primeira impressão</b> (fatia 2), a <b style="color:var(--text);">etapa A da fatia 3</b> (número honesto) e a <b style="color:var(--text);">tela inicial Hoje</b> (etapa B, v14.39) estão fechadas e publicadas. O que sobra da fatia 3: desafio com progresso, GPS/pausa, acessibilidade e LGPD. A tela inicial “Hoje” entrou na v14.39. Cada ● acima diz como vai ser corrigido.</div>
+    <div class="fm-note"><b style="color:var(--text);">Leitura rápida:</b> a <b style="color:var(--text);">confiança</b> (fatia 1), a <b style="color:var(--text);">primeira impressão</b> (fatia 2), a <b style="color:var(--text);">etapa A da fatia 3</b> (número honesto) e a <b style="color:var(--text);">tela inicial Hoje</b> (etapa B, v14.39) estão fechadas e publicadas. A pausa/GPS honesto entrou na v14.40 (APK v10). O que sobra da fatia 3: desafio com progresso, acessibilidade, LGPD, link do personal e sanidade do TAF. Cada ● acima diz como vai ser corrigido.</div>
   </section>
 
   <!-- ==================== MODO ADM (abas trocam no login do administrador) ==================== -->
@@ -7513,7 +7518,7 @@ setTimeout(window.__apexHideSplash, 6000);
     document.body.setAttribute("data-model",m);
     var chs=document.getElementById("corridaHeadSub");
     if(chs)chs.textContent=isTaf?"Esteira, GPS e atividades do TAF.":"Esteira, GPS e timer de treino.";
-    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.39":"ApexFit \u2022 Treino v14.39"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.40":"ApexFit \u2022 Treino v14.40"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -9049,8 +9054,17 @@ setTimeout(window.__apexHideSplash, 6000);
     var btnConnect = document.getElementById("btnBtConnect");
     var srcLbl = activeRunSource === "gps" ? "GPS" : "Esteira";
     if (badge) {
-      badge.textContent = connected ? (srcLbl + " conectado") : "Offline";
-      badge.className = "badge " + (connected ? "apto" : "info");
+      // C1: sinal degradado/pausado tem rotulo proprio — nunca "conectado"
+      // contando 0m calado.
+      if (connected && activeRunSource === "gps" && typeof gpsPaused !== "undefined" && gpsPaused) {
+        badge.textContent = "Pausado"; badge.className = "badge warn";
+      } else if (connected && activeRunSource === "gps" && typeof gpsSignalState !== "undefined" &&
+                 (gpsSignalState === "fraco" || gpsSignalState === "sem-sinal")) {
+        badge.textContent = "GPS fraco"; badge.className = "badge warn";
+      } else {
+        badge.textContent = connected ? (srcLbl + " conectado") : "Offline";
+        badge.className = "badge " + (connected ? "apto" : "info");
+      }
     }
     if (btnConnect) {
       if (connected && activeRunSource === "esteira") {
@@ -9065,8 +9079,13 @@ setTimeout(window.__apexHideSplash, 6000);
 
   function saveLastRunSnapshot(reason) {
     var distM = Math.round(btState.distM || 0);
+    // elapsedSec = tempo EM MOVIMENTO (pace/splits). Total e pausa vao
+    // separados; corrida antiga/sem pausa: total = movimento.
     var elapsedSec = Math.round(btState.elapsedSec || 0);
-    if (distM < 10 && elapsedSec < 3) return;
+    var totalSec = Math.max(elapsedSec, Math.round(btState.totalSec || 0));
+    var pausedSec = Math.max(0, Math.round(btState.pausedSec || (totalSec - elapsedSec)));
+    var gapSec = Math.max(0, Math.round(btState.gapSec || 0));
+    if (distM < 10 && elapsedSec < 3) return false;
     var avgKmh = elapsedSec > 0 ? ((distM / 1000) / (elapsedSec / 3600)) : (btState.speedKmh || 0);
     var d = new Date();
     var pad = function (n) { return (n < 10 ? "0" : "") + n; };
@@ -9074,7 +9093,7 @@ setTimeout(window.__apexHideSplash, 6000);
     var trackPts = (typeof simplifyTrack === "function") ? simplifyTrack(gpsTrackPoints, 200) : [];
     var hrSnap = (typeof hrSummaryAndReset === "function") ? hrSummaryAndReset() : null;
     state.lastRunSummary = {
-      ts: Date.now() - elapsedSec * 1000,
+      ts: Date.now() - totalSec * 1000,
       hrAvg: hrSnap ? hrSnap.hrAvg : undefined,
       hrMax: hrSnap ? hrSnap.hrMax : undefined,
       hrZones: hrSnap ? hrSnap.hrZones : undefined,
@@ -9086,11 +9105,15 @@ setTimeout(window.__apexHideSplash, 6000);
       dateStr: dateStr,
       reason: reason || "Esteira parada"
     };
+    if (totalSec > elapsedSec) { state.lastRunSummary.totalSec = totalSec; state.lastRunSummary.pausedSec = pausedSec; }
+    if (gapSec > 0) state.lastRunSummary.gapSec = gapSec;
     if (!state.weeklyRuns) state.weeklyRuns = {};
     var dayKey = getTodayDayId();
     state.weeklyRuns[dayKey] = {
       distM: distM,
       elapsedSec: elapsedSec,
+      totalSec: totalSec > elapsedSec ? totalSec : undefined,
+      pausedSec: pausedSec > 0 ? pausedSec : undefined,
       avgKmh: Math.round(avgKmh * 10) / 10,
       avgPace: calcPaceStr(avgKmh),
       dateStr: dateStr
@@ -9098,7 +9121,7 @@ setTimeout(window.__apexHideSplash, 6000);
     ensureV14();
     var lastHist = state.runHistory[state.runHistory.length - 1];
     if (!lastHist || Math.abs((lastHist.ts || 0) - Date.now()) > 120000 || lastHist.distM !== distM) {
-      state.runHistory.push({ ts: Date.now() - elapsedSec * 1000, date: getTodayDateStr(), distM: distM, elapsedSec: elapsedSec, avgKmh: Math.round(avgKmh * 10) / 10, avgPace: calcPaceStr(avgKmh), reason: reason || "", track: trackPts.length >= 2 ? trackPts : undefined, hrAvg: hrSnap ? hrSnap.hrAvg : undefined, hrMax: hrSnap ? hrSnap.hrMax : undefined, hrZones: hrSnap ? hrSnap.hrZones : undefined });
+      state.runHistory.push({ ts: Date.now() - totalSec * 1000, totalSec: totalSec > elapsedSec ? totalSec : undefined, pausedSec: pausedSec > 0 ? pausedSec : undefined, gapSec: gapSec > 0 ? gapSec : undefined, date: getTodayDateStr(), distM: distM, elapsedSec: elapsedSec, avgKmh: Math.round(avgKmh * 10) / 10, avgPace: calcPaceStr(avgKmh), reason: reason || "", track: trackPts.length >= 2 ? trackPts : undefined, hrAvg: hrSnap ? hrSnap.hrAvg : undefined, hrMax: hrSnap ? hrSnap.hrMax : undefined, hrZones: hrSnap ? hrSnap.hrZones : undefined });
       if (state.runHistory.length > 500) state.runHistory = state.runHistory.slice(-500);
       try { communityPostRun(state.runHistory[state.runHistory.length - 1]); } catch (e) { console.warn("communityPostRun", e); }
     }
@@ -9110,6 +9133,7 @@ setTimeout(window.__apexHideSplash, 6000);
     renderLastRunCard();
     renderRunChart();
     try{renderRunShareList();}catch(e){}
+    return true;
   }
 
   function renderLastRunCard() {
@@ -9121,7 +9145,11 @@ setTimeout(window.__apexHideSplash, 6000);
       return;
     }
     card.style.display = "block";
-    document.getElementById("lastRunDate").textContent = r.dateStr + (r.reason ? " \u2022 " + r.reason : "");
+    var extraRun = "";
+    if (r.totalSec && r.totalSec > r.elapsedSec)
+      extraRun += " \u2022 total " + fmtSec(r.totalSec) + " (pausa de " + fmtSec(r.pausedSec || (r.totalSec - r.elapsedSec)) + " fora do pace)";
+    if (r.gapSec) extraRun += " \u2022 " + r.gapSec + "s sem sinal n\u00e3o contados";
+    document.getElementById("lastRunDate").textContent = r.dateStr + (r.reason ? " \u2022 " + r.reason : "") + extraRun;
     document.getElementById("lastRunDist").textContent = r.distM + " m";
     document.getElementById("lastRunTime").textContent = fmtSec(r.elapsedSec);
     document.getElementById("lastRunPace").textContent = r.avgPace || "--:--";
@@ -9167,7 +9195,7 @@ setTimeout(window.__apexHideSplash, 6000);
     };
 
     drawBox(50, 160, 295, 138, r.distM + " m", "DIST\u00c2NCIA TOTAL", "#a3e635");
-    drawBox(375, 160, 295, 138, fmtSec(r.elapsedSec), "TEMPO TOTAL", "#4ade80");
+    drawBox(375, 160, 295, 138, fmtSec(r.elapsedSec), "TEMPO EM MOVIMENTO", "#4ade80");
     drawBox(50, 322, 295, 138, (r.avgPace || "--:--") + " /km", "PACE M\u00c9DIO", "#fb923c");
     drawBox(375, 322, 295, 138, (r.avgKmh || 0).toFixed(1) + " km/h", "VELOCIDADE M\u00c9DIA", "#38bdf8");
 
@@ -9274,7 +9302,7 @@ setTimeout(window.__apexHideSplash, 6000);
       if (lblSpeed) lblSpeed.textContent = "km/h (GPS)";
       if (lblPace) lblPace.textContent = "ritmo rua (min/km)";
       if (lblDist) lblDist.textContent = "distância (m)";
-      if (lblElapsed) lblElapsed.textContent = "tempo na rua";
+      if (lblElapsed) lblElapsed.textContent = "tempo em movimento";
       if (lblThird) lblThird.textContent = "precisão GPS";
       if (valThird) valThird.textContent = gpsAccuracyM ? ("±" + Math.round(gpsAccuracyM) + "m") : "--";
     } else {
@@ -9295,6 +9323,7 @@ setTimeout(window.__apexHideSplash, 6000);
     if (!btState._rankingRecordedM || btState._rankingRecordedM >= (btState.distM || 0)) {
       btState.distM = 0; btState.elapsedSec = 0; btState._rankingRecordedM = 0;
     }
+    btState.totalSec = 0; btState.pausedSec = 0; btState.gapSec = 0;
     btLog(acceptAll ? "Scanner Amplo..." : "Buscando FTMS / RSC...");
     var optServices = ["00001826-0000-1000-8000-00805f9b34fb", "00001814-0000-1000-8000-00805f9b34fb", "0000180d-0000-1000-8000-00805f9b34fb", "0000180a-0000-1000-8000-00805f9b34fb"];
     var opts = { acceptAllDevices: true, optionalServices: optServices };
@@ -9343,6 +9372,20 @@ setTimeout(window.__apexHideSplash, 6000);
   var gpsElapsedInterval = null;
   var gpsWakeLock = null;
   var gpsTrackPoints = [];
+  // ===== C1 v14.40: pausa + GPS honesto =====
+  // btState.elapsedSec = tempo EM MOVIMENTO (pace/splits sem a parada).
+  // Tempo total (com pausa) e pausa acumulada vivem separados e sao
+  // salvos junto (totalSec/pausedSec). Trecho sem sinal >20s NAO vira
+  // distancia inventada: reancora, conta gapSec e rotula na tela/resumo.
+  var gpsPaused = false;
+  var gpsPauseStartTs = 0;
+  var gpsPausedAccumMs = 0;
+  var gpsGapSecTotal = 0;
+  var gpsGapCount = 0;
+  var gpsLastRawTs = 0;      // ultimo ponto bruto ao vivo (watchdog)
+  var gpsSignalState = "buscando"; // buscando|bom|fraco|sem-sinal
+  var gpsWebFilter = null;
+  var gpsRunStartedWall = 0;
 
   function haversineMeters(lat1, lon1, lat2, lon2) {
     var R = 6371000;
@@ -9354,6 +9397,347 @@ setTimeout(window.__apexHideSplash, 6000);
             Math.sin(dLon / 2) * Math.sin(dLon / 2);
     var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     return R * c;
+  }
+
+  /*APEX-C1-ENGINE-START*/
+  // Motor puro (testavel): filtro anti-jitter identico ao da ponte do APK
+  // (parado ~0m, salto fora, suavizacao) + reancora sem contar trecho
+  // sem sinal/degradado >20s. emit(p, opts) opts={reanchor,gapSec}.
+  function makeApexGpsFilter(emit) {
+    var anchor = null, lastTs = 0, firstTs = 0, hist = [],
+        pending = [], moving = false, jump = null, lastRaw = null,
+        reanchorNext = false, lastGoodTs = 0;
+    function distM(a, b) { return haversineMeters(a.lat, a.lon, b.lat, b.lon); }
+    function centroid(pts) {
+      var la = 0, lo = 0, w = 0;
+      pts.forEach(function (p, i) { var pw = i + 1; la += p.lat * pw; lo += p.lon * pw; w += pw; });
+      var last = pts[pts.length - 1];
+      return { lat: la / w, lon: lo / w, acc: last.acc, speed: last.speed,
+               alt: last.alt, heading: last.heading, ts: last.ts };
+    }
+    function avgSpeed(pts) {
+      var s = 0, n = 0;
+      pts.forEach(function (p) { if (p.speed >= 0) { s += p.speed; n++; } });
+      return n ? s / n : null;
+    }
+    function reanchor(p, gapSec) {
+      anchor = p; lastRaw = p; hist = [p]; pending = [];
+      moving = false; jump = null;
+      emit(p, { reanchor: true, gapSec: gapSec || 0 });
+    }
+    function process(p) {
+      if (p.ts <= lastTs) return;
+      lastTs = p.ts;
+      if (!firstTs) firstTs = p.ts;
+      if (reanchorNext && anchor) {
+        // Retomada de pausa/interrupcao: trecho entre pausa e retomada
+        // NAO entra como distancia (salto pausa->retomada = 0).
+        reanchorNext = false;
+        if (p.acc <= 25) lastGoodTs = p.ts;
+        reanchor(p, 0);
+        return;
+      }
+      if (p.acc > 25) {
+        if (!anchor && p.acc <= 35 && p.ts - firstTs > 15000) {
+          anchor = p; lastRaw = p; lastGoodTs = p.ts; emit(p, {});
+        }
+        return;
+      }
+      // Sinal voltou depois de >20s sem ponto bom (tunel/predio):
+      // nao inventa o trecho — reancora e rotula o gap.
+      if (anchor && lastGoodTs && p.ts - lastGoodTs > 20000) {
+        var gap = (p.ts - lastGoodTs) / 1000;
+        lastGoodTs = p.ts;
+        reanchor(p, gap);
+        return;
+      }
+      lastGoodTs = p.ts;
+      if (!anchor) { anchor = p; lastRaw = p; hist = [p]; emit(p, {}); return; }
+      if (lastRaw) {
+        var dRaw = distM(lastRaw, p);
+        var dtRaw = Math.max(0.001, (p.ts - lastRaw.ts) / 1000);
+        if (dRaw > 35 && dRaw / dtRaw > 12) {
+          if (jump && distM(jump.last, p) < 20) jump.n++;
+          else jump = { n: 1, last: p };
+          jump.last = p;
+          if (jump.n >= 3) reanchor(p, 0);
+          return;
+        }
+      }
+      jump = null;
+      lastRaw = p;
+      hist.push(p);
+      while (hist.length > 12) hist.shift();
+      var gate = Math.max(12, Math.min(20, 1.2 * p.acc));
+      var d = distM(anchor, p);
+      if (!moving) {
+        var recent = hist.slice(-5);
+        var cent = centroid(recent);
+        var dCent = distM(anchor, cent);
+        var sp = avgSpeed(recent);
+        var speedOk = (sp === null) ? dCent >= 11 : sp >= 0.65;
+        if (dCent >= 9 && d >= 8 && speedOk) {
+          moving = true;
+          var sm = centroid(hist.slice(-5));
+          anchor = sm; pending = [];
+          emit(sm, {});
+        }
+        return;
+      }
+      var rec5 = hist.slice(-5);
+      if (rec5.length >= 5 && hist.length >= 10) {
+        var cent5 = centroid(rec5);
+        var centOld = centroid(hist.slice(-10, -5));
+        var sp5 = avgSpeed(rec5);
+        if (distM(centOld, cent5) < 4 && (sp5 === null || sp5 < 0.6)) {
+          moving = false; pending = [];
+          if (distM(anchor, cent5) >= gate) emit(cent5, {});
+          anchor = cent5;
+          return;
+        }
+      }
+      if (d < gate) { if (d < gate * 0.55) pending = []; return; }
+      pending.push(p);
+      while (pending.length > 3) pending.shift();
+      var confirmed = false;
+      if (pending.length >= 2) {
+        var a0 = pending[pending.length - 2];
+        var dot = (a0.lat - anchor.lat) * (p.lat - anchor.lat) +
+                  (a0.lon - anchor.lon) * (p.lon - anchor.lon);
+        confirmed = dot > 0;
+      }
+      if (!confirmed && d >= gate * 1.7 && p.speed >= 1.4) confirmed = true;
+      if (confirmed) {
+        var sm2 = centroid(hist.slice(-5));
+        anchor = sm2; pending = [];
+        emit(sm2, {});
+      }
+    }
+    return {
+      process: process,
+      reset: function () {
+        anchor = null; lastTs = 0; firstTs = 0; hist = [];
+        pending = []; moving = false; jump = null; lastRaw = null;
+        reanchorNext = false; lastGoodTs = 0;
+      },
+      reanchorNext: function () { reanchorNext = true; }
+    };
+  }
+  // Tempo em movimento x total (puro, testavel).
+  function apexRunTimes(startTs, pausedAccumMs, paused, pauseStartTs, now) {
+    var total = Math.max(0, (now - startTs) / 1000);
+    var pausedSec = Math.max(0, pausedAccumMs / 1000 +
+      (paused ? Math.max(0, (now - pauseStartTs) / 1000) : 0));
+    return { totalSec: total, pausedSec: pausedSec,
+             movingSec: Math.max(0, total - pausedSec) };
+  }
+  // Estado honesto do sinal a partir da precisao (puro, testavel).
+  function apexGpsSignalState(acc) {
+    if (acc === null || acc === undefined || isNaN(acc)) return "buscando";
+    if (acc <= 25) return "bom";
+    return "fraco";
+  }
+  /*APEX-C1-ENGINE-END*/
+  try {
+    window.__apexRunEngine = { makeApexGpsFilter: makeApexGpsFilter,
+      apexRunTimes: apexRunTimes, apexGpsSignalState: apexGpsSignalState,
+      haversineMeters: haversineMeters };
+  } catch (e) {}
+
+  function gpsRefreshTimes() {
+    if (!gpsStartTs) return;
+    var t = apexRunTimes(gpsStartTs, gpsPausedAccumMs, gpsPaused,
+                         gpsPauseStartTs, Date.now());
+    btState.elapsedSec = Math.floor(t.movingSec);
+    btState.totalSec = Math.floor(t.totalSec);
+    btState.pausedSec = Math.floor(t.pausedSec);
+    btState.gapSec = Math.round(gpsGapSecTotal);
+    var elEl = document.getElementById("btElapsed");
+    if (elEl) elEl.textContent = fmtSec(btState.elapsedSec);
+    var line = document.getElementById("gpsTimesLine");
+    if (line) {
+      var txt = "Em movimento " + fmtSec(btState.elapsedSec) +
+                " \u2022 Total " + fmtSec(btState.totalSec);
+      if (gpsPaused) txt += " \u2022 Pausado h\u00e1 " +
+        fmtSec(Math.floor((Date.now() - gpsPauseStartTs) / 1000));
+      else if (btState.pausedSec > 0) txt += " \u2022 Pausa de " +
+        fmtSec(btState.pausedSec) + " fora do pace";
+      if (gpsGapSecTotal >= 1) txt += " \u2022 " + Math.round(gpsGapSecTotal) +
+        "s sem sinal n\u00e3o contados";
+      line.textContent = txt;
+    }
+  }
+
+  function gpsSetSignalUI() {
+    var st = document.getElementById("btStatusText");
+    var sig = document.getElementById("gpsSignalText");
+    var accTxt = gpsAccuracyM ? ("\u00b1" + Math.round(gpsAccuracyM) + "m") : "";
+    if (gpsPaused) {
+      if (st) st.textContent = "Corrida pausada \u2014 tempo em movimento parado, dist\u00e2ncia n\u00e3o conta.";
+      if (sig) sig.textContent = "";
+    } else if (gpsSignalState === "bom") {
+      if (st) st.textContent = "GPS conectado (" + accTxt + ")";
+      if (sig) sig.textContent = "";
+    } else if (gpsSignalState === "fraco") {
+      var msg = "GPS fraco \u2014 precis\u00e3o " + accTxt +
+                ", dist\u00e2ncia pode atrasar";
+      if (st) st.textContent = msg + ".";
+      if (sig) sig.textContent = msg + "; trecho sem sinal n\u00e3o \u00e9 inventado.";
+    } else if (gpsSignalState === "sem-sinal") {
+      var secs = gpsLastRawTs ? Math.max(0, Math.round((Date.now() - gpsLastRawTs) / 1000)) : 0;
+      var msg2 = "GPS fraco \u2014 sem sinal h\u00e1 " + secs +
+                 "s, dist\u00e2ncia pode atrasar";
+      if (st) st.textContent = msg2 + ".";
+      if (sig) sig.textContent = msg2 + "; trecho sem sinal n\u00e3o \u00e9 inventado.";
+    } else {
+      if (st) st.textContent = "Buscando sinal de GPS...";
+      if (sig) sig.textContent = "";
+    }
+    if (gpsWatchId !== null) setBtBadgeState(true, "GPS Ativo");
+  }
+
+  // Sinal bruto (PWA: todo ponto; APK: ponte avisa mesmo o ponto que o
+  // filtro descarta — degradar nunca mais e silencioso).
+  function gpsOnSignal(acc, ts) {
+    if (gpsWatchId === null) return;
+    var now = Date.now();
+    if (ts && now - ts > 30000) { // replay historico nao e sinal ao vivo
+      if (ts > gpsLastRawTs) gpsLastRawTs = ts;
+      return;
+    }
+    gpsLastRawTs = ts || now;
+    if (typeof acc === "number" && acc > 0) gpsAccuracyM = acc;
+    var valAcc = document.getElementById("btIncline");
+    if (valAcc && activeRunSource === "gps" && gpsAccuracyM)
+      valAcc.textContent = "\u00b1" + Math.round(gpsAccuracyM) + "m";
+    gpsSignalState = apexGpsSignalState(acc);
+    gpsSetSignalUI();
+  }
+  try { window.__apexOnGpsSignal = gpsOnSignal; } catch (e) {}
+
+  function gpsUpdatePauseUI() {
+    var btn = document.getElementById("btnGpsPause");
+    if (btn) btn.textContent = gpsPaused ? "Retomar corrida" : "Pausar corrida";
+    var box = document.getElementById("gpsRunControls");
+    if (box) box.style.display = gpsWatchId !== null ? "" : "none";
+    gpsSetSignalUI();
+    gpsRefreshTimes();
+  }
+
+  function pauseGpsRun(fromNative, atTs) {
+    if (gpsWatchId === null || gpsPaused) return;
+    gpsPaused = true;
+    gpsPauseStartTs = atTs || Date.now();
+    btState.speedKmh = 0;
+    if (!fromNative) {
+      var nat = apexRunNative();
+      if (nat && nat.pauseGps) { try { nat.pauseGps(); } catch (e) {} }
+    }
+    gpsUpdatePauseUI();
+    updateBtUI();
+    apexRunPersistTick(true);
+    showToast("Corrida pausada. O pace n\u00e3o conta a parada.");
+  }
+
+  function resumeGpsRun(fromNative, atTs) {
+    if (gpsWatchId === null || !gpsPaused) return;
+    var now = atTs || Date.now();
+    gpsPausedAccumMs += Math.max(0, now - gpsPauseStartTs);
+    gpsPaused = false;
+    gpsPauseStartTs = 0;
+    // Sem salto: o trecho pausa->retomada nao vira distancia.
+    gpsLastPos = null;
+    if (gpsWebFilter) gpsWebFilter.reanchorNext();
+    if (typeof window.__apexGpsReanchorNext === "function") {
+      try { window.__apexGpsReanchorNext(); } catch (e) {}
+    }
+    gpsLastRawTs = Date.now(); // carencia pro watchdog apos retomar
+    if (!fromNative) {
+      var nat = apexRunNative();
+      if (nat && nat.resumeGps) { try { nat.resumeGps(); } catch (e) {} }
+    }
+    gpsUpdatePauseUI();
+    apexRunPersistTick(true);
+    showToast("Corrida retomada.");
+  }
+
+  function toggleGpsPause() {
+    if (gpsWatchId === null) return;
+    if (gpsPaused) resumeGpsRun(false);
+    else pauseGpsRun(false);
+  }
+
+  // Ponto ja filtrado (ponte do APK ou filtro web do PWA): soma distancia.
+  function handleGpsEmitted(pos) {
+    var c = pos.coords;
+    var now = pos.timestamp || Date.now();
+    var live = Date.now() - now <= 30000;
+    if (gpsPaused && now >= gpsPauseStartTs) { gpsRefreshTimes(); return; } // pausa nao conta
+    if (typeof c.accuracy === "number" && live) gpsOnSignal(c.accuracy, now);
+    var speedKmh = 0;
+    if (typeof c.speed === "number" && c.speed >= 0) speedKmh = c.speed * 3.6;
+    if (pos.__apexReanchor) {
+      // Reancora (pausa/gap/salto): segmento anterior nao entra.
+      if (pos.__apexGapSec > 0) {
+        gpsGapSecTotal += pos.__apexGapSec;
+        gpsGapCount++;
+        if (live) showToast("GPS voltou. Trecho sem sinal (" +
+          Math.round(pos.__apexGapSec) + "s) n\u00e3o foi inventado.");
+      }
+      gpsLastPos = { lat: c.latitude, lon: c.longitude, ts: now };
+    } else if (gpsLastPos) {
+      var dM = haversineMeters(gpsLastPos.lat, gpsLastPos.lon, c.latitude, c.longitude);
+      var dtSec = (now - gpsLastPos.ts) / 1000.0;
+      if (dtSec > 20) {
+        // Rede de seguranca: segmento longo sem registro nao conta.
+        gpsGapSecTotal += dtSec; gpsGapCount++;
+      } else if (dM >= 2 && dtSec > 0 && (dM / dtSec) < 20) {
+        btState.distM += dM;
+        if (!speedKmh && dtSec > 0) speedKmh = (dM / dtSec) * 3.6;
+      }
+      gpsLastPos = { lat: c.latitude, lon: c.longitude, ts: now };
+    } else {
+      gpsLastPos = { lat: c.latitude, lon: c.longitude, ts: now };
+    }
+    var lastPt = gpsTrackPoints[gpsTrackPoints.length - 1];
+    if (!lastPt || haversineMeters(lastPt[0], lastPt[1], c.latitude, c.longitude) >= 10)
+      gpsTrackPoints.push([Math.round(c.latitude*1e5)/1e5, Math.round(c.longitude*1e5)/1e5]);
+    if (gpsTrackPoints.length > 600) gpsTrackPoints = gpsTrackPoints.filter(function(_,i){return i%2===0;});
+    btState.speedKmh = gpsPaused ? 0 : speedKmh;
+    btState.lastTs = now;
+    gpsRefreshTimes();
+    updateBtUI();
+    apexRunPersistTick(false);
+  }
+
+  // Ponto bruto da tela. No APK a ponte ja filtrou (e avisa o sinal);
+  // no PWA/navegador o MESMO filtro anti-jitter roda aqui: parado ~0m.
+  function handleGpsRaw(pos) {
+    var c = pos.coords;
+    var now = pos.timestamp || Date.now();
+    if (Date.now() - now <= 30000) gpsOnSignal(c.accuracy, now);
+    if (gpsPaused && now >= gpsPauseStartTs) { gpsRefreshTimes(); return; }
+    if (window.__apexGpsBridge) { handleGpsEmitted(pos); return; }
+    if (!gpsWebFilter) {
+      gpsWebFilter = makeApexGpsFilter(function (p, opts) {
+        handleGpsEmitted({
+          coords: { latitude: p.lat, longitude: p.lon, accuracy: p.acc,
+                    speed: (p.speed >= 0 ? p.speed : null),
+                    altitude: p.alt, heading: (p.heading >= 0 ? p.heading : null) },
+          timestamp: p.ts,
+          __apexReanchor: !!(opts && opts.reanchor),
+          __apexGapSec: (opts && opts.gapSec) || 0
+        });
+      });
+    }
+    gpsWebFilter.process({
+      lat: c.latitude, lon: c.longitude,
+      acc: (typeof c.accuracy === "number" ? c.accuracy : 999),
+      speed: (typeof c.speed === "number" ? c.speed : -1),
+      alt: c.altitude || 0,
+      heading: (typeof c.heading === "number" ? c.heading : -1),
+      ts: now
+    });
   }
 
   function releaseGpsWakeLock() {
@@ -9373,31 +9757,95 @@ setTimeout(window.__apexHideSplash, 6000);
       gpsElapsedInterval = null;
     }
     gpsLastPos = null;
+    gpsPaused = false;
+    gpsPauseStartTs = 0;
     releaseGpsWakeLock();
     var btnGps = document.getElementById("btnGpsToggle");
     if (btnGps) {
       btnGps.textContent = "Corrida GPS (Rua)";
       btnGps.className = "btn-orange";
     }
+    var box = document.getElementById("gpsRunControls");
+    if (box) box.style.display = "none";
+    var sig = document.getElementById("gpsSignalText");
+    if (sig) sig.textContent = "";
     btAutoStarted = false;
   }
+
+  // Encerra e SALVA (tela ou notificacao do APK): nunca descarta calado.
+  function finishGpsRun(reason, toastMsg) {
+    if (gpsWatchId === null) return false;
+    if (gpsPaused) { // fecha a pausa: total inclui, movimento nao
+      gpsPausedAccumMs += Math.max(0, Date.now() - gpsPauseStartTs);
+      gpsPaused = false;
+      gpsPauseStartTs = 0;
+    }
+    gpsRefreshTimes();
+    var savedRun = saveLastRunSnapshot(reason || "Corrida GPS");
+    apexRunFinishAfterSave();
+    stopBtSim();
+    btState.speedKmh = 0;
+    setBtBadgeState(false, "Offline");
+    document.getElementById("btStatusText").textContent = "Corrida GPS finalizada e salva!";
+    updateBtUI();
+    showToast(savedRun ? (toastMsg || "Corrida GPS salva no resumo, gr\u00e1fico e ranking!")
+      : "Corrida encerrada (curta demais pra salvar no resumo).");
+    return true;
+  }
+
+  // Eventos da notificacao do APK (pausar/retomar/parar) refletem na tela.
+  try {
+    window.__apexOnNativeRunEvent = function (state, ts) {
+      if (state === "paused") { pauseGpsRun(true, ts); return; }
+      if (state === "resumed") { resumeGpsRun(true, ts); return; }
+      if (state === "stopped") {
+        if (gpsWatchId === null) { apexRunRecoveryCheck(true); return; }
+        var nat = apexRunNative();
+        var tries = 0;
+        var tryFinish = function () {
+          var pending = 0;
+          try { pending = (nat && nat.getUndeliveredCount) ? nat.getUndeliveredCount() : 0; } catch (e) {}
+          if (pending > 0 && tries < 5) { tries++; setTimeout(tryFinish, 400); return; }
+          if (pending > 0) {
+            // Pontos ainda nao confirmados pela tela: NAO salva por cima
+            // nem apaga o registro — fica guardado e o cartao avisa.
+            stopBtSim();
+            setBtBadgeState(false, "Offline");
+            document.getElementById("btStatusText").textContent =
+              "Corrida parada pela notifica\u00e7\u00e3o e guardada no aparelho.";
+            showToast("Parada pela notifica\u00e7\u00e3o: corrida guardada, toque em Salvar o registrado.");
+            apexRunRecoveryCheck(true);
+            return;
+          }
+          finishGpsRun("Parada pela notifica\u00e7\u00e3o",
+            "Corrida parada pela notifica\u00e7\u00e3o e salva!");
+        };
+        tryFinish();
+      }
+    };
+    // Ao voltar pro app: sincroniza com o estado nativo (evento perdido
+    // com tela bloqueada nao deixa tela e notificacao divergindo).
+    window.__apexSyncNativeRunState = function (json) {
+      var s = null;
+      try { s = JSON.parse(json || "null"); } catch (e) {}
+      if (!s || !s.sessionId) return;
+      if (gpsWatchId === null) { apexRunRecoveryCheck(false); return; }
+      if (s.state === "stopped") { window.__apexOnNativeRunEvent("stopped", s.stoppedAt || Date.now()); return; }
+      if (s.paused && !gpsPaused) pauseGpsRun(true, s.pauseStartedAt || Date.now());
+      else if (!s.paused && gpsPaused && s.state === "recording")
+        resumeGpsRun(true, s.lastResumeAt || Date.now());
+    };
+  } catch (e) {}
 
   function toggleGpsRun() {
     var btnGps = document.getElementById("btnGpsToggle");
     if (gpsWatchId !== null) {
-      saveLastRunSnapshot("Corrida GPS");
-      apexRunFinishAfterSave();
-      stopBtSim();
-      btState.speedKmh = 0;
-      setBtBadgeState(false, "Offline");
-      document.getElementById("btStatusText").textContent = "Corrida GPS finalizada e salva!";
-      updateBtUI();
-      showToast("Corrida GPS salva no resumo, gráfico e ranking!");
+      finishGpsRun("Corrida GPS");
       return;
     }
 
     if (!navigator.geolocation) {
-      showToast("Seu navegador não suporta GPS / Geolocalização.");
+      showToast("Seu navegador n\u00e3o suporta GPS / Geolocaliza\u00e7\u00e3o.");
       return;
     }
 
@@ -9412,10 +9860,24 @@ setTimeout(window.__apexHideSplash, 6000);
     btState.speedKmh = 0;
     btState.distM = 0;
     btState.elapsedSec = 0;
+    btState.totalSec = 0;
+    btState.pausedSec = 0;
+    btState.gapSec = 0;
     btState.incline = 0;
     btState.lastTs = Date.now();
     gpsLastPos = null;
     gpsTrackPoints = [];
+    gpsPaused = false;
+    gpsPauseStartTs = 0;
+    gpsPausedAccumMs = window.__apexResumePausedMs || 0;
+    window.__apexResumePausedMs = 0;
+    gpsGapSecTotal = window.__apexResumeGapSec || 0;
+    window.__apexResumeGapSec = 0;
+    gpsGapCount = 0;
+    gpsSignalState = "buscando";
+    gpsWebFilter = null;
+    gpsRunStartedWall = Date.now();
+    gpsLastRawTs = gpsRunStartedWall;
     updateBtUI();
 
     setBtBadgeState(true, "GPS Ativo");
@@ -9432,60 +9894,40 @@ setTimeout(window.__apexHideSplash, 6000);
     gpsStartTs = Date.now() - Math.round((window.__apexResumeBaseSec || 0) * 1000);
     window.__apexResumeBaseSec = 0;
     gpsElapsedInterval = setInterval(function () {
-      btState.elapsedSec = Math.floor((Date.now() - gpsStartTs) / 1000);
-      var elEl = document.getElementById("btElapsed");
-      if (elEl) elEl.textContent = fmtSec(btState.elapsedSec);
+      gpsRefreshTimes();
+      // Watchdog: sem ponto bruto ha >8s = GPS fraco honesto na tela
+      // (tunel/predio), nao "conectado" contando 0m calado.
+      if (!gpsPaused && gpsWatchId !== null &&
+          Date.now() - gpsRunStartedWall > 10000 &&
+          gpsLastRawTs && Date.now() - gpsLastRawTs > 8000) {
+        if (gpsSignalState !== "sem-sinal") gpsSignalState = "sem-sinal";
+        gpsSetSignalUI();
+      }
       try { updateRunLiveInfo(); } catch (e) {}
     }, 500);
 
-    gpsWatchId = navigator.geolocation.watchPosition(function (pos) {
-      var c = pos.coords;
-      var now = pos.timestamp || Date.now();
-      if (typeof c.accuracy === "number") {
-        gpsAccuracyM = c.accuracy;
-        var valAcc = document.getElementById("btIncline");
-        if (valAcc && activeRunSource === "gps") valAcc.textContent = "±" + Math.round(c.accuracy) + "m";
-      }
-      // Ignora leituras muito imprecisas (> 35m)
-      if (c.accuracy && c.accuracy > 35) {
-        document.getElementById("btStatusText").textContent = "Sinal GPS fraco (±" + Math.round(c.accuracy) + "m)...";
-        return;
-      }
-
-      document.getElementById("btStatusText").textContent = "GPS conectado (±" + Math.round(c.accuracy || 0) + "m)";
-
-      var speedKmh = 0;
-      if (typeof c.speed === "number" && c.speed >= 0) {
-        speedKmh = c.speed * 3.6;
-      }
-
-      if (gpsLastPos) {
-        var dM = haversineMeters(gpsLastPos.lat, gpsLastPos.lon, c.latitude, c.longitude);
-        var dtSec = (now - gpsLastPos.ts) / 1000.0;
-        // Filtra pequenos tremores quando parado (< 2m) e saltos absurdos (> 20 m/s)
-        if (dM >= 2 && dtSec > 0 && (dM / dtSec) < 20) {
-          btState.distM += dM;
-          if (!speedKmh && dtSec > 0) speedKmh = (dM / dtSec) * 3.6;
-        }
-      }
-
-      gpsLastPos = { lat: c.latitude, lon: c.longitude, ts: now };
-      var lastPt = gpsTrackPoints[gpsTrackPoints.length - 1];
-      if (!lastPt || haversineMeters(lastPt[0], lastPt[1], c.latitude, c.longitude) >= 10)
-        gpsTrackPoints.push([Math.round(c.latitude*1e5)/1e5, Math.round(c.longitude*1e5)/1e5]);
-      if (gpsTrackPoints.length > 600) gpsTrackPoints = gpsTrackPoints.filter(function(_,i){return i%2===0;});
-      btState.speedKmh = speedKmh;
-      btState.lastTs = now;
-      updateBtUI();
-      apexRunPersistTick(false);
-    }, function (err) {
+    gpsWatchId = navigator.geolocation.watchPosition(handleGpsRaw, function (err) {
+      if (gpsPaused) return; // pausado: erro de sinal nao mata a corrida
+      var hadDist = (btState.distM || 0) >= 10;
+      if (hadDist) gpsRefreshTimes();
       stopBtSim();
-      if ((btState.distM || 0) >= 10) { try { saveLastRunSnapshot("GPS interrompido (salvo automático)"); apexRunFinishAfterSave(); } catch (e) {} }
+      if (hadDist) { try { saveLastRunSnapshot("GPS interrompido (salvo autom\u00e1tico)"); apexRunFinishAfterSave(); } catch (e) {} }
       setBtBadgeState(false, "Offline");
-      var msg = (err && err.code === 1) ? "Permissão de localização negada." : "Erro ao obter sinal de GPS.";
+      var msg = (err && err.code === 1) ? "Permiss\u00e3o de localiza\u00e7\u00e3o negada." : "Erro ao obter sinal de GPS.";
       document.getElementById("btStatusText").textContent = msg;
       showToast(msg);
     }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 });
+
+    if (window.__apexResumePaused) {
+      // Corrida recuperada estava pausada: volta pausada, movimento
+      // congelado ate Retomar (tempo fora do app nao entra).
+      window.__apexResumePaused = false;
+      gpsPaused = true;
+      gpsPauseStartTs = Date.now();
+      btState.speedKmh = 0;
+    }
+    gpsUpdatePauseUI();
+    gpsRefreshTimes();
   }
 
   /*APEXFIT-CORRIDA-RECUPERACAO-V1*/
@@ -9546,6 +9988,10 @@ setTimeout(window.__apexHideSplash, 6000);
         updatedAt: now,
         distM: Math.round(btState.distM || 0),
         elapsedSec: Math.round(btState.elapsedSec || 0),
+        totalSec: Math.round(btState.totalSec || btState.elapsedSec || 0),
+        pausedSec: Math.round(btState.pausedSec || 0),
+        paused: !!gpsPaused,
+        gapSec: Math.round(gpsGapSecTotal || 0),
         track: (gpsTrackPoints || []).slice(-300)
       }));
     } catch (e) {}
@@ -9586,7 +10032,10 @@ setTimeout(window.__apexHideSplash, 6000);
               source: "native", sessionId: s.sessionId,
               startedAt: s.startedAt, firstTs: s.firstTs, lastTs: s.lastTs,
               distM: s.approxDistM || 0,
-              elapsedSec: Math.max(0, Math.round(((s.lastTs || 0) - (s.firstTs || 0)) / 1000)),
+              elapsedSec: (typeof s.movingSec === "number") ? s.movingSec
+                : Math.max(0, Math.round(((s.lastTs || 0) - (s.firstTs || 0)) / 1000)),
+              totalSec: (typeof s.totalSec === "number") ? s.totalSec : undefined,
+              paused: !!s.paused, state: s.state || "",
               running: !!s.running
             };
           }
@@ -9610,6 +10059,8 @@ setTimeout(window.__apexHideSplash, 6000);
         source: "local", sessionId: local.sessionId,
         startedAt: local.startedAt, lastTs: local.updatedAt,
         distM: local.distM || 0, elapsedSec: local.elapsedSec || 0,
+        totalSec: local.totalSec || local.elapsedSec || 0,
+        paused: !!local.paused, gapSec: local.gapSec || 0,
         track: Array.isArray(local.track) ? local.track : []
       };
     } catch (e) { return null; }
@@ -9642,11 +10093,16 @@ setTimeout(window.__apexHideSplash, 6000);
     title.textContent = "Corrida interrompida";
     title.setAttribute("style", "font-weight:800;font-size:17px;margin-bottom:6px");
     var txt = document.createElement("div");
+    var estadoTxt = "";
+    if (info.state === "stopped") estadoTxt = "Ela foi parada pela notificação e ficou guardada. ";
+    else if (info.paused) estadoTxt = "Ela estava pausada quando o app foi interrompido. ";
+    var totalTxt = (info.totalSec && info.totalSec > (info.elapsedSec || 0))
+      ? " (total " + fmtSec(info.totalSec) + ", pausa fora do pace)" : "";
     txt.textContent =
       "Guardamos aproximadamente " + apexRunFmtKm(info.distM) + " em " +
-      fmtSec(info.elapsedSec || 0) + " de corrida." + when +
-      " O app foi interrompido, mas o percurso não foi apagado. " +
-      "O tempo fora do app não entra na conta.";
+      fmtSec(info.elapsedSec || 0) + " em movimento" + totalTxt + "." + when +
+      " " + estadoTxt +
+      "O percurso não foi apagado. O tempo fora do app não entra na conta.";
     box.appendChild(title);
     box.appendChild(txt);
     function addBtn(label, primary, fn) {
@@ -9690,16 +10146,17 @@ setTimeout(window.__apexHideSplash, 6000);
       // Mesma conta da corrida ao vivo: filtro da ponte (parado=0, salto
       // fora) + soma haversine com as regras da tela.
       var emitted = (typeof window.__apexFilterPoints === "function")
-        ? window.__apexFilterPoints(data.points)
+        ? window.__apexFilterPoints(data.points, data.pauses || [])
         : data.points.map(function (a) {
             return { lat: a[0], lon: a[1], ts: a[6] };
           });
-      var dist = 0, prev = null;
+      var dist = 0, prev = null, gapRec = 0;
       emitted.forEach(function (p) {
-        if (prev) {
+        if (p.gapSec) gapRec += p.gapSec;
+        if (prev && !p.reanchor) {
           var dM = haversineMeters(prev.lat, prev.lon, p.lat, p.lon);
           var dt = (p.ts - prev.ts) / 1000;
-          if (dM >= 2 && dt > 0 && (dM / dt) < 20) dist += dM;
+          if (dt <= 20 && dM >= 2 && dt > 0 && (dM / dt) < 20) dist += dM;
         }
         prev = p;
       });
@@ -9707,7 +10164,11 @@ setTimeout(window.__apexHideSplash, 6000);
       var lastTs = data.points[data.points.length - 1][6];
       setRunMetricsMode("gps");
       btState.distM = dist;
-      btState.elapsedSec = Math.max(0, Math.round((lastTs - firstTs) / 1000));
+      btState.elapsedSec = (typeof data.movingSec === "number") ? data.movingSec
+        : Math.max(0, Math.round((lastTs - firstTs) / 1000));
+      btState.totalSec = (typeof data.totalSec === "number") ? data.totalSec : btState.elapsedSec;
+      btState.pausedSec = Math.max(0, btState.totalSec - btState.elapsedSec);
+      btState.gapSec = Math.round(gapRec);
       btState.speedKmh = 0;
       gpsTrackPoints = emitted.map(function (p) {
         return [Math.round(p.lat * 1e5) / 1e5, Math.round(p.lon * 1e5) / 1e5];
@@ -9720,6 +10181,9 @@ setTimeout(window.__apexHideSplash, 6000);
       setRunMetricsMode("gps");
       btState.distM = info.distM || 0;
       btState.elapsedSec = info.elapsedSec || 0;
+      btState.totalSec = info.totalSec || info.elapsedSec || 0;
+      btState.pausedSec = Math.max(0, btState.totalSec - btState.elapsedSec);
+      btState.gapSec = info.gapSec || 0;
       btState.speedKmh = 0;
       gpsTrackPoints = info.track || [];
       saveLastRunSnapshot("Corrida recuperada (app interrompido)");
@@ -9741,7 +10205,12 @@ setTimeout(window.__apexHideSplash, 6000);
       }
       var firstTs = data.points[0][6];
       var lastTs = data.points[data.points.length - 1][6];
-      window.__apexResumeBaseSec = Math.max(0, (lastTs - firstTs) / 1000);
+      var totalBase = (typeof data.totalSec === "number") ? data.totalSec
+        : Math.max(0, (lastTs - firstTs) / 1000);
+      var movingBase = (typeof data.movingSec === "number") ? data.movingSec : totalBase;
+      window.__apexResumeBaseSec = totalBase;
+      window.__apexResumePausedMs = Math.max(0, (totalBase - movingBase) * 1000);
+      window.__apexResumePaused = !!data.paused;
       window.__apexRecovering = true;
       toggleGpsRun();
       window.__apexRecovering = false;
@@ -9751,16 +10220,30 @@ setTimeout(window.__apexHideSplash, 6000);
       }
       // Repete o percurso guardado pelo mesmo filtro ao vivo: distancia e
       // trajeto voltam pra tela, e a gravacao continua na mesma sessao.
+      // Cruzou uma pausa gravada: reancora antes do 1o ponto pos-pausa
+      // (salto pausa->retomada nao vira distancia na recuperacao).
+      var pausesRec = Array.isArray(data.pauses) ? data.pauses : [];
+      var prevTsRec = 0;
       data.points.forEach(function (a) {
+        var crossed = pausesRec.some(function (pr) {
+          return pr[1] > 0 && prevTsRec > 0 && prevTsRec <= pr[0] && a[6] >= pr[1];
+        });
+        if (crossed && typeof window.__apexGpsReanchorNext === "function")
+          window.__apexGpsReanchorNext();
         if (typeof window.__apexGpsDeliver === "function")
           window.__apexGpsDeliver(a[0], a[1], a[2], a[3], a[4], a[5], a[6]);
+        prevTsRec = a[6];
       });
       // Interrupcao longa: o trecho sem registro nao vira distancia.
       if (Date.now() - lastTs > 60000 &&
           typeof window.__apexGpsReanchorNext === "function")
         window.__apexGpsReanchorNext();
     } else {
-      window.__apexResumeBaseSec = info.elapsedSec || 0;
+      window.__apexResumeBaseSec = info.totalSec || info.elapsedSec || 0;
+      window.__apexResumePausedMs = Math.max(0,
+        ((info.totalSec || info.elapsedSec || 0) - (info.elapsedSec || 0)) * 1000);
+      window.__apexResumePaused = !!info.paused;
+      window.__apexResumeGapSec = info.gapSec || 0;
       window.__apexRecovering = true;
       toggleGpsRun();
       window.__apexRecovering = false;
@@ -9771,6 +10254,7 @@ setTimeout(window.__apexHideSplash, 6000);
       btState.distM = info.distM || 0;
       gpsTrackPoints = info.track || [];
       gpsLastPos = null;
+      if (gpsWebFilter) gpsWebFilter.reanchorNext();
     }
     apexRunHideCard();
     apexRunPersistTick(true);
@@ -10264,10 +10748,10 @@ setTimeout(window.__apexHideSplash, 6000);
       { s:"pend", t:"Link de treino do personal corta exercícios sem avisar", ver:"fatia 3", how:"Link leva a ficha inteira e o dia certo, ou avisa o que ficou de fora." }
     ]},
     { area: "Corrida / GPS", items: [
-      { s:"ok",   t:"Parado conta 0m e tela bloqueada registra", ver:"APK v7+", how:"No APK: só GPS de verdade e auto-pause. No navegador sem APK ainda infla parado (fatia 3)." },
+      { s:"ok",   t:"Parado conta 0m e tela bloqueada registra", ver:"v14.40/APK v10", how:"Filtro anti-jitter no APK e agora também no navegador/PWA: parado ~0m nos dois." },
       { s:"ok",   t:"App morto no meio da corrida não apaga o percurso", ver:"v14.35", how:"Ponto gravado na hora; ao reabrir oferece retomar ou salvar." },
-      { s:"pend", t:"Sem pausa de corrida — pace sai pior", ver:"fatia 3", how:"Botão pausar/retomar com tempo em movimento separado do total." },
-      { s:"pend", t:"GPS urbano some sem avisar", ver:"fatia 3", how:"Aviso na tela quando o sinal degradar, em vez de contar 0 calado." }
+      { s:"ok",   t:"Pausa de corrida sem piorar o pace", ver:"v14.40/APK v10", how:"Pausar/retomar na tela e na notificação; pace usa só o tempo em movimento, retomada sem salto." },
+      { s:"ok",   t:"GPS fraco avisa na tela, sem inventar distância", ver:"v14.40/APK v10", how:"Precisão ruim/túnel mostra “GPS fraco — precisão ±Xm”; trecho sem sinal não é inventado e vem rotulado." }
     ]},
     { area: "TAF / Edital", items: [
       { s:"ok",   t:"APTO só com a prova realmente feita", ver:"v14.35", how:"Sem tempo vira INCOMPLETO; projeção aparece rotulada como estimativa." },
@@ -12035,7 +12519,8 @@ var ANIM_TARGET = {
     if(splitsEl)splitsEl.textContent=runSplits.length?("Parciais: "+runSplits.map(function(s,i){var prev=i?runSplits[i-1]:0;return (i+1)+" km em "+fmtSec(s-prev);}).join(" • ")):"";
     if(dist<=0&&elapsed<=0){el.textContent="Parciais por km e pace necessário aparecem aqui durante a corrida.";return;}
     var falta=Math.max(0,target-dist);
-    var txt=dist+" m • "+fmtSec(elapsed);
+    var txt=dist+" m • "+fmtSec(elapsed)+" em movimento";
+    if((btState.totalSec||0)>elapsed)txt+=" (total "+fmtSec(btState.totalSec)+")";
     if(state.activeModel!=="taf"){
       if(elapsed>0&&dist>0)txt+=" • pace médio "+calcPaceStr((dist/1000)/(elapsed/3600))+"/km";
     }else if(timerMode==="taf12"&&timerRunning){
@@ -12072,7 +12557,7 @@ var ANIM_TARGET = {
       if(dist<=0&&speed>0&&mins>0)dist=Math.round(speed*1000*(mins/60));
       if(mins<=0&&dist>0&&speed>0)mins=(dist/1000)/speed*60;
       if(dist<=0||mins<=0){showToast("Informe distância e tempo (ou velocidade + tempo).");return;}
-      btState.distM=dist;btState.elapsedSec=Math.round(mins*60);btState.speedKmh=speed||((dist/1000)/(mins/60));
+      btState.distM=dist;btState.elapsedSec=Math.round(mins*60);btState.totalSec=btState.elapsedSec;btState.pausedSec=0;btState.gapSec=0;btState.speedKmh=speed||((dist/1000)/(mins/60));
       updateBtUI();saveLastRunSnapshot("Corrida manual (esteira sem Bluetooth)");
       showToast("Corrida manual salva: "+Math.round(dist)+" m em "+fmtSec(btState.elapsedSec)+".");
     };
@@ -13913,12 +14398,13 @@ var ANIM_TARGET = {
     document.getElementById("btnBtConnect").onclick = function () { connectTreadmill(false); };
     document.getElementById("btnBtScanAll").onclick = function () { connectTreadmill(true); };
     var btnGpsEl = document.getElementById("btnGpsToggle"); if (btnGpsEl) btnGpsEl.onclick = toggleGpsRun;
+    var btnGpsPauseEl = document.getElementById("btnGpsPause"); if (btnGpsPauseEl) btnGpsPauseEl.onclick = toggleGpsPause;
     document.getElementById("btnResetBtDist").onclick = function () {
       if ((btState.distM || 0) >= 10 || (btState.elapsedSec || 0) >= 10) {
         if (!window.confirm("Zerar distância e tempo? A corrida atual será salva antes de zerar.")) return;
         try { saveLastRunSnapshot("Salvo antes de zerar"); } catch (e) {}
       }
-      btState.distM = 0; btState.elapsedSec = 0; runSplits = []; updateBtUI(); showToast("Distância e tempo zerados.");
+      btState.distM = 0; btState.elapsedSec = 0; btState.totalSec = 0; btState.pausedSec = 0; btState.gapSec = 0; runSplits = []; updateBtUI(); showToast("Distância e tempo zerados.");
     };
     document.getElementById("btnDownloadRunImg").onclick = downloadLastRunImage;
     document.getElementById("btnClearLastRun").onclick = function () {
