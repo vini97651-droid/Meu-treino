@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit v14.36 candidato — Fatia 2 primeira impressão: onboarding sem padrão TAF (C6), iniciante de verdade (C5), valor antes de conta + folha de login enxuta/erros pt-BR (A5/A6), splash + SW com timeout (A3), cache de mídia separado (A4), série em 320px (C8). Fatia 1 preservada. -->
+<!-- ApexFit v14.37 — Mapa de correções dentro do app (Conta > Mapa de correções): esboço visual do que as fatias 1/2 corrigiram e do que a fatia 3 ainda vai corrigir, a pedido do Vinicius. Base v14.36 preservada. -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino v14.36</title>
+<title>ApexFit &bull; Treino v14.37</title>
 <style>
 /* FATIA2-A3: splash no primeiro paint (CSS inline, sem depender do JS do app) */
 #apexSplash{position:fixed;inset:0;z-index:1000;background:#0b0f14;color:#f3f6fa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;transition:opacity .35s ease}
@@ -1580,6 +1580,42 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<style>
+/* ===== v14.37 MAPA DE CORREÇÕES (Conta > Mapa de correções) ===== */
+#btnOpenFixMap{width:100%;text-align:left;display:flex;align-items:center;gap:12px;padding:14px;border-radius:var(--radius);border:1px solid rgba(163,230,53,.45);background:linear-gradient(135deg,rgba(163,230,53,.16),var(--card));color:var(--text);margin-bottom:12px;min-height:56px}
+#btnOpenFixMap .fm-ico{width:40px;height:40px;flex:0 0 40px;border-radius:12px;background:var(--accent);color:#0b0f14;display:grid;place-items:center;font-weight:900;font-size:18px}
+#btnOpenFixMap .fm-t{font-size:15px;font-weight:900;line-height:1.2}
+#btnOpenFixMap .fm-s{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.35}
+#btnOpenFixMap .fm-arr{margin-left:auto;font-size:20px;color:var(--accent);font-weight:900}
+.fm-head{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+#btnFixMapBack{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--border-hi);background:var(--card-2);color:var(--text);font-size:18px;font-weight:900}
+.fm-phone{border:2px solid var(--border-hi);border-radius:22px;padding:10px;background:var(--card);margin:12px 0}
+.fm-phone-top{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);font-weight:800;margin-bottom:8px}
+.fm-sketch{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fm-sketch .sk{border:1px dashed var(--border-hi);border-radius:12px;padding:9px;font-size:11.5px;line-height:1.35;color:var(--muted);min-height:52px}
+.fm-sketch .sk b{display:block;color:var(--text);font-size:12.5px;margin-bottom:2px}
+.fm-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:9px}
+.fm-tabs span{text-align:center;font-size:10.5px;font-weight:800;padding:8px 1px;border:1px solid var(--border);border-radius:9px;color:var(--muted);background:var(--card-2);overflow:hidden}
+.fm-tabs span.on{border-color:rgba(163,230,53,.55);color:var(--accent)}
+.fm-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:4px 2px 12px}
+.fm-ok{color:var(--green);font-weight:900}.fm-pend{color:var(--orange);font-weight:900}
+.fm-area{padding:0;overflow:hidden}
+.fm-area-btn{width:100%;text-align:left;display:flex;align-items:center;gap:9px;padding:13px 14px;min-height:52px;color:var(--text)}
+.fm-area-btn .fm-name{font-size:15px;font-weight:900;flex:1;min-width:0}
+.fm-count{font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap}
+.fm-chev{color:var(--muted);font-weight:900;transition:transform .2s}
+.fm-area.open .fm-chev{transform:rotate(90deg)}
+.fm-items{display:none;padding:0 14px 12px}
+.fm-area.open .fm-items{display:block}
+.fm-item{display:flex;gap:9px;padding:8px 0;border-top:1px solid var(--border);font-size:13px;line-height:1.4}
+.fm-item .fm-mark{flex:0 0 16px;text-align:center}
+.fm-item small{display:block;color:var(--muted);font-size:11.5px;margin-top:1px}
+.fm-ver{display:inline-block;font-size:10px;font-weight:800;border:1px solid var(--border-hi);border-radius:99px;padding:1px 7px;color:var(--muted);margin-left:5px;vertical-align:1px;white-space:nowrap}
+.fm-note{font-size:12.5px;color:var(--muted);line-height:1.5;border:1px dashed var(--border-hi);border-radius:14px;padding:11px 12px;margin-top:2px}
+@media (max-width:360px){.fm-sketch{grid-template-columns:1fr 1fr}.fm-tabs span{font-size:9.5px}}
+body[data-theme="light"] .fm-ok,body[data-theme="sand"] .fm-ok{color:#15803d}
+body[data-theme="light"] .fm-pend,body[data-theme="sand"] .fm-pend{color:#c2410c}
+</style>
 </head>
 <body>
 <!-- FATIA2-A3: abertura com vida; some quando o app está pronto (fallback 6s) -->
@@ -2770,6 +2806,11 @@ setTimeout(window.__apexHideSplash, 6000);
   <section class="page" id="page-rotina">
     <div class="page-head"><h2>Conta</h2><p>Perfil, objetivo e configurações.</p></div>
     <div id="cfgAdminSlot"></div>
+    <button id="btnOpenFixMap" type="button" aria-label="Abrir o mapa de correções do app">
+      <span class="fm-ico">&#10003;</span>
+      <span><span class="fm-t">Mapa de correções</span><span class="fm-s" style="display:block;">Onde cada erro mora, o que já foi corrigido e o que vem na fatia 3. Toque pra ver o esboço.</span></span>
+      <span class="fm-arr">&#8250;</span>
+    </button>
     <div class="h-scroll" id="accountSubTabs" style="margin-bottom:12px;">
       <button class="chip active" data-asub="perfil" type="button">Perfil</button>
       <button class="chip" data-asub="treino" type="button">Treino</button>
@@ -2913,7 +2954,7 @@ setTimeout(window.__apexHideSplash, 6000);
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.36</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.37</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -2951,6 +2992,33 @@ setTimeout(window.__apexHideSplash, 6000);
         <button class="mini-btn" id="btnAdmVerifyEmail" type="button" style="display:none;margin-top:8px;">Reenviar e-mail de verificação</button>
       </div>
     </div>
+  </section>
+
+
+  <!-- PAGE: MAPA DE CORREÇÕES (v14.37) — esboço visual do estado das correções -->
+  <section class="page" id="page-mapa">
+    <div class="fm-head">
+      <button id="btnFixMapBack" type="button" aria-label="Voltar para a Conta">&#8249;</button>
+      <div>
+        <div style="font-size:19px;font-weight:900;line-height:1.15;">Mapa de correções</div>
+        <div style="font-size:12px;color:var(--muted);">Onde cada erro mora e como está sendo corrigido.</div>
+      </div>
+    </div>
+    <div class="fm-phone" aria-label="Esboço das telas do app">
+      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.37</span></div>
+      <div class="fm-sketch">
+        <div class="sk"><b>Entrada / Hoje?</b>primeira tela, sem nascer TAF</div>
+        <div class="sk"><b>Treino</b>ficha do dia e anotar série</div>
+        <div class="sk"><b>Corrida / GPS</b>GPS, pace e tela bloqueada</div>
+        <div class="sk"><b>Comunidade</b>feed, desafios e perfil</div>
+        <div class="sk"><b>TAF / Edital</b>só pra quem escolheu TAF</div>
+        <div class="sk"><b>Conta / Sync</b>login, nuvem e este mapa</div>
+      </div>
+      <div class="fm-tabs"><span>Treino</span><span>Corrida</span><span>Comunid.</span><span>Evolução</span><span class="on">Conta</span></div>
+    </div>
+    <div class="fm-legend"><span><span class="fm-ok">&#10003;</span> corrigido e publicado</span><span><span class="fm-pend">&#9679;</span> pendente (fatia 3)</span><span>Toque num cartão pra abrir/fechar.</span></div>
+    <div id="fixMapAreas"></div>
+    <div class="fm-note"><b style="color:var(--text);">Leitura rápida:</b> a <b style="color:var(--text);">confiança</b> (fatia 1) e a <b style="color:var(--text);">primeira impressão</b> (fatia 2) estão fechadas e publicadas. O que sobra é a <b style="color:var(--text);">fatia 3</b> — retenção (histórico que some, sequência que mente, desafio sem progresso), acessibilidade, LGPD e a tela inicial &ldquo;Hoje&rdquo;. Cada ● acima diz como vai ser corrigido.</div>
   </section>
 
   <!-- ==================== MODO ADM (abas trocam no login do administrador) ==================== -->
@@ -7324,7 +7392,7 @@ setTimeout(window.__apexHideSplash, 6000);
     document.body.setAttribute("data-model",m);
     var chs=document.getElementById("corridaHeadSub");
     if(chs)chs.textContent=isTaf?"Esteira, GPS e atividades do TAF.":"Esteira, GPS e timer de treino.";
-    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.36":"ApexFit \u2022 Treino v14.36"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.37":"ApexFit \u2022 Treino v14.37"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -9653,6 +9721,78 @@ setTimeout(window.__apexHideSplash, 6000);
   }
 
   var _visitedPages = {};
+
+  // ==================== v14.37 MAPA DE CORREÇÕES ====================
+  // FONTE ÚNICA do mapa: pra atualizar nas próximas fatias, edite SÓ esta
+  // lista. status: "ok" = corrigido e publicado | "pend" = pendente.
+  // ver = versão em que entrou (ok) ou fatia em que entra (pend).
+  // how = 1 linha: como foi / como vai ser corrigido.
+  var FIX_MAP = [
+    { area: "Entrada / Hoje", items: [
+      { s:"ok",   t:"Não nasce mais TAF — nada pré-marcado no onboarding", ver:"v14.36", how:"Objetivo, sexo e nível começam vazios; Continuar sem escolher avisa." },
+      { s:"ok",   t:"Valor antes de conta, com splash na abertura", ver:"v14.36", how:"Primeira tela é treino de exemplo. Ressalva: em rede muito ruim o splash pode demorar a aparecer (fatia 3)." },
+      { s:"pend", t:"Sequência não conta corrida e mostra “/7” errado", ver:"fatia 3", how:"Corrida entra na sequência e a meta usa os dias escolhidos, não 7." },
+      { s:"pend", t:"Tela inicial “Hoje” fundida ao Treino", ver:"fatia 3", how:"Aba Hoje substituindo a entrada atual, Começar em 1 toque — aguardando decisão." },
+      { s:"pend", t:"Fim de semana abre “Descanso 0/0” vazio", ver:"fatia 3", how:"Descanso mostra o próximo treino e a semana, nunca tela zerada." }
+    ]},
+    { area: "Treino", items: [
+      { s:"ok",   t:"Iniciante leve de verdade", ver:"v14.36", how:"Máx. 5 exercícios/dia, 2–3 séries, sem HIIT nem “até a falha”." },
+      { s:"ok",   t:"Anotar série cabe em tela de 320px", ver:"v14.36", how:"Linha de série refeita e provada em 320px e 360px." },
+      { s:"pend", t:"Sem apertar Encerrar, o treino some à meia-noite", ver:"fatia 3", how:"Gravar o treino marcado durante o dia e fechar sozinho na virada." },
+      { s:"pend", t:"Check-in do iniciante com alvo errado", ver:"fatia 3", how:"Botões 6/8/10 passam a valer o que mostram, com um já selecionado." },
+      { s:"pend", t:"Link de treino do personal corta exercícios sem avisar", ver:"fatia 3", how:"Link leva a ficha inteira e o dia certo, ou avisa o que ficou de fora." }
+    ]},
+    { area: "Corrida / GPS", items: [
+      { s:"ok",   t:"Parado conta 0m e tela bloqueada registra", ver:"APK v7+", how:"No APK: só GPS de verdade e auto-pause. No navegador sem APK ainda infla parado (fatia 3)." },
+      { s:"ok",   t:"App morto no meio da corrida não apaga o percurso", ver:"v14.35", how:"Ponto gravado na hora; ao reabrir oferece retomar ou salvar." },
+      { s:"pend", t:"Sem pausa de corrida — pace sai pior", ver:"fatia 3", how:"Botão pausar/retomar com tempo em movimento separado do total." },
+      { s:"pend", t:"GPS urbano some sem avisar", ver:"fatia 3", how:"Aviso na tela quando o sinal degradar, em vez de contar 0 calado." }
+    ]},
+    { area: "TAF / Edital", items: [
+      { s:"ok",   t:"APTO só com a prova realmente feita", ver:"v14.35", how:"Sem tempo vira INCOMPLETO; projeção aparece rotulada como estimativa." },
+      { s:"ok",   t:"Parser de edital não inventa índice", ver:"v14.35", how:"Não achou = campo vazio pra conferir; tabela M/F respeita o sexo." },
+      { s:"pend", t:"Digitação errada ainda pode dar APTO falso", ver:"fatia 3", how:"Validação de sanidade: tempo/distância absurdos pedem conferência antes do veredito." }
+    ]},
+    { area: "Comunidade", items: [
+      { s:"ok",   t:"Seguir, curtir e postar liberados", ver:"v14.35", how:"Regras do servidor publicadas e verificadas: tudo respondendo 200." },
+      { s:"ok",   t:"Erro não culpa o usuário e post avisa se falhar", ver:"v14.35", how:"“NÃO foi postado” com tentar de novo, sem duplicar." },
+      { s:"pend", t:"Desafio sem progresso, ranking nem prazo", ver:"fatia 3", how:"Progresso de cada um, classificação do desafio e data pra acabar." }
+    ]},
+    { area: "Conta / Sync", items: [
+      { s:"ok",   t:"Login Google nativo e folha que fecha sozinha", ver:"APK v5/v6", how:"Seletor de contas do Android; logou, cai direto no app." },
+      { s:"ok",   t:"Sync não apaga treino feito offline", ver:"v14.35", how:"Mescla por item ou pergunta antes, com cópia de segurança." },
+      { s:"ok",   t:"Erros em português e login enxuto", ver:"v14.36", how:"Google primeiro, secundários recolhidos, nenhum código cru em inglês." },
+      { s:"pend", t:"Peso e altura inventados aparecem como se fossem seus", ver:"fatia 3", how:"Sem medida informada, mostra “não informado” — nunca 70kg/170cm chutados." },
+      { s:"pend", t:"Fonte grande do sistema ignorada e tema claro fraco", ver:"fatia 3", how:"Respeitar o tamanho de fonte do celular e subir o contraste do tema claro." },
+      { s:"pend", t:"Termos de uso e LGPD ainda não existem", ver:"fatia 3", how:"Página de termos/privacidade dentro do app, ligada na Conta." }
+    ]}
+  ];
+  function renderFixMap() {
+    var host = document.getElementById("fixMapAreas");
+    if (!host) return;
+    host.innerHTML = FIX_MAP.map(function (a, i) {
+      var ok = a.items.filter(function (x) { return x.s === "ok"; }).length;
+      var items = a.items.map(function (x) {
+        var mark = x.s === "ok" ? '<span class="fm-ok">&#10003;</span>' : '<span class="fm-pend">&#9679;</span>';
+        return '<div class="fm-item"><span class="fm-mark">' + mark + '</span><span>' + x.t +
+          '<span class="fm-ver">' + x.ver + '</span><small>' + x.how + '</small></span></div>';
+      }).join("");
+      return '<div class="card fm-area' + (i === 0 ? " open" : "") + '">' +
+        '<button class="fm-area-btn" type="button" data-fm-area="' + i + '" aria-expanded="' + (i === 0) + '">' +
+        '<span class="fm-name">' + a.area + '</span>' +
+        '<span class="fm-count">' + ok + '/' + a.items.length + ' corrigidos</span>' +
+        '<span class="fm-chev">&#8250;</span></button>' +
+        '<div class="fm-items">' + items + '</div></div>';
+    }).join("");
+    host.querySelectorAll("[data-fm-area]").forEach(function (btn) {
+      btn.onclick = function () {
+        var card = btn.parentElement;
+        card.classList.toggle("open");
+        btn.setAttribute("aria-expanded", card.classList.contains("open"));
+      };
+    });
+  }
+
   function switchPage(pageId) {
     if (!pageId) return;
     if (pageId.indexOf("adm-") === 0 && !adminMode) pageId = "treino";
@@ -9662,10 +9802,11 @@ setTimeout(window.__apexHideSplash, 6000);
     else if (pageId === "rotina" && !_visitedPages.rotina) setAccountSubTab("perfil");
     else if (pageId === "timer" && !_visitedPages.timer) setTimerSubTab("esteira");
     else if (pageId === "comunidade") renderCommunity();
+    else if (pageId === "mapa") renderFixMap();
     else if (pageId === "adm-saude" && !commReportsLoaded) loadAdminCommunityReports();
     _visitedPages[pageId] = true;
     document.querySelectorAll(".page").forEach(function (p) { p.classList.toggle("active", p.id === "page-" + pageId); });
-    document.querySelectorAll(".nav-btn").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-page") === pageId); });
+    document.querySelectorAll(".nav-btn").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-page") === (pageId === "mapa" ? "rotina" : pageId)); });
     window.scrollTo(0, 0);
   }
 
@@ -13072,6 +13213,8 @@ var ANIM_TARGET = {
     document.getElementById("btnReopenOnboarding").onclick = function () { openOnboarding(true); };
     document.getElementById("btnEditProfileQuick").onclick = function () { openOnboarding(true); };
     document.getElementById("btnHeaderProfile").onclick = function () { switchPage("rotina"); };
+    var btnFixMap = document.getElementById("btnOpenFixMap"); if (btnFixMap) btnFixMap.onclick = function () { switchPage("mapa"); };
+    var btnFixMapBack = document.getElementById("btnFixMapBack"); if (btnFixMapBack) btnFixMapBack.onclick = function () { switchPage("rotina"); };
     document.querySelectorAll(".nav-btn[data-page]").forEach(function (btn) { btn.onclick = function () { switchPage(btn.getAttribute("data-page")); }; });
     document.getElementById("btnModeBadge").onclick = openModelsModal;
     document.getElementById("btnHeaderInstall").onclick = triggerInstall;
