@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit v14.35 — Fatia 1 confiança: corrida persistida+recuperação (C1), sync sem perda silenciosa (C2), semáforo TAF honesto (C3), parser de edital nunca inventa (C4), erro Comunidade honesto (C9) -->
+<!-- ApexFit v14.36 candidato — Fatia 2 primeira impressão: onboarding sem padrão TAF (C6), iniciante de verdade (C5), valor antes de conta + folha de login enxuta/erros pt-BR (A5/A6), splash + SW com timeout (A3), cache de mídia separado (A4), série em 320px (C8). Fatia 1 preservada. -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,17 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.35</title>
+<title>ApexFit &bull; Treino v14.36</title>
+<style>
+/* FATIA2-A3: splash no primeiro paint (CSS inline, sem depender do JS do app) */
+#apexSplash{position:fixed;inset:0;z-index:1000;background:#0b0f14;color:#f3f6fa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;transition:opacity .35s ease}
+#apexSplash .sp-logo{width:76px;height:76px;border-radius:20px;background:#a3e635;color:#0b0f14;font-weight:900;font-size:30px;display:grid;place-items:center}
+#apexSplash .sp-name{font-size:26px;font-weight:900;letter-spacing:-.02em}
+#apexSplash .sp-sub{font-size:13.5px;color:#8b9bb0;margin-top:-8px}
+#apexSplash .sp-spin{width:34px;height:34px;border-radius:50%;border:4px solid #1a232e;border-top-color:#a3e635;animation:apexSpin .8s linear infinite}
+@keyframes apexSpin{to{transform:rotate(360deg)}}
+#apexSplash.hide{opacity:0;pointer-events:none}
+</style>
 <style>
 :root {
   --bg: #0b0f14;
@@ -1526,6 +1536,45 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
 #timerSubTabs .chip{width:100%}
 #styleTimerTabs .chip,#objSubTabs .chip{flex:1}
 .ex-opts-grid>*:last-child{grid-column:1/-1}
+
+/* ===== FATIA2: primeira impressão ===== */
+.ob-warn{display:none;margin-top:12px;padding:11px 13px;border-radius:12px;background:var(--yellow-dim);border:1px solid rgba(250,204,21,.45);color:#fde68a;font-size:13px;font-weight:700;line-height:1.45}
+.ob-warn.show{display:block}
+.ob-days-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:6px}
+.first-run-card{border-color:rgba(163,230,53,.5)!important;background:linear-gradient(135deg,rgba(163,230,53,.12),var(--card))}
+.beginner-card{border-color:rgba(56,189,248,.45)!important;background:linear-gradient(135deg,rgba(56,189,248,.10),var(--card))}
+.auth-more{margin-top:12px;border:1px solid var(--border);border-radius:14px;padding:4px 12px 12px;background:var(--card-2)}
+.auth-more>summary{cursor:pointer;padding:12px 2px;font-size:14px;font-weight:800;color:var(--text);list-style:none;min-height:44px;display:flex;align-items:center;justify-content:space-between}
+.auth-more>summary::-webkit-details-marker{display:none}
+.auth-more>summary::after{content:"\25BE";color:var(--muted)}
+.auth-more[open]>summary::after{content:"\25B4"}
+#authMsgBox{display:none;padding:11px 13px;border-radius:12px;font-size:13.5px;font-weight:700;line-height:1.45;text-align:left;margin:0 0 12px}
+#authMsgBox.show{display:block}
+#authMsgBox.err{background:var(--red-dim);border:1px solid rgba(248,113,113,.5);color:#fecaca}
+#authMsgBox.ok{background:rgba(74,222,128,.14);border:1px solid rgba(74,222,128,.45);color:#bbf7d0}
+#authMsgBox.info{background:var(--blue-dim);border:1px solid rgba(56,189,248,.4);color:#bae6fd}
+#authMsgBox.warn{background:var(--yellow-dim);border:1px solid rgba(250,204,21,.45);color:#fde68a}
+.btn-continue-local{width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--accent);background:var(--accent-dim);color:var(--accent);font-size:15px;font-weight:900;min-height:52px;margin-top:10px}
+/* C8: linha de série em tela pequena — grade 2 linhas, alvos de 44px,
+   nada cortado em 320px (check/badge à esquerda, kg e reps empilhados,
+   "×" sempre dentro da tela). */
+.set-row{display:grid;grid-template-columns:44px minmax(0,1fr) 40px;grid-template-areas:"badge load del" "check reps del";gap:5px;align-items:center}
+.set-row .set-check{grid-area:check;width:44px;height:44px;flex:none}
+.set-row .set-badge{grid-area:badge;min-width:0;width:44px;height:24px}
+.set-row .stepper{min-width:0;width:100%}
+.set-row .stepper:nth-of-type(1){grid-area:load}
+.set-row .stepper:nth-of-type(2){grid-area:reps}
+.set-row .set-del-btn{grid-area:del;width:40px;height:44px;font-size:18px}
+.stepper{gap:4px}
+.step-btn{width:44px;height:44px;flex:0 0 44px}
+.set-load-inp,.set-reps-inp{flex:1 1 auto;min-width:0;width:auto;min-height:44px;font-size:14px}
+.set-subrow{margin-left:0}
+.set-type-btn{min-height:44px;padding:6px 12px}
+.rpe-btn{width:38px;height:44px}
+@media (min-width:560px){
+  .set-row{grid-template-columns:44px 30px minmax(0,1fr) minmax(0,1fr) 40px;grid-template-areas:"check badge load reps del"}
+  .set-row .set-badge{width:30px;height:30px}
+}
 </style>
 <!-- Firebase SDK (Auth + Firestore) - compat v10.14.1 -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -1533,6 +1582,24 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body>
+<!-- FATIA2-A3: abertura com vida; some quando o app está pronto (fallback 6s) -->
+<div id="apexSplash" role="status" aria-label="Carregando o ApexFit">
+  <div class="sp-logo">AF</div>
+  <div class="sp-name">ApexFit</div>
+  <div class="sp-sub">Carregando seu treino&hellip;</div>
+  <div class="sp-spin" aria-hidden="true"></div>
+</div>
+<noscript><style>#apexSplash{display:none}</style></noscript>
+<script>
+window.__apexHideSplash = function () {
+  var s = document.getElementById("apexSplash");
+  if (!s || s.classList.contains("hide")) return;
+  s.classList.add("hide");
+  setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 450);
+};
+/* Fallback: mesmo se algo travar no JS do app, a splash nunca vira tela morta. */
+setTimeout(window.__apexHideSplash, 6000);
+</script>
 
 
 <!-- ==================== INITIAL LOGIN / SPLASH SCREEN ==================== -->
@@ -1540,10 +1607,11 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
   <div class="initial-login-card">
     <div class="initial-login-logo">AF</div>
     <h1 class="initial-login-title">ApexFit</h1>
-    <p class="initial-login-sub">Treino e corrida no seu ritmo.<br/>Entre na sua conta para sincronizar seus dados ou continue sem login.</p>
+    <p class="initial-login-sub">Treino e corrida no seu ritmo, sem precisar de conta.<br/>Entrar só serve para sincronizar seus dados entre aparelhos.</p>
     <div class="initial-login-actions">
-      <button class="btn-primary" id="btnInitialOpenLogin" type="button" style="padding:14px 16px;font-size:15px;">Entrar / Criar Conta</button>
-      <button class="btn-anon" id="btnInitialContinueAnon" type="button">Entrar como an&ocirc;nimo</button>
+      <button class="btn-primary" id="btnInitialContinueAnon2" type="button" style="padding:14px 16px;font-size:15px;">Come&ccedil;ar sem conta</button>
+      <button class="btn-anon" id="btnInitialOpenLogin" type="button">Entrar / Criar Conta (opcional)</button>
+      <button class="btn-anon" id="btnInitialContinueAnon" type="button" style="display:none;">Continuar sem conta</button>
     </div>
     <div style="font-size:11px;color:var(--muted);margin-top:14px;">
       No modo an&ocirc;nimo, seus dados ficam salvos apenas neste aparelho.
@@ -1569,15 +1637,15 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     <div class="ob-step active" id="ob-step-1">
       <div class="ob-hero-badge">&#9889; Avalia&ccedil;&atilde;o R&aacute;pida &bull; 1 min</div>
       <h1 class="ob-title">Qual &eacute; o seu foco principal agora?</h1>
-      <p class="ob-sub">Escolha seu objetivo para montarmos seu treino, descanso e metas do jeito certo.</p>
+      <p class="ob-sub">Escolha seu objetivo para montarmos seu treino, descanso e metas do jeito certo. Sem escolha, a gente n&atilde;o presume nada por voc&ecirc;.</p>
 
             <button class="ob-login-link" id="btnObLoginShortcut" type="button">&#9729;&#65039; J&aacute; tem conta? Entrar e puxar seus treinos da nuvem</button>
       <div class="ob-goal-grid" id="obGoalGrid">
-        <button class="ob-goal-card" data-goal="taf" type="button">
-          <div class="ob-goal-icon">&#127939;</div>
+        <button class="ob-goal-card" data-goal="fortificar" type="button">
+          <div class="ob-goal-icon">&#128170;</div>
           <div>
-            <div class="ob-goal-title">Passar no TAF (Qualquer Concurso do Brasil)</div>
-            <div class="ob-goal-desc">Pesquise PM de qualquer estado, PF, PRF, CBM, PC, Ex&eacute;rcito ou digite seu edital</div>
+            <div class="ob-goal-title">Fortificar &amp; Ganhar Massa</div>
+            <div class="ob-goal-desc">Progress&atilde;o de carga, s&eacute;ries pesadas e descanso ideal para hipertrofia</div>
           </div>
         </button>
         <button class="ob-goal-card" data-goal="emagrecer" type="button">
@@ -1587,18 +1655,18 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
             <div class="ob-goal-desc">Alta queima cal&oacute;rica, bi-sets metab&oacute;licos, descanso curto e HIIT</div>
           </div>
         </button>
-        <button class="ob-goal-card" data-goal="fortificar" type="button">
-          <div class="ob-goal-icon">&#128170;</div>
-          <div>
-            <div class="ob-goal-title">Fortificar &amp; Ganhar Massa</div>
-            <div class="ob-goal-desc">Progress&atilde;o de carga, s&eacute;ries pesadas e descanso ideal para hipertrofia</div>
-          </div>
-        </button>
         <button class="ob-goal-card" data-goal="trincar" type="button">
           <div class="ob-goal-icon">&#9889;</div>
           <div>
             <div class="ob-goal-title">Trincar &amp; Definir o Shape</div>
             <div class="ob-goal-desc">Preservar m&uacute;sculos no cutting, drop-sets, core forte e cardio Zona 2</div>
+          </div>
+        </button>
+        <button class="ob-goal-card" data-goal="taf" type="button">
+          <div class="ob-goal-icon">&#127939;</div>
+          <div>
+            <div class="ob-goal-title">Passar no TAF (Qualquer Concurso do Brasil)</div>
+            <div class="ob-goal-desc">Pesquise PM de qualquer estado, PF, PRF, CBM, PC, Ex&eacute;rcito ou digite seu edital</div>
           </div>
         </button>
       </div>
@@ -1611,8 +1679,10 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
         <div class="search-results-box" id="obTafSearchResults"></div>
       </div>
 
+      <div class="ob-warn" id="obWarn1" role="alert"></div>
       <div class="ob-footer">
         <button class="ob-next-btn" id="btnObNext1" type="button">Continuar Avalia&ccedil;&atilde;o &rarr;</button>
+        <button class="ob-skip-btn" id="btnObSkipLater" type="button">Agora n&atilde;o &mdash; quero s&oacute; olhar o app primeiro</button>
       </div>
     </div>
 
@@ -1629,17 +1699,27 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
 
       <div class="section-label" style="margin:10px 0 6px;">Sexo biol&oacute;gico (gasto cal&oacute;rico e metas)</div>
       <div class="ob-sex-grid">
-        <button class="ob-choice-btn selected" data-sex="M" type="button">&#9794; Masculino</button>
+        <button class="ob-choice-btn" data-sex="M" type="button">&#9794; Masculino</button>
         <button class="ob-choice-btn" data-sex="F" type="button">&#9792; Feminino</button>
       </div>
 
       <div class="section-label" style="margin:10px 0 6px;">Seu n&iacute;vel atual na academia</div>
       <div class="grid-3">
         <button class="ob-choice-btn" data-level="iniciante" type="button" style="font-size:12px;padding:11px 6px;">Iniciante</button>
-        <button class="ob-choice-btn selected" data-level="intermediario" type="button" style="font-size:12px;padding:11px 6px;">Intermedi&aacute;rio</button>
+        <button class="ob-choice-btn" data-level="intermediario" type="button" style="font-size:12px;padding:11px 6px;">Intermedi&aacute;rio</button>
         <button class="ob-choice-btn" data-level="avancado" type="button" style="font-size:12px;padding:11px 6px;">Avan&ccedil;ado</button>
       </div>
 
+      <div class="section-label" style="margin:14px 0 6px;">Quantos dias por semana voc&ecirc; consegue treinar? (opcional)</div>
+      <div class="ob-days-grid" id="obDaysGrid">
+        <button class="ob-choice-btn" data-days="2" type="button">2 dias</button>
+        <button class="ob-choice-btn" data-days="3" type="button">3 dias</button>
+        <button class="ob-choice-btn" data-days="4" type="button">4 dias</button>
+        <button class="ob-choice-btn" data-days="5" type="button">5+ dias</button>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted);">Quem est&aacute; come&ccedil;ando monta a ficha com esses dias (sem escolher, s&atilde;o 3). D&aacute; pra mudar depois.</div>
+
+      <div class="ob-warn" id="obWarn2" role="alert"></div>
       <div class="ob-footer">
         <button class="ob-next-btn" id="btnObNext2" type="button">Pr&oacute;ximo: Suas Medidas &rarr;</button>
       </div>
@@ -1740,7 +1820,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
       <div id="obBuildingPane" class="ob-loader-box">
         <div class="ob-spinner"></div>
         <h2 style="margin:0 0 6px;font-size:20px;font-weight:900;">Personalizando seu app...</h2>
-        <p style="margin:0 0 18px;font-size:13px;color:var(--muted);">Ajustando exerc&iacute;cios, editais e seguran&ccedil;a</p>
+        <p style="margin:0 0 18px;font-size:13px;color:var(--muted);">Ajustando exerc&iacute;cios, descanso e seguran&ccedil;a</p>
         <div class="ob-build-item" id="buildStep1">&#9203; Definindo ficha semanal e descansos</div>
         <div class="ob-build-item" id="buildStep2">&#9203; Calculando metas de &aacute;gua, prote&iacute;na e IMC</div>
         <div class="ob-build-item" id="buildStep3">&#9203; Sincronizando seu plano e alertas de sa&uacute;de</div>
@@ -1752,8 +1832,8 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
         <p class="ob-sub" id="obSumSubtitle">Seu plano foi calibrado com base no seu objetivo e perfil.</p>
         <div class="card" id="obSumCard"></div>
         <div class="ob-footer">
-          <button class="ob-next-btn" id="btnObSaveCloudStart" type="button">&#9729;&#65039; Salvar na Minha Conta e Come&ccedil;ar</button>
-          <button class="ob-skip-btn" id="btnObEnterApp" type="button">Continuar sem conta (salvar s&oacute; neste celular) &rarr;</button>
+          <button class="ob-next-btn" id="btnObEnterApp" type="button">Come&ccedil;ar agora (sem conta) &rarr;</button>
+          <button class="ob-skip-btn" id="btnObSaveCloudStart" type="button">&#9729;&#65039; Salvar tamb&eacute;m na minha conta (opcional)</button>
         </div>
       </div>
     </div>
@@ -1820,6 +1900,8 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     </div>
 
     <div class="row" style="margin-bottom:12px;align-items:center;"><div style="font-size:13px;color:var(--muted);font-weight:700;" id="todayLineLabel">Treino de hoje</div><button class="today-btn" id="btnTodayCal" type="button">Hoje</button></div>
+    <div id="firstRunBanner"></div>
+    <div id="beginnerBanner"></div>
     <div id="warmupCard"></div>
     <div id="jornadaCard"></div>
     <div id="routineImportHost"></div>
@@ -2831,7 +2913,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.35</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.36</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -3136,51 +3218,49 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
 
 
 
+    <div id="authMsgBox" role="alert" aria-live="polite"></div>
     <div id="authFormsBox">
       <button class="btn-google" id="btnAuthGoogle" type="button">
         <span style="font-size:17px;">G</span> Entrar com Google
       </button>
+      <button class="btn-continue-local" id="btnAuthContinueLocal" type="button">Continuar sem conta</button>
+      <div style="font-size:12px;color:var(--muted);text-align:center;margin-top:8px;">Sem conta, tudo funciona e fica salvo neste aparelho. A conta s&oacute; sincroniza entre aparelhos.</div>
 
-      <div class="divider-line">OU USE SEU E-MAIL</div>
-
-      <div class="h-scroll" style="margin-bottom:10px;">
-        <button class="chip blue-chip active" id="tabAuthLogin" type="button">Entrar</button>
-        <button class="chip blue-chip" id="tabAuthRegister" type="button">Criar Conta</button>
-      </div>
-
-      <div class="field">
-        <label for="authEmail">E-mail</label>
-        <input class="input" id="authEmail" type="email" autocomplete="email" placeholder="seuemail@gmail.com" />
-      </div>
-      <div class="field">
-        <label for="authPassword">Senha (m&iacute;nimo 6 caracteres)</label>
-        <input class="input" id="authPassword" type="password" autocomplete="current-password" placeholder="******" />
-      </div>
-
-      <button class="btn-primary" id="btnAuthEmailSubmit" type="button">Entrar com E-mail</button>
-
-      <div class="divider-line">OU ENTRE COM SEU N&Uacute;MERO</div>
-      <div class="field">
-        <label for="authPhone">Telefone (ex: +5579999999999)</label>
-        <input class="input" id="authPhone" type="tel" autocomplete="tel" placeholder="+5579999999999" />
-      </div>
-      <div id="recaptcha-container" style="margin-bottom:8px;"></div>
-      <button class="btn-blue" id="btnAuthPhoneSend" type="button">&#128241; Enviar c&oacute;digo por SMS</button>
-      <div id="phoneOtpBox" style="display:none;margin-top:8px;">
-        <div class="field">
-          <label for="authOtp">C&oacute;digo SMS</label>
-          <input class="input" id="authOtp" type="text" inputmode="numeric" placeholder="000000" />
+      <details class="auth-more" id="authMoreBox">
+        <summary>Outras formas de entrar</summary>
+        <div class="h-scroll" style="margin-bottom:10px;">
+          <button class="chip blue-chip active" id="tabAuthLogin" type="button">Entrar</button>
+          <button class="chip blue-chip" id="tabAuthRegister" type="button">Criar Conta</button>
         </div>
-        <button class="btn-primary" id="btnAuthPhoneVerify" type="button">Confirmar c&oacute;digo</button>
-      </div>
+        <div class="field">
+          <label for="authEmail">E-mail</label>
+          <input class="input" id="authEmail" type="email" autocomplete="email" placeholder="seuemail@gmail.com" />
+        </div>
+        <div class="field">
+          <label for="authPassword">Senha (m&iacute;nimo 6 caracteres)</label>
+          <input class="input" id="authPassword" type="password" autocomplete="current-password" placeholder="******" />
+        </div>
+        <button class="btn-primary" id="btnAuthEmailSubmit" type="button">Entrar com E-mail</button>
+        <button class="btn-blue" id="btnAuthEmailLink" type="button" style="margin-top:10px;">&#9993; Entrar com link no e-mail (sem senha)</button>
+        <button class="mini-btn" id="btnAuthResetPass" type="button" style="width:100%;padding:11px;margin-top:10px;">Esqueci minha senha</button>
 
-      <button class="btn-blue" id="btnAuthEmailLink" type="button" style="margin-top:10px;">&#9993; Entrar com link no e-mail (sem senha)</button>
-      <div class="row" style="margin-top:10px;">
-        <button class="mini-btn" id="btnAuthResetPass" type="button" style="flex:1;padding:9px;">Esqueci minha senha</button>
-        <button class="mini-btn" id="btnAuthContinueLocal" type="button" style="flex:1;padding:9px;">Continuar sem conta</button>
-      </div>
-
-      <div id="authMsgBox" style="font-size:12px;margin-top:10px;text-align:center;color:var(--muted);"></div>
+        <details class="auth-more" id="authSmsBox">
+          <summary>Entrar com n&uacute;mero de celular (SMS)</summary>
+          <div class="field">
+            <label for="authPhone">Telefone (ex: +5579999999999)</label>
+            <input class="input" id="authPhone" type="tel" autocomplete="tel" placeholder="+5579999999999" />
+          </div>
+          <div id="recaptcha-container" style="margin-bottom:8px;"></div>
+          <button class="btn-blue" id="btnAuthPhoneSend" type="button">&#128241; Enviar c&oacute;digo por SMS</button>
+          <div id="phoneOtpBox" style="display:none;margin-top:8px;">
+            <div class="field">
+              <label for="authOtp">C&oacute;digo SMS</label>
+              <input class="input" id="authOtp" type="text" inputmode="numeric" placeholder="000000" />
+            </div>
+            <button class="btn-primary" id="btnAuthPhoneVerify" type="button">Confirmar c&oacute;digo</button>
+          </div>
+        </details>
+      </details>
     </div>
   </div>
 </div>
@@ -3500,7 +3580,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     if (elPace) {
       if (state.activeModel === "taf") {
         var g = getCombinedTafGoals();
-        elPace.textContent = g.targetKmh.toFixed(1) + " km/h";
+        elPace.textContent = g.targetKmh ? g.targetKmh.toFixed(1) + " km/h" : "sem edital";
       } else {
         elPace.textContent = MODELS_META[state.activeModel].name;
       }
@@ -3736,8 +3816,8 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     var consentPct = users.length ? Math.round(consentYes * 100 / users.length) : 0;
     var modelCounts = {}, levelCounts = {};
     users.forEach(function (u) {
-      var m = ADM_MODELS[u.activeModel] ? u.activeModel : "taf";
-      modelCounts[m] = (modelCounts[m] || 0) + 1;
+      var m = ADM_MODELS[u.activeModel] ? u.activeModel : null; /* FATIA2-C6: sem objetivo não conta como TAF */
+      if (m) modelCounts[m] = (modelCounts[m] || 0) + 1;
       var lvl = u._state && u._state.profile && ADM_LEVELS[u._state.profile.level] ? u._state.profile.level : null;
       if (lvl) levelCounts[lvl] = (levelCounts[lvl] || 0) + 1;
     });
@@ -3818,7 +3898,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
       var lvl = u._state && u._state.profile ? ADM_LEVELS[u._state.profile.level] : null;
       return '<tr class="adm-clickable" data-adm-uid="' + escHtml(u._id) + '">' +
         '<td><strong>' + escHtml(u.displayName || "Sem nome") + '</strong><br/><span style="color:var(--muted);font-size:11.5px;">' + escHtml(u.email || "sem e-mail") + '</span></td>' +
-        '<td>' + escHtml(ADM_MODELS[u.activeModel] || u.activeModel || "TAF") + '</td>' +
+        '<td>' + escHtml(ADM_MODELS[u.activeModel] || u.activeModel || "Sem objetivo") + '</td>' +
         '<td>' + escHtml(lvl || "—") + '</td>' +
         '<td>' + (u.rankingConsent === true ? '<span class="badge apto">Sim</span>' : u.rankingConsent === false ? '<span class="badge falta">Não</span>' : '<span class="badge info">?</span>') + '</td>' +
         '<td style="white-space:nowrap;">' + admFmtDate(admTs(u.updatedAt)) + '</td></tr>';
@@ -4526,7 +4606,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
           createdAt: state.createdAt,
           email: currentUser.email || "",
           displayName: (state.profile && state.profile.name) || currentUser.displayName || "Atleta",
-          activeModel: state.activeModel || "taf",
+          activeModel: state.activeModel || "",
           activeEditais: state.activeEditais || [],
           weight: (state.profile && state.profile.weight) || 0,
           rankingConsent: (state.ranking && state.ranking.consent === true) ? true : ((state.ranking && state.ranking.consent === false) ? false : null),
@@ -4803,12 +4883,19 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
         try { renderCommunity(); } catch (e) {}
         if (currentUser) {
           var initOv = document.getElementById("initialLoginOverlay");
-          if (initOv && initOv.classList.contains("open")) {
+          var authSheet = document.getElementById("modalAuth");
+          var wasInLoginFlow = (initOv && initOv.classList.contains("open")) ||
+                               (authSheet && authSheet.classList.contains("open"));
+          if (initOv) initOv.classList.remove("open");
+          if (authSheet) authSheet.classList.remove("open"); /* folha fecha sozinha ao logar */
+          if (wasInLoginFlow) {
             try { localStorage.setItem("apexfit_initial_auth_done", "1"); } catch (e) {}
-            initOv.classList.remove("open");
-            if (!state.onboarded) {
-              openOnboarding(false);
-            }
+            var obOv = document.getElementById("onboardingOverlay");
+            var draftEmAndamento = obOv && obOv.classList.contains("open") &&
+              (obDraft.goal || obDraft.sex || obDraft.level || obDraft.name);
+            if (draftEmAndamento) {
+              showToast("Conta conectada! Continue sua avaliação de onde parou.");
+            } else if (!state.onboarded) openOnboarding(false);
           }
           pullStateFromCloud(currentUser);
           if (state.ranking && state.ranking.consent === true) {
@@ -4823,10 +4910,38 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     }
   }
 
-  function openAuthModal() {
-    document.getElementById("authMsgBox").textContent = "";
-    setAuthMode("login");
+  /* FATIA2-A5: mensagem da folha sempre visível (topo da folha, com
+     scroll até ela) — nunca abaixo da dobra escondida. */
+  function showAuthMsg(text, kind) {
+    var msg = document.getElementById("authMsgBox");
+    if (!msg) return;
+    msg.textContent = text || "";
+    msg.className = text ? "show " + (kind || "info") : "";
+    msg.style.color = "";
+    if (text) {
+      var sheet = document.querySelector("#modalAuth .modal-sheet");
+      if (sheet) sheet.scrollTop = 0;
+      msg.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+  function openAuthModal(mode) {
+    showAuthMsg("", "");
+    setAuthMode(mode === "register" ? "register" : "login");
+    var more = document.getElementById("authMoreBox");
+    if (more) more.open = mode === "register";
+    var sms = document.getElementById("authSmsBox");
+    if (sms) sms.open = false;
     document.getElementById("modalAuth").classList.add("open");
+  }
+  /* Continuar sem conta: fecha a folha E qualquer tela inicial e entra
+     no app. Sem loop, sem voltar pra tela de login. */
+  function continueWithoutAccount() {
+    closeModals();
+    var ov = document.getElementById("initialLoginOverlay");
+    if (ov) ov.classList.remove("open");
+    try { localStorage.setItem("apexfit_initial_auth_done", "1"); } catch (e) {}
+    switchPage("treino");
+    renderAll();
   }
 
   function setAuthMode(mode) {
@@ -4836,15 +4951,64 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     document.getElementById("btnAuthEmailSubmit").textContent = mode === "login" ? "Entrar com E-mail" : "Criar Conta Gr\u00e1tis";
   }
 
+  /* FATIA2-A6: TODOS os erros em pt-BR simples. Código cru vai só pro
+     console; a tela nunca mostra auth/... nem mensagem em inglês. */
   function translateAuthError(err) {
-    var code = (err && err.code) || "";
-    if (code.indexOf("invalid-email") !== -1) return "E-mail inv\u00e1lido.";
-    if (code.indexOf("weak-password") !== -1) return "A senha precisa ter pelo menos 6 caracteres.";
-    if (code.indexOf("email-already-in-use") !== -1) return "Este e-mail j\u00e1 est\u00e1 cadastrado. Tente entrar.";
-    if (code.indexOf("user-not-found") !== -1 || code.indexOf("wrong-password") !== -1 || code.indexOf("invalid-credential") !== -1) return "E-mail ou senha incorretos.";
-    if (code.indexOf("unauthorized-domain") !== -1) return "Login indispon\u00edvel neste endere\u00e7o no momento. Tente novamente mais tarde.";
-    if (code.indexOf("popup-closed") !== -1) return "Janela de login fechada antes de concluir.";
-    return (err && err.message) ? err.message : "Erro ao autenticar.";
+    var code = String((err && err.code) || "");
+    try { console.warn("ApexFit erro:", code || (err && err.message) || err); } catch (e) {}
+    var M = [
+      ["invalid-email", "Esse e-mail não parece válido. Confira e tente de novo."],
+      ["missing-email", "Digite seu e-mail para continuar."],
+      ["missing-password", "Digite sua senha para continuar."],
+      ["weak-password", "A senha precisa ter pelo menos 6 caracteres."],
+      ["email-already-in-use", "Este e-mail já está cadastrado. Toque em Entrar em vez de Criar Conta."],
+      ["user-not-found", "E-mail ou senha incorretos."],
+      ["wrong-password", "E-mail ou senha incorretos."],
+      ["invalid-credential", "E-mail ou senha incorretos."],
+      ["invalid-login-credentials", "E-mail ou senha incorretos."],
+      ["user-disabled", "Esta conta foi desativada. Fale com o suporte do ApexFit."],
+      ["too-many-requests", "Muitas tentativas seguidas. Espere alguns minutos e tente de novo."],
+      ["network-request-failed", "Sem conexão com o servidor. Confira a internet e tente de novo."],
+      ["unavailable", "Servidor indisponível agora. Confira a internet e tente de novo em instantes."],
+      ["deadline-exceeded", "A conexão demorou demais. Confira a internet e tente de novo."],
+      ["permission-denied", "O servidor recusou agora, e isso não é algo que você fez errado. Tente de novo em instantes."],
+      ["unauthenticated", "Sua sessão expirou. Entre de novo para continuar."],
+      ["requires-recent-login", "Por segurança, saia e entre de novo na conta e tente outra vez."],
+      ["popup-closed", "Janela de login fechada antes de concluir. Toque de novo quando quiser."],
+      ["popup-blocked", "O navegador bloqueou a janela do Google. Use o link no e-mail (sem senha) em Outras formas de entrar."],
+      ["cancelled-popup-request", "A janela do Google foi interrompida. Toque de novo ou use o link no e-mail."],
+      ["operation-not-supported", "Esse tipo de login não funciona neste navegador. Use o link no e-mail (sem senha)."],
+      ["disallowed_useragent", "O Google bloqueou o login dentro deste app. Use o link no e-mail ou e-mail e senha."],
+      ["unauthorized-domain", "Login indisponível neste endereço no momento. Tente de novo mais tarde."],
+      ["operation-not-allowed", "Esse tipo de login está desligado no momento. Use outra forma de entrar."],
+      ["account-exists-with-different-credential", "Já existe conta com esse e-mail por outro caminho. Entre do jeito que você usou da primeira vez."],
+      ["credential-already-in-use", "Essa conta já está ligada a outro usuário. Entre com ela direto."],
+      ["expired-action-code", "Esse link venceu. Peça um link novo em Outras formas de entrar."],
+      ["invalid-action-code", "Esse link já foi usado ou não vale mais. Peça um link novo em Outras formas de entrar."],
+      ["invalid-verification-code", "Código SMS incorreto. Confira os números e tente de novo."],
+      ["invalid-verification-id", "Esse código SMS venceu. Peça um código novo."],
+      ["code-expired", "Esse código venceu. Peça um código novo."],
+      ["invalid-phone-number", "Número de celular inválido. Use o formato +55 com DDD, ex: +5579999999999."],
+      ["missing-phone-number", "Digite seu número de celular com DDD."],
+      ["quota-exceeded", "Limite de SMS atingido por hoje. Use o link no e-mail ou tente amanhã."],
+      ["captcha-check-failed", "A verificação de segurança não passou. Tente de novo."],
+      ["app-not-authorized", "Login indisponível neste app no momento. Use o link no e-mail."],
+      ["internal-error", "Algo falhou no servidor. Tente de novo em instantes."],
+      ["failed-precondition", "Não deu para concluir agora. Tente de novo em instantes."],
+      ["resource-exhausted", "Servidor ocupado agora. Espere um pouco e tente de novo."],
+      ["not-found", "Não encontrei o que você procurou. Tente de novo."],
+      ["already-exists", "Isso já existe. Tente entrar em vez de criar de novo."],
+      ["invalid-argument", "Alguma informação não foi aceita. Confira os dados e tente de novo."]
+    ];
+    for (var i = 0; i < M.length; i++) if (code.indexOf(M[i][0]) !== -1) return M[i][1];
+    return "Não foi possível concluir agora. Confira a internet e tente de novo.";
+  }
+  /* Erro genérico (Firestore/rede/Bluetooth/arquivo) também em pt-BR. */
+  function friendlyError(err, fallback) {
+    var code = String((err && err.code) || "");
+    if (code) return translateAuthError(err);
+    try { console.warn("ApexFit erro:", (err && err.message) || err); } catch (e) {}
+    return fallback || "Não foi possível concluir agora. Tente de novo em instantes.";
   }
 
   var BUILTIN_TAFS = [{"id": "PF", "name": "PF", "full": "Pol\u00edcia Federal (Agente / Escriv\u00e3o / Delegado)", "tags": "policia federal pf agente escrivao delegado nacional brasil", "ref": "Edital PF 2025", "M": {"barra": 5, "barraUnit": "reps", "abd": null, "abdType": "Abdominal Remador", "corridaDist": 2300, "corridaSec": 720, "natacaoSec": 56, "shuttleSec": null, "saltoM": 2.05, "flexao": null, "tiro50Sec": null, "summary": "Barra 5 reps | Salto \u22652,05m | 2300m/12m | Nata\u00e7\u00e3o 50m \u226456s"}, "F": {"barra": 15, "barraUnit": "seg", "abd": null, "abdType": "Abdominal Remador", "corridaDist": 1800, "corridaSec": 720, "natacaoSec": 64, "shuttleSec": null, "saltoM": 1.56, "flexao": null, "tiro50Sec": null, "summary": "Isom. Barra 15s | Salto \u22651,56m | 1800m/12m | Nata\u00e7\u00e3o 50m \u226464s"}}, {"id": "PRF", "name": "PRF", "full": "Pol\u00edcia Rodovi\u00e1ria Federal (Alvo M\u00e9dia 3 pts)", "tags": "policia rodoviaria federal prf nacional brasil", "ref": "\u00daltimo Edital PRF (M\u00e9dia 3)", "M": {"barra": 5, "barraUnit": "reps", "abd": 43, "abdType": "Abdominal Supra", "corridaDist": 2501, "corridaSec": 720, "natacaoSec": null, "shuttleSec": 12.99, "saltoM": 2.11, "flexao": null, "tiro50Sec": null, "summary": "Barra 5 reps | Supra 43/1m | Shuttle \u226412.99s | Salto \u22652,11m | 2501m/12m"}, "F": {"barra": 16, "barraUnit": "seg", "abd": 34, "abdType": "Abdominal Supra", "corridaDist": 2201, "corridaSec": 720, "natacaoSec": null, "shuttleSec": 14.99, "saltoM": 1.71, "flexao": null, "tiro50Sec": null, "summary": "Isom. Barra 16s | Supra 34/1m | Shuttle \u226414.99s | Salto \u22651,71m | 2201m/12m"}}, {"id": "PPF", "name": "Pol\u00edcia Penal Federal", "full": "Pol\u00edcia Penal Federal (SENAPPEN / DEPEN)", "tags": "policia penal federal depen senappen nacional", "ref": "\u00daltimo Edital DEPEN/PPF", "M": {"barra": 4, "barraUnit": "reps", "abd": 35, "abdType": "Abdominal Supra", "corridaDist": 2300, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": 2.0, "flexao": null, "tiro50Sec": null, "summary": "Barra 4 reps | Supra 35/1m | Salto \u22652,00m | 2300m/12m"}, "F": {"barra": 12, "barraUnit": "seg", "abd": 28, "abdType": "Abdominal Supra", "corridaDist": 1900, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": 1.55, "flexao": null, "tiro50Sec": null, "summary": "Isom. Barra 12s | Supra 28/1m | Salto \u22651,55m | 1900m/12m"}}, {"id": "EXERCITO", "name": "Ex\u00e9rcito (ESA / EsPCEx)", "full": "Ex\u00e9rcito Brasileiro (ESA / EsPCEx)", "tags": "exercito brasileiro esa espcex militar nacional", "ref": "Refer\u00eancia ESA/EsPCEx", "M": {"barra": 3, "barraUnit": "reps", "abd": 30, "abdType": "Abdominal Supra", "corridaDist": 2450, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": 21, "tiro50Sec": null, "summary": "Barra 3 reps | Flex\u00e3o 21 | Supra 30/1m | 2450m/12m"}, "F": {"barra": 10, "barraUnit": "seg", "abd": 27, "abdType": "Abdominal Supra", "corridaDist": 2100, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": 12, "tiro50Sec": null, "summary": "Isom. Barra 10s | Flex\u00e3o 12 | Supra 27/1m | 2100m/12m"}}, {"id": "MARINHA", "name": "Marinha (Fuzileiro / Oficial)", "full": "Marinha do Brasil (CFN / Quadros)", "tags": "marinha brasil fuzileiro naval cfn militar", "ref": "Refer\u00eancia Marinha", "M": {"barra": 3, "barraUnit": "reps", "abd": 38, "abdType": "Abdominal Supra", "corridaDist": 3200, "corridaSec": 1140, "natacaoSec": 90, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Barra 3 reps | Supra 38/1m | 3200m/19m | Nata\u00e7\u00e3o 50m \u226490s"}, "F": {"barra": 10, "barraUnit": "seg", "abd": 30, "abdType": "Abdominal Supra", "corridaDist": 2400, "corridaSec": 960, "natacaoSec": 105, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Isom. Barra 10s | Supra 30/1m | 2400m/16m | Nata\u00e7\u00e3o 50m \u2264105s"}}, {"id": "FAB", "name": "Aeron\u00e1utica (EEAR / AFA)", "full": "For\u00e7a A\u00e9rea Brasileira (TACF)", "tags": "aeronautica fab eear afa tacf militar", "ref": "Refer\u00eancia TACF FAB", "M": {"barra": null, "barraUnit": "reps", "abd": 42, "abdType": "Abdominal Supra", "corridaDist": 2250, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": 26, "tiro50Sec": null, "summary": "Flex\u00e3o 26 | Supra 42/1m | 2250m/12m"}, "F": {"barra": null, "barraUnit": "reps", "abd": 34, "abdType": "Abdominal Supra", "corridaDist": 1850, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": 16, "tiro50Sec": null, "summary": "Flex\u00e3o 16 | Supra 34/1m | 1850m/12m"}}, {"id": "PMAL", "name": "PM-AL", "full": "Pol\u00edcia Militar de Alagoas", "tags": "alagoas maceio nordeste pmal", "ref": "Edital PM-AL", "M": {"barra": 4, "barraUnit": "reps", "abd": 40, "abdType": "Abdominal Supra", "corridaDist": 2000, "corridaSec": 660, "natacaoSec": 65, "shuttleSec": 11.0, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Barra 4 reps | Supra 40/1m | Shuttle \u226411.0s | 2000m/11m | Nata\u00e7\u00e3o 50m \u226465s"}, "F": {"barra": 12, "barraUnit": "seg", "abd": 30, "abdType": "Abdominal Supra", "corridaDist": 1800, "corridaSec": 660, "natacaoSec": 75, "shuttleSec": 12.0, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Isom. Barra 12s | Supra 30/1m | Shuttle \u226412.0s | 1800m/11m | Nata\u00e7\u00e3o 50m \u226475s"}}, {"id": "PMPE", "name": "PM-PE", "full": "Pol\u00edcia Militar de Pernambuco", "tags": "pernambuco recife nordeste pmpe", "ref": "Edital PM-PE", "M": {"barra": 5, "barraUnit": "reps", "abd": 40, "abdType": "Abdominal Remador", "corridaDist": 2400, "corridaSec": 690, "natacaoSec": 60, "shuttleSec": null, "saltoM": 3.6, "flexao": null, "tiro50Sec": null, "summary": "Barra 5 reps | Remador 40/1m | Salto \u22653,60m | 2400m/11m30s | Nata\u00e7\u00e3o 50m \u226460s"}, "F": {"barra": 25, "barraUnit": "seg", "abd": 36, "abdType": "Abdominal Remador", "corridaDist": 2000, "corridaSec": 690, "natacaoSec": 70, "shuttleSec": null, "saltoM": 2.8, "flexao": null, "tiro50Sec": null, "summary": "Isom. Barra 25s | Remador 36/1m | Salto \u22652,80m | 2000m/11m30s | Nata\u00e7\u00e3o 50m \u226470s"}}, {"id": "PMSE", "name": "PM-SE", "full": "Pol\u00edcia Militar de Sergipe", "tags": "sergipe aracaju itabaiana nordeste pmse", "ref": "Edital PM-SE", "M": {"barra": 5, "barraUnit": "reps", "abd": 40, "abdType": "Abdominal Curl-Up", "corridaDist": 2200, "corridaSec": 720, "natacaoSec": 999, "shuttleSec": null, "saltoM": null, "flexao": 30, "tiro50Sec": null, "summary": "Barra 5 reps | Flex\u00e3o 30 | Curl-Up 40/1m | 2200m/12m | Nata\u00e7\u00e3o 50m livre"}, "F": {"barra": 15, "barraUnit": "seg", "abd": 34, "abdType": "Abdominal Curl-Up", "corridaDist": 1800, "corridaSec": 720, "natacaoSec": 999, "shuttleSec": null, "saltoM": null, "flexao": 20, "tiro50Sec": null, "summary": "Isom. Barra 15s | Flex\u00e3o 20 | Curl-Up 34/1m | 1800m/12m | Nata\u00e7\u00e3o 50m livre"}}, {"id": "PMBA", "name": "PM-BA", "full": "Pol\u00edcia Militar da Bahia", "tags": "bahia salvador nordeste pmba", "ref": "Refer\u00eancia PM-BA", "M": {"barra": 3, "barraUnit": "reps", "abd": 35, "abdType": "Abdominal Remador", "corridaDist": 2400, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": 8.0, "summary": "Barra 3 reps | Remador 35/1m | 50m \u22648.0s | 2400m/12m"}, "F": {"barra": 10, "barraUnit": "seg", "abd": 30, "abdType": "Abdominal Remador", "corridaDist": 2000, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": 9.0, "summary": "Isom. Barra 10s | Remador 30/1m | 50m \u22649.0s | 2000m/12m"}}, {"id": "PMCE", "name": "PM-CE", "full": "Pol\u00edcia Militar do Cear\u00e1", "tags": "ceara fortaleza nordeste pmce", "ref": "Refer\u00eancia PM-CE", "M": {"barra": 3, "barraUnit": "reps", "abd": 35, "abdType": "Abdominal Remador", "corridaDist": 2400, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": 8.0, "summary": "Barra 3 reps | Remador 35/1m | 50m \u22648.0s | 2400m/12m"}, "F": {"barra": 12, "barraUnit": "seg", "abd": 28, "abdType": "Abdominal Remador", "corridaDist": 2000, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": 9.5, "summary": "Isom. Barra 12s | Remador 28/1m | 50m \u22649.5s | 2000m/12m"}}, {"id": "PMPB", "name": "PM-PB", "full": "Pol\u00edcia Militar da Para\u00edba", "tags": "paraiba joao pessoa nordeste pmpb", "ref": "Refer\u00eancia PM-PB", "M": {"barra": 5, "barraUnit": "reps", "abd": 35, "abdType": "Abdominal Remador", "corridaDist": 2400, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": 1.8, "flexao": null, "tiro50Sec": 8.0, "summary": "Barra 5 reps | Remador 35/1m | Salto \u22651,80m | 50m \u22648.0s | 2400m/12m"}, "F": {"barra": 15, "barraUnit": "seg", "abd": 30, "abdType": "Abdominal Remador", "corridaDist": 2000, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": 1.4, "flexao": null, "tiro50Sec": 9.0, "summary": "Isom. Barra 15s | Remador 30/1m | Salto \u22651,40m | 50m \u22649.0s | 2000m/12m"}}, {"id": "PMRN", "name": "PM-RN", "full": "Pol\u00edcia Militar do Rio Grande do Norte", "tags": "rio grande do norte natal nordeste pmrn", "ref": "Refer\u00eancia PM-RN", "M": {"barra": 5, "barraUnit": "reps", "abd": 35, "abdType": "Abdominal Remador", "corridaDist": 2400, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": 25, "tiro50Sec": null, "summary": "Barra 5 reps | Flex\u00e3o 25 | Remador 35/1m | 2400m/12m"}, "F": {"barra": 15, "barraUnit": "seg", "abd": 28, "abdType": "Abdominal Remador", "corridaDist": 2000, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": 18, "tiro50Sec": null, "summary": "Isom. Barra 15s | Flex\u00e3o 18 | Remador 28/1m | 2000m/12m"}}, {"id": "PMPI", "name": "PM-PI", "full": "Pol\u00edcia Militar do Piau\u00ed", "tags": "piaui teresina nordeste pmpi", "ref": "Refer\u00eancia PM-PI", "M": {"barra": 5, "barraUnit": "reps", "abd": 35, "abdType": "Abdominal Supra", "corridaDist": 2400, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Barra 5 reps | Supra 35/1m | 2400m/12m"}, "F": {"barra": 15, "barraUnit": "seg", "abd": 30, "abdType": "Abdominal Supra", "corridaDist": 2000, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Isom. Barra 15s | Supra 30/1m | 2000m/12m"}}, {"id": "PMMA", "name": "PM-MA", "full": "Pol\u00edcia Militar do Maranh\u00e3o", "tags": "maranhao sao luis nordeste pmma", "ref": "Refer\u00eancia PM-MA", "M": {"barra": 5, "barraUnit": "reps", "abd": 35, "abdType": "Abdominal Supra", "corridaDist": 2400, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": 25, "tiro50Sec": null, "summary": "Barra 5 reps | Flex\u00e3o 25 | Supra 35/1m | 2400m/12m"}, "F": {"barra": 15, "barraUnit": "seg", "abd": 30, "abdType": "Abdominal Supra", "corridaDist": 2000, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": 18, "tiro50Sec": null, "summary": "Isom. Barra 15s | Flex\u00e3o 18 | Supra 30/1m | 2000m/12m"}}, {"id": "PMSP", "name": "PM-SP", "full": "Pol\u00edcia Militar de S\u00e3o Paulo", "tags": "sao paulo sudeste pmsp", "ref": "Refer\u00eancia PM-SP", "M": {"barra": 3, "barraUnit": "reps", "abd": 32, "abdType": "Abdominal Remador", "corridaDist": 2200, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": 8.25, "summary": "Barra 3 reps | Remador 32/1m | 50m \u22648.25s | 2200m/12m"}, "F": {"barra": null, "barraUnit": "reps", "abd": 26, "abdType": "Abdominal Remador", "corridaDist": 1800, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": 12, "tiro50Sec": 9.25, "summary": "Flex\u00e3o 12 | Remador 26/1m | 50m \u22649.25s | 1800m/12m"}}, {"id": "PMRJ", "name": "PM-RJ", "full": "Pol\u00edcia Militar do Rio de Janeiro", "tags": "rio de janeiro sudeste pmrj pmerj", "ref": "Refer\u00eancia PMERJ", "M": {"barra": 3, "barraUnit": "reps", "abd": 35, "abdType": "Abdominal Supra", "corridaDist": 2400, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Barra 3 reps | Supra 35/1m | 2400m/12m"}, "F": {"barra": 8, "barraUnit": "seg", "abd": 25, "abdType": "Abdominal Supra", "corridaDist": 2000, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Isom. Barra 8s | Supra 25/1m | 2000m/12m"}}, {"id": "PMMG", "name": "PM-MG", "full": "Pol\u00edcia Militar de Minas Gerais", "tags": "minas gerais belo horizonte sudeste pmmg", "ref": "Refer\u00eancia PM-MG", "M": {"barra": 5, "barraUnit": "reps", "abd": 35, "abdType": "Abdominal Remador", "corridaDist": 2400, "corridaSec": 660, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Barra 5 reps | Remador 35/1m | 2400m/11m"}, "F": {"barra": 15, "barraUnit": "seg", "abd": 30, "abdType": "Abdominal Remador", "corridaDist": 2400, "corridaSec": 780, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Isom. Barra 15s | Remador 30/1m | 2400m/13m"}}, {"id": "PMES", "name": "PM-ES", "full": "Pol\u00edcia Militar do Esp\u00edrito Santo", "tags": "espirito santo vitoria sudeste pmes", "ref": "Refer\u00eancia PM-ES", "M": {"barra": 5, "barraUnit": "reps", "abd": 35, "abdType": "Abdominal Remador", "corridaDist": 2400, "corridaSec": 720, "natacaoSec": null, "shuttleSec": 11.5, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Barra 5 reps | Remador 35/1m | Shuttle \u226411.5s | 2400m/12m"}, "F": {"barra": 15, "barraUnit": "seg", "abd": 30, "abdType": "Abdominal Remador", "corridaDist": 2000, "corridaSec": 720, "natacaoSec": null, "shuttleSec": 12.5, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Isom. Barra 15s | Remador 30/1m | Shuttle \u226412.5s | 2000m/12m"}}, {"id": "PMDF", "name": "PM-DF", "full": "Pol\u00edcia Militar do Distrito Federal", "tags": "distrito federal brasilia centro oeste pmdf", "ref": "Refer\u00eancia PM-DF", "M": {"barra": 6, "barraUnit": "reps", "abd": 35, "abdType": "Abdominal Remador", "corridaDist": 2400, "corridaSec": 720, "natacaoSec": 60, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Barra 6 reps | Remador 35/1m | 2400m/12m | Nata\u00e7\u00e3o 50m \u226460s"}, "F": {"barra": 15, "barraUnit": "seg", "abd": 28, "abdType": "Abdominal Remador", "corridaDist": 2000, "corridaSec": 720, "natacaoSec": 70, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Isom. Barra 15s | Remador 28/1m | 2000m/12m | Nata\u00e7\u00e3o 50m \u226470s"}}, {"id": "PMGO", "name": "PM-GO", "full": "Pol\u00edcia Militar de Goi\u00e1s", "tags": "goias goiania centro oeste pmgo", "ref": "Refer\u00eancia PM-GO", "M": {"barra": 5, "barraUnit": "reps", "abd": 35, "abdType": "Abdominal Remador", "corridaDist": 2400, "corridaSec": 720, "natacaoSec": null, "shuttleSec": 11.5, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Barra 5 reps | Remador 35/1m | Shuttle \u226411.5s | 2400m/12m"}, "F": {"barra": 15, "barraUnit": "seg", "abd": 30, "abdType": "Abdominal Remador", "corridaDist": 2000, "corridaSec": 720, "natacaoSec": null, "shuttleSec": 12.5, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Isom. Barra 15s | Remador 30/1m | Shuttle \u226412.5s | 2000m/12m"}}, {"id": "PMMT", "name": "PM-MT", "full": "Pol\u00edcia Militar de Mato Grosso", "tags": "mato grosso cuiaba centro oeste pmmt", "ref": "Refer\u00eancia PM-MT", "M": {"barra": 5, "barraUnit": "reps", "abd": 35, "abdType": "Abdominal Remador", "corridaDist": 2400, "corridaSec": 720, "natacaoSec": 65, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Barra 5 reps | Remador 35/1m | 2400m/12m | Nata\u00e7\u00e3o 50m \u226465s"}, "F": {"barra": 15, "barraUnit": "seg", "abd": 30, "abdType": "Abdominal Remador", "corridaDist": 2000, "corridaSec": 720, "natacaoSec": 75, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Isom. Barra 15s | Remador 30/1m | 2000m/12m | Nata\u00e7\u00e3o 50m \u226475s"}}, {"id": "PMMS", "name": "PM-MS", "full": "Pol\u00edcia Militar de Mato Grosso do Sul", "tags": "mato grosso do sul campo grande centro oeste pmms", "ref": "Refer\u00eancia PM-MS", "M": {"barra": 5, "barraUnit": "reps", "abd": 35, "abdType": "Abdominal Remador", "corridaDist": 2400, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Barra 5 reps | Remador 35/1m | 2400m/12m"}, "F": {"barra": 15, "barraUnit": "seg", "abd": 30, "abdType": "Abdominal Remador", "corridaDist": 2000, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Isom. Barra 15s | Remador 30/1m | 2000m/12m"}}, {"id": "PMPR", "name": "PM-PR", "full": "Pol\u00edcia Militar do Paran\u00e1", "tags": "parana curitiba sul pmpr", "ref": "Refer\u00eancia PM-PR", "M": {"barra": 5, "barraUnit": "reps", "abd": 35, "abdType": "Abdominal Supra", "corridaDist": 2400, "corridaSec": 720, "natacaoSec": null, "shuttleSec": 11.0, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Barra 5 reps | Supra 35/1m | Shuttle \u226411.0s | 2400m/12m"}, "F": {"barra": 15, "barraUnit": "seg", "abd": 30, "abdType": "Abdominal Supra", "corridaDist": 2000, "corridaSec": 720, "natacaoSec": null, "shuttleSec": 12.2, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Isom. Barra 15s | Supra 30/1m | Shuttle \u226412.2s | 2000m/12m"}}, {"id": "PMSC", "name": "PM-SC", "full": "Pol\u00edcia Militar de Santa Catarina", "tags": "santa catarina florianopolis sul pmsc", "ref": "Refer\u00eancia PM-SC", "M": {"barra": 5, "barraUnit": "reps", "abd": 35, "abdType": "Abdominal Remador", "corridaDist": 2400, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": 25, "tiro50Sec": null, "summary": "Barra 5 reps | Flex\u00e3o 25 | Remador 35/1m | 2400m/12m"}, "F": {"barra": 15, "barraUnit": "seg", "abd": 30, "abdType": "Abdominal Remador", "corridaDist": 2000, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": 18, "tiro50Sec": null, "summary": "Isom. Barra 15s | Flex\u00e3o 18 | Remador 30/1m | 2000m/12m"}}, {"id": "PMRS", "name": "Brigada Militar (PM-RS)", "full": "Brigada Militar do Rio Grande do Sul", "tags": "rio grande do sul porto alegre brigada militar sul pmrs bmrs", "ref": "Refer\u00eancia BM-RS", "M": {"barra": 5, "barraUnit": "reps", "abd": 35, "abdType": "Abdominal Supra", "corridaDist": 2400, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Barra 5 reps | Supra 35/1m | 2400m/12m"}, "F": {"barra": 15, "barraUnit": "seg", "abd": 28, "abdType": "Abdominal Supra", "corridaDist": 2000, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Isom. Barra 15s | Supra 28/1m | 2000m/12m"}}, {"id": "PMPA", "name": "PM-PA", "full": "Pol\u00edcia Militar do Par\u00e1", "tags": "para belem norte pmpa", "ref": "Refer\u00eancia PM-PA", "M": {"barra": 4, "barraUnit": "reps", "abd": 35, "abdType": "Abdominal Supra", "corridaDist": 2400, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": 23, "tiro50Sec": null, "summary": "Barra 4 reps | Flex\u00e3o 23 | Supra 35/1m | 2400m/12m"}, "F": {"barra": 12, "barraUnit": "seg", "abd": 30, "abdType": "Abdominal Supra", "corridaDist": 2000, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": 18, "tiro50Sec": null, "summary": "Isom. Barra 12s | Flex\u00e3o 18 | Supra 30/1m | 2000m/12m"}}, {"id": "PMAM", "name": "PM-AM", "full": "Pol\u00edcia Militar do Amazonas", "tags": "amazonas manaus norte pmam", "ref": "Refer\u00eancia PM-AM", "M": {"barra": 5, "barraUnit": "reps", "abd": 35, "abdType": "Abdominal Remador", "corridaDist": 2400, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Barra 5 reps | Remador 35/1m | 2400m/12m"}, "F": {"barra": 15, "barraUnit": "seg", "abd": 30, "abdType": "Abdominal Remador", "corridaDist": 2000, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Isom. Barra 15s | Remador 30/1m | 2000m/12m"}}, {"id": "PMTO", "name": "PM-TO", "full": "Pol\u00edcia Militar do Tocantins", "tags": "tocantins palmas norte pmto", "ref": "Refer\u00eancia PM-TO", "M": {"barra": 5, "barraUnit": "reps", "abd": 35, "abdType": "Abdominal Remador", "corridaDist": 2400, "corridaSec": 720, "natacaoSec": 65, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Barra 5 reps | Remador 35/1m | 2400m/12m | Nata\u00e7\u00e3o 50m \u226465s"}, "F": {"barra": 15, "barraUnit": "seg", "abd": 30, "abdType": "Abdominal Remador", "corridaDist": 2000, "corridaSec": 720, "natacaoSec": 75, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Isom. Barra 15s | Remador 30/1m | 2000m/12m | Nata\u00e7\u00e3o 50m \u226475s"}}, {"id": "PMRO", "name": "PM-RO", "full": "Pol\u00edcia Militar de Rond\u00f4nia", "tags": "rondonia porto velho norte pmro", "ref": "Refer\u00eancia PM-RO", "M": {"barra": 5, "barraUnit": "reps", "abd": 35, "abdType": "Abdominal Remador", "corridaDist": 2400, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Barra 5 reps | Remador 35/1m | 2400m/12m"}, "F": {"barra": 15, "barraUnit": "seg", "abd": 30, "abdType": "Abdominal Remador", "corridaDist": 2000, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Isom. Barra 15s | Remador 30/1m | 2000m/12m"}}, {"id": "PMAC", "name": "PM-AC", "full": "Pol\u00edcia Militar do Acre", "tags": "acre rio branco norte pmac", "ref": "Refer\u00eancia PM-AC", "M": {"barra": 4, "barraUnit": "reps", "abd": 35, "abdType": "Abdominal Supra", "corridaDist": 2400, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Barra 4 reps | Supra 35/1m | 2400m/12m"}, "F": {"barra": 12, "barraUnit": "seg", "abd": 28, "abdType": "Abdominal Supra", "corridaDist": 2000, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Isom. Barra 12s | Supra 28/1m | 2000m/12m"}}, {"id": "PMAP", "name": "PM-AP", "full": "Pol\u00edcia Militar do Amap\u00e1", "tags": "amapa macapa norte pmap", "ref": "Refer\u00eancia PM-AP", "M": {"barra": 4, "barraUnit": "reps", "abd": 35, "abdType": "Abdominal Supra", "corridaDist": 2400, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Barra 4 reps | Supra 35/1m | 2400m/12m"}, "F": {"barra": 12, "barraUnit": "seg", "abd": 28, "abdType": "Abdominal Supra", "corridaDist": 2000, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Isom. Barra 12s | Supra 28/1m | 2000m/12m"}}, {"id": "PMRR", "name": "PM-RR", "full": "Pol\u00edcia Militar de Roraima", "tags": "roraima boa vista norte pmrr", "ref": "Refer\u00eancia PM-RR", "M": {"barra": 5, "barraUnit": "reps", "abd": 35, "abdType": "Abdominal Supra", "corridaDist": 2400, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Barra 5 reps | Supra 35/1m | 2400m/12m"}, "F": {"barra": 15, "barraUnit": "seg", "abd": 28, "abdType": "Abdominal Supra", "corridaDist": 2000, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Isom. Barra 15s | Supra 28/1m | 2000m/12m"}}, {"id": "CBM", "name": "Corpo de Bombeiros (Padr\u00e3o CBM)", "full": "Corpo de Bombeiros Militar (Nacional)", "tags": "bombeiro bombeiros cbm cbmse cbmal cbmpe cbmrj cbmsp", "ref": "Refer\u00eancia Geral CBM", "M": {"barra": 6, "barraUnit": "reps", "abd": 40, "abdType": "Abdominal Remador", "corridaDist": 2400, "corridaSec": 720, "natacaoSec": 55, "shuttleSec": 11.0, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Barra 6 reps | Remador 40/1m | Shuttle \u226411.0s | 2400m/12m | Nata\u00e7\u00e3o 50m \u226455s"}, "F": {"barra": 18, "barraUnit": "seg", "abd": 32, "abdType": "Abdominal Remador", "corridaDist": 2000, "corridaSec": 720, "natacaoSec": 65, "shuttleSec": 12.0, "saltoM": null, "flexao": null, "tiro50Sec": null, "summary": "Isom. Barra 18s | Remador 32/1m | Shuttle \u226412.0s | 2000m/12m | Nata\u00e7\u00e3o 50m \u226465s"}}, {"id": "PC", "name": "Pol\u00edcia Civil (Padr\u00e3o PC)", "full": "Pol\u00edcia Civil Estadual (Agente / Investigador)", "tags": "policia civil pc pcse pcal pcpe pcba pcsp pcrj", "ref": "Refer\u00eancia Geral PC", "M": {"barra": 4, "barraUnit": "reps", "abd": 35, "abdType": "Abdominal Supra", "corridaDist": 2200, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": 1.9, "flexao": null, "tiro50Sec": null, "summary": "Barra 4 reps | Supra 35/1m | Salto \u22651,90m | 2200m/12m"}, "F": {"barra": 12, "barraUnit": "seg", "abd": 28, "abdType": "Abdominal Supra", "corridaDist": 1800, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": 1.5, "flexao": null, "tiro50Sec": null, "summary": "Isom. Barra 12s | Supra 28/1m | Salto \u22651,50m | 1800m/12m"}}, {"id": "GCM", "name": "Guarda Municipal (Padr\u00e3o GCM)", "full": "Guarda Civil Municipal (Nacional)", "tags": "guarda municipal gcm gma gmi aracaju itabaiana", "ref": "Refer\u00eancia Geral GCM", "M": {"barra": 3, "barraUnit": "reps", "abd": 35, "abdType": "Abdominal Supra", "corridaDist": 2200, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": 25, "tiro50Sec": null, "summary": "Barra 3 reps | Flex\u00e3o 25 | Supra 35/1m | 2200m/12m"}, "F": {"barra": 10, "barraUnit": "seg", "abd": 28, "abdType": "Abdominal Supra", "corridaDist": 1800, "corridaSec": 720, "natacaoSec": null, "shuttleSec": null, "saltoM": null, "flexao": 18, "tiro50Sec": null, "summary": "Isom. Barra 10s | Flex\u00e3o 18 | Supra 28/1m | 1800m/12m"}}];
@@ -5059,6 +5223,9 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
   }
 
   function applyWeeklyRotationToModel(modelKey) {
+    /* FISCAL-2: rotação injeta bi-set/conjugado e duplica exercício —
+       nunca na ficha de adaptação do iniciante nem no exemplo inicial. */
+    if (!state.onboarded || (state.profile && state.profile.level === "iniciante")) return;
     var weekIdx = getCurrentWeekIndex();
     var modelObj = state.models[modelKey];
     if (!modelObj) return;
@@ -5082,8 +5249,8 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     });
   }
 
-  function buildBaseModels() {
-    return {
+  function buildBaseModels(level, daysPerWeek) {
+    var base = {
       taf: {
         seg: { title: "Treino A: Peito, Tr\u00edceps + TAF", sub: "Descanso 45-60s \u2022 For\u00e7a de empurrar + TAF", items: [
           mkEx("t_seg_1", "Supino reto (barra ou m\u00e1quina)", "4x 10-12 reps", "Controle bem a descida", ["Supino articulado m\u00e1quina", "Supino reto com halteres", "Chest Press"]),
@@ -5242,6 +5409,82 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
         dom: { title: "Descanso Total", sub: "Hidrata\u00e7\u00e3o e descanso", items: [] }
       }
     };
+    /* FATIA2-C5: intermediário/avançado (e quem ainda não escolheu nível)
+       recebem a ficha base inalterada. Iniciante ganha ficha própria. */
+    if (level !== "iniciante") return base;
+    return buildBeginnerModels(base, daysPerWeek);
+  }
+
+  /* Ficha de adaptação: 3 dias/semana por padrão (2/4/5 se a pessoa
+     escolheu), 4-5 exercícios/dia, 2-3 séries de 10-15 reps, descanso
+     60-90s, SEM HIIT/drop-set/bi-set/"até a falha" por padrão. */
+  function beginnerCleanName(name) {
+    name = String(name || "").replace(/\b(forte|intenso|intensa|pesado|pesada)\b/gi, "").replace(/\s{2,}/g, " ").trim();
+    var n = String(name || "");
+    if (/hiit/i.test(n)) return "Caminhada leve na esteira";
+    n = n.split(" + ")[0];
+    n = n.replace(/\s*\(drop set\)/gi, "").replace(/\s*\(bi-set\)/gi, "")
+         .replace(/^(bi-set|tri-set)\s+/i, "")
+         .replace(/rosca 21/gi, "Rosca direta leve")
+         .replace(/\s+/g, " ").trim();
+    return n;
+  }
+  function beginnerSanitizeEx(ex, idx) {
+    var name = beginnerCleanName(ex.name);
+    var isCardio = /esteira|bike|bicicleta|elíptico|caminhada|cardio|zona 2/i.test(name) && /min/i.test(String(ex.sets || ""));
+    var alts = (ex.alts || []).filter(function (a) {
+      return !/hiit|drop|falha|bi-set|tri-set|rest-pause|sprint|tiro/i.test(String(a));
+    }).map(beginnerCleanName);
+    return mkEx("ini_" + ex.id, name,
+      isCardio ? "15 min leve" : (idx < 3 ? "3x 10-12 reps" : "2x 12-15 reps"),
+      isCardio ? "Ritmo leve: dá pra conversar enquanto faz"
+               : "Pare 2-3 reps antes da falha; técnica primeiro, carga depois",
+      alts, false);
+  }
+  function buildBeginnerModels(base, daysPerWeek) {
+    var d = [2, 3, 4, 5].indexOf(Number(daysPerWeek)) !== -1 ? Number(daysPerWeek) : 3;
+    var trainDays = { 2: ["seg", "qui"], 3: ["seg", "qua", "sex"],
+                      4: ["seg", "ter", "qui", "sex"], 5: ["seg", "ter", "qua", "qui", "sex"] }[d];
+    var out = {};
+    Object.keys(base).forEach(function (model) {
+      out[model] = {};
+      var pool = [], seen = {};
+      ["seg", "ter", "qua", "qui", "sex"].forEach(function (dk) {
+        (base[model][dk].items || []).forEach(function (ex) {
+          var key = beginnerCleanName(ex.name).toLowerCase();
+          if (!seen[key]) { seen[key] = 1; pool.push(ex); }
+        });
+      });
+      ["seg", "ter", "qua", "qui", "sex", "sab", "dom"].forEach(function (dk) {
+        if (trainDays.indexOf(dk) === -1) {
+          out[model][dk] = { title: "Descanso (adaptação)",
+            sub: "Recuperar também é treino. Caminhada leve de 15-20 min é opcional.",
+            items: [] };
+          return;
+        }
+        /* FISCAL-3: modelo TAF reserva 1-2 vagas pro bloco TAF dentro
+           do teto de 5 (seg 4+1, ter 3+2, qui 4+1, sex 3+2). */
+        var tafReserve = model === "taf" ? ({ seg: 1, ter: 2, qui: 1, sex: 2 }[dk] || 0) : 0;
+        var gymCap = 5 - tafReserve;
+        var items = (base[model][dk].items || []).slice(0, gymCap)
+          .map(function (ex, i) { return beginnerSanitizeEx(ex, i); });
+        for (var i = 0; i < pool.length && items.length < Math.min(4, gymCap); i++) {
+          var cand = beginnerSanitizeEx(pool[i], items.length);
+          if (!items.some(function (x) { return x.name === cand.name; })) items.push(cand);
+        }
+        var title = String(base[model][dk].title || "Treino")
+          .replace(/\s*\+\s*HIIT/gi, "").replace(/HIIT/gi, "Cardio leve")
+          .replace(/metabólico/gi, "leve").replace(/intenso/gi, "leve")
+          .replace(/pesado/gi, "leve").replace(/densidade/gi, "leve");
+        out[model][dk] = {
+          title: "Iniciante • " + title,
+          sub: "Adaptação iniciante: " + d + "x/semana • " + items.length +
+               " exercícios • descanso 60-90s • pare 2-3 reps antes da falha",
+          items: items
+        };
+      });
+    });
+    return out;
   }
 
   var CATALOG = {
@@ -5330,20 +5573,23 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
   }
 
   function createDefaultState() {
-    var p = { name: "", sex: "M", level: "intermediario", weight: 70.0, height: 170, age: 25, health: ["nenhuma"], healthNote: "" };
+    /* FATIA2-C6: nasce SEM objetivo/sexo/nível presumidos. activeModel
+       "fortificar" aqui é só o treino de exemplo pra olhar o app antes de
+       escolher (banner avisa); não é o objetivo da pessoa. */
+    var p = { name: "", sex: "", level: "", daysPerWeek: null, weight: 70.0, height: 170, age: 25, health: ["nenhuma"], healthNote: "" };
     return {
       onboarded: false,
       lastActiveDate: getTodayDateStr(),
       profile: p,
-      activeModel: "taf",
+      activeModel: "fortificar",
       activeDay: getTodayDayId(),
       dailyCheckin: 8,
       checkinDoneDate: "",
       theme: "apex",
-      activeEditais: ["PF"],
+      activeEditais: [],
       customTafs: [],
       aiConfig: { webhookUrl: "", geminiKey: "" },
-      models: buildBaseModels(),
+      models: buildBaseModels("iniciante", 5), /* exemplo leve p/ olhar o app */
       tafResults: { barra: 0, abd: 0, corrida: 0, tempoCorrida: "", shuttle: 0, salto: 0, flexao: 0, tiro50: 0, natacao: 0 },
       tafHistory: { corrida: [], natacao: [], barra: [], abdominal: [], flexao: [], salto: [], shuttle: [], tiro50: [] },
       lastRunSummary: null,
@@ -5415,15 +5661,76 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     return false;
   }
 
+  /* FISCAL-1: uso real x default legado. A versão antiga gravava estado no
+     primeiro render (onboarded:false, TAF/PF/M/intermediário). Quem só
+     abriu o app não escolheu nada; quem treinou sem onboardar tem dado
+     real que NÃO pode ser apagado — só os campos presumidos neutralizam. */
+  function stateHasRealUse(o) {
+    try {
+      if ((o.workoutHistory || []).length || (o.runHistory || []).length) return true;
+      if (o.exerciseLog && Object.keys(o.exerciseLog).length) return true;
+      if ((o.customTafs || []).length || o.jornada) return true;
+      if ((o.workoutFeedback || []).length || (o.tafSimulados || []).length) return true;
+      if (o.tafProvaDate || o.checkinDoneDate || o.lastRunSummary) return true;
+      if (o.weeklyRuns && Object.keys(o.weeklyRuns).length) return true;
+      if ((o.weights || []).length > 1) return true;
+      if (o.weights && o.weights[0] && Number(o.weights[0].val) !== 70) return true;
+      var r = o.tafResults || {};
+      if (["barra","abd","corrida","shuttle","salto","flexao","tiro50","natacao"].some(function (k) { return Number(r[k]) > 0; })) return true;
+      if (r.tempoCorrida) return true;
+      var th = o.tafHistory || {};
+      if (Object.keys(th).some(function (k) { return (th[k] || []).length; })) return true;
+      if ((o.fortLoads || []).some(function (f) { return Number(f.load) > 0 || f.reps; })) return true;
+      var ed = o.emagData || {}, td = o.trincarData || {};
+      if (Number(ed.goalWeight) || Number(ed.waist) || Number(ed.cardioMin)) return true;
+      if (Number(td.waist) || Number(td.arm) || Number(td.chest) || Number(td.thigh)) return true;
+      if (o.community && (o.community.optIn || o.community.displayName)) return true;
+      if (o.ranking && o.ranking.consent !== null && o.ranking.consent !== undefined) return true;
+      var p = o.profile || {};
+      if (p.name || p.healthNote) return true;
+      if ((p.health || []).some(function (h) { return h !== "nenhuma"; })) return true;
+      if (Number(p.weight) !== 70 || Number(p.height) !== 170 || Number(p.age) !== 25) return true;
+      var models = o.models || {};
+      return Object.keys(models).some(function (mk) {
+        return ["seg","ter","qua","qui","sex","sab","dom"].some(function (dk) {
+          var d = models[mk] && models[mk][dk];
+          return d && (d.items || []).some(function (it) {
+            return it && (it.done || it.load || it.userSwapped || it.skippedReason ||
+              (it.setLogs || []).some(function (s) { return s && (s.done || s.load || s.reps); }));
+          });
+        });
+      });
+    } catch (e) { return true; /* na dúvida, não apaga nada */ }
+  }
   function normalizeState(parsed) {
     var def = createDefaultState();
+    /* FISCAL-1: estado legado da versão antiga sem onboarding. */
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed) && !parsed.onboarded) {
+      var lp = parsed.profile || {};
+      var legacyBundle = parsed.activeModel === "taf" &&
+        Array.isArray(parsed.activeEditais) && parsed.activeEditais.length === 1 &&
+        parsed.activeEditais[0] === "PF" && lp.sex === "M" && lp.level === "intermediario";
+      if (legacyBundle && !stateHasRealUse(parsed)) {
+        /* Só abriu o app na versão velha: volta a ser pessoa nova
+           (exemplo neutro, sem objetivo/sexo/nível presumidos). */
+        if (parsed.theme) def.theme = parsed.theme;
+        return def;
+      }
+      if (legacyBundle) {
+        /* Treinou sem onboardar: dado real fica; presumidos saem. */
+        parsed.activeModel = "fortificar";
+        parsed.activeEditais = [];
+        lp.sex = ""; lp.level = "";
+        parsed.profile = lp;
+      }
+    }
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return def;
     var out = parsed;
     if (!out.profile || typeof out.profile !== "object") out.profile = def.profile;
     ["name","sex","level","healthNote"].forEach(function(k){ if (typeof out.profile[k] !== "string") out.profile[k] = def.profile[k]; });
     ["weight","height","age"].forEach(function(k){ var v = Number(out.profile[k]); out.profile[k] = (isFinite(v) && v > 0) ? v : def.profile[k]; });
     if (!Array.isArray(out.profile.health)) out.profile.health = ["nenhuma"];
-    if (["taf","emagrecer","fortificar","trincar"].indexOf(out.activeModel) === -1) out.activeModel = "taf";
+    if (["taf","emagrecer","fortificar","trincar"].indexOf(out.activeModel) === -1) out.activeModel = out.onboarded ? "taf" : "fortificar";
     if (!out.models || typeof out.models !== "object") out.models = def.models;
     ["taf","emagrecer","fortificar","trincar"].forEach(function(mk){
       if (!out.models[mk] || typeof out.models[mk] !== "object") out.models[mk] = def.models[mk];
@@ -5441,7 +5748,8 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     if (!Array.isArray(out.customTafs)) out.customTafs = [];
     out.customTafs = out.customTafs.filter(function(t){ return t && typeof t === "object" && t.name; });
     if (!out.aiConfig || typeof out.aiConfig !== "object") out.aiConfig = { webhookUrl: "", geminiKey: "" };
-    if (!Array.isArray(out.activeEditais) || !out.activeEditais.length) out.activeEditais = ["PF"];
+    if (!Array.isArray(out.activeEditais)) out.activeEditais = [];
+    /* FISCAL: edital apagado fica apagado — PF nunca ressuscita sozinho. */
     if (!out.tafActGoals || typeof out.tafActGoals !== "object" || Array.isArray(out.tafActGoals)) out.tafActGoals = {};
     ["natTarget","barMeta","abdMeta","flexMeta","saltoMeta","shuttleMeta","tiro50Meta"].forEach(function(k){ var v = Number(out.tafActGoals[k]); if (!isFinite(v) || v <= 0) delete out.tafActGoals[k]; else out.tafActGoals[k] = v; });
     if (["reps","iso"].indexOf(out.tafActGoals.barMode) === -1) delete out.tafActGoals.barMode;
@@ -5478,6 +5786,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     if (!Array.isArray(out.community.blocked)) out.community.blocked = [];
     out.community.blocked = out.community.blocked.filter(function(u){ return typeof u === "string" && u; }).slice(0, 200);
     if (typeof out.dailyCheckin !== "number" || !isFinite(out.dailyCheckin)) out.dailyCheckin = 8;
+    if ([2,3,4,5].indexOf(Number(out.profile.daysPerWeek)) === -1) out.profile.daysPerWeek = null;
     if (["seg","ter","qua","qui","sex","sab","dom"].indexOf(out.activeDay) === -1) out.activeDay = getTodayDayId();
     return out;
   }
@@ -5984,7 +6293,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     if (!q) { showToast("Digite o nome do concurso primeiro."); return; }
 
     var cfg = { webhookUrl: AI_WEBHOOK_URL || "" };
-    var sex = (state.profile && state.profile.sex === "F") ? "F" : "M";
+    var sex = (state.profile && (state.profile.sex === "F" || state.profile.sex === "M")) ? state.profile.sex : null;
 
     if (!cfg.webhookUrl) {
       setTafFinderTab("reader");
@@ -6035,7 +6344,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
       showToast("TAF " + obj.name + " puxado e ativado!");
     }).catch(function (err) {
       statusEl.innerHTML =
-        '<span style="color:var(--red);">N\u00e3o foi poss\u00edvel consultar automaticamente (' + (err && err.message ? err.message : "erro de rede") + ').</span> ' +
+        '<span style="color:var(--red);">N\u00e3o foi poss\u00edvel consultar automaticamente agora (confira a internet).</span> ' +
         'Use <strong>Abrir no Google</strong> + aba <strong>Ler / Criar Edital</strong>.';
     });
   }
@@ -6071,11 +6380,12 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
 
   // ==================== COMBINED TAF GOALS ====================
   function getCombinedTafGoals() {
-    var sex = (state.profile && state.profile.sex === "F") ? "F" : "M";
+    /* FISCAL: sexo não escolhido = metas vazias rotuladas, nunca "M". */
+    var sex = (state.profile && (state.profile.sex === "F" || state.profile.sex === "M")) ? state.profile.sex : null;
     var list = state.activeEditais.map(function (id) {
       var base = findTafById(id);
       if (!base) return null;
-      var s = base[sex] || { barra: null, barraUnit: null, abd: null, abdType: null, corridaDist: null, corridaSec: null, natacaoSec: null, shuttleSec: null, saltoM: null, flexao: null, tiro50Sec: null }; // FATIA1-TAF: sem herdar índice do outro sexo
+      var s = (sex && base[sex]) || { barra: null, barraUnit: null, abd: null, abdType: null, corridaDist: null, corridaSec: null, natacaoSec: null, shuttleSec: null, saltoM: null, flexao: null, tiro50Sec: null }; // sem herdar índice do outro sexo
       return {
         id: base.id, name: base.name, full: base.full, ref: base.ref || "",
         barra: s.barra, barraUnit: s.barraUnit || null,
@@ -6083,14 +6393,11 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
         corridaDist: s.corridaDist, corridaSec: s.corridaSec,
         natacaoSec: s.natacaoSec, shuttleSec: s.shuttleSec,
         saltoM: s.saltoM, flexao: s.flexao, tiro50Sec: s.tiro50Sec,
-        summary: s.summary || buildSummaryLine(s)
+        summary: sex ? (s.summary || buildSummaryLine(s)) : "Índices variam por sexo — escolha o seu na avaliação para ver suas metas" 
       };
     }).filter(Boolean);
 
-    if (!list.length) {
-      state.activeEditais = ["PF"];
-      return getCombinedTafGoals();
-    }
+    /* FATIA2-C6: sem edital escolhido, metas vazias — nunca presume PF. */
 
     var barraVals = list.map(function (e) { return e.barra; }).filter(function (v) { return v !== null && v > 0; });
     var abdVals = list.map(function (e) { return e.abd; }).filter(function (v) { return v !== null && v > 0; });
@@ -6119,7 +6426,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
         }
       }
     });
-    var targetKmh = Math.max(sex === "F" ? 9.5 : 11.5, Math.ceil(bestSpeed * 10) / 10);
+    var targetKmh = bestSpeed ? Math.max(sex === "F" ? 9.5 : sex === "M" ? 11.5 : 0, Math.ceil(bestSpeed * 10) / 10) : 0;
 
     var shuttleVals = list.map(function (e) { return e.shuttleSec; }).filter(function (v) { return v !== null && v > 0; });
     var saltoVals = list.map(function (e) { return e.saltoM; }).filter(function (v) { return v !== null && v > 0; });
@@ -6131,7 +6438,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     return {
       list: list, sex: sex,
       barra: barraVals.length ? Math.max.apply(null, barraVals) : null,
-      barraUnit: (list.filter(function (e) { return e.barra && e.barraUnit; })[0] || {}).barraUnit || (sex === "F" ? "seg" : "reps"),
+      barraUnit: (list.filter(function (e) { return e.barra && e.barraUnit; })[0] || {}).barraUnit || (sex === "F" ? "seg" : sex === "M" ? "reps" : null),
       abd: abdVals.length ? Math.max.apply(null, abdVals) : null,
       abdLabel: abdTypes.length ? abdTypes.join(" / ") : "Abdominal",
       maxDist: maxDist, runReqs: runReqs, targetKmh: targetKmh, runDesc: bestRunDesc,
@@ -6267,9 +6574,25 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
 
   function getCheckinTarget() {
     var v = parseInt(state.dailyCheckin, 10);
-    if (v === 6 || v === 8 || v === 10) return v;
-    return 8;
+    var t = (v === 6 || v === 8 || v === 10) ? v : 8;
+    if (!state.onboarded) return 5; /* exemplo inicial leve, sem extras */
+    /* FATIA2-C5: iniciante fica entre 4 e 5 exercícios, mesmo no "no gás". */
+    if (state.profile && state.profile.level === "iniciante") return t === 6 ? 4 : 5;
+    return t;
   }
+  /* A ficha atual é mesmo a de adaptação? (ids ini_ e sem técnica pesada) */
+  function fichaEhAdaptacao() {
+    try {
+      var days = state.models[state.activeModel] || {};
+      var items = [];
+      ["seg","ter","qua","qui","sex"].forEach(function (dk) { items = items.concat((days[dk] || {}).items || []); });
+      var gym = items.filter(function (it) { return !it.isTaf; });
+      if (!gym.length) return false;
+      var pesada = gym.some(function (it) { return /hiit|drop|bi-set|tri-set|rest-pause|at\u00e9 a falha/i.test(it.name + " " + (it.note || "")); });
+      return !pesada && gym.some(function (it) { return /^ini_/.test(it.id || ""); });
+    } catch (e) { return false; }
+  }
+  function isBeginner() { return !!(state.profile && state.profile.level === "iniciante"); }
 
   function openDailyCheckinModal() {
     var target = getCheckinTarget();
@@ -6316,7 +6639,20 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
 
   function updateCheckinUI() {
     var target = getCheckinTarget();
-    var lblMap = { 6: "Fraco / Leve (6 exerc\u00edcios)", 8: "Normal (8 exerc\u00edcios)", 10: "Forte / No g\u00e1s (10 exerc\u00edcios)" };
+    var lblMap = isBeginner()
+      ? { 6: "Leve (4 exercícios)", 8: "Normal (5 exercícios)", 10: "Forte (5 exercícios — teto da adaptação)" }
+      : { 6: "Fraco / Leve (6 exerc\u00edcios)", 8: "Normal (8 exerc\u00edcios)", 10: "Forte / No g\u00e1s (10 exerc\u00edcios)" };
+    /* Rótulos dos botões acompanham o teto do iniciante. */
+    var spanMap = isBeginner() ? { 6: "4 exercícios", 8: "5 exercícios", 10: "5 exercícios" }
+                               : { 6: "6 exercícios", 8: "8 exercícios", 10: "10 exercícios" };
+    document.querySelectorAll("#checkinGrid .checkin-btn").forEach(function (b) {
+      var sp = b.querySelector("span");
+      if (sp) sp.textContent = spanMap[parseInt(b.getAttribute("data-checkin"), 10)] || sp.textContent;
+    });
+    document.querySelectorAll("#checkinModalGrid .checkin-modal-btn").forEach(function (b) {
+      var sm = b.querySelector("small");
+      if (sm) sm.textContent = spanMap[parseInt(b.getAttribute("data-checkin"), 10)] || sm.textContent;
+    });
     var cfgLbl = document.getElementById("cfgCheckinStatus");
     if (cfgLbl) cfgLbl.textContent = lblMap[target] || lblMap[8];
     var activeLbl = document.getElementById("checkinActiveLbl");
@@ -6333,6 +6669,9 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     var dKey = dayKey || state.activeDay;
     var dayObj = state.models[state.activeModel][dKey];
     if (!dayObj || dKey === "sab" || dKey === "dom") return;
+    /* Dia sem treino na ficha (descanso da adaptação) continua descanso:
+       check-in não inventa treino nele. */
+    if (!dayObj.items.some(function (it) { return !it.isTaf; })) return;
     var target = getCheckinTarget();
 
     // Ensure extras exist if target > current gym items count
@@ -6342,7 +6681,9 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
       var cand = extras[i];
       var exists = dayObj.items.some(function (it) { return it.id === cand.id || it.name === cand.name; });
       if (!exists) {
-        dayObj.items.push(mkEx(cand.id, cand.name, cand.sets, cand.note, cand.alts, false));
+        dayObj.items.push(isBeginner()
+          ? mkEx("ini_" + cand.id, cand.name, "2x 12-15 reps", "Pare 2-3 reps antes da falha", cand.alts, false)
+          : mkEx(cand.id, cand.name, cand.sets, cand.note, cand.alts, false));
         gymCount++;
       }
     }
@@ -6370,6 +6711,10 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     }
 
     if (state.activeModel === "taf" && tafItems.length) {
+      if (isBeginner()) {
+        var iniTaf = tafItems.slice(0, 2);
+        return visibleGym.slice(0, Math.max(3, 5 - iniTaf.length)).concat(iniTaf);
+      }
       // TAF sempre fica entre 1 e 3 itens fixos, sem somar com extras do check-in
       var fixedTaf = tafItems.slice(0, Math.min(3, Math.max(1, tafItems.length)));
       return visibleGym.concat(fixedTaf);
@@ -6379,6 +6724,14 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
 
   function syncTafBlockIntoWorkouts() {
     var goals = getCombinedTafGoals();
+    if (!goals.list.length) {
+      /* Sem edital escolhido não existe bloco TAF na ficha. */
+      ["seg", "ter", "qua", "qui", "sex", "sab", "dom"].forEach(function (dKey) {
+        var d = state.models.taf[dKey];
+        if (d) d.items = d.items.filter(function (it) { return !it.isTaf; });
+      });
+      return;
+    }
     var tafModel = state.models.taf;
     var targetDays = ["seg", "ter", "qui", "sex"];
 
@@ -6410,7 +6763,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
         tafItems.push(shExT);
       } else if (dKey === "qui") {
         var barIdQ = "taf_bar_" + dKey;
-        var barLblQ = goals.sex === "F" ? "TAF: Isometria Barra" : "TAF: Barra Fixa";
+        var barLblQ = goals.sex === "F" ? "TAF: Isometria Barra" : goals.sex === "M" ? "TAF: Barra Fixa" : "TAF: Barra";
         var barMetaQ = goals.barra ? ("Meta: " + goals.barra + " " + goals.barraUnit) : "Foco pegada TAF";
         var barExQ = mkEx(barIdQ, barLblQ, "3x maximo", barMetaQ, ["Barra no Graviton", "Isometria barra fixa"], true);
         if (oldMap[barIdQ]) { barExQ.done = oldMap[barIdQ].done; barExQ.load = oldMap[barIdQ].load; }
@@ -6422,7 +6775,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
         tafItems.push(abdExX);
 
         var barIdX = "taf_bar_" + dKey;
-        var barLblX = goals.sex === "F" ? "TAF: Isometria Barra" : "TAF: Barra Fixa";
+        var barLblX = goals.sex === "F" ? "TAF: Isometria Barra" : goals.sex === "M" ? "TAF: Barra Fixa" : "TAF: Barra";
         var barMetaX = goals.barra ? ("Meta: " + goals.barra + " " + goals.barraUnit) : "Foco pegada TAF";
         var barExX = mkEx(barIdX, barLblX, "3x maximo", barMetaX, ["Barra no Graviton", "Isometria barra fixa"], true);
         if (oldMap[barIdX]) { barExX.done = oldMap[barIdX].done; barExX.load = oldMap[barIdX].load; }
@@ -6434,37 +6787,76 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
         tafItems.push(runExX);
       }
 
+      /* FISCAL-3: iniciante TAF treina TAF de verdade, submáximo:
+         corrida leve contínua (nada de tiros 6x400m), 1-2 itens TAF
+         sempre presentes dentro do teto de 5 do dia. */
+      if (isBeginner()) {
+        if (!gymOnly.length) { dayObj.items = gymOnly; return; }
+        tafItems.forEach(function (it) {
+          if (/^taf_run_/.test(it.id)) {
+            it.name = "TAF: Corrida leve contínua";
+            it.sets = "12 min leve";
+            it.note = "Ritmo de conversa, sem tiros por enquanto • Alvo do edital: " + goals.runDesc;
+            it.alts = ["Caminhada rápida 15 min"];
+          } else if (/^taf_shuttle_/.test(it.id)) {
+            it.name = "TAF: Shuttle leve (técnica)";
+            it.sets = "3x ida e volta leve";
+            it.note = "Técnica e giro, sem sprint máximo • " + (it.note || "");
+            it.alts = ["Deslocamento lateral leve"];
+          } else if (/^taf_abd_/.test(it.id)) {
+            it.sets = "2x 12-15 reps";
+            it.note = (it.note ? it.note + " • " : "") + "Pare antes da falha";
+          } else {
+            it.sets = "2x submáximo";
+            it.note = (it.note ? it.note + " • " : "") + "Pare antes da falha";
+          }
+        });
+        var tafKeep = tafItems.slice(0, 2);
+        dayObj.items = gymOnly.slice(0, Math.max(3, 5 - tafKeep.length)).concat(tafKeep);
+        return;
+      }
       dayObj.items = gymOnly.concat(tafItems.slice(0, 3));
     });
   }
 
   // ==================== ONBOARDING CONTROLLER ====================
+  /* FATIA2-C6: nada nasce escolhido. Objetivo, sexo e nível são toque
+     explícito da pessoa; Continuar sem escolher avisa e não avança. */
   var obDraft = {
-    step: 1, goal: "taf", editais: ["PF"],
-    name: "", sex: "M", level: "intermediario",
+    step: 1, goal: null, editais: [],
+    name: "", sex: null, level: null, daysPerWeek: null,
     weight: 70.0, height: 170, age: 25,
     health: ["nenhuma"], healthNote: ""
   };
+  function obWarn(id, msg) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = msg || "";
+    el.classList.toggle("show", !!msg);
+    if (msg) el.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
 
   function openOnboarding(prefill) {
     obDraft.step = 1;
-    if (prefill && state.profile) {
-      obDraft.goal = state.activeModel || "taf";
-      obDraft.editais = state.activeEditais.slice();
+    if (prefill && state.onboarded && state.profile) {
+      obDraft.goal = state.activeModel || null;
+      obDraft.editais = (state.activeEditais || []).slice();
       obDraft.name = state.profile.name || "";
-      obDraft.sex = state.profile.sex || "M";
-      obDraft.level = state.profile.level || "intermediario";
+      obDraft.sex = state.profile.sex || null;
+      obDraft.level = state.profile.level || null;
+      obDraft.daysPerWeek = state.profile.daysPerWeek || null;
       obDraft.weight = state.profile.weight || 70.0;
       obDraft.height = state.profile.height || 170;
       obDraft.age = state.profile.age || 25;
       obDraft.health = (state.profile.health && state.profile.health.length) ? state.profile.health.slice() : ["nenhuma"];
       obDraft.healthNote = state.profile.healthNote || "";
     } else {
-      obDraft.goal = "taf";
-      obDraft.editais = ["PF"];
+      obDraft.goal = null;
+      obDraft.editais = [];
       obDraft.name = "";
-      obDraft.sex = "M";
-      obDraft.level = "intermediario";
+      obDraft.sex = null;
+      obDraft.level = null;
+      obDraft.daysPerWeek = null;
       obDraft.weight = 70.0;
       obDraft.height = 170;
       obDraft.age = 25;
@@ -6525,7 +6917,10 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
       row.className = "alt-item" + (isOn ? " current" : "");
       row.innerHTML =
         '<div><div style="font-size:13px;font-weight:800;">' + t.name + ' <span style="font-weight:500;color:var(--muted);font-size:11px;">' + t.full + '</span></div>' +
-        '<div style="font-size:11px;color:var(--muted);">' + t.M.summary + '</div></div>';
+        '<div style="font-size:11px;color:var(--muted);">' +
+        (obDraft.sex ? (obDraft.sex === "F" ? "Fem: " : "Masc: ") + t[obDraft.sex].summary
+                     : "Masc: " + t.M.summary + "<br/>Fem: " + t.F.summary + "<br/><em>Índices variam por sexo — você escolhe o seu no próximo passo.</em>") +
+        '</div></div>';
       var b = document.createElement("button");
       b.type = "button";
       b.className = isOn ? "pill-btn orange" : "mini-btn swap";
@@ -6549,6 +6944,8 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     document.getElementById("obName").value = obDraft.name;
     document.querySelectorAll("[data-sex]").forEach(function (b) { b.classList.toggle("selected", b.getAttribute("data-sex") === obDraft.sex); });
     document.querySelectorAll("[data-level]").forEach(function (b) { b.classList.toggle("selected", b.getAttribute("data-level") === obDraft.level); });
+    document.querySelectorAll("[data-days]").forEach(function (b) { b.classList.toggle("selected", parseInt(b.getAttribute("data-days"), 10) === obDraft.daysPerWeek); });
+    obWarn("obWarn1", ""); obWarn("obWarn2", "");
     document.getElementById("obWeightSlider").value = obDraft.weight;
     document.getElementById("obHeightSlider").value = obDraft.height;
     document.getElementById("obAgeSlider").value = obDraft.age;
@@ -6603,9 +7000,9 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     var s1 = document.getElementById("buildStep1"), s2 = document.getElementById("buildStep2"), s3 = document.getElementById("buildStep3");
     [s1, s2, s3].forEach(function (el) { el.classList.remove("done"); });
 
-    setTimeout(function () { s1.classList.add("done"); s1.innerHTML = "&#9989; Ficha " + MODELS_META[obDraft.goal].name + " calibrada!"; }, 320);
+    setTimeout(function () { s1.classList.add("done"); s1.innerHTML = "&#9989; Ficha " + (MODELS_META[obDraft.goal] ? MODELS_META[obDraft.goal].name : "") + " calibrada!"; }, 320);
     setTimeout(function () { s2.classList.add("done"); s2.innerHTML = "&#9989; Metas de &aacute;gua e prote&iacute;na calculadas!"; }, 780);
-    setTimeout(function () { s3.classList.add("done"); s3.innerHTML = "&#9989; Editais TAF e alertas de sa&uacute;de prontos!"; }, 1250);
+    setTimeout(function () { s3.classList.add("done"); s3.innerHTML = obDraft.goal === "taf" ? "&#9989; Editais TAF e alertas de sa&uacute;de prontos!" : "&#9989; Descanso e alertas de sa&uacute;de prontos!"; }, 1250);
     setTimeout(function () {
       applyOnboardingToState();
       renderOnboardingSummary();
@@ -6615,14 +7012,34 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
   }
 
   function applyOnboardingToState() {
+    var firstTime = !state.onboarded;
+    var prevLevel = state.profile ? state.profile.level : "";
+    var prevGoal = state.activeModel;
+    var hadRealUse = stateHasRealUse(state);
     state.profile = {
       name: (obDraft.name || "").trim() || "Atleta",
-      sex: obDraft.sex, level: obDraft.level,
+      sex: obDraft.sex, level: obDraft.level, daysPerWeek: obDraft.daysPerWeek,
       weight: obDraft.weight, height: obDraft.height, age: obDraft.age,
       health: obDraft.health.slice(), healthNote: (obDraft.healthNote || "").trim()
     };
     state.activeModel = obDraft.goal;
-    if (obDraft.goal === "taf" && obDraft.editais.length) state.activeEditais = obDraft.editais.slice();
+    state.activeEditais = obDraft.goal === "taf" ? obDraft.editais.slice() : [];
+    /* FISCAL-4: primeira vez monta pelo nível. Reedição mudando nível
+       ou objetivo oferece remontar (com confirmação) — senão o banner
+       de adaptação viraria promessa falsa sobre ficha pesada antiga.
+       Histórico/cargas registradas não são apagados na remontagem. */
+    if (firstTime) {
+      if (!hadRealUse) state.models = buildBaseModels(obDraft.level, obDraft.daysPerWeek);
+      else if (obDraft.level === "iniciante" &&
+               window.confirm("Você já treinou por aqui. Remontar a ficha leve de adaptação de iniciante? Seu histórico e cargas registradas ficam guardados.")) {
+        state.models = buildBaseModels(obDraft.level, obDraft.daysPerWeek);
+      }
+    } else if (prevLevel !== obDraft.level || prevGoal !== obDraft.goal) {
+      var lvlLbl = { iniciante: "iniciante (adaptação leve)", intermediario: "intermediário", avancado: "avançado" }[obDraft.level] || obDraft.level;
+      if (window.confirm("Remontar sua ficha para o nível " + lvlLbl + "? Os exercícios atuais da ficha serão substituídos. Seu histórico e cargas registradas ficam guardados.")) {
+        state.models = buildBaseModels(obDraft.level, obDraft.daysPerWeek);
+      }
+    }
     state.onboarded = true;
     state.routine = buildRoutineForProfile(state.profile);
     if (!state.weights || state.weights.length <= 1) state.weights = [{ date: "In\u00edcio", val: obDraft.weight }];
@@ -6635,9 +7052,13 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     document.getElementById("obSumSubtitle").textContent = "Seu plano " + meta.title + " est\u00e1 pronto.";
     var activeNames = state.activeEditais.map(function (id) { var t = findTafById(id); return t ? t.name : id; }).join(" + ");
     var healthTxt = flags.length ? flags.map(function (f) { return HEALTH_LABELS[f] || f; }).join(", ") : "Sem restri\u00e7\u00f5es";
-    var tafLine = state.activeModel === "taf" ? '<div class="alt-item"><span>Concursos TAF</span><strong style="color:var(--orange);">' + activeNames + '</strong></div>' : '';
+    var tafLine = state.activeModel === "taf" && activeNames ? '<div class="alt-item"><span>Concursos TAF</span><strong style="color:var(--orange);">' + activeNames + '</strong></div>' : '';
+    var lvlNames = { iniciante: "Iniciante (adaptação)", intermediario: "Intermediário", avancado: "Avançado" };
+    var diasTxt = [2,3,4,5].indexOf(Number(p.daysPerWeek)) !== -1 ? " • " + p.daysPerWeek + " dias/semana" : (p.level === "iniciante" ? " • 3 dias/semana" : "");
+    var levelLine = '<div class="alt-item"><span>Nível</span><strong>' + (lvlNames[p.level] || "—") + diasTxt + '</strong></div>' +
+      (p.level === "iniciante" ? '<div class="alt-item"><span>Ficha</span><strong>4-5 exercícios/dia, sem HIIT/drop/falha</strong></div>' : '');
     document.getElementById("obSumCard").innerHTML =
-      '<div class="alt-item"><span>Objetivo</span><strong style="color:var(--accent);">' + meta.title + '</strong></div>' + tafLine +
+      '<div class="alt-item"><span>Objetivo</span><strong style="color:var(--accent);">' + meta.title + '</strong></div>' + tafLine + levelLine +
       '<div class="alt-item"><span>Medidas &amp; IMC</span><strong>' + p.weight.toFixed(1) + ' kg &bull; ' + p.height + ' cm (IMC ' + m.imc.toFixed(1) + ')</strong></div>' +
       '<div class="alt-item"><span>Metas Di&aacute;rias</span><strong style="color:var(--blue);">' + m.waterL.toFixed(1) + 'L &aacute;gua &bull; ' + m.protG + 'g prote&iacute;na</strong></div>' +
       '<div class="alt-item" style="margin-bottom:0;"><span>Sa&uacute;de</span><strong style="color:' + (flags.length ? 'var(--yellow)' : 'var(--green)') + ';">' + healthTxt + '</strong></div>';
@@ -6666,7 +7087,8 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
   function renderTafFinderModal() {
     var q = (document.getElementById("tafSearchInput").value || "").trim();
     var targetArr = tafFinderOpenedFromOnboarding ? obDraft.editais : state.activeEditais;
-    var sex = (tafFinderOpenedFromOnboarding ? obDraft.sex : state.profile.sex) === "F" ? "F" : "M";
+    var sexChosen = tafFinderOpenedFromOnboarding ? obDraft.sex : state.profile.sex;
+    var sex = sexChosen === "F" ? "F" : "M"; /* só referência visual até escolher */
 
     var liveBox = document.getElementById("tafLiveSearchBanner");
     if (q.length >= 2) {
@@ -6695,7 +7117,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     });
 
     var results = searchTafs(q);
-    document.getElementById("tafResultsCount").textContent = results.length + " concursos encontrados";
+    document.getElementById("tafResultsCount").textContent = results.length + " concursos encontrados" + (sexChosen ? "" : " • índices variam por sexo: você escolhe o seu no próximo passo");
     var listEl = document.getElementById("tafSearchList");
     listEl.innerHTML = "";
 
@@ -6819,7 +7241,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
 
   var _shareTafDefaultModel = null;
   function syncTafModeVisibility() {
-    var m = state.activeModel || "taf";
+    var m = state.activeModel || "fortificar";
     var isTaf = (m === "taf");
     // v14.17: card de progresso — Índice TAF só vem marcado no modo TAF;
     // nos outros modos é opt-in explícito do usuário.
@@ -6902,7 +7324,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     document.body.setAttribute("data-model",m);
     var chs=document.getElementById("corridaHeadSub");
     if(chs)chs.textContent=isTaf?"Esteira, GPS e atividades do TAF.":"Esteira, GPS e timer de treino.";
-    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.35":"ApexFit \u2022 Treino v14.35";
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.36":"ApexFit \u2022 Treino v14.36"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -7063,12 +7485,12 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
         renderRankingPage();
       }, function (err) {
         rankingUnsubscribe = null;
-        rankingStatusMsg = "Erro ao ler ranking: " + ((err && err.code) || "sem permiss\u00e3o");
+        rankingStatusMsg = "Não consegui ler o ranking agora. " + friendlyError(err, "Confira a internet e tente de novo.");
         setRankingAutoBadge("Erro", "falta");
         renderRankingPage();
       });
     } catch (e) {
-      rankingStatusMsg = "Erro no listener do ranking.";
+      rankingStatusMsg = "Não consegui acompanhar o ranking agora. Confira a internet e tente de novo.";
     }
   }
 
@@ -7094,7 +7516,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
         setRankingAutoBadge("Autom\u00e1tico (" + arr.length + ")", "apto");
         renderRankingPage();
       }).catch(function (err) {
-        rankingStatusMsg = "Erro ao ler ranking: " + ((err && err.code) || "sem permiss\u00e3o");
+        rankingStatusMsg = "Não consegui ler o ranking agora. " + friendlyError(err, "Confira a internet e tente de novo.");
         setRankingAutoBadge("Offline/Erro", "warn");
         renderRankingPage();
       });
@@ -7230,7 +7652,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
         falta:has&&cur>meta?("faltam baixar "+fmtNumBR(cur-meta,dec)+" "+unit):"",
         gap:has?Math.max(0,cur-meta):null,unit:unit,dec:dec||0,lower:true,cur:cur,meta:meta});
     }
-    higher("barra",goals.sex==="F"?"Isometria na barra":"Barra fixa",r.barra,goals.barra,goals.barraUnit==="seg"?"s":"reps",0);
+    higher("barra",goals.sex==="F"?"Isometria na barra":goals.sex==="M"?"Barra fixa":"Barra",r.barra,goals.barra,goals.barraUnit==="seg"?"s":"reps",0);
     higher("flexao","Flexão de braços",r.flexao,goals.flexao,"reps",0);
     higher("abd",goals.abdLabel||"Abdominal",r.abd,goals.abd,"reps/1min",0);
     // Corrida: só entra se o edital tem índice de corrida; veredito vem de
@@ -7428,7 +7850,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     var fb=state.feedbackAdjust;
     var fbHtml=fb&&fb.msg?'<div style="font-size:12px;color:var(--blue);font-weight:700;margin-top:8px;">🧭 '+escHtml(fb.msg)+'</div>':"";
     if(!info){
-      var cat=JORNADAS[state.activeModel]||JORNADAS.taf;
+      var cat=JORNADAS[state.activeModel]||JORNADAS.fortificar;
       host.innerHTML='<div class="card"><div class="row"><div style="flex:1;min-width:0;">'+
         '<div class="section-label accent">🗺️ Jornada: '+escHtml(cat.name)+'</div>'+
         '<div style="font-size:12.5px;color:var(--muted);margin-top:3px;">'+escHtml(cat.desc)+' Fases visíveis (Base → Construção → Intensificação → Deload) e ajuste pelo seu feedback.</div></div>'+
@@ -7493,8 +7915,47 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
   });
 
 
+  /* FATIA2: convite (não portão) + explicação da adaptação na tela. */
+  function renderFirstRunAndBeginner() {
+    var fr = document.getElementById("firstRunBanner");
+    if (fr) {
+      if (!state.onboarded) {
+        fr.innerHTML = '<div class="card first-run-card">' +
+          '<div class="section-label accent">Bem-vindo(a) ao ApexFit</div>' +
+          '<div style="font-size:14px;font-weight:800;margin-top:4px;">Este é um treino de exemplo — já pode olhar e usar, sem conta.</div>' +
+          '<div style="font-size:12.5px;color:var(--muted);margin-top:3px;">Em 1 minuto a gente monta o seu plano pelo seu objetivo (academia, corrida ou TAF). Conta é opcional: só sincroniza entre aparelhos.</div>' +
+          '<div class="row-wrap" style="gap:8px;margin-top:10px;">' +
+          '<button class="pill-btn accent" id="btnFirstRunPlan" type="button" style="min-height:44px;padding:10px 16px;">Montar meu plano (1 min)</button>' +
+          '<button class="pill-btn" id="btnFirstRunLogin" type="button" style="min-height:44px;padding:10px 16px;">Já tenho conta</button>' +
+          '</div></div>';
+        var bp = document.getElementById("btnFirstRunPlan");
+        if (bp) bp.onclick = function () { openOnboarding(false); };
+        var bl = document.getElementById("btnFirstRunLogin");
+        if (bl) bl.onclick = function () { openAuthModal(); };
+      } else fr.innerHTML = "";
+    }
+    var bb = document.getElementById("beginnerBanner");
+    if (bb) {
+      if (isBeginner() && !fichaEhAdaptacao()) {
+        bb.innerHTML = '<div class="card beginner-card"><div class="section-label blue">Adaptação de iniciante</div>' +
+          '<div style="font-size:12.5px;margin-top:4px;line-height:1.55;">Sua ficha atual ainda é a anterior (não é a de adaptação). ' +
+          'Para montar a ficha leve de iniciante, toque em <strong>Editar</strong> no perfil e confirme a remontagem.</div></div>';
+      } else if (isBeginner()) {
+        var dias = [2,3,4,5].indexOf(Number(state.profile.daysPerWeek)) !== -1 ? Number(state.profile.daysPerWeek) : 3;
+        bb.innerHTML = '<div class="card beginner-card">' +
+          '<div class="section-label blue">Adaptação de iniciante</div>' +
+          '<div style="font-size:12.5px;margin-top:4px;line-height:1.55;">' +
+          '<strong>' + dias + ' dias/semana • 4-5 exercícios/dia • 2-3 séries de 10-15 reps • descanso 60-90s.</strong> ' +
+          'Sem HIIT, drop-set nem "até a falha" por enquanto: pare 2-3 reps antes da falha. ' +
+          'Progressão: quando fechar o teto de reps em todas as séries com sobra, suba 1-2 kg (ou 1 rep) no próximo treino. ' +
+          'Dor na articulação não é "normal": pare e troque o exercício.</div></div>';
+      } else bb.innerHTML = "";
+    }
+  }
+
   function renderAll() {
     syncTafBlockIntoWorkouts();
+    try { renderFirstRunAndBeginner(); } catch (e) { console.warn("banner", e); }
     applyWeeklyRotationToModel(state.activeModel);
     syncTafModeVisibility();
     renderHeader();
@@ -7514,10 +7975,13 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
 
   function renderHeader() {
     var p = state.profile;
-    var meta = MODELS_META[state.activeModel] || MODELS_META.taf;
+    var meta = MODELS_META[state.activeModel] || MODELS_META.fortificar;
     document.getElementById("headerLogo").textContent = (p.name || "AF").trim().slice(0, 2).toUpperCase();
-    document.getElementById("headerTitle").textContent = "Ol\u00e1, " + (p.name || "Atleta");
-    document.getElementById("headerSub").textContent = p.weight.toFixed(1) + " kg \u2022 " + p.height + " cm \u2022 " + (p.level || "Intermedi\u00e1rio");
+    document.getElementById("headerTitle").textContent = p.name ? "Ol\u00e1, " + p.name : "ApexFit";
+    var lvlLbl = { iniciante: "Iniciante", intermediario: "Intermedi\u00e1rio", avancado: "Avan\u00e7ado" }[p.level];
+    document.getElementById("headerSub").textContent = state.onboarded
+      ? p.weight.toFixed(1) + " kg \u2022 " + p.height + " cm" + (lvlLbl ? " \u2022 " + lvlLbl : "")
+      : "Treino de exemplo \u2022 monte o seu em 1 min";
     document.getElementById("btnModeBadge").textContent = meta.name + " \u25BE";
   }
 
@@ -7615,13 +8079,14 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     if (goals.barra) parts.push("Barra <strong>" + goals.barra + " " + goals.barraUnit + "</strong>");
     if (goals.flexao) parts.push("Flex\u00e3o <strong>" + goals.flexao + "</strong>");
     if (goals.abd) parts.push("Abd <strong>" + goals.abd + "</strong>");
-    parts.push("Corrida <strong>" + goals.targetKmh.toFixed(1) + " km/h</strong>");
+    if (goals.targetKmh) parts.push("Corrida <strong>" + goals.targetKmh.toFixed(1) + " km/h</strong>");
     if (goals.shuttle) parts.push("Shuttle <strong>\u2264" + goals.shuttle + "s</strong>");
     if (goals.salto) parts.push("Salto <strong>\u2265" + goals.salto.toFixed(2) + "m</strong>");
     if (goals.tiro50) parts.push("50m <strong>\u2264" + goals.tiro50 + "s</strong>");
 
-    document.getElementById("editalSummary").innerHTML =
-      "<strong>Meta (" + (goals.sex === "F" ? "Fem" : "Masc") + "):</strong> " + parts.join(" \u2022 ");
+    document.getElementById("editalSummary").innerHTML = goals.list.length
+      ? "<strong>Meta (" + (goals.sex === "F" ? "Fem" : goals.sex === "M" ? "Masc" : "escolha seu sexo na avaliação") + "):</strong> " + parts.join(" \u2022 ")
+      : "Nenhum edital escolhido ainda — pesquise o seu concurso para montar as metas do TAF.";
     document.getElementById("editalDetails").innerHTML = goals.list.map(function (ed) {
       return '<div style="margin-bottom:6px;"><strong style="color:var(--orange);">' + ed.name + '</strong> (' + ed.ref + '): ' + ed.summary + '</div>';
     }).join("") + '<div style="font-size:11px;color:var(--muted);margin-top:6px;">Sempre confirme as exig\u00eancias finais no edital oficial publicado pela banca.</div>';
@@ -7643,6 +8108,20 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     document.getElementById("dayTitle").textContent = dayData.title;
     var wkNum = getCurrentWeekIndex() + 1;
     document.getElementById("daySubtitle").textContent = dayData.sub + (dayData.items.length ? " • Semana " + wkNum + "/4" : "");
+    if (!visibleItems.length && state.onboarded) {
+      var ordemDias = ["seg","ter","qua","qui","sex","sab","dom"];
+      var nomesDias = { seg: "segunda", ter: "terça", qua: "quarta", qui: "quinta", sex: "sexta", sab: "sábado", dom: "domingo" };
+      var idxAtual = ordemDias.indexOf(state.activeDay);
+      for (var di = 1; di <= 7; di++) {
+        var dkNext = ordemDias[(idxAtual + di) % 7];
+        var dNext = state.models[state.activeModel][dkNext];
+        if (dNext && (dNext.items || []).some(function (it) { return !it.isTaf; })) {
+          document.getElementById("daySubtitle").textContent =
+            (dayData.sub || "") + " • Próximo treino: " + nomesDias[dkNext];
+          break;
+        }
+      }
+    }
     var total = visibleItems.length;
     var done = visibleItems.filter(function (x) { return x.done; }).length;
     document.getElementById("progText").textContent = done + "/" + total;
@@ -7910,7 +8389,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     var el = document.getElementById("timerTargetInfo");
     if (state.activeModel !== "taf") { if (el) el.textContent = ""; return; }
     var goals = getCombinedTafGoals();
-    if (el) el.textContent = "Meta ativa: " + goals.runDesc + " \u2022 Alvo: " + goals.targetKmh.toFixed(1) + " km/h (" + calcPaceStr(goals.targetKmh) + "/km)";
+    if (el) el.textContent = goals.list.length ? "Meta ativa: " + goals.runDesc + " \u2022 Alvo: " + goals.targetKmh.toFixed(1) + " km/h (" + calcPaceStr(goals.targetKmh) + "/km)" : "Escolha seu edital para ver a meta de corrida do TAF.";
     if (!timerRunning && timerMode === "tiros") renderMainTimer();
   }
 
@@ -8269,13 +8748,12 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
         });
       });
     }).then(function () { showToast("Esteira conectada! Ao correr, pace e tempo iniciam juntos."); }).catch(function (err) {
-      var errMsg = (err && err.name ? err.name + ": " : "") + (err && err.message ? err.message : String(err));
-      btLog("Falha: " + errMsg);
+      btLog("Falha na esteira: " + ((err && err.name) || "") + " " + ((err && err.message) || err));
       setBtBadgeState(false, "Offline");
-      document.getElementById("btStatusText").textContent = "Erro: " + errMsg;
+      document.getElementById("btStatusText").textContent = "Não consegui conectar na esteira. Confira se o Bluetooth dela está ligado e tente de novo.";
       var diag = document.getElementById("diagPanel");
       if (diag) diag.style.display = "block";
-      showToast("Erro: " + errMsg);
+      showToast("Não consegui conectar na esteira. Veja as dicas na tela.");
     });
   }
 
@@ -8793,7 +9271,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
 
   function renderEvolution() {
     ensureEvoDefaults();
-    var m = state.activeModel || "taf";
+    var m = state.activeModel || "fortificar";
     document.getElementById("evoViewTaf").style.display = m === "taf" ? "block" : "none";
     document.getElementById("evoViewEmagrecer").style.display = m === "emagrecer" ? "block" : "none";
     document.getElementById("evoViewFortificar").style.display = m === "fortificar" ? "block" : "none";
@@ -8822,7 +9300,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     if(document.activeElement!==document.getElementById("inpTrinThigh"))document.getElementById("inpTrinThigh").value = state.trincarData.thigh || "";
 
     var goals = getCombinedTafGoals(), r = state.tafResults;
-    document.getElementById("lblInpBarra").textContent = goals.sex === "F" ? "Isometria Barra (seg)" : "Barra Fixa (reps)";
+    document.getElementById("lblInpBarra").textContent = goals.sex === "F" ? "Isometria Barra (seg)" : goals.sex === "M" ? "Barra Fixa (reps)" : "Barra (escolha seu sexo na avaliação)";
     // Campos permanecem limpos para novo registro independente
 
     document.getElementById("wrapBarra").style.display = goals.barra !== null ? "block" : "none";
@@ -8836,7 +9314,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     (function(){var g=document.querySelector("#esub-taf .grid-2");if(!g)return;var vis=[].filter.call(g.children,function(el){return el.style.display!=="none";});[].forEach.call(g.children,function(el){el.classList.remove("field-span");});if(vis.length%2===1&&vis.length)vis[vis.length-1].classList.add("field-span");})();
 
     var rows = [];
-    if (goals.barra !== null) rows.push({ name: goals.sex === "F" ? "Isometria Barra" : "Barra Fixa", cur: (r.barra || 0) + " " + goals.barraUnit, meta: "\u2265 " + goals.barra + " " + goals.barraUnit, apto: (r.barra || 0) >= goals.barra });
+    if (goals.barra !== null) rows.push({ name: goals.sex === "F" ? "Isometria Barra" : goals.sex === "M" ? "Barra Fixa" : "Barra", cur: (r.barra || 0) + " " + goals.barraUnit, meta: "\u2265 " + goals.barra + " " + goals.barraUnit, apto: (r.barra || 0) >= goals.barra });
     if (goals.flexao !== null) rows.push({ name: "Flex\u00e3o de Bra\u00e7os", cur: (r.flexao || 0) + " reps", meta: "\u2265 " + goals.flexao + " reps", apto: (r.flexao || 0) >= goals.flexao });
     if (goals.abd !== null) rows.push({ name: goals.abdLabel, cur: (r.abd || 0) + " reps", meta: "\u2265 " + goals.abd + " / 1m", apto: (r.abd || 0) >= goals.abd });
     var runInfo = runAptoInfo(r, goals);
@@ -9737,7 +10215,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     fortificar:{seg:"Mobilidade de ombro 2 min • supino só com a barra 2x10 • rotação externa leve 2x12",ter:"Mobilidade torácica 2 min • puxada leve 2x12 • ativação de escápula 2x10",qua:"Mobilidade de quadril/tornozelo 2 min • agachamento sem peso 2x8 • ponte de glúteo 2x12",qui:"Mobilidade de ombro 2 min • desenvolvimento leve 2x10 • face pull leve 2x12",sex:"Mobilidade geral 2 min • séries leves do primeiro exercício 2x8",sab:"Caminhada leve e mobilidade geral 5 min (descanso ativo)",dom:"Caminhada leve e mobilidade geral 5 min (descanso ativo)"},
     trincar:{seg:"Caminhada inclinada leve 3 min • mobilidade de ombro 2 min • flexões leves 2x8",ter:"Bike leve 3 min • mobilidade torácica 2 min • remada leve 2x10",qua:"Caminhada rápida 3 min • mobilidade de quadril 2 min • agachamento sem peso 2x10",qui:"Elíptico leve 3 min • elevação lateral leve 2x12 • prancha 2x20s",sex:"Caminhada inclinada 3 min • mobilidade geral 2 min • core leve 2x20s",sab:"Caminhada leve e mobilidade geral 5 min (descanso ativo)",dom:"Caminhada leve e mobilidade geral 5 min (descanso ativo)"}
   };
-  function warmupText(){var m=WARMUPS_BY_MODEL[state.activeModel]||WARMUPS_BY_MODEL.taf;return m[state.activeDay]||m.seg;}
+  function warmupText(){var m=WARMUPS_BY_MODEL[state.activeModel]||WARMUPS_BY_MODEL.fortificar;return m[state.activeDay]||m.seg;}
   function renderWarmup(){
     var host=document.getElementById("warmupCard");if(!host)return;
     var dayData=state.models[state.activeModel][state.activeDay]||{items:[]};
@@ -10638,7 +11116,7 @@ var ANIM_TARGET = {
       document.getElementById("epAge").value=p.age||"";
       document.getElementById("epWeight").value=p.weight||"";
       document.getElementById("epHeight").value=p.height||"";
-      document.getElementById("epGoal").value=state.activeModel||"taf";
+      document.getElementById("epGoal").value=state.activeModel||"fortificar";
       document.getElementById("epHealth").value=p.healthNote||"";
       form.style.display="block";
     };
@@ -11222,7 +11700,7 @@ var ANIM_TARGET = {
         renderImportPreview();
       }catch(e){
         pendingImport=null;renderImportPreview();
-        showToast(e.message||"Não consegui ler esse arquivo.");
+        showToast("Não consegui ler esse arquivo. Confira se é um arquivo de treino válido (GPX, TCX, FIT ou CSV).");
       }
     };
     reader.onerror=function(){showToast("Erro ao ler o arquivo.");};
@@ -12173,25 +12651,24 @@ var ANIM_TARGET = {
     document.getElementById("btnObLoginShortcut").onclick = openAuthModal;
     document.getElementById("btnOpenAuthFromProfile").onclick = openAuthModal;
     document.getElementById("btnCloseAuthModal").onclick = closeModals;
-    document.getElementById("btnAuthContinueLocal").onclick = closeModals;
+    document.getElementById("btnAuthContinueLocal").onclick = continueWithoutAccount;
     document.getElementById("tabAuthLogin").onclick = function () { setAuthMode("login"); };
     document.getElementById("tabAuthRegister").onclick = function () { setAuthMode("register"); };
 
 
 
     document.getElementById("btnAuthGoogle").onclick = function () {
-      if (!isCloudReady()) { showToast("Sem conex\u00e3o com o servidor no momento."); return; }
+      if (!isCloudReady()) { showAuthMsg("Sem conexão com o servidor no momento. Confira a internet e tente de novo — ou continue sem conta, tudo funciona neste aparelho.", "err"); return; }
       var msg = document.getElementById("authMsgBox");
       var ua = navigator.userAgent || "";
       var isBluefy = /Bluefy/i.test(ua);
       if (isBluefy) {
-        msg.style.color = "var(--yellow)";
-        msg.innerHTML = "O login do Google n\u00e3o funciona bem no Bluefy (tela branca). Use <strong>Entrar com link no e-mail (sem senha)</strong> logo abaixo!";
+        var moreB = document.getElementById("authMoreBox"); if (moreB) moreB.open = true;
+        showAuthMsg("O login do Google não funciona bem no Bluefy (tela branca). Use Entrar com link no e-mail (sem senha), em Outras formas de entrar.", "warn");
         showToast("No Bluefy, use o link no e-mail (sem senha).");
         return;
       }
-      msg.style.color = "var(--muted)";
-      msg.textContent = "Abrindo login do Google...";
+      showAuthMsg("Abrindo login do Google...", "info");
       var provider = new window.firebase.auth.GoogleAuthProvider();
       fbAuth.signInWithPopup(provider).then(function () {
         closeModals();
@@ -12200,14 +12677,13 @@ var ANIM_TARGET = {
       }).catch(function (err) {
         if (err && (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment")) {
           if (/iPhone|iPad|iPod/i.test(ua)) {
-            msg.style.color = "var(--yellow)";
-            msg.innerHTML = "Popup bloqueado neste navegador do iPhone. Use <strong>Entrar com link no e-mail (sem senha)</strong> logo abaixo.";
+            var moreI = document.getElementById("authMoreBox"); if (moreI) moreI.open = true;
+            showAuthMsg("A janela do Google foi bloqueada neste navegador do iPhone. Use Entrar com link no e-mail (sem senha), em Outras formas de entrar.", "warn");
           } else {
-            fbAuth.signInWithRedirect(provider).catch(function (e2) { msg.style.color = "var(--red)"; msg.textContent = translateAuthError(e2); });
+            fbAuth.signInWithRedirect(provider).catch(function (e2) { showAuthMsg(translateAuthError(e2), "err"); });
           }
         } else {
-          msg.style.color = "var(--red)";
-          msg.textContent = translateAuthError(err);
+          showAuthMsg(translateAuthError(err), "err");
         }
       });
     };
@@ -12216,15 +12692,14 @@ var ANIM_TARGET = {
     if (btnEmailLink) btnEmailLink.onclick = function () {
       var msg = document.getElementById("authMsgBox");
       var email = (document.getElementById("authEmail").value || "").trim();
-      if (!fbAuth || typeof fbAuth.sendSignInLinkToEmail !== "function") { showToast("Login por link indispon\u00edvel no momento."); return; }
-      if (!email) { msg.style.color = "var(--yellow)"; msg.textContent = "Digite seu e-mail acima para receber o link de acesso."; return; }
-      msg.style.color = "var(--muted)"; msg.textContent = "Enviando link para " + email + "...";
+      if (!fbAuth || typeof fbAuth.sendSignInLinkToEmail !== "function") { showAuthMsg("Login por link indisponível no momento. Confira a internet ou continue sem conta.", "err"); return; }
+      if (!email) { showAuthMsg("Digite seu e-mail acima para receber o link de acesso.", "warn"); return; }
+      showAuthMsg("Enviando link para " + email + "...", "info");
       fbAuth.sendSignInLinkToEmail(email, { url: window.location.origin + window.location.pathname, handleCodeInApp: true }).then(function () {
         try { localStorage.setItem("apexfit_emailForSignIn", email); } catch (e) {}
-        msg.style.color = "var(--green)";
-        msg.textContent = "Link enviado! Abra seu e-mail neste aparelho e toque no link para entrar.";
+        showAuthMsg("Link enviado! Abra seu e-mail neste aparelho e toque no link para entrar.", "ok");
       }).catch(function (err) {
-        msg.style.color = "var(--red)"; msg.textContent = translateAuthError(err);
+        showAuthMsg(translateAuthError(err), "err");
       });
     };
 
@@ -12233,15 +12708,14 @@ var ANIM_TARGET = {
     var btnPhoneSend = document.getElementById("btnAuthPhoneSend");
     if (btnPhoneSend) btnPhoneSend.onclick = function () {
       if (!fbAuth || typeof window.firebase === "undefined" || typeof window.firebase.auth.RecaptchaVerifier !== "function") {
-        showToast("Login por n\u00famero indispon\u00edvel no momento.");
+        showAuthMsg("Login por número indisponível no momento. Confira a internet ou continue sem conta.", "err");
         return;
       }
       var phone = (document.getElementById("authPhone").value || "").trim().replace(/[\s()\-]/g, "");
       if (phone && phone.charAt(0) !== "+") phone = "+55" + phone.replace(/^0+/, "");
       var msg = document.getElementById("authMsgBox");
-      if (!phone) { msg.style.color = "var(--yellow)"; msg.textContent = "Digite o n\u00famero com DDI (ex: +5579999999999)."; return; }
-      msg.style.color = "var(--muted)";
-      msg.textContent = "Enviando SMS...";
+      if (!phone) { showAuthMsg("Digite o n\u00famero com DDI (ex: +5579999999999).", "warn"); return; }
+      showAuthMsg("Enviando SMS...", "info");
       try {
         if (!phoneRecaptchaVerifier) {
           phoneRecaptchaVerifier = new window.firebase.auth.RecaptchaVerifier("recaptcha-container", { size: "invisible" });
@@ -12249,32 +12723,28 @@ var ANIM_TARGET = {
         fbAuth.signInWithPhoneNumber(phone, phoneRecaptchaVerifier).then(function (confirmationResult) {
           phoneConfirmationResult = confirmationResult;
           document.getElementById("phoneOtpBox").style.display = "block";
-          msg.style.color = "var(--green)";
-          msg.textContent = "C\u00f3digo enviado por SMS!";
+          showAuthMsg("C\u00f3digo enviado por SMS!", "ok");
         }).catch(function (err) {
           if (phoneRecaptchaVerifier && phoneRecaptchaVerifier.clear) { try { phoneRecaptchaVerifier.clear(); } catch (e2) {} }
           phoneRecaptchaVerifier = null;
-          msg.style.color = "var(--red)";
-          msg.textContent = translateAuthError(err);
+          showAuthMsg(translateAuthError(err), "err");
         });
       } catch (e) {
         phoneRecaptchaVerifier = null;
-        msg.style.color = "var(--red)";
-        msg.textContent = "Erro ao iniciar verifica\u00e7\u00e3o por SMS.";
+        showAuthMsg("Erro ao iniciar verifica\u00e7\u00e3o por SMS.", "err");
       }
     };
     var btnPhoneVerify = document.getElementById("btnAuthPhoneVerify");
     if (btnPhoneVerify) btnPhoneVerify.onclick = function () {
       var code = (document.getElementById("authOtp").value || "").trim();
       var msg = document.getElementById("authMsgBox");
-      if (!phoneConfirmationResult || !code) { showToast("Digite o c\u00f3digo SMS."); return; }
+      if (!phoneConfirmationResult || !code) { showAuthMsg("Digite o código que chegou por SMS.", "warn"); return; }
       phoneConfirmationResult.confirm(code).then(function () {
         closeModals();
         if (state.onboarded) closeOnboarding();
         showToast("Login por n\u00famero realizado!");
       }).catch(function (err) {
-        msg.style.color = "var(--red)";
-        msg.textContent = translateAuthError(err);
+        showAuthMsg(translateAuthError(err), "err");
       });
     };
 
@@ -12320,13 +12790,12 @@ var ANIM_TARGET = {
     };
 
     document.getElementById("btnAuthEmailSubmit").onclick = function () {
-      if (!isCloudReady()) { showToast("Sem conex\u00e3o com o servidor no momento."); return; }
+      if (!isCloudReady()) { showAuthMsg("Sem conexão com o servidor no momento. Confira a internet e tente de novo — ou continue sem conta, tudo funciona neste aparelho.", "err"); return; }
       var email = document.getElementById("authEmail").value.trim();
       var pass = document.getElementById("authPassword").value;
       var msg = document.getElementById("authMsgBox");
-      if (!email || !pass) { msg.style.color = "var(--red)"; msg.textContent = "Preencha e-mail e senha."; return; }
-      msg.style.color = "var(--muted)";
-      msg.textContent = authMode === "login" ? "Entrando..." : "Criando sua conta...";
+      if (!email || !pass) { showAuthMsg("Preencha e-mail e senha.", "err"); return; }
+      showAuthMsg(authMode === "login" ? "Entrando..." : "Criando sua conta...", "info");
       var promise = authMode === "login"
         ? fbAuth.signInWithEmailAndPassword(email, pass)
         : fbAuth.createUserWithEmailAndPassword(email, pass);
@@ -12335,22 +12804,19 @@ var ANIM_TARGET = {
         if (state.onboarded) closeOnboarding();
         showToast(authMode === "login" ? "Bem-vindo(a) de volta!" : "Conta criada na nuvem!");
       }).catch(function (err) {
-        msg.style.color = "var(--red)";
-        msg.textContent = translateAuthError(err);
+        showAuthMsg(translateAuthError(err), "err");
       });
     };
 
     document.getElementById("btnAuthResetPass").onclick = function () {
-      if (!isCloudReady()) { showToast("Sem conex\u00e3o com o servidor no momento."); return; }
+      if (!isCloudReady()) { showAuthMsg("Sem conexão com o servidor no momento. Confira a internet e tente de novo — ou continue sem conta, tudo funciona neste aparelho.", "err"); return; }
       var email = document.getElementById("authEmail").value.trim();
       var msg = document.getElementById("authMsgBox");
-      if (!email) { msg.style.color = "var(--yellow)"; msg.textContent = "Digite seu e-mail acima para recuperar a senha."; return; }
+      if (!email) { showAuthMsg("Digite seu e-mail acima para recuperar a senha.", "warn"); return; }
       fbAuth.sendPasswordResetEmail(email).then(function () {
-        msg.style.color = "var(--green)";
-        msg.textContent = "E-mail de redefini\u00e7\u00e3o enviado! Confira sua caixa de entrada.";
+        showAuthMsg("E-mail de redefini\u00e7\u00e3o enviado! Confira sua caixa de entrada.", "ok");
       }).catch(function (err) {
-        msg.style.color = "var(--red)";
-        msg.textContent = translateAuthError(err);
+        showAuthMsg(translateAuthError(err), "err");
       });
     };
 
@@ -12373,16 +12839,27 @@ var ANIM_TARGET = {
     document.querySelectorAll("#obGoalGrid .ob-goal-card").forEach(function (card) {
       card.onclick = function () {
         obDraft.goal = card.getAttribute("data-goal");
+        if (obDraft.goal !== "taf") obDraft.editais = [];
+        obWarn("obWarn1", "");
         document.querySelectorAll("#obGoalGrid .ob-goal-card").forEach(function (c) { c.classList.toggle("selected", c === card); });
         document.getElementById("obTafSubBox").style.display = obDraft.goal === "taf" ? "block" : "none";
       };
     });
+    document.querySelectorAll("[data-days]").forEach(function (b) {
+      b.onclick = function () {
+        var v = parseInt(b.getAttribute("data-days"), 10);
+        obDraft.daysPerWeek = obDraft.daysPerWeek === v ? null : v;
+        document.querySelectorAll("[data-days]").forEach(function (x) { x.classList.toggle("selected", parseInt(x.getAttribute("data-days"), 10) === obDraft.daysPerWeek); });
+      };
+    });
+    var btnSkipLater = document.getElementById("btnObSkipLater");
+    if (btnSkipLater) btnSkipLater.onclick = function () { closeOnboarding(); switchPage("treino"); };
     document.getElementById("obTafSearchInput").oninput = renderObTafSearch;
     document.querySelectorAll("[data-sex]").forEach(function (b) {
-      b.onclick = function () { obDraft.sex = b.getAttribute("data-sex"); document.querySelectorAll("[data-sex]").forEach(function (x) { x.classList.toggle("selected", x === b); }); };
+      b.onclick = function () { obDraft.sex = b.getAttribute("data-sex"); obWarn("obWarn2", ""); document.querySelectorAll("[data-sex]").forEach(function (x) { x.classList.toggle("selected", x === b); }); };
     });
     document.querySelectorAll("[data-level]").forEach(function (b) {
-      b.onclick = function () { obDraft.level = b.getAttribute("data-level"); document.querySelectorAll("[data-level]").forEach(function (x) { x.classList.toggle("selected", x === b); }); };
+      b.onclick = function () { obDraft.level = b.getAttribute("data-level"); obWarn("obWarn2", ""); document.querySelectorAll("[data-level]").forEach(function (x) { x.classList.toggle("selected", x === b); }); };
     });
     document.getElementById("obWeightSlider").oninput = updateObBiometrics;
     document.getElementById("obHeightSlider").oninput = updateObBiometrics;
@@ -12415,7 +12892,10 @@ var ANIM_TARGET = {
     });
 
     document.getElementById("btnObBack").onclick = function () { if (obDraft.step > 1 && obDraft.step < 5) setObStep(obDraft.step - 1); };
-    document.getElementById("btnObNext1").onclick = function () { setObStep(2); };
+    document.getElementById("btnObNext1").onclick = function () {
+      if (!obDraft.goal) { obWarn("obWarn1", "Escolha um objetivo pra gente montar seu plano — pode trocar depois. Sem escolher, a gente não presume nada por você."); return; }
+      setObStep(2);
+    };
     document.getElementById("btnObSaveCloudStart").onclick = function () {
       if (currentUser) {
         pushStateToCloud(true);
@@ -12426,7 +12906,16 @@ var ANIM_TARGET = {
         openAuthModal();
       }
     };
-    document.getElementById("btnObNext2").onclick = function () { obDraft.name = document.getElementById("obName").value.trim() || "Atleta"; setObStep(3); };
+    document.getElementById("btnObNext2").onclick = function () {
+      if (!obDraft.sex || !obDraft.level) {
+        obWarn("obWarn2", !obDraft.sex && !obDraft.level
+          ? "Falta escolher sexo e nível — é isso que calibra metas e ficha (iniciante ganha adaptação de verdade)."
+          : (!obDraft.sex ? "Falta escolher o sexo — ele calibra metas" + (obDraft.goal === "taf" ? " e os índices do TAF." : ".")
+                          : "Falta escolher seu nível — iniciante ganha ficha de adaptação, sem exagero."));
+        return;
+      }
+      obDraft.name = document.getElementById("obName").value.trim() || "Atleta"; setObStep(3);
+    };
     document.getElementById("btnObNext3").onclick = function () { setObStep(4); };
     document.getElementById("btnObFinish").onclick = function () { obDraft.healthNote = document.getElementById("obHealthNote").value.trim(); runOnboardingBuildAnimation(); };
     document.getElementById("btnObEnterApp").onclick = function () { closeOnboarding(); switchPage("treino"); showToast("Bem-vindo(a), " + state.profile.name + "!"); };
@@ -12455,7 +12944,9 @@ var ANIM_TARGET = {
     document.getElementById("btnParseEditalText").onclick = function () {
       var txt = document.getElementById("editalPasteBox").value.trim();
       if (!txt) { showToast("Cole o texto do edital primeiro!"); return; }
-      var sex = (tafFinderOpenedFromOnboarding ? obDraft.sex : state.profile.sex) === "F" ? "F" : "M";
+      var sexChosenP = tafFinderOpenedFromOnboarding ? obDraft.sex : state.profile.sex;
+      if (sexChosenP !== "F" && sexChosenP !== "M") { showToast("Escolha seu sexo na avaliação antes de ler o edital — os índices variam por sexo."); return; }
+      var sex = sexChosenP;
       var p = parseEditalTextToSpec(txt, sex);
       var fieldIds = { barra: "ctBarra", flexao: "ctFlexao", abd: "ctAbd", corridaDist: "ctCorrDist",
         corridaSec: "ctCorrMin", shuttleSec: "ctShuttle", saltoM: "ctSalto", tiro50Sec: "ctTiro50", natacaoSec: "ctNatacao" };
@@ -12508,7 +12999,9 @@ var ANIM_TARGET = {
     document.getElementById("btnSaveCustomTaf").onclick = function () {
       var name = document.getElementById("customTafName").value.trim();
       if (!name) { showToast("Informe o nome do concurso."); return; }
-      var sex = (tafFinderOpenedFromOnboarding ? obDraft.sex : state.profile.sex) === "F" ? "F" : "M";
+      var sexChosenS = tafFinderOpenedFromOnboarding ? obDraft.sex : state.profile.sex;
+      if (sexChosenS !== "F" && sexChosenS !== "M") { showToast("Escolha seu sexo na avaliação antes de salvar o edital — os índices variam por sexo."); return; }
+      var sex = sexChosenS;
       // Campo vazio continua vazio (null): salvar NÃO completa com padrão
       // (nada de corrida 2400m/12min chutada). Corrida pela metade não salva.
       var corrDistRaw = document.getElementById("ctCorrDist").value.trim();
@@ -12930,11 +13423,14 @@ var ANIM_TARGET = {
     if (ov) ov.classList.remove("open");
   }
   window.__proceedAfterInitialLogin = function () {
+    /* FATIA2: sem conta entra direto no app (treino de exemplo + convite
+       pra montar o plano). Login nunca é pedágio. */
     try { localStorage.setItem(INITIAL_AUTH_KEY, "1"); } catch (e) {}
     hideInitialLogin();
-    if (!state.onboarded) {
-      openOnboarding(false);
-    } else if (state.checkinDoneDate !== getTodayDateStr()) {
+    closeModals();
+    switchPage("treino");
+    renderAll();
+    if (state.onboarded && state.checkinDoneDate !== getTodayDateStr()) {
       setTimeout(openDailyCheckinModal, 450);
     }
   };
@@ -12944,13 +13440,10 @@ var ANIM_TARGET = {
       openAuthModal();
     };
   }
-  var btnInitAnon = document.getElementById("btnInitialContinueAnon");
-  if (btnInitAnon) {
-    btnInitAnon.onclick = function () {
-      showToast("Entrando no modo anônimo...");
-      window.__proceedAfterInitialLogin();
-    };
-  }
+  ["btnInitialContinueAnon", "btnInitialContinueAnon2"].forEach(function (id) {
+    var b = document.getElementById(id);
+    if (b) b.onclick = function () { window.__proceedAfterInitialLogin(); };
+  });
 
   // ==================== v14.21: COMUNIDADE (feed social, opt-in, foto) ====================
   // Perfil público desligado por padrão. Só posta quem ativar; foto do perfil/post
@@ -13198,7 +13691,10 @@ var ANIM_TARGET = {
     if (err && err.commStage === "optin") return prefix + "Não foi possível confirmar sua participação na Comunidade no servidor agora (falha temporária). Tente de novo em instantes.";
     var code = (err && err.code) || "";
     if (code.indexOf("permission-denied") !== -1) return prefix + commRulesPendingMsg();
-    if (code.indexOf("unavailable") !== -1 || code.indexOf("network") !== -1) return prefix + "Sem conexão com a nuvem agora. Verifique a internet e tente de novo.";
+    if (code.indexOf("unavailable") !== -1 || code.indexOf("network") !== -1 || code.indexOf("deadline") !== -1) return prefix + "Sem conexão com a nuvem agora. Verifique a internet e tente de novo.";
+    if (code.indexOf("unauthenticated") !== -1) return prefix + "Sua sessão expirou. Entre de novo para continuar.";
+    if (code.indexOf("resource-exhausted") !== -1 || code.indexOf("quota") !== -1) return prefix + "Servidor ocupado agora. Espere um pouco e tente de novo.";
+    if (code) { try { console.warn("ApexFit comunidade:", code); } catch (e) {} }
     return prefix + (context === "post"
       ? "Não foi possível publicar agora. Tente de novo em instantes."
       : "Não foi possível carregar a Comunidade agora. Tente de novo em instantes.");
@@ -14160,7 +14656,7 @@ var ANIM_TARGET = {
       uid: currentUser.uid,
       displayName: name,
       optIn: true,
-      model: state.activeModel || "taf",
+      model: state.activeModel || "treino",
       updatedAtMs: Date.now()
     }, { merge: true }).then(function () {
       c.optIn = true;
@@ -14889,16 +15385,14 @@ var ANIM_TARGET = {
   try { initArchCleanup(); } catch (e) { console.warn("initArchCleanup error:", e); }
   try { initCommunity(); } catch (e) { console.warn("initCommunity error:", e); }
   try {
-    var authDone = false;
-    try { authDone = localStorage.getItem(INITIAL_AUTH_KEY) === "1"; } catch (e) {}
-    if (!state.onboarded && !currentUser && !authDone) {
-      showInitialLogin();
-    } else if (!state.onboarded) {
-      openOnboarding(false);
-    } else if (state.checkinDoneDate !== getTodayDateStr()) {
+    /* FATIA2: primeira tela é o app (valor antes de conta). Quem ainda
+       não montou o plano vê treino de exemplo + convite; sem tela de
+       login e sem onboarding forçado na abertura. */
+    if (state.onboarded && state.checkinDoneDate !== getTodayDateStr()) {
       setTimeout(openDailyCheckinModal, 450);
     }
   } catch (e) { console.warn("startup modal error:", e); }
+  if (window.__apexHideSplash) window.__apexHideSplash();
 })();
 </script>
 
