@@ -1,16 +1,16 @@
-/* ApexFit service worker v14.45 (vídeos reais licenciados)
+/* ApexFit service worker v14.46 (fim do boneco: vídeos reais + poster do próprio vídeo)
  *
- * - App shell versionado (apexfit-shell-v14-45): troca a cada versão.
- * - Mídia (apexfit-media-v2): vídeos/imagens dos exercícios e SDK do
- *   Firebase. v14.45 trocou 20 vídeos: cache de mídia novo pra não
+ * - App shell versionado (apexfit-shell-v14-46): troca a cada versão.
+ * - Mídia (apexfit-media-v3): vídeos/imagens dos exercícios e SDK do
+ *   Firebase. v14.46 trocou 18 vídeos e os 40 posters: cache de mídia novo pra não
  *   servir vídeo antigo do mesmo nome; baixa sob demanda por exercício.
  * - Navegação: rede primeiro COM timeout curto (3s). Portal cativo /
  *   rede pendurada cai pro cache em vez de travar a abertura.
  * - Mídia: cache-first + revalida em segundo plano (stale-while-
  *   revalidate), com teto de itens (limpeza dos mais antigos).
  */
-const SHELL_CACHE = "apexfit-shell-v14-45";
-const MEDIA_CACHE = "apexfit-media-v2";
+const SHELL_CACHE = "apexfit-shell-v14-46";
+const MEDIA_CACHE = "apexfit-media-v3";
 const MEDIA_MAX_ITEMS = 220;
 const NAV_TIMEOUT_MS = 3000;
 const APP_SHELL = [

@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino v14.45</title>
+<title>ApexFit &bull; Treino v14.46</title>
 <style>
 /* FATIA2-A3: splash no primeiro paint (CSS inline, sem depender do JS do app) */
 #apexSplash{position:fixed;inset:0;z-index:1000;background:#0b0f14;color:#f3f6fa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;transition:opacity .35s ease}
@@ -1156,9 +1156,8 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
 /* v14.1 tela do exercício + animação */
 .anim-card{padding:0;overflow:hidden}
 .anim-stage{background:#f4f5f7;line-height:0;border-radius:14px;overflow:hidden}
-.anim-svg{width:100%;height:auto;display:block}
-.anim-img-wrap{position:relative;overflow:hidden;background:#f4f5f7}
-.anim-img{width:100%;height:auto;display:block}
+.anim-img-wrap{position:relative;overflow:hidden;background:#f4f5f7;aspect-ratio:4/3}
+.anim-img{width:100%;height:100%;object-fit:cover;display:block}
 .anim-img-b{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;will-change:opacity}
 .anim-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s ease;background:#f4f5f7}
 .anim-video.on{opacity:1}
@@ -1166,6 +1165,13 @@ body[data-theme="sand"] .toast { background: #292218; color: #fffdf9; }
 .anim-muscle-chip i{width:12px;height:12px;border-radius:50%;background:#e0311d;display:block}
 .anim-bar{display:flex;gap:8px;align-items:center;padding:10px 12px}
 .anim-caption{font-size:11.5px;color:var(--muted);margin-top:2px}
+/* v14.46 fallback sem boneco: placeholder neutro + status/retry sobre a foto real */
+.anim-placeholder{height:100%;box-sizing:border-box;display:grid;place-items:center;text-align:center;padding:24px;background:#eef0f3;color:#3a4149;font-size:14px;font-weight:700;line-height:1.45}
+.anim-placeholder[hidden],.anim-img[hidden]{display:none}
+.anim-status{position:absolute;right:10px;bottom:10px;z-index:2;display:flex;gap:8px;align-items:center}
+.anim-status .anim-loading{background:rgba(11,15,20,.82);color:#fff;border-radius:999px;padding:10px 14px;font-size:12.5px;font-weight:800;line-height:1.2}
+.anim-retry-btn{background:rgba(11,15,20,.88);color:#fff;border:0;border-radius:999px;padding:10px 14px;font-weight:800;min-height:44px;cursor:pointer}
+.anim-retry-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .ex-steps{margin:0;padding-left:20px;font-size:13px;line-height:1.55}
 .ex-steps li{margin-bottom:5px}
 .ex-errors{margin:0;padding-left:18px;font-size:12.5px;color:var(--muted);line-height:1.5}
@@ -3111,7 +3117,7 @@ setTimeout(window.__apexHideSplash, 6000);
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.45</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.46</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -3162,7 +3168,7 @@ setTimeout(window.__apexHideSplash, 6000);
       </div>
     </div>
     <div class="fm-phone" aria-label="Esboço das telas do app">
-      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.45</span></div>
+      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.46</span></div>
       <div class="fm-sketch">
         <div class="sk"><b>Entrada / Hoje?</b>primeira tela, sem nascer TAF</div>
         <div class="sk"><b>Treino</b>ficha do dia e anotar série</div>
@@ -3175,7 +3181,7 @@ setTimeout(window.__apexHideSplash, 6000);
     </div>
     <div class="fm-legend"><span><span class="fm-ok">&#10003;</span> corrigido e publicado</span><span><span class="fm-pend">&#9679;</span> pendente</span><span>Toque num cartão pra abrir/fechar.</span></div>
     <div id="fixMapAreas"></div>
-    <div class="fm-note"><b style="color:var(--text);">Leitura rápida:</b> as três fatias estão fechadas e publicadas — <b style="color:var(--text);">confiança</b> (fatia 1), <b style="color:var(--text);">primeira impressão</b> (fatia 2) e <b style="color:var(--text);">ficar/pagar</b> (fatia 3: número honesto, tela Hoje, pausa/GPS e, na v14.41, desafio com progresso, link do personal inteiro, termos/LGPD, acessibilidade e sanidade do TAF). O que só o aparelho confirma está dito em cada entrega.<br><br>Créditos de vídeo: Exercise video by <a href="https://ymove.app" target="_blank" rel="noopener" style="color:var(--accent);font-weight:800;">Your Move</a> (remada, stiff, mesa flexora e elevação lateral). Demais vídeos: Pexels e CC0, fontes em CREDITOS-VIDEOS.md.</div>
+    <div class="fm-note"><b style="color:var(--text);">Leitura rápida:</b> as três fatias estão fechadas e publicadas — <b style="color:var(--text);">confiança</b> (fatia 1), <b style="color:var(--text);">primeira impressão</b> (fatia 2) e <b style="color:var(--text);">ficar/pagar</b> (fatia 3: número honesto, tela Hoje, pausa/GPS e, na v14.41, desafio com progresso, link do personal inteiro, termos/LGPD, acessibilidade e sanidade do TAF). O que só o aparelho confirma está dito em cada entrega.<br><br>Créditos de vídeo: Exercise video by <a href="https://ymove.app" target="_blank" rel="noopener" style="color:var(--accent);font-weight:800;">Your Move</a> (remada, stiff, mesa flexora, elevação lateral, supino, crucifixo, puxada, agachamento, leg press, extensora, rosca, face pull e tríceps). Demais vídeos: Pexels, Mixkit e CC0, fontes em CREDITOS-VIDEOS.md.</div>
   </section>
 
   <!-- ==================== MODO ADM (abas trocam no login do administrador) ==================== -->
@@ -5478,12 +5484,12 @@ setTimeout(window.__apexHideSplash, 6000);
         ["Desenvolvimento m\u00e1quina", "Desenvolvimento halteres", "Arnold Press"],
         ["Desenvolvimento no Smith", "Desenvolvimento halteres", "Eleva\u00e7\u00e3o frontal"],
         ["Desenvolvimento Arnold", "Desenvolvimento m\u00e1quina", "Eleva\u00e7\u00e3o lateral"],
-        ["Desenvolvimento halteres", "Desenvolvimento m\u00e1quina", "Smith"]
+        ["Desenvolvimento halteres", "Desenvolvimento m\u00e1quina", "Desenvolvimento Smith"]
       ],
       sex: [
         ["Supino reto halteres", "Peck deck ou supino m\u00e1quina", "Crossover"],
         ["Remada articulada", "Puxada alta ou remada baixa", "Graviton"],
-        ["Eleva\u00e7\u00e3o lateral polia", "Eleva\u00e7\u00e3o lateral", "M\u00e1quina"],
+        ["Eleva\u00e7\u00e3o lateral polia", "Eleva\u00e7\u00e3o lateral", "Eleva\u00e7\u00e3o lateral m\u00e1quina"],
         ["Rosca direta barra W + Tr\u00edceps corda", "Bi-set B\u00edceps + Tr\u00edceps polia", "Rosca martelo"]
       ]
     },
@@ -5539,10 +5545,10 @@ setTimeout(window.__apexHideSplash, 6000);
         ["Agachamento livre ou Smith", "Leg Press 45\u00b0", "Hack Machine"]
       ],
       qui: [
-        ["Desenvolvimento m\u00e1quina", "Desenvolvimento halteres", "Smith"],
-        ["Desenvolvimento Smith", "Desenvolvimento halteres", "M\u00e1quina"],
-        ["Desenvolvimento barra", "Desenvolvimento halteres", "M\u00e1quina"],
-        ["Desenvolvimento halteres", "Desenvolvimento m\u00e1quina", "Smith"]
+        ["Desenvolvimento m\u00e1quina", "Desenvolvimento halteres", "Desenvolvimento Smith"],
+        ["Desenvolvimento Smith", "Desenvolvimento halteres", "Desenvolvimento m\u00e1quina"],
+        ["Desenvolvimento barra", "Desenvolvimento halteres", "Desenvolvimento m\u00e1quina"],
+        ["Desenvolvimento halteres", "Desenvolvimento m\u00e1quina", "Desenvolvimento Smith"]
       ],
       sex: [
         ["Supino m\u00e1quina", "Supino fechado ou m\u00e1quina", "Mergulho"],
@@ -5571,10 +5577,10 @@ setTimeout(window.__apexHideSplash, 6000);
         ["Agachamento ou Leg Press", "Leg Press horizontal", "Hack Machine"]
       ],
       qui: [
-        ["Desenvolvimento m\u00e1quina", "Desenvolvimento halteres", "Smith"],
-        ["Desenvolvimento Smith", "Desenvolvimento halteres", "M\u00e1quina"],
-        ["Desenvolvimento arnold", "Desenvolvimento halteres", "M\u00e1quina"],
-        ["Desenvolvimento halteres", "Desenvolvimento m\u00e1quina", "Smith"]
+        ["Desenvolvimento m\u00e1quina", "Desenvolvimento halteres", "Desenvolvimento Smith"],
+        ["Desenvolvimento Smith", "Desenvolvimento halteres", "Desenvolvimento m\u00e1quina"],
+        ["Desenvolvimento arnold", "Desenvolvimento halteres", "Desenvolvimento m\u00e1quina"],
+        ["Desenvolvimento halteres", "Desenvolvimento m\u00e1quina", "Desenvolvimento Smith"]
       ],
       sex: [
         ["Supino m\u00e1quina + Puxada neutra", "Peck deck + Puxada alta (Bi-set)"],
@@ -5802,7 +5808,7 @@ setTimeout(window.__apexHideSplash, 6000);
         ]},
         sex: { title: "Superior Densidade + Core + Cardio", sub: "Cutting", items: [
           mkEx("c_sex_1", "Peck deck + Puxada alta (Bi-set)", "3x 12 reps", "Alternado", ["Supino + Remada"]),
-          mkEx("c_sex_2", "Lateral + B\u00edceps + Tr\u00edceps", "3x 12 reps", "Tri-set", ["Polia alta/baixa"]),
+          mkEx("c_sex_2", "Lateral + B\u00edceps + Tr\u00edceps", "3x 12 reps", "Tri-set", ["Tr\u00edceps polia"]),
           mkEx("c_sex_3", "Abdominal Remador + Prancha", "4x 25 + 60s", "Core trincado", ["Abdominal polia"]),
           mkEx("c_sex_4", "Cardio Zona 2", "30 min", "Oxida\u00e7\u00e3o m\u00e1xima", ["Esteira inclinada"])
         ]},
@@ -5915,8 +5921,8 @@ setTimeout(window.__apexHideSplash, 6000);
       { n: "Panturrilha", s: "4x 15-20 reps", a: ["Panturrilha Leg Press", "Panturrilha sentado"] }
     ],
     "Ombros": [
-      { n: "Desenvolvimento halteres", s: "4x 10-12 reps", a: ["Desenvolvimento m\u00e1quina", "Smith"] },
-      { n: "Eleva\u00e7\u00e3o lateral", s: "4x 12-15 reps", a: ["Eleva\u00e7\u00e3o lateral polia", "M\u00e1quina"] },
+      { n: "Desenvolvimento halteres", s: "4x 10-12 reps", a: ["Desenvolvimento m\u00e1quina", "Desenvolvimento Smith"] },
+      { n: "Eleva\u00e7\u00e3o lateral", s: "4x 12-15 reps", a: ["Eleva\u00e7\u00e3o lateral polia", "Eleva\u00e7\u00e3o lateral m\u00e1quina"] },
       { n: "Eleva\u00e7\u00e3o frontal", s: "3x 12 reps", a: ["Eleva\u00e7\u00e3o frontal corda"] },
       { n: "Crucifixo inverso", s: "3x 12-15 reps", a: ["Face pull corda"] }
     ],
@@ -8128,7 +8134,7 @@ setTimeout(window.__apexHideSplash, 6000);
     document.body.setAttribute("data-model",m);
     var chs=document.getElementById("corridaHeadSub");
     if(chs)chs.textContent=isTaf?"Esteira, GPS e atividades do TAF.":"Esteira, GPS e timer de treino.";
-    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.45":"ApexFit \u2022 Treino v14.45"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.46":"ApexFit \u2022 Treino v14.46"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -11695,7 +11701,8 @@ setTimeout(window.__apexHideSplash, 6000);
       { s:"ok",   t:"Link de treino do personal corta exercícios sem avisar", ver:"v14.41", how:"Link leva a ficha inteira (sem corte do check-in), o dia/modelo certo, carga, alternativas e instruções; reenvio atualiza o que já existe. Link antigo continua abrindo." },
       { s:"ok",   t:"Rotação semanal renomeia exercício do personal e apaga a nota dele", ver:"v14.42", how:"RODADA3-A-MAPA: exercício importado vira prescrito intocável (rotação/check-in não renomeiam, escondem nem apagam descanso/RPE/cadência); carga só acompanha o mesmo exercício; reenvio do link atualiza sem duplicar." },
       { s:"ok",   t:"Vídeos mal produzidos dos exercícios", ver:"v14.45", how:"Auditoria dos 40 padrões: 17 bons ficaram, 20 trocados por vídeo real licenciado da internet (Pexels, estúdio Your Move e CC0 — fontes em CREDITOS-VIDEOS.md; Fiscal barrou 5 candidatos na 1ª rodada e eles foram refeitos). Elevação pélvica: demonstração é glute bridge no solo com mini-band, variação do padrão — no hip thrust com barra as costas apoiam no banco e a barra vai sobre o quadril. Abdução: demonstração em pé com mini-band, não é máquina." },
-      { s:"pend", t:"3 vídeos ainda sem fonte licenciada à altura: mergulho, elevação frontal e encolhimento", ver:"v14.45", how:"Buscamos em Pexels/YMove/CC0/Coverr/Wikimedia e nenhum candidato era claramente melhor que o atual sem cortar cabeça/pernas ou trocar o exercício. Mantido o vídeo anterior até achar fonte boa — sem piratear YouTube/Instagram." }
+      { s:"ok",   t:"Boneco/modelo anatômico nos exercícios (foto do dono: puxada frontal neutra)", ver:"v14.46", how:"Varredura de 310 nomes abríveis: 18 padrões trocados por vídeo de gente real licenciada (supino, inclinado, crucifixo, barra fixa, puxada, agachamento, leg press, extensora, rosca, mergulho, face pull, tríceps x2, abdominal, elevação de pernas, prancha lateral, flexão, posterior de ombro). Boneco SVG apagado do código: carregando/erro mostra foto real ou aviso honesto com tentar de novo, nunca boneco. Poster dos 40 padrões é frame do próprio vídeo. Ressalvas: rosca no cabo com corda, crucifixo é crossover, puxada pegada neutra, inclinado preto-e-branco cintura pra cima, elevação de pernas alternada, posterior sentado cintura pra cima." },
+      { s:"pend", t:"4 vídeos ainda sem fonte real licenciada: elevação frontal, encolhimento, rosca punho e farmer walk", ver:"v14.46", how:"Tentados Pexels/YMove/Wikimedia/Coverr/Mixkit (Pixabay bloqueado por anti-robô). Seguem com mídia sintética fotorrealista até achar fonte real ou gravar clipe próprio — sem piratear YouTube/Instagram. Nome livre de personal sem palavra conhecida mostra \u201csem vídeo ainda\u201d, nunca boneco." }
     ]},
     { area: "Corrida / GPS", items: [
       { s:"ok",   t:"Parado conta 0m e tela bloqueada registra", ver:"v14.40/APK v10", how:"Filtro anti-jitter no APK e agora também no navegador/PWA: parado ~0m nos dois." },
@@ -12564,35 +12571,35 @@ setTimeout(window.__apexHideSplash, 6000);
     var n=normalizeStr(name||"");
     function has(){for(var i=0;i<arguments.length;i++)if(n.indexOf(arguments[i])!==-1)return true;return false;}
     if(has("natacao"))return "swim";
-    if(has("shuttle"))return "shuttle";
-    if(has("tiro de velocidade","sprint"))return "sprint";
+    if(has("shuttle","deslocamento lateral"))return "shuttle";
+    if(has("tiro","sprint","acelerac","100m"))return "sprint";
     if(has("salto","impulsao","box jump"))return "jump";
-    if(has("farmer"))return "farmer";
+    if(has("farmer","fazendeiro"))return "farmer";
     if(has("prancha lateral","abdominal prancha lateral"))return "sidePlank";
     if(has("prancha"))return "plank";
     if(has("abdominal","crunch","remador","supra"))return has("infra","elevacao de pernas")?"legRaise":"crunch";
     if(has("elevacao de pernas"))return "legRaise";
-    if(has("barra fixa","isometria na barra","sustentacao")&&has("barra"))return "pullup";
+    if(has("barra fixa","isometria na barra","isometria barra","taf: barra","sustentacao")&&has("barra"))return "pullup";
     if(has("graviton"))return "pullup";
     if(has("puxada","pulldown"))return "pulldown";
     if(has("face pull"))return "facePull";
     if(has("encolhimento"))return "shrug";
-    if(has("remada"))return "row";
+    if(has("remada","cavalinho"))return "row";
     if(has("supino inclinado"))return "incline";
     if(has("supino","chest press"))return "bench";
-    if(has("peck deck","crossover","crucifixo")&&!has("inverso"))return "fly";
-    if(has("crucifixo inverso"))return "rearDelt";
+    if(has("crucifixo inverso","crucifixo invertido","peck deck inverso","posterior de ombro"))return "rearDelt";
+    if(has("peck deck","crossover","crucifixo"))return "fly";
     if(has("desenvolvimento","arnold"))return "overhead";
     if(has("elevacao lateral","lateral +")||n==="lateral")return "lateral";
     if(has("biceps"))return "curl";
     if(n==="infra"||has("abdominal infra"))return "legRaise";
     if(has("elevacao frontal"))return "frontRaise";
-    if(n==="flexao"||has("flexao de braco","flexao no solo","push-up","push up"))return "pushup";
+    if(n==="flexao"||has("flexao de braco","flexao no solo","flexao com joelhos","flexao negativa","push-up","push up"))return "pushup";
     if(has("mergulho"))return "dip";
     if(has("triceps testa","triceps frances"))return "tricepsOver";
     if(has("triceps"))return "tricepsPush";
     if(has("rosca punho","flexao de punho","antebraco"))return "wrist";
-    if(has("rosca"))return "curl";
+    if(has("rosca","martelo"))return "curl";
     if(has("leg press"))return "legPress";
     if(has("extensora"))return "legExt";
     if(has("flexora"))return "legCurl";
@@ -12604,7 +12611,7 @@ setTimeout(window.__apexHideSplash, 6000);
     if(has("agachamento","hack"))return "squat";
     if(has("eliptico"))return "elliptical";
     if(has("bike","bicicleta"))return "bike";
-    if(has("esteira","corrida","caminhada","cardio","zona 2","tiros"))return "run";
+    if(has("esteira","corrida","caminhada","cardio","zona 2","simulado 12"))return "run";
     if(has("mobilidade","alongamento"))return "mobility";
     return "generic";
   }
@@ -12618,13 +12625,7 @@ setTimeout(window.__apexHideSplash, 6000);
     if(n.indexOf("corda")!==-1)return "com corda";
     return "";
   }
-  var animState={raf:0,start:0,paused:false,pauseAt:0,pattern:null,exName:""};
-  function lerp(a,b,t){return a+(b-a)*t;}
-  function poseAt(pat,t){
-    var keys=["head","sh","el","ha","hip","knee","foot"],out={};
-    for(var i=0;i<keys.length;i++){out[keys[i]]=[lerp(pat.a[i][0],pat.b[i][0],t),lerp(pat.a[i][1],pat.b[i][1],t)];}
-    return out;
-  }
+  var animState={paused:false,pattern:null,exName:"",captionPrefix:"",gen:0,loadTimer:0,seqTimer:0,seqAdvance:null,seqRemaining:0,seqDeadline:0};
 var ANIM_TARGET = {
     bench:["Peitoral","chest"], incline:["Peitoral superior","chest"], fly:["Peitoral","chest"],
     overhead:["Deltoides","delt"], lateral:["Deltoides","delt"], frontRaise:["Deltoides","delt"],
@@ -12641,123 +12642,6 @@ var ANIM_TARGET = {
     swim:["Costas e ombros","lats"], farmer:["Antebraço e trapézio","forearm"], mobility:["Mobilidade","abs"],
     generic:["Corpo todo","chest"]
   };
-  function equipSvg(kind,pose){
-    var frame="#8a939e",dark="#2b2f36",pad="#1c1f24",steel="#c7ccd4";
-    function line(x1,y1,x2,y2,c,w){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+(w||5)+'" stroke-linecap="round"/>';}
-    function rect(x,y,w,h,c,r){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(r||4)+'" fill="'+c+'"/>';}
-    function plate(cx,cy,r){return '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="#14161a"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(r*0.62)+'" fill="none" stroke="#3a3f47" stroke-width="2.5"/><circle cx="'+cx+'" cy="'+cy+'" r="3.2" fill="#9aa3ae"/>';}
-    var hx=pose.ha[0],hy=pose.ha[1],s="";
-    if(kind==="bench"){s+=rect(48,90,158,11,pad,5)+rect(56,101,10,48,frame,3)+rect(188,101,10,48,frame,3)+rect(44,146,34,6,dark,3)+rect(180,146,34,6,dark,3);}
-    else if(kind==="benchInc"){s+='<g transform="rotate(-24 150 108)">'+rect(44,98,176,11,pad,5)+'</g>'+rect(192,110,10,46,frame,3)+rect(80,126,10,30,frame,3)+rect(184,152,34,6,dark,3);}
-    else if(kind==="pullbar"){s+=line(92,20,228,20,dark,8)+line(102,20,102,168,frame,7)+line(218,20,218,168,frame,7)+rect(86,164,34,6,dark,3)+rect(200,164,34,6,dark,3);}
-    else if(kind==="cableTop"){s+=rect(248,6,36,158,"#3a3f47",7)+rect(254,14,24,60,"#22262d",4)+line(254,18,192,18,steel,4)+line(192,18,hx,hy,"#565d68",2.5)+'<circle cx="192" cy="18" r="5" fill="'+dark+'"/>';}
-    else if(kind==="cableLow"){s+=rect(248,58,36,106,"#3a3f47",7)+rect(254,66,24,52,"#22262d",4)+line(250,148,hx,hy,"#565d68",2.5);}
-    else if(kind==="machineSeat"){s+=rect(84,52,15,72,pad,6)+rect(94,116,78,11,pad,5)+rect(108,127,10,36,frame,3)+rect(252,38,32,126,"#3a3f47",7)+rect(258,46,20,54,"#22262d",4);}
-    else if(kind==="legpress"){s+='<g transform="rotate(-32 242 78)">'+rect(232,26,16,116,dark,5)+'</g>'+rect(70,66,17,64,pad,6)+rect(82,122,84,11,pad,5)+rect(98,133,10,32,frame,3)+plate(258,44,15);}
-    else if(kind==="treadmill"||kind==="track"){s+=rect(52,160,218,11,dark,6)+line(66,165,256,165,"#565d68",2);if(kind==="treadmill")s+=line(250,160,250,88,frame,7)+line(250,88,212,88,dark,7)+rect(206,80,26,12,"#3a3f47",4);}
-    else if(kind==="bike"){s+='<circle cx="112" cy="148" r="25" fill="none" stroke="'+dark+'" stroke-width="6"/><circle cx="218" cy="148" r="25" fill="none" stroke="'+dark+'" stroke-width="6"/>'+line(112,148,166,148,frame,6)+line(166,148,142,104,frame,6)+line(142,104,112,148,frame,5)+line(166,148,206,82,frame,6)+rect(116,96,38,9,pad,4)+line(196,78,220,78,dark,6);}
-    else if(kind==="elliptical"){s+=rect(66,158,196,10,dark,5)+line(98,158,122,80,frame,7)+line(238,158,214,80,frame,7)+line(122,80,150,72,dark,6)+line(214,80,188,72,dark,6);}
-    else if(kind==="pool"){s+=rect(20,110,280,56,"rgba(56,150,210,.30)",10)+'<path d="M20 110 q18 -9 35 0 t35 0 t35 0 t35 0 t35 0 t35 0 t35 0 t35 0" fill="none" stroke="#2f7fb8" stroke-width="3.5"/>';}
-    else if(kind==="box"){s+=rect(196,118,76,48,"#3a3f47",5)+rect(196,118,76,9,"#565d68",4);}
-    else if(kind==="cones"){s+='<path d="M50 168 l11 -26 l11 26 z" fill="#e8590c"/><rect x="56" y="154" width="10" height="5" fill="#fff"/><path d="M250 168 l11 -26 l11 26 z" fill="#e8590c"/><rect x="256" y="154" width="10" height="5" fill="#fff"/>';}
-    else if(kind==="mat"){s+=rect(40,154,242,10,"#3a3f47",5)+line(40,154,282,154,"#e8590c",2.5);}
-    else if(kind==="step"){s+=rect(100,162,124,11,dark,3)+rect(100,162,124,4,"#565d68",2);}
-    else if(kind==="dipBars"){s+=line(104,110,218,110,dark,8)+line(114,110,114,168,frame,7)+line(208,110,208,168,frame,7)+rect(98,164,34,6,dark,3)+rect(192,164,34,6,dark,3);}
-    if(kind==="barbellHand"||kind==="bench"||kind==="benchInc"||kind==="squat"){
-      s+=line(hx-50,hy,hx+50,hy,steel,5)+plate(hx-52,hy,16)+plate(hx+52,hy,16);
-    } else if(kind==="barbellBack"){
-      s+=line(pose.sh[0]-48,pose.sh[1]-5,pose.sh[0]+48,pose.sh[1]-5,steel,5)+plate(pose.sh[0]-50,pose.sh[1]-5,16)+plate(pose.sh[0]+50,pose.sh[1]-5,16);
-    } else if(kind==="dumbbell"){
-      s+=rect(hx-4,hy-13,8,26,steel,3)+plate(hx,hy-17,11)+plate(hx,hy+17,11);
-    }
-    return s;
-  }
-  function figureSvg(pat,pose,patKey){
-    // Figura anatômica musculosa em cinza (arte própria inspirada na referência), músculo-alvo em vermelho.
-    function V(p){return [p[0],p[1]];}
-    function sub(a,b){return [a[0]-b[0],a[1]-b[1]];}
-    function len(v){return Math.hypot(v[0],v[1])||1;}
-    function norm(v){var l=len(v);return [v[0]/l,v[1]/l];}
-    function perp(v){return [-v[1],v[0]];}
-    function add(a,v,s){return [a[0]+v[0]*s,a[1]+v[1]*s];}
-    function mid(a,b){return [(a[0]+b[0])/2,(a[1]+b[1])/2];}
-    function pt(p){return p[0].toFixed(1)+","+p[1].toFixed(1);}
-    // membro preenchido com volume muscular (mais grosso no meio)
-    function limb(p1,p2,w1,w2,fill,op){
-      var d=norm(sub(p2,p1)),n=perp(d),m=mid(p1,p2),bulge=Math.max(w1,w2)*0.72;
-      var a=add(p1,n,w1/2),b=add(m,n,bulge),c=add(p2,n,w2/2),e=add(p2,n,-w2/2),f=add(m,n,-bulge),g=add(p1,n,-w1/2);
-      return '<path d="M '+pt(a)+' Q '+pt(b)+' '+pt(c)+' L '+pt(e)+' Q '+pt(f)+' '+pt(g)+' Z" fill="'+fill+'" opacity="'+(op||1)+'"/>';
-    }
-    function stri(p1,p2,off,c,op){
-      var d=norm(sub(p2,p1)),n=perp(d);
-      var a=add(add(p1,d,len(sub(p2,p1))*0.22),n,off),b=add(add(p1,d,len(sub(p2,p1))*0.78),n,off);
-      return '<line x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'" stroke="'+c+'" stroke-width="1.3" stroke-linecap="round" opacity="'+(op||0.5)+'"/>';
-    }
-    var skin="#b9bdc4",skinD="#8d929b",skinDD="#6e737d",lineC="#4a4f58",shorts="#23262c",shoe="#17191d";
-    var sh=pose.sh,hip=pose.hip,el=pose.el,ha=pose.ha,knee=pose.knee,foot=pose.foot,head=pose.head;
-    function off(p,dx,dy){return [p[0]+dx,p[1]+dy];}
-    var s="";
-    // membros afastados (mais escuros, atrás)
-    s+=limb(off(hip,-9,4),off(knee,-11,4),21,13,skinDD,.85)+limb(off(knee,-11,4),off(foot,-11,3),11,7,skinDD,.85);
-    s+=limb(off(sh,-9,4),off(el,-11,4),17,12,skinDD,.85)+limb(off(el,-11,4),off(ha,-11,4),10,7,skinDD,.85);
-    // tronco musculoso: ombros largos, cintura estreita
-    var td=norm(sub(hip,sh)),tn=perp(td),tlen=len(sub(hip,sh));
-    var shL=add(sh,tn,19),shR=add(sh,tn,-19),hipL=add(hip,tn,11),hipR=add(hip,tn,-11);
-    var waistL=add(add(sh,td,tlen*0.62),tn,9),waistR=add(add(sh,td,tlen*0.62),tn,-9);
-    s+='<path d="M '+pt(shL)+' Q '+pt(add(add(sh,td,tlen*0.3),tn,17))+' '+pt(waistL)+' L '+pt(hipL)+' L '+pt(hipR)+' L '+pt(waistR)+' Q '+pt(add(add(sh,td,tlen*0.3),tn,-17))+' '+pt(shR)+' Q '+pt(add(sh,td,-7))+' '+pt(shL)+' Z" fill="'+skin+'"/>';
-    // peitoral + abdômen (linhas anatômicas)
-    var pecC=add(sh,td,tlen*0.26);
-    s+='<path d="M '+pt(add(pecC,tn,11))+' Q '+pt(add(pecC,td,7))+' '+pt(pecC)+' Q '+pt(add(pecC,td,7))+' '+pt(add(pecC,tn,-11))+'" fill="none" stroke="'+lineC+'" stroke-width="1.6" opacity=".65"/>';
-    for(var i=1;i<=3;i++){var ab=add(sh,td,tlen*(0.42+i*0.13));s+='<line x1="'+add(ab,tn,7)[0].toFixed(1)+'" y1="'+add(ab,tn,7)[1].toFixed(1)+'" x2="'+add(ab,tn,-7)[0].toFixed(1)+'" y2="'+add(ab,tn,-7)[1].toFixed(1)+'" stroke="'+lineC+'" stroke-width="1.3" opacity=".55"/>';}
-    s+='<line x1="'+add(sh,td,tlen*0.34)[0].toFixed(1)+'" y1="'+add(sh,td,tlen*0.34)[1].toFixed(1)+'" x2="'+hip[0].toFixed(1)+'" y2="'+hip[1].toFixed(1)+'" stroke="'+lineC+'" stroke-width="1.3" opacity=".5"/>';
-    // short
-    s+='<path d="M '+pt(add(hip,tn,11))+' L '+pt(add(hip,tn,-11))+' L '+pt(add(add(hip,td,13),tn,-9))+' L '+pt(add(add(hip,td,13),tn,9))+' Z" fill="'+shorts+'"/>';
-    // perna da frente
-    s+=limb(hip,knee,24,14,skin,1)+stri(hip,knee,4,lineC,.45)+stri(hip,knee,-4,lineC,.35);
-    s+=limb(knee,foot,15,8,skinD,1)+stri(knee,foot,3,lineC,.4);
-    s+='<path d="M '+(foot[0]-5)+' '+foot[1]+' L '+(foot[0]+16)+' '+foot[1]+' L '+(foot[0]+16)+' '+(foot[1]+5)+' L '+(foot[0]-5)+' '+(foot[1]+5)+' Z" fill="'+shoe+'"/>';
-    // braço da frente
-    s+=limb(sh,el,19,12,skin,1)+stri(sh,el,3.5,lineC,.45);
-    s+=limb(el,ha,13,8,skinD,1);
-    s+='<circle cx="'+ha[0].toFixed(1)+'" cy="'+ha[1].toFixed(1)+'" r="6" fill="'+skinD+'"/>';
-    // cabeça anatômica + cabelo curto
-    var neck=add(sh,td,-6);
-    s+=limb(neck,head,11,10,skinD,1);
-    s+='<circle cx="'+head[0].toFixed(1)+'" cy="'+head[1].toFixed(1)+'" r="12.5" fill="'+skin+'"/>';
-    s+='<path d="M '+(head[0]-12.5)+' '+(head[1]-1)+' A 12.5 12.5 0 0 1 '+(head[0]+12.5)+' '+(head[1]-1)+' L '+(head[0]+10)+' '+(head[1]-6)+' Q '+head[0]+' '+(head[1]-13)+' '+(head[0]-10)+' '+(head[1]-6)+' Z" fill="#26292f"/>';
-    // músculo-alvo em vermelho/laranja
-    var tgt=(ANIM_TARGET[patKey]||ANIM_TARGET.generic)[1],red="#e0311d",redD="#c22518";
-    function blob(c,rx,ry,rot){return '<ellipse cx="'+c[0].toFixed(1)+'" cy="'+c[1].toFixed(1)+'" rx="'+rx+'" ry="'+ry+'" fill="'+red+'" opacity=".92" transform="rotate('+(rot||0)+' '+c[0].toFixed(1)+' '+c[1].toFixed(1)+')"/>';}
-    function ang(p1,p2){return Math.atan2(p2[1]-p1[1],p2[0]-p1[0])*180/Math.PI;}
-    if(tgt==="chest")s+=blob(pecC,13,8,ang(sh,hip)+90);
-    else if(tgt==="delt")s+=blob(add(add(sh,norm(sub(el,sh)),5),perp(norm(sub(el,sh))),7),9,8,0);
-    else if(tgt==="biceps")s+=limb(sh,el,20,13,red,.92);
-    else if(tgt==="triceps")s+=limb(add(sh,perp(norm(sub(el,sh))),-3),el,13,9,red,.92);
-    else if(tgt==="forearm")s+=limb(el,ha,11,8,red,.92);
-    else if(tgt==="lats")s+=blob(add(add(sh,td,tlen*0.34),tn,-8),8,15,ang(sh,hip));
-    else if(tgt==="traps")s+=blob(add(sh,td,-2),13,7,ang(sh,hip)+90);
-    else if(tgt==="abs")s+=blob(add(sh,td,tlen*0.62),9,13,ang(sh,hip));
-    else if(tgt==="quads")s+=limb(hip,knee,25,15,red,.92);
-    else if(tgt==="hams")s+=limb(add(hip,perp(norm(sub(knee,hip))),-4),knee,16,11,red,.92);
-    else if(tgt==="glutes")s+=blob(add(hip,td,4),12,10,ang(sh,hip)+90);
-    else if(tgt==="calves")s+=limb(knee,foot,13,8,red,.92);
-    return s;
-  }
-  function animFrameSvg(patKey,t){
-    var pat=ANIM_PATTERNS[patKey]||ANIM_PATTERNS.generic;
-    var pose=poseAt(pat,t);
-    var tgt=ANIM_TARGET[patKey]||ANIM_TARGET.generic;
-    var trail='<path d="M '+pat.a[3][0]+' '+pat.a[3][1]+' Q '+((pat.a[3][0]+pat.b[3][0])/2)+' '+Math.min(pat.a[3][1],pat.b[3][1]-18)+' '+pat.b[3][0]+' '+pat.b[3][1]+'" fill="none" stroke="rgba(224,49,29,.45)" stroke-width="2.5" stroke-dasharray="5 6" stroke-linecap="round"/>';
-    var label='<g><rect x="10" y="10" width="'+(34+tgt[0].length*7.4)+'" height="24" rx="12" fill="rgba(255,255,255,.88)"/>'
-      +'<circle cx="24" cy="22" r="6" fill="#e0311d"/>'
-      +'<text x="36" y="27" font-family="Arial,Helvetica,sans-serif" font-size="13.5" font-weight="800" fill="#c22518">'+escHtml(tgt[0])+'</text></g>';
-    return '<svg viewBox="0 0 320 190" class="anim-svg" role="img" aria-label="Animação demonstrativa: '+escHtml(pat.label)+'">'
-      +'<defs><linearGradient id="animBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fafafa"/><stop offset="1" stop-color="#e7e9ec"/></linearGradient></defs>'
-      +'<rect width="320" height="190" fill="url(#animBg)"/>'
-      +'<ellipse cx="160" cy="170" rx="128" ry="10" fill="rgba(20,22,26,.07)"/>'
-      +'<line x1="14" y1="168" x2="306" y2="168" stroke="#c9ced6" stroke-width="2"/>'
-      +equipSvg(pat.equip,pose)+trail+figureSvg(pat,pose,patKey)+label+'</svg>';
-  }
   /* RODADA3-C-MIDIA: imagem por exercicio, sem baixar o pacote inteiro.
      Antes: abrir 1 exercicio baixava exercicios-imagens.js (~2,0 MB com
      as 80 imagens). Agora a imagem A vem de exercicios/<arquivo>.webp e
@@ -12765,26 +12649,26 @@ var ANIM_TARGET = {
      existem no repo, byte a byte iguais aos do pacote (conferido por
      hash). O service worker ja guarda os dois no cache de midia. */
   var EX_IMG_FILES = {
-    bench: "supino-reto.webp", incline: "supino-inclinado.webp",
-    fly: "crucifixo.webp", overhead: "desenvolvimento-halteres.webp",
-    lateral: "elevacao-lateral.webp", frontRaise: "elevacao-frontal.webp",
-    rearDelt: "posterior-ombro.webp", facePull: "face-pull.webp",
-    pushup: "flexao-bracos.webp", pullup: "barra-fixa.webp",
-    pulldown: "puxada-alta.webp", row: "remada-sentado.webp",
-    shrug: "encolhimento.webp", squat: "agachamento-livre.webp",
-    legPress: "leg-press.webp", legExt: "cadeira-extensora.webp",
-    legCurl: "mesa-flexora.webp", hinge: "stiff.webp",
-    hipThrust: "elevacao-pelvica.webp", calf: "panturrilha.webp",
-    lunge: "afundo.webp", abductor: "cadeira-abdutora.webp",
-    curl: "rosca-direta.webp", wrist: "antebraco.webp",
-    tricepsPush: "triceps-polia.webp", tricepsOver: "triceps-acima-cabeca.webp",
-    dip: "mergulho-paralelas.webp", crunch: "abdominal.webp",
-    legRaise: "elevacao-pernas.webp", plank: "prancha.webp",
-    sidePlank: "prancha-lateral.webp", run: "corrida-esteira.webp",
-    sprint: "tiro-velocidade.webp", shuttle: "shuttle-run.webp",
-    jump: "salto-caixa.webp", bike: "bicicleta-ergometrica.webp",
-    elliptical: "eliptico.webp", swim: "natacao.webp",
-    farmer: "farmer-walk.webp", mobility: "mobilidade.webp"
+    bench: "supino-reto.svg", incline: "supino-inclinado.svg",
+    fly: "crucifixo.svg", overhead: "desenvolvimento-halteres.svg",
+    lateral: "elevacao-lateral.svg", frontRaise: "elevacao-frontal.svg",
+    rearDelt: "posterior-ombro.svg", facePull: "face-pull.svg",
+    pushup: "flexao-bracos.svg", pullup: "barra-fixa.svg",
+    pulldown: "puxada-alta.svg", row: "remada-sentado.svg",
+    shrug: "encolhimento.svg", squat: "agachamento-livre.svg",
+    legPress: "leg-press.svg", legExt: "cadeira-extensora.svg",
+    legCurl: "mesa-flexora.svg", hinge: "stiff.svg",
+    hipThrust: "elevacao-pelvica.svg", calf: "panturrilha.svg",
+    lunge: "afundo.svg", abductor: "cadeira-abdutora.svg",
+    curl: "rosca-direta.svg", wrist: "antebraco.svg",
+    tricepsPush: "triceps-polia.svg", tricepsOver: "triceps-acima-cabeca.svg",
+    dip: "mergulho-paralelas.svg", crunch: "abdominal.svg",
+    legRaise: "elevacao-pernas.svg", plank: "prancha.svg",
+    sidePlank: "prancha-lateral.svg", run: "corrida-esteira.svg",
+    sprint: "tiro-velocidade.svg", shuttle: "shuttle-run.svg",
+    jump: "salto-caixa.svg", bike: "bicicleta-ergometrica.svg",
+    elliptical: "eliptico.svg", swim: "natacao.svg",
+    farmer: "farmer-walk.svg", mobility: "mobilidade.svg"
   };
   function apexSaveDataOn(conn) {
     var c = conn || (typeof navigator !== "undefined" ? navigator.connection : null);
@@ -12802,124 +12686,147 @@ var ANIM_TARGET = {
   window.__apexMedia = { EX_IMG_FILES: EX_IMG_FILES,
     apexSaveDataOn: apexSaveDataOn, apexExMediaPlan: apexExMediaPlan };
   // v14.6: vídeos realistas por padrão (exercicios-videos/<padrao>.js, MP4 base64 sob demanda).
-  // Padrões sem vídeo (ou se o vídeo falhar) caem para o crossfade início<->fim.
-  var ANIM_VIDEO_PATTERNS={bench:1,incline:1,fly:1,overhead:1,lateral:1,frontRaise:1,rearDelt:1,pullup:1,pulldown:1,row:1,facePull:1,shrug:1,squat:1,legPress:1,legExt:1,legCurl:1,hinge:1,hipThrust:1,calf:1,lunge:1,abductor:1,curl:1,tricepsPush:1,tricepsOver:1,dip:1,crunch:1,legRaise:1,plank:1,sidePlank:1,run:1,bike:1,elliptical:1,swim:1,jump:1,sprint:1,farmer:1,wrist:1,mobility:1,pushup:1,shuttle:1}; // 40/40 padrões com vídeo real (shuttle: Pexels 7263165, ida/toque/volta)
-  function stopExAnim(){if(animState.raf)cancelAnimationFrame(animState.raf);animState.raf=0;if(animState.seqTimer){clearTimeout(animState.seqTimer);animState.seqTimer=0;}animState.seqAdvance=null;var v=document.getElementById("exAnimVideo");if(v){try{v.pause();}catch(e){}}}
-  function startExAnim(patKey,exName){
-    stopExAnim();animState.pattern=patKey;animState.exName=exName;animState.paused=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);animState.start=performance.now();
+  // Padrão sem vídeo / vídeo que falhar: foto real ou placeholder honesto (v14.46, sem boneco).
+  var ANIM_VIDEO_PATTERNS={bench:1,incline:1,fly:1,overhead:1,lateral:1,frontRaise:1,rearDelt:1,pullup:1,pulldown:1,row:1,facePull:1,shrug:1,squat:1,legPress:1,legExt:1,legCurl:1,hinge:1,hipThrust:1,calf:1,lunge:1,abductor:1,curl:1,tricepsPush:1,tricepsOver:1,dip:1,crunch:1,legRaise:1,plank:1,sidePlank:1,run:1,bike:1,elliptical:1,swim:1,jump:1,sprint:1,farmer:1,wrist:1,mobility:1,pushup:1,shuttle:1}; // 40/40 padrões com vídeo (36 gente real + 4 sintéticos pendentes declarados no mapa; shuttle: Pexels 7187058)
+  /* v14.46 FALLBACK SEM BONECO (ordem do dono, foto 29/12): a demonstração
+     é vídeo real, foto real ou placeholder neutro honesto — nunca boneco
+     SVG. Erro da foto NÃO apaga o palco nem mata o vídeo (era a causa da
+     foto: img.onerror trocava o palco inteiro pelo boneco e o loop rAF
+     redesenhava o boneco a cada frame). Legenda só descreve o que está
+     na tela de verdade; Pausar/Repetir só controlam o vídeo real. */
+  function stopExAnim(){
+    animState.gen=(animState.gen||0)+1; /* invalida callbacks da abertura anterior */
+    if(animState.seqTimer){clearTimeout(animState.seqTimer);animState.seqTimer=0;}
+    if(animState.loadTimer){clearTimeout(animState.loadTimer);animState.loadTimer=0;}
+    animState.seqAdvance=null;
+    var v=document.getElementById("exAnimVideo");if(v){try{v.pause();}catch(e){}}
+  }
+  function setExAnimCaption(text){
+    var cap=document.getElementById("exAnimCaption");
+    if(cap)cap.textContent=text;
+  }
+  function setExAnimControls(videoReady){
+    var bp=document.getElementById("btnAnimPause"),br=document.getElementById("btnAnimRepeat");
+    if(bp){bp.disabled=!videoReady;bp.textContent=animState.paused?"▶ Continuar":"⏸ Pausar";
+      bp.setAttribute("aria-label",animState.paused?"Continuar vídeo":"Pausar vídeo");}
+    if(br){br.disabled=!videoReady;br.setAttribute("aria-label","Repetir vídeo do início");}
+  }
+  function startExAnim(patKey,exName,opts){
+    stopExAnim();var gen=animState.gen;
+    animState.pattern=patKey;animState.exName=exName;
+    if(!(opts&&opts.keepPaused)){
+      animState.paused=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    }
     var stage=document.getElementById("exAnimStage");if(!stage)return;
     var pat=ANIM_PATTERNS[patKey]||ANIM_PATTERNS.generic;
-    stage.innerHTML=animFrameSvg(patKey,0);
-    var mediaPlan = apexExMediaPlan(patKey);
-    if (mediaPlan) {
-      var tgtM = ANIM_TARGET[patKey] || ANIM_TARGET.generic;
-      stage.innerHTML = '<div class="anim-img-wrap"><img class="anim-img" id="exAnimImg" src="' +
-        mediaPlan.imgA + '" alt="Demonstração anatômica: ' +
-        escHtml(exName || pat.label) + ", " + escHtml(tgtM[0].toLowerCase()) +
-        ' em destaque" decoding="async">' +
-        '<span class="anim-muscle-chip"><i></i>' + escHtml(tgtM[0]) + "</span></div>";
-      var wrapM = stage.querySelector(".anim-img-wrap");
-      var imgAEl = document.getElementById("exAnimImg");
-      if (imgAEl) imgAEl.onerror = function () {
-        /* Sem a imagem (offline sem cache): volta a animacao vetorial. */
-        if (animState.pattern !== patKey) return;
-        var stE = document.getElementById("exAnimStage");
-        if (stE) stE.innerHTML = animFrameSvg(patKey, 0);
+    var mediaPlan=apexExMediaPlan(patKey);
+    setExAnimControls(false);
+    if(!mediaPlan){
+      /* Sem foto/vídeo mapeado (generic): honesto, sem inventar demonstração. */
+      stage.innerHTML='<div class="anim-placeholder" role="status">Sem vídeo para este exercício ainda.<br>Use o passo a passo abaixo.</div>';
+      setExAnimCaption(animState.captionPrefix||"Sem demonstração em vídeo para este exercício.");
+      return;
+    }
+    var tgtM=ANIM_TARGET[patKey]||ANIM_TARGET.generic;
+    var posterOk=false,videoOk=false,videoFailed=false,videoRequested=false;
+    var noVideo=!ANIM_VIDEO_PATTERNS[patKey];
+    stage.innerHTML='<div class="anim-img-wrap">'
+      +'<div class="anim-placeholder" id="exAnimPlaceholder" role="status">Carregando vídeo…</div>'
+      +'<img class="anim-img" id="exAnimImg" hidden src="'+mediaPlan.imgA+'" alt="Foto demonstrativa: '
+      +escHtml(exName||pat.label)+", "+escHtml(tgtM[0].toLowerCase())+' em destaque" decoding="async">'
+      +'<span class="anim-muscle-chip"><i></i>'+escHtml(tgtM[0])+'</span>'
+      +'<div class="anim-status" id="exAnimStatus"></div></div>';
+    var wrapM=stage.querySelector(".anim-img-wrap");
+    var placeholder=document.getElementById("exAnimPlaceholder");
+    var imgAEl=document.getElementById("exAnimImg");
+    var statusEl=document.getElementById("exAnimStatus");
+    function alive(){return gen===animState.gen&&!!document.getElementById("exAnimStage");}
+    function render(){
+      if(!alive())return;
+      placeholder.hidden=posterOk||videoOk;
+      imgAEl.hidden=!posterOk;
+      if(videoOk){
+        statusEl.innerHTML="";
+        setExAnimCaption(animState.captionPrefix||
+          ("▶ Vídeo demonstrativo: "+pat.label.toLowerCase()+(animState.paused?" (pausado)":"")));
+      }else if(noVideo){
+        placeholder.textContent="Sem vídeo para este exercício ainda. Use o passo a passo abaixo.";
+        statusEl.innerHTML="";
+        setExAnimCaption(animState.captionPrefix||
+          (posterOk?"Foto do movimento — sem vídeo para este exercício ainda."
+                   :"Sem demonstração em vídeo para este exercício."));
+      }else if(videoFailed){
+        placeholder.textContent="Não foi possível carregar o vídeo nem a foto. Verifique a conexão e tente de novo.";
+        statusEl.innerHTML='<button type="button" class="anim-retry-btn" id="btnExRetryVideo">↻ Tentar de novo</button>';
+        var btnRetry=document.getElementById("btnExRetryVideo");
+        if(btnRetry)btnRetry.onclick=function(){startExAnim(patKey,exName,{keepPaused:true});};
+        setExAnimCaption(animState.captionPrefix||
+          (posterOk?"Vídeo não carregou — mostrando a foto do movimento.":"Vídeo não carregou."));
+      }else if(mediaPlan.economia&&!videoRequested){
+        placeholder.textContent="Carregando foto…";
+        statusEl.innerHTML='<button type="button" class="anim-retry-btn" id="btnExLoadVideo" '
+          +'title="Economia de dados ligada: o vídeo só baixa se você tocar">▶ Carregar vídeo</button>';
+        var btnVid=document.getElementById("btnExLoadVideo");
+        if(btnVid)btnVid.onclick=function(){loadVideo();};
+        setExAnimCaption(animState.captionPrefix||
+          "Economia de dados: vídeo pausado pra não gastar seu pacote.");
+      }else{
+        placeholder.textContent="Carregando vídeo…";
+        statusEl.innerHTML=posterOk?'<span class="anim-loading" role="status">Carregando vídeo…</span>':"";
+        setExAnimCaption(animState.captionPrefix||"Carregando vídeo…");
+      }
+      setExAnimControls(videoOk);
+    }
+    /* Foto é só poster: se falhar, some a foto e o vídeo segue carregando.
+       NUNCA troca o palco (era isso que matava o vídeo e trazia o boneco). */
+    imgAEl.onload=function(){if(!alive())return;posterOk=true;render();};
+    imgAEl.onerror=function(){if(!alive())return;posterOk=false;render();};
+    if(imgAEl.complete&&imgAEl.naturalWidth>0)posterOk=true;
+    function loadVideo(){
+      if(videoRequested||noVideo)return;
+      videoRequested=true;videoFailed=false;render();
+      var vid=document.createElement("video");
+      vid.id="exAnimVideo";vid.className="anim-video";
+      vid.muted=true;vid.loop=true;vid.playsInline=true;vid.preload="auto";
+      vid.setAttribute("muted","");vid.setAttribute("playsinline","");
+      vid.poster=mediaPlan.imgA;
+      vid.setAttribute("aria-label","Vídeo demonstrativo: "+(exName||pat.label));
+      vid.oncanplay=function(){
+        if(!alive())return;
+        if(animState.loadTimer){clearTimeout(animState.loadTimer);animState.loadTimer=0;}
+        videoOk=true;videoFailed=false;vid.classList.add("on");render();
+        if(!animState.paused){var p=vid.play();if(p&&p.catch)p.catch(function(){});}
       };
-      var loadImgB = function () {
-        if (!wrapM || document.getElementById("exAnimImgB")) return;
-        var imgB = document.createElement("img");
-        imgB.className = "anim-img-b"; imgB.id = "exAnimImgB";
-        imgB.alt = ""; imgB.setAttribute("aria-hidden", "true");
-        imgB.decoding = "async"; imgB.loading = "lazy";
-        imgB.onerror = function () { if (imgB.parentNode) imgB.parentNode.removeChild(imgB); };
-        imgB.src = mediaPlan.imgB;
-        wrapM.insertBefore(imgB, wrapM.querySelector(".anim-muscle-chip"));
+      function fail(){
+        if(!alive()||videoOk)return;
+        if(animState.loadTimer){clearTimeout(animState.loadTimer);animState.loadTimer=0;}
+        videoFailed=true;
+        if(vid.parentNode)vid.parentNode.removeChild(vid);
+        render();
+      }
+      vid.onerror=fail;
+      if(wrapM)wrapM.insertBefore(vid,statusEl);
+      /* Rede pendurada não pode virar tela morta: 20s sem canplay mostra
+         foto/placeholder + tentar de novo. Se o vídeo chegar depois, o
+         oncanplay acima ainda assume a tela. */
+      animState.loadTimer=setTimeout(function(){
+        if(alive()&&!videoOk){videoFailed=true;render();}
+      },20000);
+      var setVidSrc=function(){
+        var src=window.APEXFIT_EX_VIDEO&&window.APEXFIT_EX_VIDEO[patKey];
+        if(src)vid.src=src;else fail();
       };
-      var loadVideo = function () {
-        var vid = document.createElement("video");
-        vid.id = "exAnimVideo"; vid.className = "anim-video";
-        vid.muted = true; vid.loop = true; vid.playsInline = true; vid.preload = "auto";
-        vid.setAttribute("muted", ""); vid.setAttribute("playsinline", "");
-        vid.poster = mediaPlan.imgA;
-        vid.setAttribute("aria-label", "Vídeo demonstrativo: " + (exName || pat.label));
-        vid.oncanplay = function () {
-          if (animState.pattern !== patKey) return;
-          vid.classList.add("on");
-          var cap = document.getElementById("exAnimCaption");
-          if (cap) cap.textContent = animState.captionPrefix ||
-            ("▶ Vídeo demonstrativo: " + pat.label.toLowerCase());
-          if (!animState.paused) { var p = vid.play(); if (p && p.catch) p.catch(function () {}); }
-        };
-        vid.onerror = function () {
-          if (vid.parentNode) vid.parentNode.removeChild(vid);
-          loadImgB(); /* video falhou: crossfade A/B assume */
-        };
-        if (wrapM) wrapM.insertBefore(vid, wrapM.querySelector(".anim-muscle-chip"));
-        var setVidSrc = function () {
-          var src = window.APEXFIT_EX_VIDEO && window.APEXFIT_EX_VIDEO[patKey];
-          if (src) vid.src = src;
-          else { if (vid.parentNode) vid.parentNode.removeChild(vid); loadImgB(); }
-        };
-        if (window.APEXFIT_EX_VIDEO && window.APEXFIT_EX_VIDEO[patKey]) setVidSrc();
-        else {
-          var vs = document.createElement("script");
-          vs.src = "exercicios-videos/" + patKey + ".js";
-          vs.onload = setVidSrc;
-          vs.onerror = function () {
-            if (vid.parentNode) vid.parentNode.removeChild(vid);
-            loadImgB();
-          };
-          document.head.appendChild(vs);
-        }
-      };
-      if (ANIM_VIDEO_PATTERNS[patKey] && mediaPlan.video) {
-        loadVideo(); /* B so baixa se o video falhar: menos KB no caminho comum */
-      } else {
-        loadImgB();
-        if (ANIM_VIDEO_PATTERNS[patKey] && mediaPlan.economia && wrapM) {
-          var btnVid = document.createElement("button");
-          btnVid.type = "button"; btnVid.className = "mini-btn"; btnVid.id = "btnExLoadVideo";
-          btnVid.textContent = "▶ Carregar vídeo";
-          btnVid.title = "Economia de dados ligada: o vídeo só baixa se você tocar";
-          btnVid.style.cssText = "position:absolute;right:10px;bottom:10px;z-index:2;" +
-            "background:rgba(11,15,20,.82);color:#fff;border-radius:999px;padding:10px 14px;" +
-            "font-weight:800;min-height:44px";
-          btnVid.onclick = function () {
-            if (btnVid.parentNode) btnVid.parentNode.removeChild(btnVid);
-            loadVideo();
-          };
-          wrapM.appendChild(btnVid);
-          var capEco = document.getElementById("exAnimCaption");
-          if (capEco && !animState.captionPrefix) {
-            capEco.textContent = "Economia de dados: vídeo pausado pra não gastar seu pacote.";
-          }
-        }
+      if(window.APEXFIT_EX_VIDEO&&window.APEXFIT_EX_VIDEO[patKey])setVidSrc();
+      else{
+        var vs=document.createElement("script");
+        vs.src="exercicios-videos/"+patKey+".js";
+        vs.onload=setVidSrc;
+        vs.onerror=fail;
+        document.head.appendChild(vs);
       }
     }
-    function frame(now){
-      if(!document.getElementById("exAnimStage")){stopExAnim();return;}
-      if(!animState.paused){
-        var el=(now-animState.start)%(pat.dur*2);
-        var ph=el/pat.dur;var raw=ph<=1?ph:2-ph;
-        var t=raw*raw*(3-2*raw);
-        var img=document.getElementById("exAnimImg");
-        var imgB=document.getElementById("exAnimImgB");
-        var vid=document.getElementById("exAnimVideo");
-        var vidOn=vid&&vid.classList.contains("on");
-        if(vidOn){/* vídeo realista tocando: sem crossfade nem legenda de fase */}
-        else if(imgB){imgB.style.opacity=t.toFixed(3);}
-        else if(img){/* sem segunda pose: imagem parada, sem zoom falso */}
-        else{var st2=document.getElementById("exAnimStage");if(st2)st2.innerHTML=animFrameSvg(patKey,t);}
-        if(!vidOn){var cap=document.getElementById("exAnimCaption");
-        if(cap)cap.textContent=animState.captionPrefix||
-          (document.getElementById("btnExLoadVideo")
-            ? "Economia de dados: vídeo pausado pra não gastar seu pacote."
-            : ((ph<=1?"▶ Executando: ":"◀ Voltando controlando: ")+pat.label.toLowerCase()));}
-      }
-      animState.raf=requestAnimationFrame(frame);
-    }
-    animState.raf=requestAnimationFrame(frame);
+    render();
+    if(!noVideo&&mediaPlan.video)loadVideo();
   }
 
   // v14.30: exercício conjugado (A + B) mostra os DOIS movimentos em sequência.
@@ -12942,8 +12849,7 @@ var ANIM_TARGET = {
       animState.paused=wasPaused||animState.paused;
       var cap=document.getElementById("exAnimCaption");
       if(cap)cap.textContent=animState.captionPrefix;
-      var bp2=document.getElementById("btnAnimPause");
-      if(bp2)bp2.textContent=animState.paused?"▶ Continuar":"⏸ Pausar";
+      setExAnimControls(false); /* vídeo novo ainda carregando */
       animState.seqAdvance=function(){idx=(idx+1)%keys.length;show();};
       animState.seqRemaining=5200;
       if(!animState.paused){animState.seqDeadline=Date.now()+5200;animState.seqTimer=setTimeout(animState.seqAdvance,5200);}
@@ -13198,17 +13104,28 @@ var ANIM_TARGET = {
     startExAnimSeq(content.keys,ex.name);
     var bp=document.getElementById("btnAnimPause");
     if(bp)bp.onclick=function(){
+      if(bp.disabled)return;
       animState.paused=!animState.paused;
-      if(animState.paused){animState.pauseAt=performance.now();
+      if(animState.paused){
         if(animState.seqTimer){clearTimeout(animState.seqTimer);animState.seqTimer=0;animState.seqRemaining=Math.max(0,(animState.seqDeadline||Date.now())-Date.now());}}
-      else{animState.start+=performance.now()-animState.pauseAt;
-        if(animState.seqAdvance&&!animState.seqTimer){var rem=animState.seqRemaining||5200;animState.seqDeadline=Date.now()+rem;animState.seqTimer=setTimeout(animState.seqAdvance,rem);}}
+      else if(animState.seqAdvance&&!animState.seqTimer){
+        var rem=animState.seqRemaining||5200;animState.seqDeadline=Date.now()+rem;animState.seqTimer=setTimeout(animState.seqAdvance,rem);}
       var vid=document.getElementById("exAnimVideo");
-      if(vid){if(animState.paused){vid.pause();}else{var p=vid.play();if(p&&p.catch)p.catch(function(){});}}
-      bp.textContent=animState.paused?"▶ Continuar":"⏸ Pausar";
+      if(vid&&vid.classList.contains("on")){
+        if(animState.paused){vid.pause();}
+        else{var p=vid.play();if(p&&p.catch)p.catch(function(){});}}
+      setExAnimControls(!!(vid&&vid.classList.contains("on")));
     };
     var br=document.getElementById("btnAnimRepeat");
-    if(br)br.onclick=function(){animState.paused=false;animState.start=performance.now();var vid=document.getElementById("exAnimVideo");if(vid){try{vid.currentTime=0;}catch(e){}var p=vid.play();if(p&&p.catch)p.catch(function(){});}var b2=document.getElementById("btnAnimPause");if(b2)b2.textContent="⏸ Pausar";};
+    if(br)br.onclick=function(){
+      if(br.disabled)return;
+      var vid=document.getElementById("exAnimVideo");
+      if(!vid||!vid.classList.contains("on"))return;
+      animState.paused=false;
+      try{vid.currentTime=0;}catch(e){}
+      var p=vid.play();if(p&&p.catch)p.catch(function(){});
+      setExAnimControls(true);
+    };
   }
   function moveExercise(exId,dir){
     var list=state.models[state.activeModel][state.activeDay].items;

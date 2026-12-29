@@ -1,6 +1,8 @@
-# Créditos e licenças dos vídeos de exercício (v14.45)
+# Créditos e licenças dos vídeos de exercício (v14.46)
 
-Atualizado em 29/12/2026 a pedido do dono ("tem muito vídeo mal produzido, pegue os vídeos na internet, referente a seu exercício"). Auditoria dos 40 padrões: 17 bons mantidos, 15 fracos e 8 ruins. **20 trocados** por vídeo real licenciado (Fiscal conferiu um a um; 5 candidatos barrados na 1ª rodada foram refeitos). **3 pendentes** sem fonte licenciada à altura (mantido o vídeo anterior): `dip`, `frontRaise`, `shrug`. Nada de YouTube/Instagram/TikTok de terceiros.
+Atualizado em 29/12/2026. Estado atual: **36/40 padrões com vídeo de gente real licenciada** (Pexels, YMove/Your Move com crédito obrigatório, Mixkit Free) e **4 pendentes declarados** com mídia sintética fotorrealista CC0 (`frontRaise`, `shrug`, `wrist`, `farmer`) até achar fonte real. Boneco/modelo anatômico: nenhum — apagado do código na v14.46. Detalhe por versão abaixo (histórico v14.45 mantido como registro, não é o estado atual).
+
+## Histórico v14.45
 
 ## Trocados na v14.45
 
@@ -45,3 +47,14 @@ https://github.com/namnq/workout-free-videos — CC0 1.0 Universal (domínio pú
 - CC0 namnq/workout-free-videos mantidos, 8 bons: `facePull`, `tricepsPush`, `tricepsOver`, `crunch`, `legRaise`, `sidePlank`, `wrist`, `pushup` — mais os 3 pendentes de troca: `frontRaise`, `shrug`, `dip`.
 
 Total: 40/40 padrões com vídeo; 20 novos na v14.45, 3 pendentes de fonte melhor (`dip`, `frontRaise`, `shrug`).
+
+## v14.46 — fim do boneco/modelo anatômico (29/12/2026)
+
+Foto do dono mostrou "Puxada frontal neutra" abrindo no boneco SVG (fallback quando o poster falhava) e o estilo foi reprovado. Varredura: 310 nomes abríveis; 9 padrões eram modelo anatômico cinza e 13 sintético IA. Trocados por gente real: **18 padrões** (bench, incline, fly, pullup, pulldown, squat, legPress, legExt, curl, dip, facePull, tricepsPush, tricepsOver, crunch, legRaise, sidePlank, pushup, rearDelt). Boneco SVG apagado do código; poster de todos os 40 padrões agora é frame do próprio vídeo. **Pendentes honestos (4): frontRaise, shrug, wrist, farmer** — seguem com mídia sintética fotorrealista CC0 até achar fonte real licenciada (tentados Pexels/YMove/Wikimedia/Coverr/Mixkit; Pixabay bloqueado por anti-robô).
+
+### YMove / Your Move free clips (crédito obrigatório "Exercise video by Your Move", ymove.app)
+- bench dd7e706c, fly e2b1d801 (crossover), pulldown a695c691 (pegada neutra), squat fd0eaa34, legPress d0bc669e, legExt af0c3d19, curl f32940f7 (cabo com corda), facePull d9b9cf47, tricepsPush 3875dae4, tricepsOver a1c3384e — https://ymove.app/free-exercise-videos
+### Pexels License
+- dip https://www.pexels.com/video/4367580/ (Pavel Danilyuk); crunch 6525485 (Polina Tankilevitch); legRaise 6525490 (alternada unilateral — ressalva); sidePlank 6023266 (Kampus Production); pushup 4367576 (Pavel Danilyuk)
+### Mixkit Stock Video Free License (uso comercial gratuito, conferido na página do item)
+- pullup https://mixkit.co/free-stock-video/man-doing-pull-ups-735/ ; incline https://mixkit.co/free-stock-video/man-doing-bench-press-at-the-gym-100543/ (preto-e-branco, cintura pra cima — ressalva); rearDelt https://mixkit.co/free-stock-video/man-working-out-in-a-gym-setting-100542/ (reverse pec deck, cintura pra cima — ressalva; candidato Pexels 4921620 era peck deck de peito e foi barrado pelo Fiscal)
