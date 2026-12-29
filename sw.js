@@ -1,16 +1,16 @@
-/* ApexFit service worker v14.44 (Fatia 3 — C2)
+/* ApexFit service worker v14.45 (vídeos reais licenciados)
  *
- * - App shell versionado (apexfit-shell-v14-44): troca a cada versão.
- * - Mídia persistente (apexfit-media-v1): vídeos/imagens dos exercícios
- *   e SDK do Firebase. Atualizar o app NÃO apaga a mídia — nada de
- *   re-baixar ~1,5 MB a cada update.
+ * - App shell versionado (apexfit-shell-v14-45): troca a cada versão.
+ * - Mídia (apexfit-media-v2): vídeos/imagens dos exercícios e SDK do
+ *   Firebase. v14.45 trocou 20 vídeos: cache de mídia novo pra não
+ *   servir vídeo antigo do mesmo nome; baixa sob demanda por exercício.
  * - Navegação: rede primeiro COM timeout curto (3s). Portal cativo /
  *   rede pendurada cai pro cache em vez de travar a abertura.
  * - Mídia: cache-first + revalida em segundo plano (stale-while-
  *   revalidate), com teto de itens (limpeza dos mais antigos).
  */
-const SHELL_CACHE = "apexfit-shell-v14-44";
-const MEDIA_CACHE = "apexfit-media-v1";
+const SHELL_CACHE = "apexfit-shell-v14-45";
+const MEDIA_CACHE = "apexfit-media-v2";
 const MEDIA_MAX_ITEMS = 220;
 const NAV_TIMEOUT_MS = 3000;
 const APP_SHELL = [
@@ -41,8 +41,10 @@ self.addEventListener("activate", (event) => {
       if (novoCompleto) {
         await Promise.all(
           keys
-            /* Apaga só shells antigos. Mídia (apexfit-media-*) fica. */
-            .filter((key) => key.startsWith("apexfit-shell-") && key !== SHELL_CACHE)
+            /* Apaga shells antigos e mídia de versão anterior (v14.45
+               trocou vídeos com o mesmo nome de arquivo). */
+            .filter((key) => (key.startsWith("apexfit-shell-") && key !== SHELL_CACHE) ||
+                             (key.startsWith("apexfit-media-") && key !== MEDIA_CACHE))
             .map((key) => caches.delete(key))
             /* Caches do esquema antigo: migra a mídia antes de apagar. */
             .concat(keys

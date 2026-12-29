@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino v14.44</title>
+<title>ApexFit &bull; Treino v14.45</title>
 <style>
 /* FATIA2-A3: splash no primeiro paint (CSS inline, sem depender do JS do app) */
 #apexSplash{position:fixed;inset:0;z-index:1000;background:#0b0f14;color:#f3f6fa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;transition:opacity .35s ease}
@@ -3111,7 +3111,7 @@ setTimeout(window.__apexHideSplash, 6000);
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.44</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.45</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -3162,7 +3162,7 @@ setTimeout(window.__apexHideSplash, 6000);
       </div>
     </div>
     <div class="fm-phone" aria-label="Esboço das telas do app">
-      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.44</span></div>
+      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.45</span></div>
       <div class="fm-sketch">
         <div class="sk"><b>Entrada / Hoje?</b>primeira tela, sem nascer TAF</div>
         <div class="sk"><b>Treino</b>ficha do dia e anotar série</div>
@@ -3175,7 +3175,7 @@ setTimeout(window.__apexHideSplash, 6000);
     </div>
     <div class="fm-legend"><span><span class="fm-ok">&#10003;</span> corrigido e publicado</span><span><span class="fm-pend">&#9679;</span> pendente</span><span>Toque num cartão pra abrir/fechar.</span></div>
     <div id="fixMapAreas"></div>
-    <div class="fm-note"><b style="color:var(--text);">Leitura rápida:</b> as três fatias estão fechadas e publicadas — <b style="color:var(--text);">confiança</b> (fatia 1), <b style="color:var(--text);">primeira impressão</b> (fatia 2) e <b style="color:var(--text);">ficar/pagar</b> (fatia 3: número honesto, tela Hoje, pausa/GPS e, na v14.41, desafio com progresso, link do personal inteiro, termos/LGPD, acessibilidade e sanidade do TAF). O que só o aparelho confirma está dito em cada entrega.</div>
+    <div class="fm-note"><b style="color:var(--text);">Leitura rápida:</b> as três fatias estão fechadas e publicadas — <b style="color:var(--text);">confiança</b> (fatia 1), <b style="color:var(--text);">primeira impressão</b> (fatia 2) e <b style="color:var(--text);">ficar/pagar</b> (fatia 3: número honesto, tela Hoje, pausa/GPS e, na v14.41, desafio com progresso, link do personal inteiro, termos/LGPD, acessibilidade e sanidade do TAF). O que só o aparelho confirma está dito em cada entrega.<br><br>Créditos de vídeo: Exercise video by <a href="https://ymove.app" target="_blank" rel="noopener" style="color:var(--accent);font-weight:800;">Your Move</a> (remada, stiff, mesa flexora e elevação lateral). Demais vídeos: Pexels e CC0, fontes em CREDITOS-VIDEOS.md.</div>
   </section>
 
   <!-- ==================== MODO ADM (abas trocam no login do administrador) ==================== -->
@@ -8128,7 +8128,7 @@ setTimeout(window.__apexHideSplash, 6000);
     document.body.setAttribute("data-model",m);
     var chs=document.getElementById("corridaHeadSub");
     if(chs)chs.textContent=isTaf?"Esteira, GPS e atividades do TAF.":"Esteira, GPS e timer de treino.";
-    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.44":"ApexFit \u2022 Treino v14.44"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.45":"ApexFit \u2022 Treino v14.45"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -11693,7 +11693,9 @@ setTimeout(window.__apexHideSplash, 6000);
       { s:"ok",   t:"Treino marcado não some sem Encerrar", ver:"v14.38", how:"Exercício/série marcados entram no histórico na hora e a virada do dia confirma ontem." },
       { s:"ok",   t:"Check-in do iniciante coerente e selecionado", ver:"v14.38", how:"Botões mostram 4/5/5 (teto), o escolhido fica marcado e descanso não abre modal." },
       { s:"ok",   t:"Link de treino do personal corta exercícios sem avisar", ver:"v14.41", how:"Link leva a ficha inteira (sem corte do check-in), o dia/modelo certo, carga, alternativas e instruções; reenvio atualiza o que já existe. Link antigo continua abrindo." },
-      { s:"ok",   t:"Rotação semanal renomeia exercício do personal e apaga a nota dele", ver:"v14.42", how:"RODADA3-A-MAPA: exercício importado vira prescrito intocável (rotação/check-in não renomeiam, escondem nem apagam descanso/RPE/cadência); carga só acompanha o mesmo exercício; reenvio do link atualiza sem duplicar." }
+      { s:"ok",   t:"Rotação semanal renomeia exercício do personal e apaga a nota dele", ver:"v14.42", how:"RODADA3-A-MAPA: exercício importado vira prescrito intocável (rotação/check-in não renomeiam, escondem nem apagam descanso/RPE/cadência); carga só acompanha o mesmo exercício; reenvio do link atualiza sem duplicar." },
+      { s:"ok",   t:"Vídeos mal produzidos dos exercícios", ver:"v14.45", how:"Auditoria dos 40 padrões: 17 bons ficaram, 20 trocados por vídeo real licenciado da internet (Pexels, estúdio Your Move e CC0 — fontes em CREDITOS-VIDEOS.md; Fiscal barrou 5 candidatos na 1ª rodada e eles foram refeitos). Elevação pélvica: demonstração é glute bridge no solo com mini-band, variação do padrão — no hip thrust com barra as costas apoiam no banco e a barra vai sobre o quadril. Abdução: demonstração em pé com mini-band, não é máquina." },
+      { s:"pend", t:"3 vídeos ainda sem fonte licenciada à altura: mergulho, elevação frontal e encolhimento", ver:"v14.45", how:"Buscamos em Pexels/YMove/CC0/Coverr/Wikimedia e nenhum candidato era claramente melhor que o atual sem cortar cabeça/pernas ou trocar o exercício. Mantido o vídeo anterior até achar fonte boa — sem piratear YouTube/Instagram." }
     ]},
     { area: "Corrida / GPS", items: [
       { s:"ok",   t:"Parado conta 0m e tela bloqueada registra", ver:"v14.40/APK v10", how:"Filtro anti-jitter no APK e agora também no navegador/PWA: parado ~0m nos dois." },
