@@ -1,41 +1,47 @@
-# Créditos e licenças dos vídeos de exercício (v14.34)
+# Créditos e licenças dos vídeos de exercício (v14.45)
 
-Vídeos livres incorporados em 28/12/2026 a pedido do dono ("pegue os sem direitos de imagem"). Nada de YouTube/Instagram de terceiros.
+Atualizado em 29/12/2026 a pedido do dono ("tem muito vídeo mal produzido, pegue os vídeos na internet, referente a seu exercício"). Auditoria dos 40 padrões: 17 bons mantidos, 15 fracos e 8 ruins. **20 trocados** por vídeo real licenciado (Fiscal conferiu um a um; 5 candidatos barrados na 1ª rodada foram refeitos). **3 pendentes** sem fonte licenciada à altura (mantido o vídeo anterior): `dip`, `frontRaise`, `shrug`. Nada de YouTube/Instagram/TikTok de terceiros.
 
-## CC0 1.0 — namnq/workout-free-videos (19 padrões)
+## Trocados na v14.45
 
-Repositório https://github.com/namnq/workout-free-videos — licença CC0 1.0 Universal (domínio público, uso comercial sem crédito). Aviso de procedência do repo: mídia sintética gerada por IA, sem pessoas reais identificáveis, sem logos/marcas de terceiros.
+### YMove / Your Move — free clips (4 padrões)
 
-- `lateral` ← `dumbbell-lateral-raise`
-- `frontRaise` ← `dumbbell-front-raise`
-- `rearDelt` ← `bent-over-dumbbell-reverse-fly`
-- `facePull` ← `cable-face-pull`
-- `shrug` ← `dumbbell-shrug`
-- `legCurl` ← `leg-curl`
-- `hipThrust` ← `barbell-hip-thrust`
-- `abductor` ← `hip-abduction-machine`
-- `tricepsPush` ← `cable-tricep-extension-with-v-bar`
-- `tricepsOver` ← `two-arm-dumbbell-extension`
-- `dip` ← `chest-dip`
-- `crunch` ← `cable-crunch`
-- `legRaise` ← `lying-floor-leg-raise`
-- `sidePlank` ← `side-plank-with-hip-dip`
-- `jump` ← `bodyweight-jump-squat`
-- `farmer` ← `farmers-walk`
-- `wrist` ← `dumbbell-wrist-curl`
-- `mobility` ← `90-90-hip-crossover`
-- `pushup` ← `push-up`
+Uso comercial grátis **com crédito obrigatório**: "Exercise video by Your Move" (ymove.app), exibido na tela Mapa de correções do app. Proibido redistribuir os clipes como biblioteca standalone. Página: https://ymove.app/free-exercise-videos
 
-## Pexels License (7 padrões)
+- `row` ← Seated Cable Row (id 77976f52-b13a-4fd0-addf-f4404e3a8e95)
+- `hinge` ← Kettlebell Romanian Deadlift (id e7175536-9d7d-4f5d-8d49-26c3411eac80)
+- `legCurl` ← Lying Cable Leg Curl (id 856b4128-b57d-4b08-b0de-7f19b4553020)
+- `lateral` ← Dumbbell Lateral Raise (id a16f0235-20eb-4306-b9cc-c01ae51b3b9b)
 
-Licença Pexels: uso gratuito pessoal e comercial, sem atribuição obrigatória; proibido revender o clipe avulso, usar como marca ou sugerir endosso das pessoas/marcas mostradas. Crédito registrado mesmo assim:
+### Pexels License (14 padrões)
 
-- `run` ← Tima Miroshnichenko — https://www.pexels.com/video/a-man-using-a-treadmill-5320003/
-- `bike` ← Tima Miroshnichenko — https://www.pexels.com/video/a-man-and-a-woman-using-stationary-bike-in-the-gym-6388398/
-- `elliptical` ← Pexels contributor (woman exercising at gym) — https://www.pexels.com/video/woman-exercising-at-gym-6286156/
-- `swim` ← Tima Miroshnichenko — https://www.pexels.com/video/a-man-swimming-fast-in-the-pool-6012158/
-- `sprint` ← umar muazu — https://www.pexels.com/video/athlete-sprinting-on-outdoor-track-field-32259382/
-- `plank` ← Mikhail Nilov — https://www.pexels.com/video/a-man-and-a-woman-exercising-on-the-floor-6740240/
-- `shuttle` ← Sarah Chai — https://www.pexels.com/video/two-people-jogging-back-and-forth-7263165/ (v14.34; trim 0,2s+4,6s: ida, toque na linha e volta; ritmo leve de demonstração)
+Uso gratuito pessoal e comercial, sem atribuição obrigatória; proibido revender o clipe avulso, usar como marca ou sugerir endosso. Crédito registrado mesmo assim (autor "n/i" = página retornou 403 na conferência; ID e URL registrados para rastreio):
 
-Total: 40/40 padrões com vídeo real.
+- `run` ← https://www.pexels.com/video/6455341/ (autor n/i)
+- `bike` ← https://www.pexels.com/video/37515281/ (autor n/i)
+- `elliptical` ← https://www.pexels.com/video/992689/ (autor n/i)
+- `plank` ← https://www.pexels.com/video/6023273/ (autor n/i)
+- `mobility` ← https://www.pexels.com/video/6297112/ (autor n/i)
+- `swim` ← https://www.pexels.com/video/6539551/ (autor n/i)
+- `sprint` ← https://www.pexels.com/video/7187086/ (autor n/i)
+- `shuttle` ← https://www.pexels.com/video/7187058/ (autor n/i)
+- `overhead` ← Pavel Danilyuk — https://www.pexels.com/video/jogging-sport-running-stretching-4367578/
+- `calf` ← Yan Krukau — https://www.pexels.com/video/person-doing-tiptoe-8480443/
+- `jump` ← olia danilevich — https://www.pexels.com/video/woman-exercising-outdoors-5025962/
+- `abductor` ← https://www.pexels.com/video/6525471/ (autor n/i; abdução em pé com mini-band, não é máquina)
+- `lunge` ← https://www.pexels.com/video/6525491/ (autor n/i)
+- `hipThrust` ← Polina Tankilevitch — https://www.pexels.com/video/woman-doing-glute-bridge-exercise-6525487/ — **ressalva**: demonstração é elevação pélvica no solo (glute bridge) com mini-band, variação do padrão. No hip thrust com barra, as costas apoiam no banco e a barra vai sobre o quadril.
+
+### CC0 1.0 — namnq/workout-free-videos (2 padrões)
+
+https://github.com/namnq/workout-free-videos — CC0 1.0 Universal (domínio público, uso comercial sem crédito). Mídia sintética gerada por IA, sem pessoas reais identificáveis (aviso de procedência do repo):
+
+- `farmer` ← `plate-pinch-carry`
+- `rearDelt` ← `machine-reverse-fly`
+
+## Mantidos (17 bons + 3 pendentes)
+
+- Modelo anatômico próprio (gerado para o app), 9 padrões: `bench`, `incline`, `fly`, `pullup`, `pulldown`, `squat`, `legPress`, `legExt`, `curl`.
+- CC0 namnq/workout-free-videos mantidos, 8 bons: `facePull`, `tricepsPush`, `tricepsOver`, `crunch`, `legRaise`, `sidePlank`, `wrist`, `pushup` — mais os 3 pendentes de troca: `frontRaise`, `shrug`, `dip`.
+
+Total: 40/40 padrões com vídeo; 20 novos na v14.45, 3 pendentes de fonte melhor (`dip`, `frontRaise`, `shrug`).
