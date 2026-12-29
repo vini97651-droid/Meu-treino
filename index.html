@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino v14.43</title>
+<title>ApexFit &bull; Treino v14.44</title>
 <style>
 /* FATIA2-A3: splash no primeiro paint (CSS inline, sem depender do JS do app) */
 #apexSplash{position:fixed;inset:0;z-index:1000;background:#0b0f14;color:#f3f6fa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;transition:opacity .35s ease}
@@ -1535,6 +1535,17 @@ body:has(.comm-ch-modal.open){overflow:hidden}
 .comm-overview b{font-size:24px;display:block;margin-top:8px}
 .comm-overview small{color:var(--muted)}
 .comm-invite button{border:none;border-radius:999px;background:#facc15;color:#111;font:inherit;font-weight:900;padding:14px 22px;cursor:pointer;min-height:50px}
+/* RODADA3-C-SOCIAL: sino de avisos + convite com destino */
+.comm-bell-btn{position:relative}
+.comm-bell-badge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:999px;background:#ef4444;color:#fff;font-size:11px;font-weight:900;display:grid;place-items:center;padding:0 5px}
+.comm-bell-badge[hidden]{display:none}
+#mainNav .nav-btn{position:relative}
+.comm-nav-badge{position:absolute;top:4px;right:calc(50% - 22px);min-width:18px;height:18px;border-radius:999px;background:#ef4444;color:#fff;font-size:10.5px;font-weight:900;display:grid;place-items:center;padding:0 4px}
+.comm-nav-badge[hidden]{display:none}
+.comm-aviso{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--border);border-radius:16px;background:var(--card);color:var(--text);font:inherit;font-size:14px;line-height:1.4;padding:14px;margin-bottom:10px;cursor:pointer;min-height:52px}
+.comm-aviso.novo{border-color:rgba(163,230,53,.55)}
+.comm-aviso-tag{background:var(--accent);color:#0b0f14;font-size:10.5px;font-weight:900;border-radius:999px;padding:3px 8px;text-transform:uppercase}
+.comm-destino-card{border:2px solid var(--accent);text-align:center;margin-bottom:12px}
 .comm-search{width:100%;box-sizing:border-box;}
 .comm-people-head{font-weight:900;font-size:14px;margin:14px 0 4px;}
 #commTabs{grid-template-columns:repeat(2,1fr)!important;width:100%} /* v14.26: sem vao a direita */
@@ -1700,10 +1711,10 @@ html,body{overflow-x:clip}
 @media (max-width:340px){.hoje-rem-days{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:340px){.nav-btn{font-size:10px;padding:6px 0;letter-spacing:-.2px}}
 </style>
-<!-- Firebase SDK (Auth + Firestore) - compat v10.14.1 -->
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<!-- RODADA3-C-FIREBASE-LAZY: SDK do Firebase (compat v10.14.1) NAO fica
+     mais no head bloqueando a splash. Ele carrega depois da primeira
+     pintura (ver loadFirebaseSdk) ou na hora ao tocar em entrar. -->
+<link rel="dns-prefetch" href="https://www.gstatic.com" />
 <style>
 /* ===== v14.38 MAPA DE CORREÇÕES (Conta > Mapa de correções) ===== */
 #btnOpenFixMap{width:100%;text-align:left;display:flex;align-items:center;gap:12px;padding:14px;border-radius:var(--radius);border:1px solid rgba(163,230,53,.45);background:linear-gradient(135deg,rgba(163,230,53,.16),var(--card));color:var(--text);margin-bottom:12px;min-height:56px}
@@ -2884,6 +2895,7 @@ setTimeout(window.__apexHideSplash, 6000);
     <div id="commMain" style="display:none;">
       <div class="comm-topbar">
         <h2>Comunidade</h2>
+        <button class="comm-icon-btn comm-bell-btn" id="btnCommBell" type="button" aria-label="Avisos">🔔<span class="comm-bell-badge" id="commBellBadge" hidden></span></button>
         <button class="comm-icon-btn" id="btnCommSearchTop" type="button" aria-label="Buscar atletas">🔍</button>
         <button class="comm-icon-btn" id="btnCommProfileTop" type="button" aria-label="Meu perfil"><span id="commTopAvatar">AF</span></button>
       </div>
@@ -2921,11 +2933,15 @@ setTimeout(window.__apexHideSplash, 6000);
         <div id="commChallengeList"><div class="hint">Carregando desafios...</div></div>
         <div class="comm-invite">
           <b>Entre no desafio da semana e convide seus amigos!</b>
-          <button id="btnCommInviteChallenge" type="button">Ver o desafio da semana</button>
+          <button id="btnCommInviteChallenge" type="button">⇪ Convide seus amigos</button>
+          <button id="btnCommInviteView" type="button" style="background:#111;color:#facc15;margin-top:10px;">Ver o desafio da semana</button>
         </div>
         <div id="commClubs"></div>
         <div class="section-label" style="margin:18px 2px 10px;">Classificação</div>
         <div id="commRankHost"></div>
+      </div>
+      <div class="comm-pane" id="commPaneAvisos" hidden>
+        <div id="commAvisosHost"></div>
       </div>
       <div class="comm-pane" id="commPanePerfil" hidden>
         <div id="commMyProfile"></div>
@@ -3095,7 +3111,7 @@ setTimeout(window.__apexHideSplash, 6000);
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.43</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.44</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -3146,7 +3162,7 @@ setTimeout(window.__apexHideSplash, 6000);
       </div>
     </div>
     <div class="fm-phone" aria-label="Esboço das telas do app">
-      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.43</span></div>
+      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.44</span></div>
       <div class="fm-sketch">
         <div class="sk"><b>Entrada / Hoje?</b>primeira tela, sem nascer TAF</div>
         <div class="sk"><b>Treino</b>ficha do dia e anotar série</div>
@@ -3239,7 +3255,7 @@ setTimeout(window.__apexHideSplash, 6000);
     <span class="nav-icon">&#9201;</span><span>Corrida</span>
   </button>
   <button class="nav-btn" data-page="comunidade" type="button">
-    <span class="nav-icon">&#128101;</span><span>Comunidade</span>
+    <span class="nav-icon">&#128101;</span><span>Comunidade</span><span class="comm-nav-badge" id="commNavBadge" hidden></span>
   </button>
   <button class="nav-btn" data-page="evolucao" type="button">
     <span class="nav-icon">&#128200;</span><span>Evolu&ccedil;&atilde;o</span>
@@ -4315,11 +4331,15 @@ setTimeout(window.__apexHideSplash, 6000);
     if (typeof syncRefreshBackupBtn === "function") syncRefreshBackupBtn();
 
     if (!isCloudReady()) {
+      /* RODADA3-C: SDK preguiçoso ainda carregando nao e "offline". */
+      var fbFalhou = (typeof firebaseLoadFailed !== "undefined" && firebaseLoadFailed);
       pill.className = "cloud-pill local";
-      pill.innerHTML = "&#9729;&#65039; Offline";
-      if (title) title.textContent = "Modo Offline";
-      if (sub) sub.textContent = "Seus dados est\u00e3o sendo salvos neste aparelho.";
-      if (badge) { badge.className = "badge warn"; badge.textContent = "Offline"; }
+      pill.innerHTML = fbFalhou ? "&#9729;&#65039; Offline" : "&#9729;&#65039; Carregando";
+      if (title) title.textContent = fbFalhou ? "Modo Offline" : "Carregando sua conta\u2026";
+      if (sub) sub.textContent = fbFalhou
+        ? "Seus dados est\u00e3o sendo salvos neste aparelho."
+        : "O app j\u00e1 abriu com seus dados deste aparelho; a conta entra em seguida.";
+      if (badge) { badge.className = "badge warn"; badge.textContent = fbFalhou ? "Offline" : "Carregando"; }
       if (outBtns) outBtns.style.display = "block";
       if (inBtns) inBtns.style.display = "none";
       return;
@@ -4811,6 +4831,7 @@ setTimeout(window.__apexHideSplash, 6000);
           toast: "Dados mesclados e salvos na nuvem. Nada foi apagado; a cópia anterior ficou guardada neste aparelho."
         });
         if (!okM) { syncConflictPending = pend; updateCloudStatusUI("conflict"); showToast("Não foi possível mesclar agora. Nada foi apagado."); }
+        else { try { if (typeof commDestinoAfterPull === "function") commDestinoAfterPull(); } catch (e) {} /* FISCAL-v1444 */ }
         return;
       }
       if (choice === "local") {
@@ -4823,6 +4844,7 @@ setTimeout(window.__apexHideSplash, 6000);
           showToast(ok ? "Dados deste aparelho enviados para a nuvem."
             : "Ainda não salvou na nuvem. Seus dados continuam neste aparelho; confira a internet e toque em Sincronizar agora.");
         });
+        try { if (typeof commDestinoAfterPull === "function") commDestinoAfterPull(); } catch (e) {} /* FISCAL-v1444 */
         return;
       }
       if (choice === "nuvem") {
@@ -4837,6 +4859,7 @@ setTimeout(window.__apexHideSplash, 6000);
           toast: "Versão da nuvem aplicada. A cópia do que estava neste aparelho ficou guardada em Conta e nuvem."
         });
         if (!okN) { syncConflictPending = pend; updateCloudStatusUI("conflict"); showToast("Não foi possível aplicar a nuvem agora. Nada foi apagado."); }
+        else { try { if (typeof commDestinoAfterPull === "function") commDestinoAfterPull(); } catch (e) {} /* FISCAL-v1444 */ }
       }
     });
   }
@@ -4938,6 +4961,10 @@ setTimeout(window.__apexHideSplash, 6000);
             updateCloudStatusUI("conflict");
             showToast("Não consegui guardar uma cópia de segurança neste aparelho, então não substituí nada. Escolha como juntar os dados.");
             syncOpenConflictChoice();
+          } else {
+            /* FISCAL-v1444: opt-in da nuvem aplicado em aparelho novo:
+               cai no perfil/desafio do convite sem recarregar. */
+            try { if (typeof commDestinoAfterPull === "function") commDestinoAfterPull(); } catch (e) {} /* FISCAL-v1444 */
           }
           return;
         }
@@ -4952,6 +4979,7 @@ setTimeout(window.__apexHideSplash, 6000);
           m2.uid = user.uid; m2.baseCloudTs = cloudTs;
           if (diff.identical) { m2.syncedLocalTs = localTs; m2.dirtySince = 0; syncWriteMeta(m2); updateCloudStatusUI("synced"); }
           else { syncWriteMeta(m2); pushStateToCloud(true); }
+          try { if (typeof commDestinoAfterPull === "function") commDestinoAfterPull(); } catch (e) {} /* FISCAL-v1444 */
           return;
         }
         // keep-local-push: local e a versao que vale; nuvem nao apaga nada daqui.
@@ -4964,6 +4992,7 @@ setTimeout(window.__apexHideSplash, 6000);
           if (ok && warnKeep) showToast("Seus dados deste aparelho foram mantidos e salvos na nuvem.");
           if (!ok) showToast("Seus dados continuam neste aparelho, mas ainda não salvaram na nuvem. Confira a internet e toque em Sincronizar agora.");
         });
+        try { if (typeof commDestinoAfterPull === "function") commDestinoAfterPull(); } catch (e) {} /* FISCAL-v1444 */
         return;
       }
       // Conta nova na nuvem sem avaliacao salva ainda
@@ -4983,6 +5012,7 @@ setTimeout(window.__apexHideSplash, 6000);
         updateCloudStatusUI("synced");
         showToast("Conta conectada! Agora faça sua avaliação rápida.");
       }
+      try { if (typeof commDestinoAfterPull === "function") commDestinoAfterPull(); } catch (e) {} /* FISCAL-v1444 */
     }).catch(function () {
       updateCloudStatusUI("error");
       showToast("Não foi possível sincronizar agora. Seus dados deste aparelho foram mantidos; tente de novo em instantes.");
@@ -5004,7 +5034,10 @@ setTimeout(window.__apexHideSplash, 6000);
           localStorage.removeItem(SYNC_META_KEY);
           localStorage.removeItem(SYNC_BACKUP_KEY);
           localStorage.removeItem(SYNC_BACKUP_CLOUD_KEY);
+          localStorage.removeItem("apexfit_pending_destino"); /* FISCAL-v1444 */
+          localStorage.removeItem("apexfit_destino_flow");
         } catch (e) {}
+        try { if (typeof commClearDestino === "function") commClearDestino(); } catch (e) {}
         state = createDefaultState();
         applyTheme(state.theme || "apex");
         renderAll();
@@ -5088,7 +5121,71 @@ setTimeout(window.__apexHideSplash, 6000);
     hasLocalData: syncHasLocalData
   };
 
+  /* RODADA3-C-FIREBASE-LAZY: o SDK (3 scripts) baixa depois da primeira
+     pintura, em ordem app -> auth -> firestore. Quem tocar em entrar
+     antes disso dispara o carregamento na hora (ensureFirebase).
+     Falhou (rede): o app segue aberto com dado local, firebaseLoadFailed
+     marca o estado e a proxima tentativa (online/toque) tenta de novo. */
+  var firebaseSdkPromise = null;
+  var firebaseAuthKnown = false; /* true apos o 1o onAuthStateChanged */
+  var firebaseLoadFailed = false;
+  function apexFirebaseSdkUrls() {
+    return [
+      "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js",
+      "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js",
+      "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"
+    ];
+  }
+  function loadFirebaseSdk() {
+    if (window.firebase && window.firebase.auth && window.firebase.firestore) {
+      return Promise.resolve(true);
+    }
+    if (firebaseSdkPromise) return firebaseSdkPromise;
+    firebaseSdkPromise = apexFirebaseSdkUrls().reduce(function (chain, url) {
+      return chain.then(function () {
+        return new Promise(function (resolve, reject) {
+          var sc = document.createElement("script");
+          sc.src = url;
+          sc.async = false;
+          var timer = setTimeout(function () {
+            reject(new Error("sdk timeout: " + url));
+          }, 15000); /* rede pendurada nao deixa o login carregando pra sempre */
+          sc.onload = function () { clearTimeout(timer); resolve(); };
+          sc.onerror = function () { clearTimeout(timer); reject(new Error("sdk: " + url)); };
+          document.head.appendChild(sc);
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      firebaseLoadFailed = false;
+      return !!(window.firebase && window.firebase.auth && window.firebase.firestore);
+    }).catch(function (err) {
+      console.warn("Firebase SDK nao carregou (app segue local):", err);
+      firebaseSdkPromise = null; /* permite tentar de novo */
+      firebaseLoadFailed = true;
+      updateCloudStatusUI();
+      return false;
+    });
+    return firebaseSdkPromise;
+  }
+  function ensureFirebase() {
+    if (isCloudReady()) return Promise.resolve(true);
+    return loadFirebaseSdk().then(function (ok) {
+      if (ok) initFirebaseNow();
+      return ok && isCloudReady();
+    });
+  }
+  function scheduleFirebaseAfterPaint() {
+    var go = function () { ensureFirebase(); };
+    if (window.requestIdleCallback) window.requestIdleCallback(go, { timeout: 2500 });
+    else setTimeout(go, 350);
+  }
   function initFirebaseIfConfigured() {
+    /* Compat: chamado no boot DEPOIS do renderAll (Hoje com dado local).
+       So agenda; nao bloqueia abertura nem splash. */
+    if (!isCloudReady()) scheduleFirebaseAfterPaint();
+  }
+  function initFirebaseNow() {
+    if (isCloudReady()) return;
     var cfg = getActiveFirebaseConfig();
     if (!cfg || typeof window.firebase === "undefined") {
       updateCloudStatusUI();
@@ -5118,7 +5215,9 @@ setTimeout(window.__apexHideSplash, 6000);
             fbAuth.signInWithEmailLink(savedEmail, window.location.href).then(function () {
               try { localStorage.removeItem("apexfit_emailForSignIn"); } catch (e) {}
               if (window.history && window.history.replaceState) {
-                window.history.replaceState({}, document.title, window.location.pathname);
+                window.history.replaceState({}, document.title,
+                  window.location.pathname +
+                  (typeof commDestinoQuerySuffix === "function" ? commDestinoQuerySuffix() : ""));
               }
               closeModals();
               if (state.onboarded) closeOnboarding();
@@ -5135,14 +5234,18 @@ setTimeout(window.__apexHideSplash, 6000);
 
       fbAuth.onAuthStateChanged(function (user) {
         currentUser = user || null;
+        firebaseAuthKnown = true;
         commLoadedOnce = false;
         updateCloudStatusUI();
         try { renderCommunity(); } catch (e) {}
+        var initOv = document.getElementById("initialLoginOverlay");
+        var authSheet = document.getElementById("modalAuth");
+        var wasInLoginFlow = (initOv && initOv.classList.contains("open")) ||
+                             (authSheet && authSheet.classList.contains("open"));
+        /* RODADA3-C + FISCAL-v1444: destino do convite + sino; loginFlow
+           distingue login agora de abertura normal ja logado. */
+        try { if (typeof commAfterAuth === "function") commAfterAuth(!!(wasInLoginFlow && currentUser)); } catch (e) {}
         if (currentUser) {
-          var initOv = document.getElementById("initialLoginOverlay");
-          var authSheet = document.getElementById("modalAuth");
-          var wasInLoginFlow = (initOv && initOv.classList.contains("open")) ||
-                               (authSheet && authSheet.classList.contains("open"));
           if (initOv) initOv.classList.remove("open");
           if (authSheet) authSheet.classList.remove("open"); /* folha fecha sozinha ao logar */
           if (wasInLoginFlow) {
@@ -5152,7 +5255,10 @@ setTimeout(window.__apexHideSplash, 6000);
               (obDraft.goal || obDraft.sex || obDraft.level || obDraft.name);
             if (draftEmAndamento) {
               showToast("Conta conectada! Continue sua avaliação de onde parou.");
-            } else if (!state.onboarded) openOnboarding(false);
+            } else if (!state.onboarded &&
+                       !(typeof commPendingDestino === "function" && commPendingDestino())) {
+              openOnboarding(false);
+            }
           }
           pullStateFromCloud(currentUser);
           if (state.ranking && state.ranking.consent === true) {
@@ -5183,6 +5289,17 @@ setTimeout(window.__apexHideSplash, 6000);
   }
   function openAuthModal(mode) {
     showAuthMsg("", "");
+    if (!isCloudReady()) {
+      /* RODADA3-C: tocar em entrar carrega o SDK agora, sem esperar o idle. */
+      showAuthMsg("Carregando o login\u2026", "info");
+      ensureFirebase().then(function (ok) {
+        var sheet = document.getElementById("modalAuth");
+        if (!sheet || !sheet.classList.contains("open")) return;
+        showAuthMsg(ok ? "" :
+          "Sem conex\u00e3o com o servidor no momento. Confira a internet e tente de novo \u2014 ou continue sem conta, tudo funciona neste aparelho.",
+          ok ? "" : "err");
+      });
+    }
     setAuthMode(mode === "register" ? "register" : "login");
     var more = document.getElementById("authMoreBox");
     if (more) more.open = mode === "register";
@@ -8011,7 +8128,7 @@ setTimeout(window.__apexHideSplash, 6000);
     document.body.setAttribute("data-model",m);
     var chs=document.getElementById("corridaHeadSub");
     if(chs)chs.textContent=isTaf?"Esteira, GPS e atividades do TAF.":"Esteira, GPS e timer de treino.";
-    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.43":"ApexFit \u2022 Treino v14.43"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.44":"ApexFit \u2022 Treino v14.44"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -11594,7 +11711,13 @@ setTimeout(window.__apexHideSplash, 6000);
     { area: "Comunidade", items: [
       { s:"ok",   t:"Seguir, curtir e postar liberados", ver:"v14.35", how:"Regras do servidor publicadas e verificadas: tudo respondendo 200." },
       { s:"ok",   t:"Erro não culpa o usuário e post avisa se falhar", ver:"v14.35", how:"“NÃO foi postado” com tentar de novo, sem duplicar." },
-      { s:"ok",   t:"Desafio sem progresso, ranking nem prazo", ver:"v14.41", how:"Progresso registrado por participante, ranking do desafio, prazo com conclusão/expiração e prova por foto ou vídeo curto (limite dito antes)." }
+      { s:"ok",   t:"Desafio sem progresso, ranking nem prazo", ver:"v14.41", how:"Progresso registrado por participante, ranking do desafio, prazo com conclusão/expiração e prova por foto ou vídeo curto (limite dito antes)." },
+      { s:"ok",   t:"Convite quebrado: compartilhar sem destino e “convide” que só abria o desafio", ver:"v14.44", how:"Link de perfil/desafio com destino (?perfil=/?desafio=), abrir cai direto lá e o convite não se perde no login/opt-in nem em aparelho novo (re-tratado após baixar a nuvem); abertura normal e logout não são sequestrados; convidar compartilha de verdade. Pronto na cópia da etapa C, falta publicar e testar entre contas reais." },
+      { s:"ok",   t:"Sem sino/badge social", ver:"v14.44", how:"Sino com badge só de evento real (desafio perto do prazo/concluído, seguidor novo, curtida/comentário nos seus posts, inclusive a 1ª em post novo); aviso gerado fica guardado no sino — abrir zera o badge, não apaga a lista. Sem push prometido. Pronto na cópia da etapa C, falta publicar e confirmar entre contas reais." }
+    ]},
+    { area: "Celular fraco", items: [
+      { s:"ok",   t:"Firebase bloqueava a abertura antes da splash", ver:"v14.44", how:"SDK sai do topo da página e carrega depois da primeira pintura (ou ao tocar em entrar); sem rede o app abre com dado local. Pronto na cópia da etapa C, falta publicar e confirmar em aparelho fraco." },
+      { s:"ok",   t:"Abrir 1 exercício baixava o pacote de imagens inteiro (~2,0 MB)", ver:"v14.44", how:"Agora baixa só a imagem daquele exercício (dezenas de KB, cache de mídia mantido); com economia de dados o vídeo não baixa sozinho. Pronto na cópia da etapa C, falta publicar e medir no aparelho." }
     ]},
     { area: "Conta / Sync", items: [
       { s:"ok",   t:"Login Google nativo e folha que fecha sozinha", ver:"APK v5/v6", how:"Seletor de contas do Android; logou, cai direto no app." },
@@ -12633,18 +12756,49 @@ var ANIM_TARGET = {
       +'<line x1="14" y1="168" x2="306" y2="168" stroke="#c9ced6" stroke-width="2"/>'
       +equipSvg(pat.equip,pose)+trail+figureSvg(pat,pose,patKey)+label+'</svg>';
   }
-  // Ilustrações anatômicas geradas (estilo referência): 40 padrões em exercicios-imagens.js,
-  // carregado sob demanda na primeira abertura de exercício e guardado em cache pelo service worker.
-  // Enquanto carrega (ou se falhar/sem imagem, ex.: genérico), vale a animação vetorial de reserva.
-  var ANIM_IMAGES=null,animImagesWaiters=[];
-  function loadAnimImages(cb){
-    if(ANIM_IMAGES){cb();return;}
-    animImagesWaiters.push(cb);
-    if(animImagesWaiters.length>1)return;
-    var s=document.createElement("script");s.src="exercicios-imagens.js";
-    function done(ok){if(ok)ANIM_IMAGES=window.APEXFIT_EX_IMAGES||{};var w=animImagesWaiters;animImagesWaiters=[];w.forEach(function(f){f();});}
-    s.onload=function(){done(true);};s.onerror=function(){done(false);};document.head.appendChild(s);
+  /* RODADA3-C-MIDIA: imagem por exercicio, sem baixar o pacote inteiro.
+     Antes: abrir 1 exercicio baixava exercicios-imagens.js (~2,0 MB com
+     as 80 imagens). Agora a imagem A vem de exercicios/<arquivo>.webp e
+     a B (fase oposta) de exercicios-b/<padrao>-b.webp — arquivos que ja
+     existem no repo, byte a byte iguais aos do pacote (conferido por
+     hash). O service worker ja guarda os dois no cache de midia. */
+  var EX_IMG_FILES = {
+    bench: "supino-reto.webp", incline: "supino-inclinado.webp",
+    fly: "crucifixo.webp", overhead: "desenvolvimento-halteres.webp",
+    lateral: "elevacao-lateral.webp", frontRaise: "elevacao-frontal.webp",
+    rearDelt: "posterior-ombro.webp", facePull: "face-pull.webp",
+    pushup: "flexao-bracos.webp", pullup: "barra-fixa.webp",
+    pulldown: "puxada-alta.webp", row: "remada-sentado.webp",
+    shrug: "encolhimento.webp", squat: "agachamento-livre.webp",
+    legPress: "leg-press.webp", legExt: "cadeira-extensora.webp",
+    legCurl: "mesa-flexora.webp", hinge: "stiff.webp",
+    hipThrust: "elevacao-pelvica.webp", calf: "panturrilha.webp",
+    lunge: "afundo.webp", abductor: "cadeira-abdutora.webp",
+    curl: "rosca-direta.webp", wrist: "antebraco.webp",
+    tricepsPush: "triceps-polia.webp", tricepsOver: "triceps-acima-cabeca.webp",
+    dip: "mergulho-paralelas.webp", crunch: "abdominal.webp",
+    legRaise: "elevacao-pernas.webp", plank: "prancha.webp",
+    sidePlank: "prancha-lateral.webp", run: "corrida-esteira.webp",
+    sprint: "tiro-velocidade.webp", shuttle: "shuttle-run.webp",
+    jump: "salto-caixa.webp", bike: "bicicleta-ergometrica.webp",
+    elliptical: "eliptico.webp", swim: "natacao.webp",
+    farmer: "farmer-walk.webp", mobility: "mobilidade.webp"
+  };
+  function apexSaveDataOn(conn) {
+    var c = conn || (typeof navigator !== "undefined" ? navigator.connection : null);
+    if (!c) return false;
+    if (c.saveData) return true;
+    return c.effectiveType === "2g" || c.effectiveType === "slow-2g";
   }
+  function apexExMediaPlan(patKey, conn) {
+    var f = EX_IMG_FILES[patKey];
+    if (!f) return null;
+    var eco = apexSaveDataOn(conn);
+    return { imgA: "exercicios/" + f, imgB: "exercicios-b/" + patKey + "-b.webp",
+             video: !eco, economia: eco };
+  }
+  window.__apexMedia = { EX_IMG_FILES: EX_IMG_FILES,
+    apexSaveDataOn: apexSaveDataOn, apexExMediaPlan: apexExMediaPlan };
   // v14.6: vídeos realistas por padrão (exercicios-videos/<padrao>.js, MP4 base64 sob demanda).
   // Padrões sem vídeo (ou se o vídeo falhar) caem para o crossfade início<->fim.
   var ANIM_VIDEO_PATTERNS={bench:1,incline:1,fly:1,overhead:1,lateral:1,frontRaise:1,rearDelt:1,pullup:1,pulldown:1,row:1,facePull:1,shrug:1,squat:1,legPress:1,legExt:1,legCurl:1,hinge:1,hipThrust:1,calf:1,lunge:1,abductor:1,curl:1,tricepsPush:1,tricepsOver:1,dip:1,crunch:1,legRaise:1,plank:1,sidePlank:1,run:1,bike:1,elliptical:1,swim:1,jump:1,sprint:1,farmer:1,wrist:1,mobility:1,pushup:1,shuttle:1}; // 40/40 padrões com vídeo real (shuttle: Pexels 7263165, ida/toque/volta)
@@ -12654,32 +12808,92 @@ var ANIM_TARGET = {
     var stage=document.getElementById("exAnimStage");if(!stage)return;
     var pat=ANIM_PATTERNS[patKey]||ANIM_PATTERNS.generic;
     stage.innerHTML=animFrameSvg(patKey,0);
-    if(patKey!=="generic"){
-      loadAnimImages(function(){
-        if(animState.pattern!==patKey)return;
-        var st=document.getElementById("exAnimStage");if(!st)return;
-        var imgSrc=(ANIM_IMAGES&&ANIM_IMAGES[patKey])||"";
-        var imgSrcB=ANIM_IMAGES&&ANIM_IMAGES[patKey+"_b"];
-        var tgt=ANIM_TARGET[patKey]||ANIM_TARGET.generic;
-        st.innerHTML='<div class="anim-img-wrap"><img class="anim-img" id="exAnimImg" src="'+imgSrc+'" alt="Demonstração anatômica: '+escHtml(exName||pat.label)+', '+escHtml(tgt[0].toLowerCase())+' em destaque">'
-          +(imgSrcB?'<img class="anim-img-b" id="exAnimImgB" src="'+imgSrcB+'" alt="" aria-hidden="true">':'')
-          +'<span class="anim-muscle-chip"><i></i>'+escHtml(tgt[0])+'</span></div>';
-        if(ANIM_VIDEO_PATTERNS[patKey]){
-          var wrap=st.querySelector(".anim-img-wrap");
-          var vid=document.createElement("video");
-          vid.id="exAnimVideo";vid.className="anim-video";
-          vid.muted=true;vid.loop=true;vid.playsInline=true;vid.preload="auto";
-          vid.setAttribute("muted","");vid.setAttribute("playsinline","");
-          vid.poster=imgSrc;
-          vid.setAttribute("aria-label","Vídeo demonstrativo: "+(exName||pat.label));
-          vid.oncanplay=function(){if(animState.pattern!==patKey)return;vid.classList.add("on");var cap=document.getElementById("exAnimCaption");if(cap)cap.textContent=animState.captionPrefix||("▶ Vídeo demonstrativo: "+pat.label.toLowerCase());if(!animState.paused){var p=vid.play();if(p&&p.catch)p.catch(function(){});}};
-          vid.onerror=function(){if(vid.parentNode)vid.parentNode.removeChild(vid);};
-          if(wrap)wrap.insertBefore(vid,wrap.querySelector(".anim-muscle-chip"));
-          var setVidSrc=function(){var src=window.APEXFIT_EX_VIDEO&&window.APEXFIT_EX_VIDEO[patKey];if(src){vid.src=src;}else if(vid.parentNode){vid.parentNode.removeChild(vid);}};
-          if(window.APEXFIT_EX_VIDEO&&window.APEXFIT_EX_VIDEO[patKey]){setVidSrc();}
-          else{var vs=document.createElement("script");vs.src="exercicios-videos/"+patKey+".js";vs.onload=setVidSrc;vs.onerror=function(){if(vid.parentNode)vid.parentNode.removeChild(vid);};document.head.appendChild(vs);}
+    var mediaPlan = apexExMediaPlan(patKey);
+    if (mediaPlan) {
+      var tgtM = ANIM_TARGET[patKey] || ANIM_TARGET.generic;
+      stage.innerHTML = '<div class="anim-img-wrap"><img class="anim-img" id="exAnimImg" src="' +
+        mediaPlan.imgA + '" alt="Demonstração anatômica: ' +
+        escHtml(exName || pat.label) + ", " + escHtml(tgtM[0].toLowerCase()) +
+        ' em destaque" decoding="async">' +
+        '<span class="anim-muscle-chip"><i></i>' + escHtml(tgtM[0]) + "</span></div>";
+      var wrapM = stage.querySelector(".anim-img-wrap");
+      var imgAEl = document.getElementById("exAnimImg");
+      if (imgAEl) imgAEl.onerror = function () {
+        /* Sem a imagem (offline sem cache): volta a animacao vetorial. */
+        if (animState.pattern !== patKey) return;
+        var stE = document.getElementById("exAnimStage");
+        if (stE) stE.innerHTML = animFrameSvg(patKey, 0);
+      };
+      var loadImgB = function () {
+        if (!wrapM || document.getElementById("exAnimImgB")) return;
+        var imgB = document.createElement("img");
+        imgB.className = "anim-img-b"; imgB.id = "exAnimImgB";
+        imgB.alt = ""; imgB.setAttribute("aria-hidden", "true");
+        imgB.decoding = "async"; imgB.loading = "lazy";
+        imgB.onerror = function () { if (imgB.parentNode) imgB.parentNode.removeChild(imgB); };
+        imgB.src = mediaPlan.imgB;
+        wrapM.insertBefore(imgB, wrapM.querySelector(".anim-muscle-chip"));
+      };
+      var loadVideo = function () {
+        var vid = document.createElement("video");
+        vid.id = "exAnimVideo"; vid.className = "anim-video";
+        vid.muted = true; vid.loop = true; vid.playsInline = true; vid.preload = "auto";
+        vid.setAttribute("muted", ""); vid.setAttribute("playsinline", "");
+        vid.poster = mediaPlan.imgA;
+        vid.setAttribute("aria-label", "Vídeo demonstrativo: " + (exName || pat.label));
+        vid.oncanplay = function () {
+          if (animState.pattern !== patKey) return;
+          vid.classList.add("on");
+          var cap = document.getElementById("exAnimCaption");
+          if (cap) cap.textContent = animState.captionPrefix ||
+            ("▶ Vídeo demonstrativo: " + pat.label.toLowerCase());
+          if (!animState.paused) { var p = vid.play(); if (p && p.catch) p.catch(function () {}); }
+        };
+        vid.onerror = function () {
+          if (vid.parentNode) vid.parentNode.removeChild(vid);
+          loadImgB(); /* video falhou: crossfade A/B assume */
+        };
+        if (wrapM) wrapM.insertBefore(vid, wrapM.querySelector(".anim-muscle-chip"));
+        var setVidSrc = function () {
+          var src = window.APEXFIT_EX_VIDEO && window.APEXFIT_EX_VIDEO[patKey];
+          if (src) vid.src = src;
+          else { if (vid.parentNode) vid.parentNode.removeChild(vid); loadImgB(); }
+        };
+        if (window.APEXFIT_EX_VIDEO && window.APEXFIT_EX_VIDEO[patKey]) setVidSrc();
+        else {
+          var vs = document.createElement("script");
+          vs.src = "exercicios-videos/" + patKey + ".js";
+          vs.onload = setVidSrc;
+          vs.onerror = function () {
+            if (vid.parentNode) vid.parentNode.removeChild(vid);
+            loadImgB();
+          };
+          document.head.appendChild(vs);
         }
-      });
+      };
+      if (ANIM_VIDEO_PATTERNS[patKey] && mediaPlan.video) {
+        loadVideo(); /* B so baixa se o video falhar: menos KB no caminho comum */
+      } else {
+        loadImgB();
+        if (ANIM_VIDEO_PATTERNS[patKey] && mediaPlan.economia && wrapM) {
+          var btnVid = document.createElement("button");
+          btnVid.type = "button"; btnVid.className = "mini-btn"; btnVid.id = "btnExLoadVideo";
+          btnVid.textContent = "▶ Carregar vídeo";
+          btnVid.title = "Economia de dados ligada: o vídeo só baixa se você tocar";
+          btnVid.style.cssText = "position:absolute;right:10px;bottom:10px;z-index:2;" +
+            "background:rgba(11,15,20,.82);color:#fff;border-radius:999px;padding:10px 14px;" +
+            "font-weight:800;min-height:44px";
+          btnVid.onclick = function () {
+            if (btnVid.parentNode) btnVid.parentNode.removeChild(btnVid);
+            loadVideo();
+          };
+          wrapM.appendChild(btnVid);
+          var capEco = document.getElementById("exAnimCaption");
+          if (capEco && !animState.captionPrefix) {
+            capEco.textContent = "Economia de dados: vídeo pausado pra não gastar seu pacote.";
+          }
+        }
+      }
     }
     function frame(now){
       if(!document.getElementById("exAnimStage")){stopExAnim();return;}
@@ -12696,7 +12910,10 @@ var ANIM_TARGET = {
         else if(img){/* sem segunda pose: imagem parada, sem zoom falso */}
         else{var st2=document.getElementById("exAnimStage");if(st2)st2.innerHTML=animFrameSvg(patKey,t);}
         if(!vidOn){var cap=document.getElementById("exAnimCaption");
-        if(cap)cap.textContent=animState.captionPrefix||((ph<=1?"▶ Executando: ":"◀ Voltando controlando: ")+pat.label.toLowerCase());}
+        if(cap)cap.textContent=animState.captionPrefix||
+          (document.getElementById("btnExLoadVideo")
+            ? "Economia de dados: vídeo pausado pra não gastar seu pacote."
+            : ((ph<=1?"▶ Executando: ":"◀ Voltando controlando: ")+pat.label.toLowerCase()));}
       }
       animState.raf=requestAnimationFrame(frame);
     }
@@ -14868,7 +15085,7 @@ var ANIM_TARGET = {
 
 
     document.getElementById("btnAuthGoogle").onclick = function () {
-      if (!isCloudReady()) { showAuthMsg("Sem conexão com o servidor no momento. Confira a internet e tente de novo — ou continue sem conta, tudo funciona neste aparelho.", "err"); return; }
+      if (!isCloudReady()) { ensureFirebase(); showAuthMsg(firebaseLoadFailed ? "Sem conexão com o servidor no momento. Confira a internet e tente de novo — ou continue sem conta, tudo funciona neste aparelho." : "Carregando o login… toque de novo em instantes.", firebaseLoadFailed ? "err" : "info"); return; }
       var msg = document.getElementById("authMsgBox");
       var ua = navigator.userAgent || "";
       var isBluefy = /Bluefy/i.test(ua);
@@ -14890,6 +15107,7 @@ var ANIM_TARGET = {
             var moreI = document.getElementById("authMoreBox"); if (moreI) moreI.open = true;
             showAuthMsg("A janela do Google foi bloqueada neste navegador do iPhone. Use Entrar com link no e-mail (sem senha), em Outras formas de entrar.", "warn");
           } else {
+            try { localStorage.setItem("apexfit_destino_flow", String(Date.now())); } catch (e3) {} /* FISCAL-v1444 */
             fbAuth.signInWithRedirect(provider).catch(function (e2) { showAuthMsg(translateAuthError(e2), "err"); });
           }
         } else {
@@ -14902,10 +15120,12 @@ var ANIM_TARGET = {
     if (btnEmailLink) btnEmailLink.onclick = function () {
       var msg = document.getElementById("authMsgBox");
       var email = (document.getElementById("authEmail").value || "").trim();
-      if (!fbAuth || typeof fbAuth.sendSignInLinkToEmail !== "function") { showAuthMsg("Login por link indisponível no momento. Confira a internet ou continue sem conta.", "err"); return; }
+      if (!fbAuth || typeof fbAuth.sendSignInLinkToEmail !== "function") { ensureFirebase(); showAuthMsg(firebaseLoadFailed ? "Login por link indisponível no momento. Confira a internet ou continue sem conta." : "Carregando o login… toque de novo em instantes.", firebaseLoadFailed ? "err" : "info"); return; }
       if (!email) { showAuthMsg("Digite seu e-mail acima para receber o link de acesso.", "warn"); return; }
       showAuthMsg("Enviando link para " + email + "...", "info");
-      fbAuth.sendSignInLinkToEmail(email, { url: window.location.origin + window.location.pathname, handleCodeInApp: true }).then(function () {
+      fbAuth.sendSignInLinkToEmail(email, { url: window.location.origin + window.location.pathname +
+        (typeof commDestinoQuerySuffix === "function" ? commDestinoQuerySuffix() : ""),
+        handleCodeInApp: true }).then(function () { /* FISCAL-v1444: destino no link */
         try { localStorage.setItem("apexfit_emailForSignIn", email); } catch (e) {}
         showAuthMsg("Link enviado! Abra seu e-mail neste aparelho e toque no link para entrar.", "ok");
       }).catch(function (err) {
@@ -14918,7 +15138,8 @@ var ANIM_TARGET = {
     var btnPhoneSend = document.getElementById("btnAuthPhoneSend");
     if (btnPhoneSend) btnPhoneSend.onclick = function () {
       if (!fbAuth || typeof window.firebase === "undefined" || typeof window.firebase.auth.RecaptchaVerifier !== "function") {
-        showAuthMsg("Login por número indisponível no momento. Confira a internet ou continue sem conta.", "err");
+        ensureFirebase();
+        showAuthMsg(firebaseLoadFailed ? "Login por número indisponível no momento. Confira a internet ou continue sem conta." : "Carregando o login… toque de novo em instantes.", firebaseLoadFailed ? "err" : "info");
         return;
       }
       var phone = (document.getElementById("authPhone").value || "").trim().replace(/[\s()\-]/g, "");
@@ -15072,7 +15293,7 @@ var ANIM_TARGET = {
     };
 
     document.getElementById("btnAuthEmailSubmit").onclick = function () {
-      if (!isCloudReady()) { showAuthMsg("Sem conexão com o servidor no momento. Confira a internet e tente de novo — ou continue sem conta, tudo funciona neste aparelho.", "err"); return; }
+      if (!isCloudReady()) { ensureFirebase(); showAuthMsg(firebaseLoadFailed ? "Sem conexão com o servidor no momento. Confira a internet e tente de novo — ou continue sem conta, tudo funciona neste aparelho." : "Carregando o login… toque de novo em instantes.", firebaseLoadFailed ? "err" : "info"); return; }
       var email = document.getElementById("authEmail").value.trim();
       var pass = document.getElementById("authPassword").value;
       var msg = document.getElementById("authMsgBox");
@@ -15091,7 +15312,7 @@ var ANIM_TARGET = {
     };
 
     document.getElementById("btnAuthResetPass").onclick = function () {
-      if (!isCloudReady()) { showAuthMsg("Sem conexão com o servidor no momento. Confira a internet e tente de novo — ou continue sem conta, tudo funciona neste aparelho.", "err"); return; }
+      if (!isCloudReady()) { ensureFirebase(); showAuthMsg(firebaseLoadFailed ? "Sem conexão com o servidor no momento. Confira a internet e tente de novo — ou continue sem conta, tudo funciona neste aparelho." : "Carregando o login… toque de novo em instantes.", firebaseLoadFailed ? "err" : "info"); return; }
       var email = document.getElementById("authEmail").value.trim();
       var msg = document.getElementById("authMsgBox");
       if (!email) { showAuthMsg("Digite seu e-mail acima para recuperar a senha.", "warn"); return; }
@@ -15711,6 +15932,7 @@ var ANIM_TARGET = {
   try { initFirebaseIfConfigured(); } catch (e) { console.warn("initFirebaseIfConfigured error:", e); }
   window.addEventListener("online", function () {
     try {
+      if (!isCloudReady()) ensureFirebase(); /* RODADA3-C: retry do SDK */
       if (typeof currentUser !== "undefined" && currentUser) pushStateToCloud(true);
       if (state.ranking && state.ranking.consent === true) {
         publishRankingToCloud();
@@ -15932,6 +16154,10 @@ var ANIM_TARGET = {
     if (!Array.isArray(state.community.myChallenges)) state.community.myChallenges = [];
     if (!Array.isArray(state.community.joinedChallenges)) state.community.joinedChallenges = [];
     state.community.blocked = state.community.blocked.filter(function (u) { return typeof u === "string" && u; }).slice(0, 200);
+    if (!state.community.avisosSeen || typeof state.community.avisosSeen !== "object") {
+      state.community.avisosSeen = { followers: null, postCounts: null, seenIds: [], items: [] };
+    }
+    if (!Array.isArray(state.community.avisosSeen.items)) state.community.avisosSeen.items = [];
     return state.community;
   }
   function commIsOptIn() { return ensureCommunityState().optIn === true; }
@@ -16201,7 +16427,7 @@ var ANIM_TARGET = {
     document.querySelectorAll("#commNav [data-comm-nav]").forEach(function (b) {
       b.classList.toggle("active", b.getAttribute("data-comm-nav") === commNav);
     });
-    var panes = { feed: "commPaneFeed", buscar: "commPaneDescobrir", desafios: "commPaneDesafios", perfil: "commPanePerfil" };
+    var panes = { feed: "commPaneFeed", buscar: "commPaneDescobrir", desafios: "commPaneDesafios", perfil: "commPanePerfil", avisos: "commPaneAvisos" };
     Object.keys(panes).forEach(function (k) {
       var el = document.getElementById(panes[k]);
       if (el) el.hidden = k !== commNav;
@@ -16217,6 +16443,7 @@ var ANIM_TARGET = {
       if (commNav === "feed" && commTab === "meus") { commTab = "todos"; loadCommunityFeed(true); }
       if (commNav === "buscar") { loadCommPeople(); }
       if (commNav === "desafios") { commLoadClubs(); renderCommChallengeCard(); try { fetchRankingEntries(); renderRankingPage(); } catch (e) {} }
+      if (commNav === "avisos") { renderCommAvisos(); commRefreshAvisos(true); }
     }
     document.querySelectorAll("#commTabs .chip").forEach(function (c) {
       c.classList.toggle("active", c.getAttribute("data-comm-tab") === commTab);
@@ -16228,7 +16455,7 @@ var ANIM_TARGET = {
     if (topbar) topbar.style.display = isProfile ? "none" : "";
     if (commNavEl) commNavEl.style.display = isProfile ? "none" : "";
     if (fabEl) {
-      fabEl.style.display = (isProfile || commNav === "buscar") ? "none" : "";
+      fabEl.style.display = (isProfile || commNav === "buscar" || commNav === "avisos") ? "none" : "";
       fabEl.setAttribute("aria-label", commNav === "desafios" ? "Criar desafio" : "Criar post");
       fabEl.title = commNav === "desafios" ? "Criar desafio" : "Criar post";
     }
@@ -16241,12 +16468,49 @@ var ANIM_TARGET = {
     ensureCommunityState();
     if (!currentUser) {
       main.style.display = "none"; gate.style.display = "block"; commRankOutside(); var _h=document.getElementById("commPageHead"); if(_h)_h.style.display="";
+      var destinoGate = commPendingDestino();
+      if (!commAuthKnown() && !commFirebaseFailed()) {
+        /* RODADA3-C: SDK ainda carregando — nao mostrar "entre" pra quem
+           ja esta logado, nem perder o destino do convite. */
+        gate.innerHTML = '<div class="card comm-gate">' +
+          '<div style="font-size:38px;">' + (destinoGate ? "🎟️" : "👥") + '</div>' +
+          '<div class="section-label" style="margin-top:6px;">Comunidade</div>' +
+          '<h2 class="rank-gate-title">' +
+          (destinoGate ? "Você recebeu um convite!" : "Carregando sua conta…") + '</h2>' +
+          '<p class="rank-gate-sub">' +
+          (destinoGate
+            ? "Carregando sua conta pra te levar direto para " + commDestinoLabel(destinoGate) + "…"
+            : "Um instante: estamos conferindo seu login. O treino já está aberto na tela Hoje.") +
+          '</p></div>';
+        if (typeof ensureFirebase === "function") ensureFirebase();
+        return;
+      }
+      if (destinoGate) {
+        gate.innerHTML = '<div class="card comm-gate">' +
+          '<div style="font-size:38px;">🎟️</div>' +
+          '<div class="section-label" style="margin-top:6px;">Convite</div>' +
+          '<h2 class="rank-gate-title">Você foi convidado(a) para ' + commDestinoLabel(destinoGate) + '</h2>' +
+          '<p class="rank-gate-sub">Para ver e participar, entre ou crie sua conta grátis. ' +
+          'O convite fica guardado neste aparelho: depois de entrar, você cai direto lá, sem precisar do link de novo.</p>' +
+          '<button class="btn-primary" id="btnDestinoLogin" type="button" style="margin-top:14px;">Entrar / criar conta grátis</button>' +
+          '<button class="btn-secondary" id="btnDestinoDismiss" type="button" style="margin-top:8px;">Agora não</button>' +
+          '</div>';
+        var bdl = document.getElementById("btnDestinoLogin");
+        if (bdl) bdl.onclick = function () { openAuthModal(); };
+        var bdd = document.getElementById("btnDestinoDismiss");
+        if (bdd) bdd.onclick = function () { commClearDestino(); switchPage("treino"); };
+        return;
+      }
       gate.innerHTML = '<div class="card comm-gate">' +
         '<div style="font-size:38px;">👥</div>' +
         '<div class="section-label" style="margin-top:6px;">Comunidade</div>' +
         '<h2 class="rank-gate-title">Treine junto, mesmo de longe</h2>' +
         '<p class="rank-gate-sub">Veja os treinos de outros atletas, curta, comente e siga quem te inspira. ' +
         'Participar é opcional: nada seu é postado sem você ativar, foto só se você adicionar, e sem localização.</p>' +
+        (commFirebaseFailed()
+          ? '<p class="rank-gate-sub">Sem conexão com o servidor agora — seu treino continua salvo neste aparelho.</p>' +
+            '<button class="btn-secondary" id="btnCommRetryAuth" type="button" style="margin-top:8px;">Tentar de novo</button>'
+          : "") +
         '<button class="btn-primary" id="btnCommLogin" type="button" style="margin-top:14px;">Entrar na minha conta</button>' +
         '<button class="btn-secondary" id="btnCommGoAccount" type="button" style="margin-top:8px;">Ir para a Conta</button>' +
         '</div>';
@@ -16254,11 +16518,17 @@ var ANIM_TARGET = {
       if (bl) bl.onclick = function () { openAuthModal(); };
       var ba = document.getElementById("btnCommGoAccount");
       if (ba) ba.onclick = function () { switchPage("rotina"); };
+      var bra = document.getElementById("btnCommRetryAuth");
+      if (bra) bra.onclick = function () {
+        if (typeof ensureFirebase === "function") {
+          ensureFirebase().then(function () { renderCommunity(); commHandleDestino(); });
+        }
+      };
       return;
     }
     if (!commIsOptIn()) {
       main.style.display = "none"; gate.style.display = "block"; commRankOutside(); var _h=document.getElementById("commPageHead"); if(_h)_h.style.display="";
-      gate.innerHTML = '<div class="card comm-gate">' +
+      gate.innerHTML = commDestinoGateHtml() + '<div class="card comm-gate">' +
         '<div style="font-size:38px;">👥</div>' +
         '<div class="section-label" style="margin-top:6px;">Comunidade</div>' +
         '<h2 class="rank-gate-title">Quer participar da comunidade?</h2>' +
@@ -16334,13 +16604,14 @@ var ANIM_TARGET = {
     var bback = document.getElementById("btnCommProfileBack");
     if (bback) bback.onclick = function () { commNav = window.__commPrevNav || "feed"; applyCommNav(); };
     var bshare = document.getElementById("btnCommShareProfile");
-    if (bshare) bshare.onclick = function () { commShareProfile(commDisplayName()); };
+    if (bshare) bshare.onclick = function () { commShareProfile(commDisplayName(), currentUser && currentUser.uid); };
     var bact = document.getElementById("btnCommActivityFeed");
     if (bact) bact.onclick = function () { var h=document.getElementById("commMyPostsHost"); if(h) h.scrollIntoView({behavior:"smooth"}); };
     var bcb = document.getElementById("btnCommCancelBio");
     if (bcb) bcb.onclick = function () { renderCommunity(); };
     var bsb = document.getElementById("btnCommSaveBio");
     if (bsb) bsb.onclick = commSaveBio;
+    commRefreshAvisos();
     loadCommMyCounts();
     document.querySelectorAll("#commTabs .chip").forEach(function (c) {
       c.classList.toggle("active", c.getAttribute("data-comm-tab") === commTab);
@@ -16422,8 +16693,10 @@ var ANIM_TARGET = {
         .sort(function (a, b) { return b.members.length - a.members.length; }) };
       commClubsLoading = false;
       renderCommClubs();
+      commTryOpenDestinoChallenge(); /* RODADA3-C */
     }).catch(function (err) {
       commClubsLoading = false;
+      commDestinoChallengeLoadFailed(); /* RODADA3-C */
       host.innerHTML = '<div class="card"><div class="section-label">Clubes</div><div class="hint">' + escHtml(commErrMsg(err)) + '</div></div>';
     });
   }
@@ -16735,10 +17008,15 @@ var ANIM_TARGET = {
         })() +
         '<div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap;">' +
         '<button class="pill-btn accent" type="button" data-ch-open="' + escHtml(ch.id) + '" style="padding:12px 18px;">' + (joined ? "Ver desafio" : "Participar") + '</button>' +
+        '<button class="mini-btn swap" type="button" data-ch-share="' + escHtml(ch.id) + '">⇪ Convidar</button>' +
         (joined && !commChallengeStatus(ch, commJoinedChallenge(ch.id)).expired ? '<button class="mini-btn swap" type="button" data-ch-proof="' + escHtml(ch.id) + '">📸 Postar prova</button>' : "") +
         '</div></div>';
     }).join("");
     host.querySelectorAll("[data-ch-open]").forEach(function (b) { b.onclick = function () { commOpenCustomChallenge(b.getAttribute("data-ch-open")); }; });
+    host.querySelectorAll("[data-ch-share]").forEach(function (b) { b.onclick = function () {
+      var chS = list.filter(function (x) { return x.id === b.getAttribute("data-ch-share"); })[0];
+      commShareChallenge(b.getAttribute("data-ch-share"), chS && chS.title);
+    }; });
     host.querySelectorAll("[data-ch-proof]").forEach(function (b) { b.onclick = function () { commOpenProof(b.getAttribute("data-ch-proof")); }; });
   }
   function commJoinChallenge(type, goal, name, created) {
@@ -16800,12 +17078,15 @@ var ANIM_TARGET = {
         '<div class="hint">' + String(cur).replace(".", ",") + " de " + ch.goal + " (" + pct + "%)" + (pct >= 100 ? " — meta batida! 🏆" : "") + " • " + prazo + '</div>' +
         '<div class="row" style="gap:8px;margin-top:16px;flex-wrap:wrap;">' +
         '<button class="pill-btn accent" id="btnChWeeklyProof" type="button" style="padding:12px 18px;">📸 Postar prova</button>' +
+        '<button class="mini-btn swap" id="btnChWeeklyShare" type="button">⇪ Convidar amigos</button>' +
         '<button class="mini-btn danger" id="btnCommChallengeOff" type="button">Sair do desafio</button></div>' +
         '<div class="section-label" style="margin:18px 0 8px;">Ranking da semana (% da própria meta)</div>' +
         '<div id="commChWeeklyRanking">' + commWeeklyRankingHtml() + '</div>' +
         '<div class="section-label" style="margin:18px 0 8px;">Provas da galera</div><div id="commChProofFeed"><div class="hint">Carregando...</div></div>');
       if (!sheet) return;
       sheet.querySelector("#btnChWeeklyProof").onclick = function () { commOpenProof("semana-" + commWeekKey(), ch.name || "Desafio da semana"); };
+      var wShare = sheet.querySelector("#btnChWeeklyShare");
+      if (wShare) wShare.onclick = function () { commShareWeeklyChallenge(); };
       sheet.querySelector("#btnCommChallengeOff").onclick = function () {
         c.challenge = null; saveState(); commSyncClubProfile().catch(function(){});
         commChModalClose(); renderCommChallengeCard(); showToast("Você saiu do desafio.");
@@ -16820,7 +17101,8 @@ var ANIM_TARGET = {
       '<div class="comm-ch-goals" id="commChGoalPick">' +
       [10, 20, 30].map(function (g) { return '<button class="comm-ch-goal' + (selected === "km:" + g ? " active" : "") + '" data-goal="km:' + g + '" type="button">' + g + ' km</button>'; }).join("") +
       [3, 4, 5].map(function (g) { return '<button class="comm-ch-goal" data-goal="treinos:' + g + '" type="button">' + g + ' treinos</button>'; }).join("") +
-      '</div><button class="btn-primary" id="btnChJoinConfirm" type="button" style="width:100%;">Confirmar participação</button>');
+      '</div><button class="btn-primary" id="btnChJoinConfirm" type="button" style="width:100%;">Confirmar participação</button>' +
+      '<button class="btn-secondary" id="btnChWeeklyShare2" type="button" style="width:100%;margin-top:8px;">⇪ Convidar amigos pro desafio</button>');
     if (!sheet2) return;
     sheet2.querySelectorAll("[data-goal]").forEach(function (b) {
       b.onclick = function () {
@@ -16828,6 +17110,8 @@ var ANIM_TARGET = {
         sheet2.querySelectorAll("[data-goal]").forEach(function (x) { x.classList.toggle("active", x === b); });
       };
     });
+    var wShare2 = sheet2.querySelector("#btnChWeeklyShare2");
+    if (wShare2) wShare2.onclick = function () { commShareWeeklyChallenge(); };
     sheet2.querySelector("#btnChJoinConfirm").onclick = function () {
       var parts = selected.split(":");
       commJoinChallenge(parts[0], Number(parts[1]), "", false);
@@ -16917,6 +17201,7 @@ var ANIM_TARGET = {
     var sheet = commChModalOpen(commChHead(ch.title) +
       '<span class="comm-ch-badge' + (ch.official ? "" : " friends") + '">' + (ch.official ? "⭐ Desafio oficial ApexFit" : mine ? "Seu desafio" : "Desafio da galera") + '</span>' +
       '<div class="hint">' + escHtml(ch.description || "") + '</div>' +
+      '<div class="row" style="margin:10px 0;"><button class="mini-btn swap" id="btnChShare" type="button">⇪ Convidar amigos</button></div>' +
       '<div class="comm-ch-struct">' +
       '<div class="row"><span>Meta</span><b>' + ch.qty + " " + escHtml(ch.unit) + " " + commFreqLabel(ch.freq) + '</b></div>' +
       '<div class="row"><span>Prazo</span><b>' + escHtml(st.prazoTxt) + '</b></div>' +
@@ -16954,6 +17239,8 @@ var ANIM_TARGET = {
         sheet.querySelectorAll("[data-ch-goal]").forEach(function (x) { x.classList.toggle("active", x === b); });
       };
     });
+    var shareBtn = sheet.querySelector("#btnChShare");
+    if (shareBtn) shareBtn.onclick = function () { commShareChallenge(id, ch.title); };
     var joinBtn = sheet.querySelector("#btnChJoinCustom");
     if (joinBtn) joinBtn.onclick = function () {
       if (commChallengeStatus(ch, null).expired) { showToast("Este desafio já encerrou."); return; }
@@ -17164,6 +17451,8 @@ var ANIM_TARGET = {
       commLoadedOnce = false;
       showToast("Comunidade ativada! Bom treino, " + name + " 👥");
       renderCommunity();
+      commRefreshAvisos(true);
+      commHandleDestino(); /* RODADA3-C: convite nao se perde no opt-in */
     }).catch(function (err) {
       console.warn("communityOptIn", err && err.code);
       showToast(commErrMsg(err));
@@ -17300,13 +17589,524 @@ var ANIM_TARGET = {
     return '<div class="comm-hero-photo">' + (valid ? '<img src="' + photo + '" alt="Foto do perfil" />' : "") +
       '<div class="comm-hero-name"><b>' + escHtml(name || "Atleta") + '</b><span>' + escHtml(sub || "Novo por aqui") + '</span></div></div>';
   }
-  function commShareProfile(name) {
-    var text = "Treine comigo no ApexFit: " + (name || "atleta") + " na Comunidade.";
-    var url = location.href.split("#")[0];
-    if (navigator.share) { navigator.share({ title: "ApexFit", text: text, url: url }).catch(function(){}); return; }
-    if (navigator.clipboard) navigator.clipboard.writeText(text + " " + url).then(function(){ showToast("Link copiado para compartilhar."); });
-    else showToast(text);
+  /* ===== RODADA3-C-SOCIAL: convite com destino + sino de avisos =====
+     Link de perfil: ?perfil=<uid> | link de desafio: ?desafio=<id>
+     (desafio da semana: ?desafio=semana-<ano-mes-dia>).
+     Regras v14.33: perfil/post so legivel logado; sem colecao de
+     convites. Por isso o destino fica guardado neste aparelho (24h)
+     ate a pessoa entrar e ativar a participacao — e quem convidou
+     nao recebe aviso de aceite (esse dado nao existe nas regras). */
+  var commDestinoPending = null; /* {kind:"perfil"|"desafio", id} */
+  var commDestinoWaitingChallenge = false;
+  var commAvisosCache = [];
+  var commAvisosLastFetchMs = 0;
+  var commAvisosFetching = false;
+  function commAuthKnown() {
+    return typeof firebaseAuthKnown !== "undefined" && !!firebaseAuthKnown;
   }
+  function commFirebaseFailed() {
+    return typeof firebaseLoadFailed !== "undefined" && !!firebaseLoadFailed;
+  }
+  function commParseDestino(search) {
+    var q = String(search || "");
+    var m = q.match(/[?&]perfil=([A-Za-z0-9_-]{1,80})(?:&|$)/);
+    if (m) return { kind: "perfil", id: m[1] };
+    m = q.match(/[?&]desafio=([A-Za-z0-9_-]{1,80})(?:&|$)/);
+    if (m) return { kind: "desafio", id: m[1] };
+    return null;
+  }
+  function commPendingDestino() {
+    if (commDestinoPending) return commDestinoPending;
+    try {
+      var raw = localStorage.getItem("apexfit_pending_destino");
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      if (!d || (d.kind !== "perfil" && d.kind !== "desafio") ||
+          !/^[A-Za-z0-9_-]{1,80}$/.test(String(d.id || "")) ||
+          !(Number(d.at) > 0) || Date.now() - Number(d.at) > 24 * 3600 * 1000) {
+        localStorage.removeItem("apexfit_pending_destino");
+        return null;
+      }
+      commDestinoPending = { kind: d.kind, id: String(d.id) };
+      return commDestinoPending;
+    } catch (e) { return null; }
+  }
+  function commSetDestino(d) {
+    commDestinoPending = d;
+    try {
+      localStorage.setItem("apexfit_pending_destino",
+        JSON.stringify({ kind: d.kind, id: d.id, at: Date.now() }));
+    } catch (e) {}
+  }
+  function commClearDestino() {
+    commDestinoPending = null;
+    commDestinoWaitingChallenge = false;
+    try { window.__commDestinoFlow = false; } catch (e) {} /* FISCAL-v1444 */
+    try { localStorage.removeItem("apexfit_pending_destino"); } catch (e) {}
+    try {
+      if (window.history && window.history.replaceState &&
+          /[?&](perfil|desafio)=/.test(window.location.search || "")) {
+        var keep = String(window.location.search || "")
+          .replace(/([?&])(perfil|desafio)=[^&]*/g, "$1")
+          .replace(/&&+/g, "&").replace(/[?&]$/, "");
+        window.history.replaceState({}, document.title,
+          window.location.pathname + keep + (window.location.hash || ""));
+      }
+    } catch (e) {}
+  }
+  function commDestinoQuerySuffix() {
+    var d = commPendingDestino();
+    return d ? "?" + d.kind + "=" + encodeURIComponent(d.id) : "";
+  }
+  function commDestinoLabel(d) {
+    return d && d.kind === "perfil" ? "o perfil de um atleta" : "um desafio";
+  }
+  function commDestinoAction(d, ctx) {
+    if (!d) return "nenhum";
+    if (!ctx.authKnown) return "aguardar-auth";
+    if (!ctx.logged) return "convite-login";
+    if (!ctx.optIn) return "ativar-comunidade";
+    if (d.kind === "perfil") return "abrir-perfil";
+    if (String(d.id).indexOf("semana-") === 0) return "abrir-semana";
+    return "abrir-desafio";
+  }
+  /* FISCAL-v1444: destino guardado so manda nesta sessao quando o fluxo
+     e desta sessao — link aberto agora, login que acabou de acontecer,
+     opt-in manual, retry do gate ou pull desse fluxo (origem auth/pull
+     sem fluxo ativo = abertura normal/logout: nao sequestra). */
+  function commDestinoAfterPull() {
+    if (currentUser && commIsOptIn()) commRefreshAvisosLocal();
+    if (window.__commDestinoFlow ||
+        commParseDestino(window.location.search || "")) {
+      commHandleDestino(false, "pull");
+    }
+  }
+  function commHandleDestino(onlyFromUrl, origem) {
+    var fromUrl = commParseDestino(window.location.search || "");
+    if (fromUrl) { commSetDestino(fromUrl); window.__commDestinoFlow = true; }
+    if (onlyFromUrl && !fromUrl) return false;
+    if (!origem) window.__commDestinoFlow = true; /* acao explicita/link */
+    else if (!window.__commDestinoFlow && !fromUrl) return false;
+    var d = commPendingDestino();
+    if (!d) return false;
+    var action = commDestinoAction(d, {
+      authKnown: commAuthKnown(), logged: !!currentUser, optIn: commIsOptIn()
+    });
+    if (action === "aguardar-auth" || action === "convite-login" ||
+        action === "ativar-comunidade") {
+      switchPage("comunidade"); /* gate mostra convite/ativacao com destino */
+      return true;
+    }
+    if (action === "abrir-perfil") {
+      var uid = d.id;
+      commClearDestino();
+      switchPage("comunidade");
+      commOpenProfile(uid);
+      return true;
+    }
+    if (action === "abrir-semana") {
+      var semanaId = d.id;
+      commClearDestino();
+      switchPage("comunidade");
+      commNav = "desafios"; applyCommNav();
+      if (semanaId === "semana-" + commWeekKey()) commOpenChallengeDetail();
+      else showToast("Esse desafio da semana já acabou. Veja os desafios atuais 👇");
+      return true;
+    }
+    /* abrir-desafio: precisa da lista de perfis/desafios carregada. */
+    switchPage("comunidade");
+    commNav = "desafios"; applyCommNav();
+    commDestinoWaitingChallenge = true;
+    commTryOpenDestinoChallenge();
+    return true;
+  }
+  function commTryOpenDestinoChallenge() {
+    var d = commPendingDestino();
+    if (!d || d.kind !== "desafio" || !commDestinoWaitingChallenge) return;
+    /* FISCAL-v1444: lista nova a caminho nao julga contra a velha
+       (commLoadClubs chama de novo ao terminar ou falhar). */
+    if (typeof commClubsLoading !== "undefined" && commClubsLoading) return;
+    if (!commClubsData) return; /* commLoadClubs chama de novo ao terminar */
+    commDestinoWaitingChallenge = false;
+    var found = commAllChallenges().filter(function (x) { return x.id === d.id; })[0];
+    commClearDestino();
+    if (found) commOpenCustomChallenge(found.id);
+    else showToast("Desafio do convite não encontrado — pode ter saído do ar. Veja os desafios atuais 👇");
+  }
+  function commDestinoChallengeLoadFailed() {
+    if (!commDestinoWaitingChallenge) return;
+    commDestinoWaitingChallenge = false;
+    showToast("Sem conexão pra abrir o desafio do convite agora. O convite fica guardado; tente de novo em instantes.");
+  }
+  function commDestinoGateHtml() {
+    var d = commPendingDestino();
+    if (!d) return "";
+    return '<div class="card comm-destino-card">' +
+      '<div style="font-size:30px;">🎟️</div>' +
+      '<div style="font-weight:900;font-size:17px;margin:6px 0;">Convite guardado</div>' +
+      '<div class="hint">Você foi convidado(a) para ' + commDestinoLabel(d) +
+      '. Ative sua participação abaixo e você cai direto lá — o convite não se perde.</div></div>';
+  }
+  function commAfterAuth(loginFlow) {
+    /* Boot: so aviso local (desafio + sino persistido, zero rede).
+       Seguidor/curtida novo atualiza ao entrar na Comunidade ou abrir
+       o sino — baixar os perfis (com foto) a cada abertura pesaria. */
+    if (currentUser) commRefreshAvisosLocal();
+    /* FISCAL-v1444: abertura normal (1a resolucao ja logado, sem link)
+       e logout nao sao sequestrados por destino guardado. O fluxo
+       ativa no link, no login que acabou de acontecer nesta sessao
+       (transicao ou folha de login aberta) ou na volta do redirect
+       do Google com destino guardado (flag fresca de 10 min). */
+    var uid = currentUser ? String(currentUser.uid || "") : "";
+    var prevUid = window.__commPrevAuthUid;
+    var firstResolve = !window.__commAuthResolvedOnce;
+    window.__commAuthResolvedOnce = true;
+    window.__commPrevAuthUid = uid;
+    if (!uid && prevUid) { /* logout */
+      window.__commDestinoFlow = false;
+      return false;
+    }
+    if (uid && (loginFlow || (!firstResolve && prevUid !== uid))) {
+      if (commPendingDestino() ||
+          commParseDestino(window.location.search || "")) {
+        window.__commDestinoFlow = true;
+      }
+    }
+    if (uid && firstResolve && !window.__commDestinoFlow) {
+      try {
+        var flowAt = Number(localStorage.getItem("apexfit_destino_flow")) || 0;
+        if (flowAt) localStorage.removeItem("apexfit_destino_flow");
+        if (flowAt && Date.now() - flowAt < 10 * 60 * 1000 &&
+            commPendingDestino()) {
+          window.__commDestinoFlow = true;
+        }
+      } catch (e) {}
+    }
+    return commHandleDestino(false, "auth");
+  }
+  /* ---- compartilhar de verdade (Web Share + copiar link) ---- */
+  function commShareBase() {
+    if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+      return window.location.origin + window.location.pathname;
+    }
+    return String(window.location.href || "").split(/[?#]/)[0];
+  }
+  function commDestinoUrl(base, kind, id) {
+    return base + "?" + kind + "=" + encodeURIComponent(id);
+  }
+  function commSharePayload(kind, id, name, base) {
+    var text = kind === "perfil"
+      ? "Treine comigo no ApexFit: " + (name || "atleta") +
+        " na Comunidade. Abra o link pra ver meu perfil e me seguir:"
+      : "Entre comigo neste desafio no ApexFit: " + (name || "desafio") +
+        ". Abra o link pra participar:";
+    return { title: "ApexFit", text: text, url: commDestinoUrl(base, kind, id) };
+  }
+  function commCopyShare(payload) {
+    var txt = payload.text + " " + payload.url;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(txt).then(function () {
+        showToast("Link copiado! Cole no WhatsApp pra convidar.");
+        return true;
+      }).catch(function () { showToast(txt); return false; });
+    }
+    showToast(txt);
+    return Promise.resolve(false);
+  }
+  function commDoShare(payload) {
+    if (navigator.share) {
+      return navigator.share(payload).then(function () { return true; })
+        .catch(function (err) {
+          if (err && err.name === "AbortError") return false; /* pessoa cancelou */
+          return commCopyShare(payload);
+        });
+    }
+    return commCopyShare(payload);
+  }
+  function commShareProfile(name, uid) {
+    var id = uid || (currentUser && currentUser.uid) || "";
+    if (!id) { showToast("Entre na sua conta para compartilhar seu perfil."); return Promise.resolve(false); }
+    return commDoShare(commSharePayload("perfil", id, name, commShareBase()));
+  }
+  function commShareChallenge(id, title) {
+    if (!id) return Promise.resolve(false);
+    return commDoShare(commSharePayload("desafio", id, title, commShareBase()));
+  }
+  function commShareWeeklyChallenge() {
+    return commShareChallenge("semana-" + commWeekKey(), "Desafio da semana");
+  }
+  /* ---- sino de avisos: so evento real, diff contra o ja visto ---- */
+  function commComputeAvisos(input) {
+    var now = Number(input.now) || Date.now();
+    var avisos = [];
+    (input.joined || []).forEach(function (j) {
+      if (!j || !j.id) return;
+      var title = j.title || "Desafio";
+      if (j.done) {
+        avisos.push({ id: "ch-done-" + j.id, kind: "desafio", refId: j.id,
+          text: "🏆 Você concluiu o desafio “" + title + "”!" });
+      } else if (j.expired) {
+        if (j.endsAtMs && now - j.endsAtMs <= 7 * 86400000) {
+          avisos.push({ id: "ch-exp-" + j.id, kind: "desafio", refId: j.id,
+            text: "⏰ O prazo do desafio “" + title + "” encerrou (" +
+              j.progress + "/" + j.target + " " + (j.unit || "") + ")." });
+        }
+      } else if (j.daysLeft !== null && j.daysLeft !== undefined && j.daysLeft <= 2) {
+        avisos.push({ id: "ch-soon-" + j.id + "-" + j.daysLeft, kind: "desafio", refId: j.id,
+          text: "📅 " + (j.daysLeft <= 0 ? "Acaba hoje" :
+            j.daysLeft === 1 ? "Acaba amanhã" : "Acaba em " + j.daysLeft + " dias") +
+            ": desafio “" + title + "” — seu progresso " + j.progress + "/" +
+            j.target + " " + (j.unit || "") + "." });
+      }
+    });
+    var seenFollowers = input.seenFollowers; /* null = primeira vez (baseline) */
+    var followers = input.followers || [];
+    if (Array.isArray(seenFollowers)) {
+      followers.forEach(function (f) {
+        if (f && f.uid && seenFollowers.indexOf(f.uid) === -1) {
+          avisos.push({ id: "follower-" + f.uid, kind: "perfil", refId: f.uid,
+            text: "👥 " + (f.name || "Um atleta") + " começou a seguir você." });
+        }
+      });
+    }
+    var seenCounts = input.seenPostCounts; /* null = primeira vez (baseline) */
+    if (seenCounts && typeof seenCounts === "object") {
+      (input.myPosts || []).forEach(function (p) {
+        if (!p || !p.id) return;
+        var baseCounts = seenCounts[p.id];
+        if (!baseCounts) {
+          /* FISCAL-v1444: post novo (criado depois do baseline inicial)
+             sem registro entra com baseline 0: a 1a curtida/comentario
+             avisa. Post criado antes do baseline que so aparece agora
+             nao vira flood de aviso do passado. */
+          if (p.createdAtMs && input.baselineAt &&
+              Number(p.createdAtMs) <= Number(input.baselineAt)) return;
+          baseCounts = { l: 0, c: 0 };
+        }
+        var dLike = (Number(p.likeCount) || 0) - (Number(baseCounts.l) || 0);
+        var dComm = (Number(p.commentCount) || 0) - (Number(baseCounts.c) || 0);
+        if (dLike > 0) {
+          avisos.push({ id: "post-like-" + p.id + "-" + (Number(p.likeCount) || 0),
+            kind: "post", refId: p.id,
+            text: "❤️ Seu post" + (p.title ? " “" + p.title + "”" : "") +
+              " recebeu " + dLike + (dLike === 1 ? " curtida nova." : " curtidas novas.") });
+        }
+        if (dComm > 0) {
+          avisos.push({ id: "post-comment-" + p.id + "-" + (Number(p.commentCount) || 0),
+            kind: "post", refId: p.id,
+            text: "💬 Seu post" + (p.title ? " “" + p.title + "”" : "") +
+              " recebeu " + dComm + (dComm === 1 ? " comentário novo." : " comentários novos.") });
+        }
+      });
+    }
+    /* FISCAL-v1444: aviso social gerado persiste. O baseline avanca no
+       mesmo refresh que gera o aviso, entao sem guardar o aviso ele
+       sumia no refresh seguinte (abrir o sino forcava um). Aqui os
+       guardados (input.persisted) mesclam com os recem-gerados: o novo
+       vence o guardado do mesmo post+tipo/seguidor, poda de 30 dias e
+       teto de 50. Desafio segue derivado do estado, nao persiste. */
+    var socialByKey = {};
+    var avisoSocialKey = function (a) {
+      if (a.kind === "perfil") return "perfil:" + a.refId;
+      if (String(a.id).indexOf("post-like-") === 0) return "like:" + a.refId;
+      if (String(a.id).indexOf("post-comment-") === 0) return "comment:" + a.refId;
+      return String(a.id);
+    };
+    (Array.isArray(input.persisted) ? input.persisted : []).forEach(function (a) {
+      if (!a || !a.id || !a.text || (a.kind !== "perfil" && a.kind !== "post")) return;
+      var at = Number(a.at) || 0;
+      if (at && now - at > 30 * 86400000) return; /* poda: 30 dias */
+      socialByKey[avisoSocialKey(a)] = {
+        id: String(a.id).slice(0, 120), kind: a.kind,
+        refId: String(a.refId || "").slice(0, 120),
+        text: String(a.text).slice(0, 200), at: at || now
+      };
+    });
+    var avisosDesafio = [];
+    avisos.forEach(function (a) {
+      if (!a.at) a.at = now;
+      if (a.kind === "desafio") avisosDesafio.push(a);
+      else socialByKey[avisoSocialKey(a)] = a; /* recem-gerado vence */
+    });
+    var avisosSociais = Object.keys(socialByKey).map(function (k) {
+      return socialByKey[k];
+    }).sort(function (x, y) { return (y.at || 0) - (x.at || 0); }).slice(0, 50);
+    avisos = avisosDesafio.concat(avisosSociais);
+    var seenIds = Array.isArray(input.seenIds) ? input.seenIds : [];
+    avisos.forEach(function (a) { a.novo = seenIds.indexOf(a.id) === -1; });
+    return avisos;
+  }
+  function commAvisosSeenState() {
+    var c = ensureCommunityState();
+    if (!c.avisosSeen || typeof c.avisosSeen !== "object") {
+      c.avisosSeen = { followers: null, postCounts: null, seenIds: [], items: [] };
+    }
+    if (!Array.isArray(c.avisosSeen.seenIds)) c.avisosSeen.seenIds = [];
+    /* FISCAL-v1444: avisos sociais ja gerados ficam guardados aqui. */
+    if (!Array.isArray(c.avisosSeen.items)) c.avisosSeen.items = [];
+    return c.avisosSeen;
+  }
+  function commUpdateAvisosBadge() {
+    var n = commAvisosCache.filter(function (a) { return a.novo; }).length;
+    ["commBellBadge", "commNavBadge"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.hidden = n === 0;
+      el.textContent = n > 9 ? "9+" : String(n);
+    });
+    var bell = document.getElementById("btnCommBell");
+    if (bell) bell.setAttribute("aria-label",
+      n ? "Avisos: " + n + (n === 1 ? " novo" : " novos") : "Avisos");
+  }
+  function commJoinedForAvisos() {
+    var byId = {};
+    commAllChallenges().forEach(function (ch) { byId[ch.id] = ch; });
+    return (ensureCommunityState().joinedChallenges || []).map(function (j) {
+      var ch = byId[j.id] || { id: j.id, title: j.title, qty: j.goalQty,
+        unit: j.unit, freq: j.freq, durationDays: j.durationDays, endsAtMs: j.endsAtMs };
+      var st = commChallengeStatus(ch, j);
+      return { id: j.id, title: ch.title || j.title || "Desafio", unit: ch.unit || j.unit || "",
+        progress: st.progress, target: st.target, done: st.done,
+        expired: st.expired, daysLeft: st.daysLeft, endsAtMs: st.endsAtMs };
+    });
+  }
+  function commRefreshAvisosLocal() {
+    if (!currentUser || !commIsOptIn()) return commAvisosCache;
+    var seen = commAvisosSeenState();
+    var locais = commComputeAvisos({ now: Date.now(), joined: commJoinedForAvisos(),
+      followers: [], seenFollowers: [], myPosts: [], seenPostCounts: {},
+      seenIds: seen.seenIds, baselineAt: seen.baselineAt,
+      /* FISCAL-v1444: persistidos + o que ja estava no cache. */
+      persisted: (seen.items || []).concat(commAvisosCache.filter(function (a) {
+        return a.kind !== "desafio";
+      })) });
+    commAvisosCache = locais;
+    commUpdateAvisosBadge();
+    return commAvisosCache;
+  }
+  function commRefreshAvisos(force) {
+    if (!currentUser || !fbDb || !commIsOptIn() || commAvisosFetching) {
+      return Promise.resolve(commAvisosCache);
+    }
+    if (!force && Date.now() - commAvisosLastFetchMs < 300000) {
+      return Promise.resolve(commAvisosCache);
+    }
+    commAvisosFetching = true;
+    return Promise.all([
+      commFetchProfiles(),
+      fbDb.collection("posts").where("uid", "==", currentUser.uid).limit(30).get()
+    ]).then(function (res) {
+      var profiles = res[0] || [];
+      var followers = commFollowersOf(profiles, currentUser.uid).map(function (pr) {
+        return { uid: pr.uid, name: commCleanText(pr.displayName || "Atleta", 40) };
+      });
+      var myPosts = [];
+      res[1].forEach(function (d) {
+        var p = d.data() || {};
+        myPosts.push({ id: d.id, title: commCleanText(p.title || "", 60),
+          likeCount: Number(p.likeCount) || 0, commentCount: Number(p.commentCount) || 0,
+          createdAtMs: Number(p.createdAtMs) || 0 });
+      });
+      var joined = commJoinedForAvisos();
+      var seen = commAvisosSeenState();
+      commAvisosCache = commComputeAvisos({
+        now: Date.now(), joined: joined, followers: followers,
+        seenFollowers: seen.followers, myPosts: myPosts,
+        seenPostCounts: seen.postCounts, seenIds: seen.seenIds,
+        persisted: seen.items, baselineAt: seen.baselineAt
+      });
+      /* FISCAL-v1444: guarda o aviso gerado ANTES de avancar o baseline,
+         no mesmo saveState abaixo. Abrir o sino (refresh forcado) so
+         mescla de novo: badge zera pelo seenIds, a lista fica. */
+      seen.items = commAvisosCache.filter(function (a) {
+        return a.kind !== "desafio";
+      }).map(function (a) {
+        return { id: a.id, kind: a.kind, refId: a.refId || "",
+                 text: a.text, at: Number(a.at) || Date.now() };
+      }).slice(0, 50);
+      if (!seen.baselineAt) seen.baselineAt = Date.now();
+      /* Baseline/atualiza o visto: daqui pra frente so o novo vira aviso. */
+      seen.followers = followers.map(function (f) { return f.uid; }).slice(0, 200);
+      if (!seen.postCounts || typeof seen.postCounts !== "object") seen.postCounts = {};
+      myPosts.forEach(function (p) {
+        seen.postCounts[p.id] = { l: p.likeCount, c: p.commentCount };
+      });
+      var pcKeys = Object.keys(seen.postCounts);
+      if (pcKeys.length > 100) { /* poda: mantem os posts atuais */
+        var keep = {};
+        myPosts.forEach(function (p) { keep[p.id] = seen.postCounts[p.id]; });
+        seen.postCounts = keep;
+      }
+      saveState();
+      commAvisosLastFetchMs = Date.now();
+      commAvisosFetching = false;
+      commUpdateAvisosBadge();
+      if (commNav === "avisos") renderCommAvisos();
+      return commAvisosCache;
+    }).catch(function () {
+      commAvisosFetching = false;
+      return commAvisosCache; /* sem rede: sino fica como estava, sem inventar */
+    });
+  }
+  function renderCommAvisos() {
+    var host = document.getElementById("commAvisosHost");
+    if (!host) return;
+    var novos = commAvisosCache.filter(function (a) { return a.novo; }).length;
+    host.innerHTML =
+      '<div style="font-size:17px;font-weight:900;margin-bottom:4px;">🔔 Avisos' +
+      (novos ? " (" + novos + (novos === 1 ? " novo" : " novos") + ")" : "") + "</div>" +
+      '<div class="hint" style="margin-bottom:12px;">Só o que aconteceu de verdade: ' +
+      "desafio seu perto do prazo ou concluído, seguidor novo, curtida/comentário " +
+      "nos seus posts. Avisos aparecem aqui quando você abre o app — " +
+      "sem notificação push por enquanto.</div>" +
+      (commAvisosCache.length
+        ? commAvisosCache.map(function (a) {
+            return '<button class="comm-aviso' + (a.novo ? " novo" : "") +
+              '" type="button" data-aviso-kind="' + escHtml(a.kind) +
+              '" data-aviso-ref="' + escHtml(a.refId || "") + '">' +
+              '<span style="flex:1;min-width:0;">' + escHtml(a.text) + "</span>" +
+              (a.novo ? '<span class="comm-aviso-tag">novo</span>' : "") + "</button>";
+          }).join("")
+        : '<div class="card hint" style="text-align:center;">Nenhum aviso por aqui. ' +
+          "Quando alguém te seguir, curtir/comentar seu post ou um desafio seu " +
+          "estiver perto do prazo, aparece neste sino.</div>");
+    host.querySelectorAll("[data-aviso-kind]").forEach(function (b) {
+      b.onclick = function () {
+        var kind = b.getAttribute("data-aviso-kind");
+        var ref = b.getAttribute("data-aviso-ref");
+        if (kind === "perfil" && ref) commOpenProfile(ref);
+        else if (kind === "desafio" && ref) {
+          commNav = "desafios"; applyCommNav();
+          if (commAllChallenges().some(function (x) { return x.id === ref; })) {
+            commOpenCustomChallenge(ref);
+          }
+        } else { commNav = "perfil"; applyCommNav(); }
+      };
+    });
+    /* Abriu o sino = viu: badge zera, lista continua mostrando o que foi. */
+    if (novos) {
+      var seen = commAvisosSeenState();
+      commAvisosCache.forEach(function (a) {
+        if (seen.seenIds.indexOf(a.id) === -1) seen.seenIds.push(a.id);
+      });
+      seen.seenIds = seen.seenIds.slice(-200);
+      saveState();
+      setTimeout(function () {
+        commAvisosCache.forEach(function (a) { a.novo = false; });
+        commUpdateAvisosBadge();
+      }, 1200);
+    }
+  }
+  window.__apexSocial = { commParseDestino: commParseDestino,
+    commDestinoUrl: commDestinoUrl, commSharePayload: commSharePayload,
+    commDestinoAction: commDestinoAction, commComputeAvisos: commComputeAvisos,
+    commDoShare: commDoShare, commShareProfile: commShareProfile,
+    commShareChallenge: commShareChallenge, commHandleDestino: commHandleDestino,
+    commPendingDestino: commPendingDestino, commClearDestino: commClearDestino,
+    commRefreshAvisos: commRefreshAvisos,
+    commRefreshAvisosLocal: commRefreshAvisosLocal,
+    commDestinoAfterPull: commDestinoAfterPull,
+    getAvisos: function () { return commAvisosCache; } };
   function renderCommProfile() {
     var view = document.getElementById("commProfileView");
     if (!view || !commProfileData) return;
@@ -17338,7 +18138,7 @@ var ANIM_TARGET = {
     }).join("") : '<div class="hint">Nenhum post ainda.</div>';
     view.innerHTML = '<div class="comm-profile-top">' +
       '<button class="comm-icon-btn" type="button" data-comm-close-profile="1" aria-label="Voltar">←</button><b>Ver Perfil</b>' +
-      '<button class="comm-icon-btn" type="button" data-comm-share-profile="' + escHtml(pr.displayName || "Atleta") + '" aria-label="Compartilhar perfil">⇪</button></div>' +
+      '<button class="comm-icon-btn" type="button" data-comm-share-profile="' + escHtml(pr.displayName || "Atleta") + '" data-comm-share-uid="' + escHtml(pr.uid) + '" aria-label="Compartilhar perfil">⇪</button></div>' +
       '<div class="comm-hero-card">' +
       commHeroHtml(pr.displayName, mine ? ensureCommunityState().photoDataUrl : pr.photoDataUrl, bio || "Novo por aqui") +
       '<div class="comm-counters">' +
@@ -17814,7 +18614,11 @@ var ANIM_TARGET = {
     var createCh = document.getElementById("btnCommCreateChallenge");
     if (createCh) createCh.onclick = commOpenChallengeCreator;
     var inviteCh = document.getElementById("btnCommInviteChallenge");
-    if (inviteCh) inviteCh.onclick = commOpenChallengeDetail;
+    if (inviteCh) inviteCh.onclick = function () { commShareWeeklyChallenge(); };
+    var inviteView = document.getElementById("btnCommInviteView");
+    if (inviteView) inviteView.onclick = commOpenChallengeDetail;
+    var bell = document.getElementById("btnCommBell");
+    if (bell) bell.onclick = function () { commNav = "avisos"; applyCommNav(); };
     var peopleSearch = document.getElementById("commPeopleSearch");
     if (peopleSearch) peopleSearch.addEventListener("input", renderCommPeople);
     var more = document.getElementById("btnCommMore");
@@ -17836,7 +18640,7 @@ var ANIM_TARGET = {
       else if ((b = t.closest("[data-comm-profile-list]"))) { commProfileList = b.getAttribute("data-comm-profile-list"); renderCommProfile(); }
       else if ((b = t.closest("[data-comm-my-tab]"))) { commNav = "perfil"; applyCommNav(); }
       else if ((b = t.closest("[data-comm-open-profile]"))) commOpenProfile(b.getAttribute("data-comm-open-profile"), b.getAttribute("data-comm-list") || "");
-      else if ((b = t.closest("[data-comm-share-profile]"))) commShareProfile(b.getAttribute("data-comm-share-profile"));
+      else if ((b = t.closest("[data-comm-share-profile]"))) commShareProfile(b.getAttribute("data-comm-share-profile"), b.getAttribute("data-comm-share-uid"));
       else if ((b = t.closest("[data-comm-follow]"))) commToggleFollow(b.getAttribute("data-comm-follow"));
       else if ((b = t.closest("[data-comm-report]"))) commReport(b.getAttribute("data-comm-report"), b.getAttribute("data-comm-author"));
       else if ((b = t.closest("[data-comm-block]"))) commBlock(b.getAttribute("data-comm-block"), b.getAttribute("data-comm-author-name"));
@@ -17872,6 +18676,8 @@ var ANIM_TARGET = {
       }
     });
     renderCommunity();
+    /* RODADA3-C: link de convite (?perfil=/?desafio=) manda na abertura. */
+    try { commHandleDestino(true); } catch (e) { console.warn("destino", e); }
   }
   window.__apexCommunity = {
     buildWorkoutPost: buildWorkoutPost,
