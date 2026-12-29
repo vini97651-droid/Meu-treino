@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit v14.37 — Mapa de correções dentro do app (Conta > Mapa de correções): esboço visual do que as fatias 1/2 corrigiram e do que a fatia 3 ainda vai corrigir, a pedido do Vinicius. Base v14.36 preservada. -->
+<!-- ApexFit v14.38 — Fatia 3, etapa A: número honesto (treino sem Encerrar persiste, sequência conta corrida com meta dos dias escolhidos, descanso sem 0/0, sem peso inventado, check-in do iniciante coerente). Base v14.37 preservada. -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino v14.37</title>
+<title>ApexFit &bull; Treino v14.38</title>
 <style>
 /* FATIA2-A3: splash no primeiro paint (CSS inline, sem depender do JS do app) */
 #apexSplash{position:fixed;inset:0;z-index:1000;background:#0b0f14;color:#f3f6fa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;transition:opacity .35s ease}
@@ -1581,7 +1581,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <style>
-/* ===== v14.37 MAPA DE CORREÇÕES (Conta > Mapa de correções) ===== */
+/* ===== v14.38 MAPA DE CORREÇÕES (Conta > Mapa de correções) ===== */
 #btnOpenFixMap{width:100%;text-align:left;display:flex;align-items:center;gap:12px;padding:14px;border-radius:var(--radius);border:1px solid rgba(163,230,53,.45);background:linear-gradient(135deg,rgba(163,230,53,.16),var(--card));color:var(--text);margin-bottom:12px;min-height:56px}
 #btnOpenFixMap .fm-ico{width:40px;height:40px;flex:0 0 40px;border-radius:12px;background:var(--accent);color:#0b0f14;display:grid;place-items:center;font-weight:900;font-size:18px}
 #btnOpenFixMap .fm-t{font-size:15px;font-weight:900;line-height:1.2}
@@ -1952,7 +1952,7 @@ setTimeout(window.__apexHideSplash, 6000);
       </div>
       <div class="row" style="margin-top:10px;font-size:12px;">
         <span style="color:var(--muted);font-weight:700;">Progresso do dia</span>
-        <span style="color:var(--accent);font-weight:800;" id="progText">0/0</span>
+        <span style="color:var(--accent);font-weight:800;" id="progText">—</span>
       </div>
       <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
     </div>
@@ -2493,7 +2493,7 @@ setTimeout(window.__apexHideSplash, 6000);
         <div class="row" style="margin-bottom:8px;">
           <div>
             <div class="section-label" id="weightTitle">Peso</div>
-            <div style="font-size:12px;color:var(--muted);" id="weightSummary">Atual: 70,0 kg</div>
+            <div style="font-size:12px;color:var(--muted);" id="weightSummary">Peso ainda não informado.</div>
           </div>
         </div>
         <svg class="svg-chart" id="weightChart" viewBox="0 0 320 140"></svg>
@@ -2954,7 +2954,7 @@ setTimeout(window.__apexHideSplash, 6000);
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.37</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.38</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -2995,7 +2995,7 @@ setTimeout(window.__apexHideSplash, 6000);
   </section>
 
 
-  <!-- PAGE: MAPA DE CORREÇÕES (v14.37) — esboço visual do estado das correções -->
+  <!-- PAGE: MAPA DE CORREÇÕES (v14.38) — esboço visual do estado das correções -->
   <section class="page" id="page-mapa">
     <div class="fm-head">
       <button id="btnFixMapBack" type="button" aria-label="Voltar para a Conta">&#8249;</button>
@@ -3005,7 +3005,7 @@ setTimeout(window.__apexHideSplash, 6000);
       </div>
     </div>
     <div class="fm-phone" aria-label="Esboço das telas do app">
-      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.37</span></div>
+      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.38</span></div>
       <div class="fm-sketch">
         <div class="sk"><b>Entrada / Hoje?</b>primeira tela, sem nascer TAF</div>
         <div class="sk"><b>Treino</b>ficha do dia e anotar série</div>
@@ -3018,7 +3018,7 @@ setTimeout(window.__apexHideSplash, 6000);
     </div>
     <div class="fm-legend"><span><span class="fm-ok">&#10003;</span> corrigido e publicado</span><span><span class="fm-pend">&#9679;</span> pendente (fatia 3)</span><span>Toque num cartão pra abrir/fechar.</span></div>
     <div id="fixMapAreas"></div>
-    <div class="fm-note"><b style="color:var(--text);">Leitura rápida:</b> a <b style="color:var(--text);">confiança</b> (fatia 1) e a <b style="color:var(--text);">primeira impressão</b> (fatia 2) estão fechadas e publicadas. O que sobra é a <b style="color:var(--text);">fatia 3</b> — retenção (histórico que some, sequência que mente, desafio sem progresso), acessibilidade, LGPD e a tela inicial &ldquo;Hoje&rdquo;. Cada ● acima diz como vai ser corrigido.</div>
+    <div class="fm-note"><b style="color:var(--text);">Leitura rápida:</b> a <b style="color:var(--text);">confiança</b> (fatia 1), a <b style="color:var(--text);">primeira impressão</b> (fatia 2) e a <b style="color:var(--text);">etapa A da fatia 3</b> (número honesto: histórico sem Encerrar, sequência com corrida e meta certa, descanso útil, sem peso inventado, check-in coerente) estão fechadas e publicadas. O que sobra da fatia 3: tela inicial “Hoje”, desafio com progresso, GPS/pausa, acessibilidade e LGPD. Cada ● acima diz como vai ser corrigido.</div>
   </section>
 
   <!-- ==================== MODO ADM (abas trocam no login do administrador) ==================== -->
@@ -3619,7 +3619,7 @@ setTimeout(window.__apexHideSplash, 6000);
 
   function finishWorkoutSession() {
     var totalSec = getSessionElapsedSec();
-    var anyDone = getVisibleDayItems().some(function (x) { return x.done; });
+    var anyDone = getVisibleDayItems().some(function (x) { return exIsDoneToday(x); });
     if (totalSec >= 10 || anyDone) {
       try { saveWorkoutHistory(totalSec); } catch (e) { console.warn("saveWorkoutHistory", e); }
     }
@@ -4203,7 +4203,7 @@ setTimeout(window.__apexHideSplash, 6000);
   function syncItemKey(kind, it) {
     if (!it || typeof it !== "object") return kind + "|?";
     var ts = Number(it.ts) || 0;
-    if (kind === "workout") return "w|" + (ts || ((it.date || "") + "|" + (it.title || "") + "|" + (it.doneCount || 0)));
+    if (kind === "workout") return it.id ? "w|id|" + it.id : "w|" + (ts || ((it.date || "") + "|" + (it.title || "") + "|" + (it.doneCount || 0)));
     if (kind === "run") return "r|" + (ts || ((it.date || "") + "|" + (it.distM || 0) + "|" + (it.elapsedSec || 0)));
     if (kind === "weight") return "p|" + (ts || ((it.date || "") + "|" + (it.val || 0)));
     if (kind === "taf") return "t|" + (ts ? (ts + "|" + (it.val || 0)) : ((it.date || "") + "|" + (it.val || 0)));
@@ -4220,6 +4220,9 @@ setTimeout(window.__apexHideSplash, 6000);
   // Mesmo item dos dois lados com conteudo diferente: fica o mais completo.
   function syncRicher(kind, a, b) {
     if (kind === "workout") {
+      /* ETAPA A: mesmo treino automático dos dois lados = fica a foto mais
+         recente (desmarcar também vale), não a de maior contagem. */
+      if (a.id && a.id === b.id) return (Number(b.updatedAt) || 0) >= (Number(a.updatedAt) || 0) ? b : a;
       if ((b.doneCount || 0) !== (a.doneCount || 0)) return (b.doneCount || 0) > (a.doneCount || 0) ? b : a;
       return syncArr(b, "items").length > syncArr(a, "items").length ? b : a;
     }
@@ -4676,7 +4679,7 @@ setTimeout(window.__apexHideSplash, 6000);
           displayName: (state.profile && state.profile.name) || currentUser.displayName || "Atleta",
           activeModel: state.activeModel || "",
           activeEditais: state.activeEditais || [],
-          weight: (state.profile && state.profile.weight) || 0,
+          weight: realWeightKg() || 0, /* ETAPA A: ADM não vê 70kg inventado */
           rankingConsent: (state.ranking && state.ranking.consent === true) ? true : ((state.ranking && state.ranking.consent === false) ? false : null),
           updatedAt: Date.now(),
           appStateJson: JSON.stringify(state)
@@ -5626,11 +5629,34 @@ setTimeout(window.__apexHideSplash, 6000);
     return { imc: imc, imcLabel: imcLabel, waterL: Math.max(2.0, (weightKg * 35) / 1000), protG: Math.round(weightKg * 1.8) };
   }
 
+  /* ETAPA A: 70kg/170cm/25 anos são valores de partida dos sliders, não
+     medidas da pessoa. Sem onboarding concluído nem registro real, peso e
+     altura são "não informado" — Evolução, cards e calorias não inventam. */
+  function realWeights(){
+    var ws=Array.isArray(state.weights)?state.weights.filter(function(w){return w&&Number(w.val)>0;}):[];
+    if(state.onboarded)return ws;
+    return ws.filter(function(w){return w.ts||Number(w.val)!==70||ws.length>1;});
+  }
+  function realWeightKg(){
+    var ws=realWeights();
+    if(ws.length)return Number(ws[ws.length-1].val);
+    if(state.onboarded&&state.profile&&Number(state.profile.weight)>0)return Number(state.profile.weight);
+    if(state.profile&&Number(state.profile.weight)>0&&Number(state.profile.weight)!==70)return Number(state.profile.weight);
+    return null;
+  }
+  function realHeightCm(){
+    if(state.onboarded&&state.profile&&Number(state.profile.height)>0)return Number(state.profile.height);
+    if(state.profile&&Number(state.profile.height)>0&&Number(state.profile.height)!==170)return Number(state.profile.height);
+    return null;
+  }
   function buildRoutineForProfile(profile) {
-    var m = calcMetrics(profile.weight, profile.height);
+    var _rw=(typeof state!=="undefined"&&state&&state.profile===profile)?realWeightKg():(profile&&Number(profile.weight)>0?Number(profile.weight):null);
+    var m = _rw?calcMetrics(_rw, profile.height):null;
     var items = [
-      { id: "r1", title: "Hidrata\u00e7\u00e3o (" + m.waterL.toFixed(1) + "L de \u00e1gua)", sub: "Calculada para " + profile.weight.toFixed(1) + " kg (35 ml/kg)", done: false },
-      { id: "r2", title: "Meta de prote\u00edna (~" + m.protG + "g/dia)", sub: "Frango, ovos, carne magra ou whey para segurar massa magra", done: false },
+      m?{ id: "r1", title: "Hidrata\u00e7\u00e3o (" + m.waterL.toFixed(1) + "L de \u00e1gua)", sub: "Calculada para " + _rw.toFixed(1) + " kg (35 ml/kg)", done: false }
+       :{ id: "r1", title: "Hidrata\u00e7\u00e3o ao longo do dia", sub: "Informe seu peso no perfil pra meta de água ser calculada pra você", done: false },
+      m?{ id: "r2", title: "Meta de prote\u00edna (~" + m.protG + "g/dia)", sub: "Frango, ovos, carne magra ou whey para segurar massa magra", done: false }
+       :{ id: "r2", title: "Prote\u00edna em toda refe\u00e7\u00e3o", sub: "Informe seu peso no perfil pra meta em gramas ser calculada pra você", done: false },
       { id: "r3", title: "Creatina (dose di\u00e1ria)", sub: "Todos os dias, inclusive no descanso", done: false },
       { id: "r4", title: "Sono & Recupera\u00e7\u00e3o (7h a 8h)", sub: "Essencial pra rendimento e queima de gordura", done: false }
     ];
@@ -5669,7 +5695,7 @@ setTimeout(window.__apexHideSplash, 6000);
         { id: "fl_leg", name: "Agachamento / Leg Press", load: 0, reps: "" }
       ],
       trincarData: { waist: 0, arm: 0, chest: 0, thigh: 0 },
-      weights: [{ date: "In\u00edcio", val: 70.0 }],
+      weights: [], /* ETAPA A: sem peso inventado de nascimento */
       workoutHistory: [],
       exerciseLog: {},
       tafProvaDate: "",
@@ -5695,6 +5721,11 @@ setTimeout(window.__apexHideSplash, 6000);
     var todayStr = getTodayDateStr();
     if (state.lastActiveDate && state.lastActiveDate > todayStr) { state.lastActiveDate = todayStr; return false; }
     if (state.lastActiveDate !== todayStr) {
+      /* ETAPA A: antes de limpar qualquer marca, o treino de ontem entra
+         (ou se confirma) no histórico com a data de ontem. Sem Encerrar,
+         sem evaporar à meia-noite. */
+      var _ontem = state.lastActiveDate;
+      try { finalizePreviousDayHistory(_ontem); } catch (e) { console.warn("finalizePreviousDayHistory", e); }
       state.lastActiveDate = todayStr;
       // Limpa os checkmarks de todos os treinos do dia anterior
       if (state.models) {
@@ -5722,7 +5753,7 @@ setTimeout(window.__apexHideSplash, 6000);
         saveSessionData();
       }
       if (shouldNotify) {
-        showToast("Novo dia! Dados de ontem zerados automaticamente.");
+        showToast("Novo dia! O treino de ontem ficou guardado no histórico.");
       }
       return true;
     }
@@ -5824,6 +5855,23 @@ setTimeout(window.__apexHideSplash, 6000);
     if (["Remador","Supra","Curl-Up"].indexOf(out.tafActGoals.abdType) === -1) delete out.tafActGoals.abdType;
     if (["Horizontal","Vertical"].indexOf(out.tafActGoals.saltoTipo) === -1) delete out.tafActGoals.saltoTipo;
     if (!Array.isArray(out.workoutHistory)) out.workoutHistory = [];
+    /* ETAPA A: um treino automático por dia/modelo/dia-da-ficha — se o sync
+       trouxer cópias, fica a foto mais recente. */
+    (function () {
+      var seenAuto = {}, dedup = [];
+      out.workoutHistory.forEach(function (h) {
+        if (h && h.id && String(h.id).indexOf("auto:") === 0) {
+          var prev = seenAuto[h.id];
+          if (prev) {
+            if ((Number(h.updatedAt) || 0) >= (Number(prev.updatedAt) || 0)) dedup[dedup.indexOf(prev)] = h, seenAuto[h.id] = h;
+            return;
+          }
+          seenAuto[h.id] = h;
+        }
+        dedup.push(h);
+      });
+      out.workoutHistory = dedup;
+    })();
     if (!out.exerciseLog || typeof out.exerciseLog !== "object" || Array.isArray(out.exerciseLog)) out.exerciseLog = {};
     Object.keys(out.exerciseLog).forEach(function(k){
       var arr = out.exerciseLog[k];
@@ -5834,6 +5882,7 @@ setTimeout(window.__apexHideSplash, 6000);
     if (!Array.isArray(out.runHistory)) out.runHistory = [];
     if (!Array.isArray(out.weights)) out.weights = def.weights;
     out.weights = out.weights.filter(function(w){ return w && isFinite(Number(w.val)); });
+    if(!out.onboarded&&out.weights.length===1&&Number(out.weights[0].val)===70&&!out.weights[0].ts)out.weights=[];
     if (!Array.isArray(out.fortLoads)) out.fortLoads = def.fortLoads;
     if (!out.emagData || typeof out.emagData !== "object") out.emagData = def.emagData;
     if (!out.trincarData || typeof out.trincarData !== "object") out.trincarData = def.trincarData;
@@ -5874,6 +5923,10 @@ setTimeout(window.__apexHideSplash, 6000);
   }
 
   function saveState() {
+    /* ETAPA A: toda marca/desmarca de exercício ou série passa por aqui —
+       o histórico de hoje é atualizado na hora (upsert idempotente), sem
+       depender de apertar Encerrar. Não chama saveState de volta. */
+    try { syncAutoHistory(); } catch (e) { console.warn("syncAutoHistory", e); }
     // Fatia 1 (C2): renderAll() chama saveState() sempre. Sem comparar o
     // conteudo, todo render bumpava _updatedAt e marcaria pendencia de sync
     // falsa (conflito fantasma ao trocar de aparelho). So conta como mudanca
@@ -6662,18 +6715,29 @@ setTimeout(window.__apexHideSplash, 6000);
   }
   function isBeginner() { return !!(state.profile && state.profile.level === "iniciante"); }
 
+  /* ETAPA A: a seleção visível é o botão que a pessoa escolheu (6/8/10);
+     o alvo real do iniciante (4/5/5, teto da adaptação) vai no rótulo.
+     Antes comparava botão com alvo e NENHUM ficava selecionado. */
+  function checkinChoice() {
+    var v = parseInt(state.dailyCheckin, 10);
+    return (v === 6 || v === 8 || v === 10) ? v : 8;
+  }
+  function isRestDayKey(dk) {
+    var d = state.models && state.models[state.activeModel] && state.models[state.activeModel][dk];
+    return !d || !(d.items || []).some(function (it) { return !it.isTaf; });
+  }
   function openDailyCheckinModal() {
-    var target = getCheckinTarget();
-    document.querySelectorAll("#checkinModalGrid .checkin-modal-btn").forEach(function (b) {
-      b.classList.toggle("active", parseInt(b.getAttribute("data-checkin"), 10) === target);
-    });
-    var activeLbl = document.getElementById("checkinActiveLbl");
-    if (activeLbl) activeLbl.textContent = target + " exerc\u00edcios";
-    document.querySelectorAll("#checkinGrid .checkin-btn").forEach(function (b) {
-      b.classList.toggle("active", parseInt(b.getAttribute("data-checkin"), 10) === target);
-    });
+    updateCheckinUI();
     var m = document.getElementById("modalDailyCheckin");
     if (m) m.classList.add("open");
+  }
+  /* Abertura automática: nunca em dia de descanso. Editar na mão pela
+     Conta continua possível (toque explícito da pessoa). */
+  function maybeOpenDailyCheckin() {
+    if (!state.onboarded) return;
+    if (state.checkinDoneDate === getTodayDateStr()) return;
+    if (isRestDayKey(getTodayDayId())) return;
+    openDailyCheckinModal();
   }
 
 
@@ -6711,7 +6775,7 @@ setTimeout(window.__apexHideSplash, 6000);
       ? { 6: "Leve (4 exercícios)", 8: "Normal (5 exercícios)", 10: "Forte (5 exercícios — teto da adaptação)" }
       : { 6: "Fraco / Leve (6 exerc\u00edcios)", 8: "Normal (8 exerc\u00edcios)", 10: "Forte / No g\u00e1s (10 exerc\u00edcios)" };
     /* Rótulos dos botões acompanham o teto do iniciante. */
-    var spanMap = isBeginner() ? { 6: "4 exercícios", 8: "5 exercícios", 10: "5 exercícios" }
+    var spanMap = isBeginner() ? { 6: "4 exercícios", 8: "5 exercícios", 10: "5 exercícios (teto)" }
                                : { 6: "6 exercícios", 8: "8 exercícios", 10: "10 exercícios" };
     document.querySelectorAll("#checkinGrid .checkin-btn").forEach(function (b) {
       var sp = b.querySelector("span");
@@ -6722,14 +6786,18 @@ setTimeout(window.__apexHideSplash, 6000);
       if (sm) sm.textContent = spanMap[parseInt(b.getAttribute("data-checkin"), 10)] || sm.textContent;
     });
     var cfgLbl = document.getElementById("cfgCheckinStatus");
-    if (cfgLbl) cfgLbl.textContent = lblMap[target] || lblMap[8];
+    if (cfgLbl) cfgLbl.textContent = lblMap[checkinChoice()] || lblMap[8];
     var activeLbl = document.getElementById("checkinActiveLbl");
-    if (activeLbl) activeLbl.textContent = target + " exerc\u00edcios";
+    if (activeLbl) activeLbl.textContent = target + " exerc\u00edcios" + (isBeginner() && checkinChoice() === 10 ? " (teto)" : "");
     document.querySelectorAll("#checkinGrid .checkin-btn").forEach(function (b) {
-      b.classList.toggle("active", parseInt(b.getAttribute("data-checkin"), 10) === target);
+      var on = parseInt(b.getAttribute("data-checkin"), 10) === checkinChoice();
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
     });
     document.querySelectorAll("#checkinModalGrid .checkin-modal-btn").forEach(function (b) {
-      b.classList.toggle("active", parseInt(b.getAttribute("data-checkin"), 10) === target);
+      var on = parseInt(b.getAttribute("data-checkin"), 10) === checkinChoice();
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
     });
   }
 
@@ -7392,7 +7460,7 @@ setTimeout(window.__apexHideSplash, 6000);
     document.body.setAttribute("data-model",m);
     var chs=document.getElementById("corridaHeadSub");
     if(chs)chs.textContent=isTaf?"Esteira, GPS e atividades do TAF.":"Esteira, GPS e timer de treino.";
-    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.37":"ApexFit \u2022 Treino v14.37"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.38":"ApexFit \u2022 Treino v14.38"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -8171,12 +8239,18 @@ setTimeout(window.__apexHideSplash, 6000);
   function renderExercises() {
     applyCheckinToDay(state.activeDay);
     updateCheckinUI();
+    /* ETAPA A: em dia de descanso o card de check-in some (nada pra ajustar). */
+    var _chkCard = document.getElementById("checkinCard");
+    if (_chkCard) _chkCard.style.display = isRestDayKey(state.activeDay) ? "none" : "";
     var dayData = state.models[state.activeModel][state.activeDay] || { title: "Treino", sub: "", items: [] };
     var visibleItems = getVisibleDayItems();
     document.getElementById("dayTitle").textContent = dayData.title;
     var wkNum = getCurrentWeekIndex() + 1;
     document.getElementById("daySubtitle").textContent = dayData.sub + (dayData.items.length ? " • Semana " + wkNum + "/4" : "");
-    if (!visibleItems.length && state.onboarded) {
+    /* ETAPA A: descanso (inclusive primeira abertura no sábado) nunca é
+       "Descanso 0/0" vazio: mostra o próximo treino de verdade. */
+    var nextWorkout = null;
+    if (!visibleItems.length) {
       var ordemDias = ["seg","ter","qua","qui","sex","sab","dom"];
       var nomesDias = { seg: "segunda", ter: "terça", qua: "quarta", qui: "quinta", sex: "sexta", sab: "sábado", dom: "domingo" };
       var idxAtual = ordemDias.indexOf(state.activeDay);
@@ -8184,15 +8258,16 @@ setTimeout(window.__apexHideSplash, 6000);
         var dkNext = ordemDias[(idxAtual + di) % 7];
         var dNext = state.models[state.activeModel][dkNext];
         if (dNext && (dNext.items || []).some(function (it) { return !it.isTaf; })) {
+          nextWorkout = { dk: dkNext, nome: nomesDias[dkNext], data: dNext, emDias: di };
           document.getElementById("daySubtitle").textContent =
-            (dayData.sub || "") + " • Próximo treino: " + nomesDias[dkNext];
+            (dayData.sub || "Recuperação também é treino") + " • Próximo treino: " + nomesDias[dkNext];
           break;
         }
       }
     }
     var total = visibleItems.length;
-    var done = visibleItems.filter(function (x) { return x.done; }).length;
-    document.getElementById("progText").textContent = done + "/" + total;
+    var done = visibleItems.filter(function (x) { return exIsDoneToday(x); }).length;
+    document.getElementById("progText").textContent = total ? (done + "/" + total) : "Descanso";
     document.getElementById("progFill").style.width = total > 0 ? Math.round((done / total) * 100) + "%" : "0%";
     updateCompactStats();
 
@@ -8200,7 +8275,32 @@ setTimeout(window.__apexHideSplash, 6000);
     var listEl = document.getElementById("exerciseList");
     listEl.innerHTML = "";
     if (!total) {
-      listEl.innerHTML = '<div class="card" style="text-align:center;padding:24px 14px;"><div style="font-size:28px;margin-bottom:6px;">&#128564;</div><div style="font-weight:800;font-size:15px;">Dia de Descanso Total</div><div style="font-size:12px;color:var(--muted);margin-top:4px;">Recupera\u00e7\u00e3o muscular, sono, \u00e1gua e prote\u00edna.</div></div>';
+      var _st = workoutStreak();
+      var _nextHtml = "";
+      if (nextWorkout) {
+        var _nxItems = (nextWorkout.data.items || []).filter(function (it) { return !it.isTaf; });
+        var _quando = nextWorkout.emDias === 1 ? "amanhã (" + nextWorkout.nome + ")" : nextWorkout.nome;
+        _nextHtml = '<div style="text-align:left;margin-top:14px;border-top:1px solid var(--border);padding-top:12px;">'
+          + '<div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);">Próximo treino • ' + _quando + '</div>'
+          + '<div style="font-weight:900;font-size:16px;margin-top:4px;">' + escHtml(nextWorkout.data.title || "Treino") + '</div>'
+          + '<div style="font-size:12.5px;color:var(--muted);margin-top:2px;">' + _nxItems.length + ' exercícios: ' + escHtml(_nxItems.slice(0, 3).map(function (it) { return it.name; }).join(" • ")) + (_nxItems.length > 3 ? "…" : "") + '</div>'
+          + '<button class="btn-primary" id="btnRestNextWorkout" type="button" style="width:100%;padding:13px;margin-top:12px;">Ver o treino de ' + nextWorkout.nome + '</button></div>';
+      }
+      var _convite = !state.onboarded
+        ? '<button class="btn-secondary" id="btnRestBuildPlan" type="button" style="width:100%;padding:12px;margin-top:10px;">Montar meu plano (1 min)</button>'
+          + '<div style="font-size:12px;color:var(--muted);margin-top:8px;">Você está vendo um treino de exemplo. Monte o seu pra ficha nascer nos seus dias.</div>'
+        : '<div style="font-size:12.5px;color:var(--muted);margin-top:10px;">Semana: <strong style="color:var(--text);">' + _st.week + '/' + _st.goal + ' dias ativos (' + _st.pct + '% da meta)</strong>'
+          + (_st.streak ? ' • sequência de <strong style="color:var(--text);">' + _st.streak + ' dia(s)</strong> — descanso não quebra.' : '.') + '</div>';
+      listEl.innerHTML = '<div class="card" style="text-align:center;padding:24px 14px;"><div style="font-size:28px;margin-bottom:6px;">&#128564;</div>'
+        + '<div style="font-weight:800;font-size:15px;">Hoje é descanso — e isso conta</div>'
+        + '<div style="font-size:12px;color:var(--muted);margin-top:4px;">Recupera\u00e7\u00e3o muscular, sono, \u00e1gua e prote\u00edna. Quer se mexer? Uma caminhada leve ou corrida entra na sua sequência.</div>'
+        + _nextHtml + _convite + '</div>';
+      var _bNext = document.getElementById("btnRestNextWorkout");
+      if (_bNext && nextWorkout) _bNext.onclick = function () {
+        state.activeDay = nextWorkout.dk; saveState(); renderDayTabs(); renderExercises();
+      };
+      var _bPlan = document.getElementById("btnRestBuildPlan");
+      if (_bPlan) _bPlan.onclick = function () { openOnboarding(false); };
       return;
     }
 
@@ -9348,7 +9448,7 @@ setTimeout(window.__apexHideSplash, 6000);
     if (objHint) objHint.style.display = m === "taf" ? "block" : "none";
 
     // Emagrecer view
-    document.getElementById("emagCurWeight").textContent = (state.profile.weight || 0).toFixed(1);
+    var _ecw=realWeightKg();document.getElementById("emagCurWeight").textContent = _ecw?_ecw.toFixed(1).replace(".",","):"--";
     document.getElementById("emagGoalWeight").textContent = state.emagData.goalWeight ? Number(state.emagData.goalWeight).toFixed(1) : "--";
     document.getElementById("emagCardioMin").textContent = state.emagData.cardioMin || 0;
     if(document.activeElement!==document.getElementById("inpEmagGoal"))document.getElementById("inpEmagGoal").value = state.emagData.goalWeight || "";
@@ -9633,14 +9733,23 @@ setTimeout(window.__apexHideSplash, 6000);
 
   function renderWeightChart() {
     var p = state.profile;
-    document.getElementById("weightTitle").textContent = "Evolu\u00e7\u00e3o de Peso (" + (p.height / 100).toFixed(2) + " m)";
-    var weights = state.weights && state.weights.length ? state.weights : [{ date: "In\u00edcio", val: p.weight }];
-    var last = weights[weights.length - 1].val, first = weights[0].val, diff = last - first, m = calcMetrics(last, p.height);
+    var _rh=realHeightCm();
+    document.getElementById("weightTitle").textContent = "Evolu\u00e7\u00e3o de Peso" + (_rh ? " (" + (_rh / 100).toFixed(2) + " m)" : "");
+    var weights = realWeights();
+    if (!weights.length) {
+      var _rwOnly=realWeightKg();
+      document.getElementById("weightSummary").textContent = _rwOnly
+        ? "Atual: " + _rwOnly.toFixed(1).replace(".",",") + " kg (do seu perfil) — registre o peso de novo pra ver a tendência aqui."
+        : "Peso ainda não informado — registre seu peso pra acompanhar a evolução aqui. Nada é chutado por você.";
+      var _svg0=document.getElementById("weightChart"); if(_svg0)_svg0.innerHTML="";
+      return;
+    }
+    var last = weights[weights.length - 1].val, first = weights[0].val, diff = last - first, m = _rh?calcMetrics(last, _rh):null;
     var diffTxt = diff === 0 ? "Est\u00e1vel" : (diff < 0 ? diff.toFixed(1) + " kg" : "+" + diff.toFixed(1) + " kg");
     var last7 = weights.slice(-7);
     var avg7 = last7.reduce(function (a, w) { return a + w.val; }, 0) / Math.max(1, last7.length);
     var goalW = state.emagData && state.emagData.goalWeight ? Number(state.emagData.goalWeight) : 0;
-    document.getElementById("weightSummary").textContent = "Atual: " + last.toFixed(1) + " kg (" + diffTxt + ") \u2022 média 7 registros: " + avg7.toFixed(1) + " kg" + (goalW ? " \u2022 meta: " + goalW.toFixed(1) + " kg" : "") + " \u2022 IMC " + m.imc.toFixed(1);
+    document.getElementById("weightSummary").textContent = "Atual: " + last.toFixed(1) + " kg (" + diffTxt + ") \u2022 média 7 registros: " + avg7.toFixed(1) + " kg" + (goalW ? " \u2022 meta: " + goalW.toFixed(1) + " kg" : "") + (m ? " \u2022 IMC " + m.imc.toFixed(1) : "");
 
     var svg = document.getElementById("weightChart"), W = 320, H = 140, padX = 28, padY = 22;
     var vals = weights.map(function (w) { return w.val; });
@@ -9667,9 +9776,9 @@ setTimeout(window.__apexHideSplash, 6000);
   }
 
   function renderProfileAndRoutine() {
-    var p = state.profile, m = calcMetrics(p.weight, p.height), flags = getActiveHealthFlags();
+    var p = state.profile, _rw2=realWeightKg(), _rh2=realHeightCm(), m = (_rw2&&_rh2)?calcMetrics(_rw2, _rh2):null, flags = getActiveHealthFlags();
     var hText = flags.length ? flags.map(function (f) { return HEALTH_LABELS[f] || f; }).join(", ") : "Sem restri\u00e7\u00f5es";
-    document.getElementById("profileCardName").textContent = p.name + " (" + p.age + " anos)";
+    document.getElementById("profileCardName").textContent = (p.name || "Atleta") + (state.onboarded&&p.age ? " (" + p.age + " anos)" : "");
     var alvoTxt = "";
     if (state.activeModel === "taf") {
       var gAlvo = getCombinedTafGoals();
@@ -9678,7 +9787,7 @@ setTimeout(window.__apexHideSplash, 6000);
       alvoTxt = " &bull; <strong>Alvo:</strong> " + MODELS_META[state.activeModel].name;
     }
     document.getElementById("profileCardDetails").innerHTML =
-      "<strong>Foco:</strong> " + MODELS_META[state.activeModel].title + alvoTxt + " &bull; <strong>Medidas:</strong> " + p.weight.toFixed(1) + " kg / " + p.height + " cm (IMC " + m.imc.toFixed(1) + ")<br/><strong>Sa&uacute;de:</strong> " + hText;
+      "<strong>Foco:</strong> " + MODELS_META[state.activeModel].title + alvoTxt + " &bull; <strong>Medidas:</strong> " + ((_rw2||_rh2)?((_rw2?_rw2.toFixed(1)+" kg":"peso não informado")+" / "+(_rh2?_rh2+" cm":"altura não informada")+(m?" (IMC "+m.imc.toFixed(1)+")":"")):"não informadas — toque em Editar perfil pra preencher") + "<br/><strong>Sa&uacute;de:</strong> " + hText;
     updateInstallCardVisibility();
     try { updateProfileCardV14(); } catch (e) {}
 
@@ -9722,7 +9831,7 @@ setTimeout(window.__apexHideSplash, 6000);
 
   var _visitedPages = {};
 
-  // ==================== v14.37 MAPA DE CORREÇÕES ====================
+  // ==================== v14.38 MAPA DE CORREÇÕES ====================
   // FONTE ÚNICA do mapa: pra atualizar nas próximas fatias, edite SÓ esta
   // lista. status: "ok" = corrigido e publicado | "pend" = pendente.
   // ver = versão em que entrou (ok) ou fatia em que entra (pend).
@@ -9731,15 +9840,15 @@ setTimeout(window.__apexHideSplash, 6000);
     { area: "Entrada / Hoje", items: [
       { s:"ok",   t:"Não nasce mais TAF — nada pré-marcado no onboarding", ver:"v14.36", how:"Objetivo, sexo e nível começam vazios; Continuar sem escolher avisa." },
       { s:"ok",   t:"Valor antes de conta, com splash na abertura", ver:"v14.36", how:"Primeira tela é treino de exemplo. Ressalva: em rede muito ruim o splash pode demorar a aparecer (fatia 3)." },
-      { s:"pend", t:"Sequência não conta corrida e mostra “/7” errado", ver:"fatia 3", how:"Corrida entra na sequência e a meta usa os dias escolhidos, não 7." },
+      { s:"ok",   t:"Sequência conta corrida e meta usa seus dias", ver:"v14.38", how:"Corrida entra na sequência; quem treina 3x vê 3/3 = 100%, nunca /7." },
       { s:"pend", t:"Tela inicial “Hoje” fundida ao Treino", ver:"fatia 3", how:"Aba Hoje substituindo a entrada atual, Começar em 1 toque — aguardando decisão." },
-      { s:"pend", t:"Fim de semana abre “Descanso 0/0” vazio", ver:"fatia 3", how:"Descanso mostra o próximo treino e a semana, nunca tela zerada." }
+      { s:"ok",   t:"Descanso mostra o próximo treino, sem “0/0”", ver:"v14.38", how:"Sábado/descanso mostra próximo treino, semana e convite — nunca tela vazia." }
     ]},
     { area: "Treino", items: [
       { s:"ok",   t:"Iniciante leve de verdade", ver:"v14.36", how:"Máx. 5 exercícios/dia, 2–3 séries, sem HIIT nem “até a falha”." },
       { s:"ok",   t:"Anotar série cabe em tela de 320px", ver:"v14.36", how:"Linha de série refeita e provada em 320px e 360px." },
-      { s:"pend", t:"Sem apertar Encerrar, o treino some à meia-noite", ver:"fatia 3", how:"Gravar o treino marcado durante o dia e fechar sozinho na virada." },
-      { s:"pend", t:"Check-in do iniciante com alvo errado", ver:"fatia 3", how:"Botões 6/8/10 passam a valer o que mostram, com um já selecionado." },
+      { s:"ok",   t:"Treino marcado não some sem Encerrar", ver:"v14.38", how:"Exercício/série marcados entram no histórico na hora e a virada do dia confirma ontem." },
+      { s:"ok",   t:"Check-in do iniciante coerente e selecionado", ver:"v14.38", how:"Botões mostram 4/5/5 (teto), o escolhido fica marcado e descanso não abre modal." },
       { s:"pend", t:"Link de treino do personal corta exercícios sem avisar", ver:"fatia 3", how:"Link leva a ficha inteira e o dia certo, ou avisa o que ficou de fora." }
     ]},
     { area: "Corrida / GPS", items: [
@@ -9762,7 +9871,7 @@ setTimeout(window.__apexHideSplash, 6000);
       { s:"ok",   t:"Login Google nativo e folha que fecha sozinha", ver:"APK v5/v6", how:"Seletor de contas do Android; logou, cai direto no app." },
       { s:"ok",   t:"Sync não apaga treino feito offline", ver:"v14.35", how:"Mescla por item ou pergunta antes, com cópia de segurança." },
       { s:"ok",   t:"Erros em português e login enxuto", ver:"v14.36", how:"Google primeiro, secundários recolhidos, nenhum código cru em inglês." },
-      { s:"pend", t:"Peso e altura inventados aparecem como se fossem seus", ver:"fatia 3", how:"Sem medida informada, mostra “não informado” — nunca 70kg/170cm chutados." },
+      { s:"ok",   t:"Sem peso/altura inventados na Evolução", ver:"v14.38", how:"Sem medida informada é “não informado”; caloria sem peso não chuta 70kg." },
       { s:"pend", t:"Fonte grande do sistema ignorada e tema claro fraco", ver:"fatia 3", how:"Respeitar o tamanho de fonte do celular e subir o contraste do tema claro." },
       { s:"pend", t:"Termos de uso e LGPD ainda não existem", ver:"fatia 3", how:"Página de termos/privacidade dentro do app, ligada na Conta." }
     ]}
@@ -10209,14 +10318,18 @@ setTimeout(window.__apexHideSplash, 6000);
     return out.sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:0);});
   }
   // Grava/atualiza a sessão de hoje a partir das séries marcadas ✓.
-  function recordExerciseSession(ex){
+  function recordExerciseSession(ex){recordExerciseSessionForDate(ex,getTodayDateStr());}
+  function recordExerciseSessionForDate(ex,dateStr){
     if(!ex||!ex.name)return;
     ensureExSetsData(ex);
-    var log=ensureExerciseLog();var key=exLogKey(ex.name);var today=getTodayDateStr();
+    var log=ensureExerciseLog();var key=exLogKey(ex.name);var today=dateStr||getTodayDateStr();
     var doneSets=ex.setLogs.filter(function(x){return x.done;});
+    var _prevSess=(log[key]||[]).filter(function(e){return e.date===today;})[0];
+    var _newSets=doneSets.map(function(x){return{load:String(x.load||""),reps:String(x.reps||""),type:x.type||"normal",rpe:x.rpe||0};});
+    if(_prevSess&&JSON.stringify(_prevSess.sets)===JSON.stringify(_newSets))return; /* ETAPA A: sem churn */
     var arr=(log[key]||[]).filter(function(e){return e.date!==today;});
     if(doneSets.length){
-      arr.push({date:today,ts:Date.now(),model:state.activeModel,
+      arr.push({date:today,ts:today===getTodayDateStr()?Date.now():(parseDateStr(today)?parseDateStr(today).getTime()+43200000:Date.now()),model:state.activeModel,
         sets:doneSets.map(function(x){return{load:String(x.load||""),reps:String(x.reps||""),type:x.type||"normal",rpe:x.rpe||0};})});
       arr.sort(function(a,b){return a.date<b.date?-1:1;});
       log[key]=arr.slice(-40);
@@ -10891,8 +11004,8 @@ var ANIM_TARGET = {
 
   function renderEvoSummaryByModel(host){
     var m=state.activeModel,st=workoutStreak();
-    var weights=(state.weights||[]).filter(function(w){return w&&w.val>0;});
-    var lastW=weights.length?weights[weights.length-1].val:(state.profile.weight||0);
+    var weights=realWeights();
+    var lastW=weights.length?weights[weights.length-1].val:(realWeightKg()||0);
     var avg7=weights.length?weights.slice(-7).reduce(function(a,w){return a+w.val;},0)/Math.min(7,weights.length):lastW;
     var trend=weights.length>=2?(lastW-weights[0].val):0;
     function fmt(n,d){return Number(n||0).toFixed(d==null?1:d).replace(".",",");}
@@ -10901,28 +11014,28 @@ var ANIM_TARGET = {
     if(m==="emagrecer"){
       var goal=state.emagData&&state.emagData.goalWeight?Number(state.emagData.goalWeight):0;
       title="Resumo • Emagrecer";
-      boxes=box(fmt(avg7)+" kg","peso médio (7 reg.)","var(--accent)")
-        +box((trend>0?"+":"")+fmt(trend)+" kg","variação no período")
+      boxes=box(lastW?fmt(avg7)+" kg":"--","peso médio (7 reg.)","var(--accent)")
+        +box(weights.length>=2?(trend>0?"+":"")+fmt(trend)+" kg":"--","variação no período")
         +box(((state.emagData&&state.emagData.cardioMin)||0)+" min","cardio na semana","var(--orange)");
       note="Cintura: "+(((state.emagData&&state.emagData.waist)||"--"))+" cm"
         +(goal?" • Faltam "+fmt(Math.max(0,avg7-goal))+" kg para a meta de "+fmt(goal)+" kg.":" • Defina um peso meta em Meu Objetivo.")
-        +" Sequência: "+st.streak+" dia(s) • "+st.week+"/7 treinos na semana.";
+        +" Sequência: "+st.streak+" dia(s) • "+st.week+"/"+st.goal+" dias ativos na semana ("+st.pct+"% da meta).";
     }else if(m==="fortificar"){
       var loads=(state.fortLoads||[]).filter(function(x){return x&&(x.load||x.kg||x.val);});
       var hist=state.workoutHistory||[];
       var weekVol=0,cut=Date.now()-7*24*3600*1000;
       hist.forEach(function(h){if((h.ts||0)>=cut)weekVol+=(h.doneCount||0);});
       title="Resumo • Fortificar";
-      boxes=box(st.week+"/7","treinos na semana","var(--accent)")
+      boxes=box(st.week+"/"+st.goal,"meta da semana ("+st.pct+"%)","var(--accent)")
         +box(st.streak+" dia"+(st.streak===1?"":"s"),"sequência treinando")
         +box(weekVol,"exercícios feitos (7 dias)","var(--blue)");
       note="Cargas monitoradas: "+((state.fortLoads||[]).length)+" exercício(s) em Meu Objetivo. Suba a carga quando bater o teto de repetições com boa execução.";
     }else{
       var t=state.trincarData||{};
       title="Resumo • Trincar";
-      boxes=box(fmt(avg7)+" kg","peso médio (7 reg.)","var(--accent)")
+      boxes=box(lastW?fmt(avg7)+" kg":"--","peso médio (7 reg.)","var(--accent)")
         +box((t.waist||"--")+" cm","cintura")
-        +box(st.week+"/7","treinos na semana","var(--blue)");
+        +box(st.week+"/"+st.goal,"meta da semana ("+st.pct+"%)","var(--blue)");
       note="Medidas — braço: "+(t.arm||"--")+" cm • peito: "+(t.chest||"--")+" cm • coxa: "+(t.thigh||"--")+" cm. Sequência: "+st.streak+" dia(s). Atualize em Meu Objetivo.";
     }
     host.innerHTML='<div class="section-label accent" style="margin-bottom:8px;">'+title+'</div>'
@@ -11200,36 +11313,144 @@ var ANIM_TARGET = {
   }
 
   // ---- Histórico de sessões / streak ----
+  /* ETAPA A (fatia 3): o treino marcado entra no histórico NA HORA, sem
+     apertar Encerrar. Um registro automático por dia+modelo+dia da ficha
+     (id "auto:..."), atualizado a cada marca/desmarca/série via saveState.
+     Encerrar só fecha esse mesmo registro (finished) — nunca duplica.
+     Fechar o app não perde: já está gravado. Virada de dia confirma o
+     registro de ontem antes de limpar as marcas. */
+  function autoHistoryId(dateStr,model,day){return "auto:"+dateStr+":"+model+":"+day;}
+  function exIsDoneToday(ex){
+    if(!ex)return false;
+    if(ex.done)return true;
+    return Array.isArray(ex.setLogs)&&ex.setLogs.some(function(x){return x&&x.done;});
+  }
+  function snapshotWorkoutEntry(dateStr,model,dayKey,totalSec,finished){
+    var dayData=(state.models[model]&&state.models[model][dayKey])||{title:"Treino",items:[]};
+    var visible=(model===state.activeModel&&dayKey===state.activeDay)?getVisibleDayItems():(dayData.items||[]);
+    var items=visible.map(function(ex){
+      ensureExSetsData(ex);
+      var doneSets=ex.setLogs.filter(function(x){return x.done;});
+      if(ex.done||doneSets.length)recordExerciseSessionForDate(ex,dateStr);
+      return{name:ex.name,sets:ex.sets||"",done:!!(ex.done||doneSets.length),summary:formatExSetsSummary(ex),skippedReason:ex.skippedReason||"",
+        setLogs:doneSets.map(function(x){return{load:String(x.load||""),reps:String(x.reps||""),type:x.type||"normal",rpe:x.rpe||0};})};
+    });
+    return{id:autoHistoryId(dateStr,model,dayKey),auto:true,date:dateStr,model:model,day:dayKey,
+      title:dayData.title||"Treino",durationSec:Math.round(totalSec||0),finished:!!finished,
+      doneCount:items.filter(function(x){return x.done;}).length,totalCount:items.length,items:items};
+  }
+  function upsertAutoHistory(dateStr,model,dayKey,totalSec,finished){
+    ensureV14();
+    var id=autoHistoryId(dateStr,model,dayKey);
+    var idx=-1;
+    for(var i=0;i<state.workoutHistory.length;i++){if(state.workoutHistory[i]&&state.workoutHistory[i].id===id){idx=i;break;}}
+    var existing=idx>=0?state.workoutHistory[idx]:null;
+    var snap=snapshotWorkoutEntry(dateStr,model,dayKey,
+      Math.max(Number(totalSec)||0,existing?Number(existing.durationSec)||0:0),
+      !!(finished||(existing&&existing.finished)));
+    if(snap.doneCount===0&&!snap.finished){
+      /* Desmarcou tudo: o dia não foi treinado — registro some (se já
+         tinha Encerrado, fica: encerrar foi uma decisão da pessoa). */
+      if(existing&&!existing.finished)state.workoutHistory.splice(idx,1);
+      return null;
+    }
+    if(existing){
+      var strip=function(o){var c={};Object.keys(o).forEach(function(k){if(k!=="ts"&&k!=="updatedAt")c[k]=o[k];});return JSON.stringify(c);};
+      if(strip(existing)===strip(snap))return existing; /* idempotente: render não suja sync */
+      snap.ts=existing.ts||Date.now();
+      snap.updatedAt=Date.now();
+      state.workoutHistory[idx]=snap;
+      return snap;
+    }
+    snap.ts=Date.now();snap.updatedAt=snap.ts;
+    state.workoutHistory.push(snap);
+    if(state.workoutHistory.length>365)state.workoutHistory=state.workoutHistory.slice(-365);
+    return snap;
+  }
+  /* Chamado pelo saveState a cada mudança: foto de hoje sempre em dia. */
+  function syncAutoHistory(){
+    if(!state||!state.models||!state.models[state.activeModel])return;
+    upsertAutoHistory(getTodayDateStr(),state.activeModel,state.activeDay,0,false);
+  }
+  /* Virada de dia: confirma ontem ANTES de limpar as marcas. Se o registro
+     incremental já existe, ele é a foto fiel (as marcas atuais podem ser de
+     outro dia da ficha que a pessoa estava espiando). Se não existe (estado
+     legado pré-v14.38), resgata das marcas ainda presentes. */
+  function finalizePreviousDayHistory(prevDateStr){
+    if(!prevDateStr||!/^\d{4}-\d{2}-\d{2}$/.test(prevDateStr))return null;
+    ensureV14();
+    var existing=null;
+    state.workoutHistory.forEach(function(h){if(h&&h.date===prevDateStr&&h.auto&&h.doneCount>0)existing=h;});
+    if(existing){existing.finished=true;existing.autoClosed=true;existing.updatedAt=Date.now();return existing;}
+    var entry=upsertAutoHistory(prevDateStr,state.activeModel,state.activeDay,0,true);
+    if(entry)entry.autoClosed=true;
+    return entry;
+  }
   function saveWorkoutHistory(totalSec){
     ensureV14();
-    var dayData=state.models[state.activeModel][state.activeDay]||{title:"Treino",items:[]};
-    var visible=getVisibleDayItems();
-    var entry={date:getTodayDateStr(),ts:Date.now(),model:state.activeModel,day:state.activeDay,title:dayData.title||"Treino",durationSec:Math.round(totalSec||0),
-      doneCount:visible.filter(function(x){return x.done;}).length,totalCount:visible.length,
-      items:visible.map(function(ex){ensureExSetsData(ex);if(ex.done)recordExerciseSession(ex);return{name:ex.name,sets:ex.sets||"",done:!!ex.done,summary:formatExSetsSummary(ex),skippedReason:ex.skippedReason||"",setLogs:ex.setLogs.filter(function(x){return x.done;}).map(function(x){return{load:String(x.load||""),reps:String(x.reps||""),type:x.type||"normal",rpe:x.rpe||0};})};})};
-    state.workoutHistory.push(entry);
-    if(state.workoutHistory.length>365)state.workoutHistory=state.workoutHistory.slice(-365);
+    var id=autoHistoryId(getTodayDateStr(),state.activeModel,state.activeDay);
+    var jaFechado=state.workoutHistory.some(function(h){return h&&h.id===id&&h.finished;});
+    var entry=upsertAutoHistory(getTodayDateStr(),state.activeModel,state.activeDay,totalSec,true);
+    if(!entry)return null;
     saveState();
-    try { communityPostWorkout(entry); } catch (e) { console.warn("communityPostWorkout", e); }
+    /* Posta na comunidade só no primeiro Encerrar — apertar de novo não duplica. */
+    if(!jaFechado){try { communityPostWorkout(entry); } catch (e) { console.warn("communityPostWorkout", e); }}
+    return entry;
   }
   function isPlannedRestDate(d){
     var ids=["dom","seg","ter","qua","qui","sex","sab"];
     var plan=state.models&&state.models[state.activeModel]&&state.models[state.activeModel][ids[d.getDay()]];
     return !plan||!Array.isArray(plan.items)||plan.items.length===0;
   }
+  /* ETAPA A: dia ativo = treino com exercício feito OU corrida registrada
+     (ou série legada no exerciseLog). Meta da semana = dias escolhidos da
+     pessoa; sem escolha, dias com treino na ficha atual. Nunca "/7" pra
+     quem treina 3x: 3/3 = 100%. */
+  function activeDatesMap(){
+    ensureV14();var dates={};
+    state.workoutHistory.forEach(function(h){if(h&&h.date&&(h.doneCount||0)>0)dates[h.date]=true;});
+    (state.runHistory||[]).forEach(function(r){
+      if(!r)return;
+      var ds=r.date||(r.ts?dateStrOf(new Date(r.ts)):"");
+      if(ds&&((r.distM||0)>0||(r.elapsedSec||0)>0))dates[ds]=true;
+    });
+    var log=state.exerciseLog||{};
+    Object.keys(log).forEach(function(k){(log[k]||[]).forEach(function(e){if(e&&e.date&&Array.isArray(e.sets)&&e.sets.length)dates[e.date]=true;});});
+    return dates;
+  }
+  function weeklyGoalDays(){
+    var chosen=Number(state.profile&&state.profile.daysPerWeek);
+    if([2,3,4,5].indexOf(chosen)!==-1)return chosen;
+    var days=(state.models&&state.models[state.activeModel])||{};
+    var planned=["seg","ter","qua","qui","sex","sab","dom"].filter(function(dk){
+      return days[dk]&&Array.isArray(days[dk].items)&&days[dk].items.some(function(it){return !it.isTaf;});
+    }).length;
+    return planned>0?planned:3;
+  }
   function workoutStreak(){
-    ensureV14();var dates={};state.workoutHistory.forEach(function(h){dates[h.date]=true;});
-    var streak=0;var d=new Date();
+    var dates=activeDatesMap();
+    var goal=weeklyGoalDays();
+    var plannedAny=goal>0&&["seg","ter","qua","qui","sex","sab","dom"].some(function(dk){
+      var d=state.models&&state.models[state.activeModel]&&state.models[state.activeModel][dk];
+      return d&&Array.isArray(d.items)&&d.items.length>0;
+    });
+    var streak=0;var d=new Date();d.setHours(12,0,0,0);
     // Hoje ainda sem treino não quebra a sequência (o dia não acabou).
     if(!dates[dateStrOf(d)])d.setDate(d.getDate()-1);
+    var restRun=0;
     for(var guard=0;guard<400;guard++){
-      if(dates[dateStrOf(d)])streak++;
-      else if(!isPlannedRestDate(d))break; // descanso planejado não quebra
+      if(dates[dateStrOf(d)]){streak++;restRun=0;}
+      else if(plannedAny&&isPlannedRestDate(d)){
+        /* descanso planejado não quebra nem soma — mas ficha vazia/semana
+           inteira de descanso não congela a sequência pra sempre. */
+        if(++restRun>14)break;
+      }
+      else break;
       d.setDate(d.getDate()-1);
     }
-    var weekCount=0;var monday=new Date();var off=(monday.getDay()+6)%7;monday.setDate(monday.getDate()-off);
+    var weekCount=0;var monday=new Date();monday.setHours(12,0,0,0);var off=(monday.getDay()+6)%7;monday.setDate(monday.getDate()-off);
     for(var i=0;i<7;i++){var dd=new Date(monday);dd.setDate(monday.getDate()+i);if(dates[dateStrOf(dd)])weekCount++;}
-    return{streak:streak,week:weekCount};
+    return{streak:streak,week:weekCount,goal:goal,pct:goal>0?Math.min(100,Math.round(weekCount/goal*100)):0};
   }
 
   // ---- Conta / perfil ----
@@ -11255,8 +11476,8 @@ var ANIM_TARGET = {
       var p=state.profile;
       document.getElementById("epName").value=p.name||"";
       document.getElementById("epAge").value=p.age||"";
-      document.getElementById("epWeight").value=p.weight||"";
-      document.getElementById("epHeight").value=p.height||"";
+      document.getElementById("epWeight").value=realWeightKg()||""; /* ETAPA A: não pré-preenche peso inventado */
+      document.getElementById("epHeight").value=realHeightCm()||"";
       document.getElementById("epGoal").value=state.activeModel||"fortificar";
       document.getElementById("epHealth").value=p.healthNote||"";
       form.style.display="block";
@@ -11266,7 +11487,7 @@ var ANIM_TARGET = {
       var p=state.profile;
       var name=document.getElementById("epName").value.trim();if(name)p.name=name;
       var age=parseInt(document.getElementById("epAge").value,10);if(age>=5&&age<=100)p.age=age;
-      var w=parseFloat(document.getElementById("epWeight").value);if(w>=20&&w<=300){if(Math.abs(w-(p.weight||0))>0.001){ensureV14();state.weights.push({date:fmtDateBR(getTodayDateStr()).slice(0,5),ts:Date.now(),val:w});if(state.weights.length>365)state.weights=state.weights.slice(-365);}p.weight=w;}
+      var w=parseFloat(document.getElementById("epWeight").value);if(w>=20&&w<=300){if(Math.abs(w-(p.weight||0))>0.001||!realWeightKg()){ensureV14();state.weights.push({date:fmtDateBR(getTodayDateStr()).slice(0,5),ts:Date.now(),val:w});if(state.weights.length>365)state.weights=state.weights.slice(-365);}p.weight=w;}
       var h=parseInt(document.getElementById("epHeight").value,10);if(h>=100&&h<=230)p.height=h;
       p.healthNote=document.getElementById("epHealth").value.trim();
       var goal=document.getElementById("epGoal").value;if(MODELS_META[goal])state.activeModel=goal;
@@ -11313,7 +11534,7 @@ var ANIM_TARGET = {
       +'<div class="grid-3" style="gap:8px;">'
       +'<div class="metric-box"><div class="metric-val" style="color:var(--accent);font-size:20px;">APTO '+apto+'/'+rows.length+'</div><div class="metric-lbl">provas na meta</div></div>'
       +'<div class="metric-box"><div class="metric-val" style="font-size:20px;">'+st.streak+' dia'+(st.streak===1?"":"s")+'</div><div class="metric-lbl">sequência treinando</div></div>'
-      +'<div class="metric-box"><div class="metric-val" style="font-size:20px;">'+st.week+'/7</div><div class="metric-lbl">treinos na semana</div></div></div>'
+      +'<div class="metric-box"><div class="metric-val" style="font-size:20px;">'+st.week+'/'+st.goal+'</div><div class="metric-lbl">meta da semana ('+st.pct+'%)</div></div></div>'
       +(weak?'<div style="font-size:12.5px;margin-top:10px;">Prova mais fraca: <strong>'+escHtml(weak.name)+'</strong> ('+weak.pct+'% da meta) — foque nela.</div>':"")
       +'<div style="font-size:12.5px;color:var(--muted);margin-top:4px;">Últimos 30 dias: '+(gains.length?escHtml(gains.join(" • ")):"sem registros suficientes para comparar ainda.")+'</div>';
   }
@@ -11502,11 +11723,12 @@ var ANIM_TARGET = {
     var monthRunM=state.runHistory.filter(function(r){return (r.ts||0)>=cutoff;}).reduce(function(a,r){return a+(r.distM||0);},0);
     var lines=[];
     if(opts.streak)lines.push({label:"Sequência treinando",value:st.streak+" dia"+(st.streak===1?"":"s")});
-    if(opts.week){lines.push({label:"Treinos nesta semana",value:st.week+"/7"});
+    if(opts.week){lines.push({label:"Dias ativos nesta semana",value:st.week+"/"+st.goal+" ("+st.pct+"% da meta)"});
       lines.push({label:"Treinos nos últimos 30 dias",value:String(monthWorkouts)});
       if(monthRunM>0)lines.push({label:"Corrida nos últimos 30 dias",value:(monthRunM/1000).toFixed(1).replace(".",",")+" km"});
-      if((state.activeModel==="emagrecer"||state.activeModel==="trincar")&&monthRunM>0&&state.profile&&state.profile.weight)
-        lines.push({label:"Calorias estimadas (corrida, 30 dias)",value:Math.round(state.profile.weight*(monthRunM/1000)*1.036)+" kcal"});}
+      var _rw3=realWeightKg();
+      if((state.activeModel==="emagrecer"||state.activeModel==="trincar")&&monthRunM>0&&_rw3)
+        lines.push({label:"Calorias estimadas (corrida, 30 dias)",value:Math.round(_rw3*(monthRunM/1000)*1.036)+" kcal"});}
     if(opts.taf&&state.activeModel==="taf"){
       try{var provas=tafProvasStatus(getCombinedTafGoals());
         if(provas.some(function(p){return p.has;})){
@@ -11516,8 +11738,9 @@ var ANIM_TARGET = {
     }
     if(opts.load){var bl=bestLoadProgress();
       if(bl)lines.push({label:"Maior carga registrada",value:bl.name+": "+fmtKg(bl.maxL)+" kg"+(bl.gain>0?" (+"+fmtKg(bl.gain)+" kg)":"")});}
-    if(opts.weight&&state.profile&&state.profile.weight)
-      lines.push({label:"Peso atual",value:fmtKg(state.profile.weight)+" kg"});
+    var _rw4=realWeightKg();
+    if(opts.weight&&_rw4)
+      lines.push({label:"Peso atual",value:fmtKg(_rw4)+" kg"});
     if(!lines.length)lines.push({label:"Treinando com o ApexFit",value:"💪"});
     return {title:"Meu progresso no ApexFit",model:state.activeModel,
       modelName:(MODELS_META[state.activeModel]||{}).name||"",
@@ -11990,7 +12213,7 @@ var ANIM_TARGET = {
     return base;
   }
   function runCaloriesEst(run){
-    var w=state.profile&&state.profile.weight;
+    var w=realWeightKg(); /* ETAPA A: sem peso informado, sem caloria inventada */
     if(!w||!(run&&run.distM>0))return 0;
     return Math.round(w*(run.distM/1000)*1.036);
   }
@@ -12714,7 +12937,7 @@ var ANIM_TARGET = {
           renderDayTabs();
           renderExercises();
           saveState();
-          showToast("Salvo! Treino ajustado para " + val + " exerc\u00edcios hoje.");
+          showToast("Salvo! Treino ajustado para " + getCheckinTarget() + " exerc\u00edcios hoje.");
         }
       };
     });
@@ -12744,7 +12967,7 @@ var ANIM_TARGET = {
           renderExercises();
           saveState();
           closeModals();
-          showToast("Salvo! Treino ajustado para " + val + " exerc\u00edcios hoje.");
+          showToast("Salvo! Treino ajustado para " + getCheckinTarget() + " exerc\u00edcios hoje.");
         }
       };
     });
@@ -13573,9 +13796,7 @@ var ANIM_TARGET = {
     closeModals();
     switchPage("treino");
     renderAll();
-    if (state.onboarded && state.checkinDoneDate !== getTodayDateStr()) {
-      setTimeout(openDailyCheckinModal, 450);
-    }
+    setTimeout(maybeOpenDailyCheckin, 450); /* ETAPA A: sem modal em descanso */
   };
   var btnInitLogin = document.getElementById("btnInitialOpenLogin");
   if (btnInitLogin) {
@@ -14211,7 +14432,7 @@ var ANIM_TARGET = {
     var km = 0;
     (state.runHistory || []).forEach(function (r) { if ((r.ts||0) >= start) km += (r.distM||0) / 1000; });
     var dates = {};
-    (state.workoutHistory || []).forEach(function (h) { if ((h.ts||0) >= start) dates[h.date || h.ts] = true; });
+    (state.workoutHistory || []).forEach(function (h) { if ((h.ts||0) >= start && (h.doneCount||0) > 0) dates[h.date || h.ts] = true; });
     (state.runHistory || []).forEach(function (r) { if ((r.ts||0) >= start) dates[r.date || r.ts] = true; });
     return { weekKey: commWeekKey(), weekKm: Math.round(km * 10) / 10, weekWorkouts: Object.keys(dates).length };
   }
@@ -15531,9 +15752,7 @@ var ANIM_TARGET = {
     /* FATIA2: primeira tela é o app (valor antes de conta). Quem ainda
        não montou o plano vê treino de exemplo + convite; sem tela de
        login e sem onboarding forçado na abertura. */
-    if (state.onboarded && state.checkinDoneDate !== getTodayDateStr()) {
-      setTimeout(openDailyCheckinModal, 450);
-    }
+    setTimeout(maybeOpenDailyCheckin, 450); /* ETAPA A: sem modal em descanso */
   } catch (e) { console.warn("startup modal error:", e); }
   if (window.__apexHideSplash) window.__apexHideSplash();
 })();
