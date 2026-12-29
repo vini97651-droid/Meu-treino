@@ -1,16 +1,17 @@
-/* ApexFit service worker v14.46 (fim do boneco: vídeos reais + poster do próprio vídeo)
+/* ApexFit service worker v14.48 (motor de treino: tetos por nivel, TAF dentro do teto)
  *
- * - App shell versionado (apexfit-shell-v14-46): troca a cada versão.
- * - Mídia (apexfit-media-v3): vídeos/imagens dos exercícios e SDK do
- *   Firebase. v14.46 trocou 18 vídeos e os 40 posters: cache de mídia novo pra não
- *   servir vídeo antigo do mesmo nome; baixa sob demanda por exercício.
+ * - App shell versionado (apexfit-shell-v14-48): troca a cada versão.
+ * - Mídia (apexfit-media-v5): vídeos/imagens dos exercícios e SDK do
+ *   Firebase. v14.47 adicionou 28 vídeos/posters e trocou o farmer (mesmo nome
+ *   de arquivo): cache de mídia novo pra não servir o farmer sintético antigo;
+ *   baixa sob demanda por exercício.
  * - Navegação: rede primeiro COM timeout curto (3s). Portal cativo /
  *   rede pendurada cai pro cache em vez de travar a abertura.
  * - Mídia: cache-first + revalida em segundo plano (stale-while-
  *   revalidate), com teto de itens (limpeza dos mais antigos).
  */
-const SHELL_CACHE = "apexfit-shell-v14-46";
-const MEDIA_CACHE = "apexfit-media-v3";
+const SHELL_CACHE = "apexfit-shell-v14-48";
+const MEDIA_CACHE = "apexfit-media-v5"; /* rodada2: tbarRow reeditado (trim tela vermelha), mesmo nome de arquivo */
 const MEDIA_MAX_ITEMS = 220;
 const NAV_TIMEOUT_MS = 3000;
 const APP_SHELL = [
