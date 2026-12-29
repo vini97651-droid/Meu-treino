@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino v14.41</title>
+<title>ApexFit &bull; Treino v14.42</title>
 <style>
 /* FATIA2-A3: splash no primeiro paint (CSS inline, sem depender do JS do app) */
 #apexSplash{position:fixed;inset:0;z-index:1000;background:#0b0f14;color:#f3f6fa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;transition:opacity .35s ease}
@@ -3061,7 +3061,7 @@ setTimeout(window.__apexHideSplash, 6000);
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.41</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.42</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -3112,7 +3112,7 @@ setTimeout(window.__apexHideSplash, 6000);
       </div>
     </div>
     <div class="fm-phone" aria-label="Esboço das telas do app">
-      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.41</span></div>
+      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.42</span></div>
       <div class="fm-sketch">
         <div class="sk"><b>Entrada / Hoje?</b>primeira tela, sem nascer TAF</div>
         <div class="sk"><b>Treino</b>ficha do dia e anotar série</div>
@@ -5445,9 +5445,27 @@ setTimeout(window.__apexHideSplash, 6000);
     return ((weeks % 4) + 4) % 4;
   }
 
+  /* RODADA3-A-PERSONAL: carga só acompanha o mesmo exercício. Ao renomear
+     (rotação ou troca manual), a carga fica guardada no nome antigo e o
+     exercício novo começa sem carga (ou com a que já era dele). */
+  function exStashLoadAndRename(ex, newName) {
+    if (!ex || !newName || ex.name === newName) return;
+    ex._loadByName = ex._loadByName || {};
+    ex._loadByName[ex.name] = ex.load || "";
+    if (Array.isArray(ex.setLogs)) {
+      ex._setLoadsByName = ex._setLoadsByName || {};
+      ex._setLoadsByName[ex.name] = ex.setLogs.map(function (s) { return (s && s.load) || ""; });
+    }
+    ex.name = newName;
+    ex.load = ex._loadByName[newName] || "";
+    if (Array.isArray(ex.setLogs)) {
+      var saved = (ex._setLoadsByName || {})[newName];
+      ex.setLogs.forEach(function (s, i) { if (s) s.load = saved && saved[i] != null ? saved[i] : ""; });
+    }
+  }
+
   function applyWeeklyRotationToModel(modelKey) {
-    /* FISCAL-2: rotação injeta bi-set/conjugado e duplica exercício —
-       nunca na ficha de adaptação do iniciante nem no exemplo inicial. */
+    /* Rotação nunca na ficha de adaptação do iniciante nem no exemplo. */
     if (!state.onboarded || (state.profile && state.profile.level === "iniciante")) return;
     var weekIdx = getCurrentWeekIndex();
     var modelObj = state.models[modelKey];
@@ -5459,16 +5477,25 @@ setTimeout(window.__apexHideSplash, 6000);
       var rotList = rotModel[dKey];
       if (!dayObj || !rotList || !rotList.length) return;
       var slot = rotList[weekIdx % rotList.length];
-      var gymItems = dayObj.items.filter(function (it) { return !it.isTaf; });
-      if (gymItems.length && slot && slot.length) {
-        var first = gymItems[0];
-        if (!first.baseName) first.baseName = first.originalName || first.name;
-        var chosen = slot[0];
-        if (first.name !== chosen && !first.done && !first.userSwapped) {
-          first.name = chosen;
-          first.note = "Rotação Semana " + (weekIdx + 1) + " • " + (first.baseName || "");
-        }
-      }
+      if (!slot || !slot.length) return;
+      var chosen = slot[0];
+      /* Prescrito importado do personal é intocável: rotação não renomeia,
+         não apaga nota (descanso/RPE/cadência) e não mexe na carga dele.
+         Só gira o primeiro exercício comum elegível do dia. */
+      var first = dayObj.items.filter(function (it) {
+        return !it.isTaf && !it.prescribed && !it.done && !it.userSwapped;
+      })[0];
+      if (!first || first.name === chosen) return;
+      /* Nunca duplica exercício que já está no dia. */
+      if (dayObj.items.some(function (it) { return it !== first && it.name === chosen; })) return;
+      if (!first.baseName) first.baseName = first.originalName || first.name;
+      if (first._noteBase === undefined) first._noteBase = first.note || "";
+      exStashLoadAndRename(first, chosen);
+      /* Nota original preservada; rotação só acrescenta o selo da semana. */
+      first.note = chosen === first.baseName
+        ? first._noteBase
+        : (first._noteBase ? first._noteBase + " • " : "") +
+          "Rotação Semana " + (weekIdx + 1) + " (variante de " + (first.baseName || "") + ")";
     });
   }
 
@@ -6185,18 +6212,18 @@ setTimeout(window.__apexHideSplash, 6000);
   // O retorno traz _meta {found, missing, uncertain, mentioned} para a tela
   // marcar o que não achou e o que foi interpretado com incerteza, para o
   // usuário confirmar antes de salvar.
-  function parseEditalTextToSpec(text, sex) {
+  function parseEditalTextToSpec(text, sex, age) {
     sex = sex === "F" ? "F" : "M";
     var raw = normalizeStr(text || "");
     var LABELS = { barra: "Barra", flexao: "Flexão de braços", abd: "Abdominal",
       corridaDist: "Corrida (distância)", corridaSec: "Corrida (tempo)",
       shuttleSec: "Shuttle run", saltoM: "Salto / impulsão", tiro50Sec: "Tiro 50m",
       natacaoSec: "Natação", abdType: "Tipo de abdominal", barraUnit: "Unidade da barra",
-      sexo: "Sexo do índice", geral: "Índices do edital" };
+      sexo: "Sexo do índice", faixaEtaria: "Faixa etária", geral: "Índices do edital" };
     var out = { barra: null, barraUnit: null, abd: null, abdType: null,
       corridaDist: null, corridaSec: null, natacaoSec: null, shuttleSec: null,
       saltoM: null, flexao: null, tiro50Sec: null,
-      _meta: { sex: sex, found: [], missing: [], uncertain: [], mentioned: [] } };
+      _meta: { sex: sex, found: [], missing: [], uncertain: [], mentioned: [], faixaEtaria: null } };
     function uncertain(field, msg) {
       for (var i = 0; i < out._meta.uncertain.length; i++)
         if (out._meta.uncertain[i].field === field) return;
@@ -6213,6 +6240,258 @@ setTimeout(window.__apexHideSplash, 6000);
     mentioned("saltoM", /impulsao|\bsalto\b/);
     mentioned("tiro50Sec", /\btiro\b|corrida de velocidade/);
     mentioned("natacaoSec", /natacao/);
+
+    /* RODADA3-A-FAIXA-ETARIA-V2+V1B (Fiscal v14.42 V1+V1b): edital
+       com faixa etária — uma ou várias, "18 a 29 anos", "18-29 anos",
+       "18–29", "entre 18 e 29 anos", "entre os 18 e os 29 anos",
+       "de/dos 18 aos 29 anos", "das 18 às 29 anos", "18..29 anos",
+       "18 a 29" com contexto etário, "de 18 até (os) 29 anos", "até
+       29 anos", "26 anos em diante", "a partir de 26 anos", "40 anos
+       ou mais" — só é lido na faixa da idade da pessoa.
+       Sem idade, idade fora da(s) faixa(s), faixa ambígua (sobreposta /
+       tabela em colunas) ou padrão etário não reconhecido: avisa em
+       uncertain e NÃO preenche índice de outra faixa — APTO com índice
+       alheio é APTO falso. Índice genérico no preâmbulo ("no geral")
+       não vence a faixa escolhida. Faixa repetida por sexo (mesma faixa
+       nas seções M e F) mantém as duas e o filtro de sexo decide. */
+    (function faixaEtariaFilter() {
+      var PROVA_WORD = /\b(barra|flexao|abdominal|abdominais|corrida|cooper|shuttle|impulsao|salto|natacao|tiro)\b/;
+      var SEX_WORD = /\b(masculinos|masculinas|masculino|masculina|candidatos|candidato|homens|homem|femininos|femininas|feminino|feminina|candidatas|candidata|mulheres|mulher)\b/;
+      function indexLike(s) {
+        return /\d{1,2}:\d{2}/.test(s) ||
+          /\d+\s*(repeticoes|rep|flexoes|execucoes|metros|segundos?|seg|minutos?|min)\b/.test(s) ||
+          /\b(barra|flexao|abdominal|abdominais|corrida|cooper|shuttle|impulsao|salto|natacao|tiro)\b[^|]{0,30}?\d/.test(s);
+      }
+      /* Remove cláusulas com índice (genérico do preâmbulo / texto que não
+         pode ser lido), preservando o marcador de sexo da cláusula para o
+         filtro de sexo continuar separando M/F. */
+      function stripIndexClauses(text) {
+        var stripped = false;
+        var parts = text.split(/([.;\n]+)/);
+        for (var k = 0; k < parts.length; k += 2) {
+          if (parts[k] && indexLike(parts[k])) {
+            stripped = true;
+            var sm = parts[k].match(SEX_WORD);
+            parts[k] = sm ? sm[1] + "." : " ";
+          }
+        }
+        return { text: parts.join(""), stripped: stripped };
+      }
+      var marks = [];
+      function addMarks(re, fn) {
+        var m; re.lastIndex = 0;
+        while ((m = re.exec(raw)) !== null) {
+          var r = fn(m);
+          if (r) marks.push({ index: m.index, len: m[0].length, min: r[0], max: r[1] });
+          if (m.index === re.lastIndex) re.lastIndex++;
+        }
+      }
+      function range(m) {
+        var a = parseInt(m[1], 10), b = parseInt(m[2], 10);
+        return (a >= 10 && a < b && b <= 99 && b - a <= 70) ? [a, b] : null;
+      }
+      function openFrom(m) { var a = parseInt(m[1], 10); return (a >= 5 && a <= 90) ? [a, 999] : null; }
+      function openFromPlus(m) { var a = parseInt(m[1], 10); return (a >= 5 && a <= 90) ? [a + 1, 999] : null; }
+      function openTo(m) { var a = parseInt(m[1], 10); return (a >= 5 && a <= 90) ? [0, a] : null; }
+      function openToMinus(m) { var a = parseInt(m[1], 10); return (a >= 5 && a <= 90) ? [0, a - 1] : null; }
+      /* Faixa fechada: entre (os)…e (os), contexto faixa/idade sem
+         "anos", de/dos/das…aos/às, de…até (os), hífen/en-dash/
+         em-dash/barra/"a"/pontos ("18..29 anos") com "anos", "18 anos
+         completos a 29 anos", e tabela sem "anos" ("18-29:",
+         "18..29:", "de 18 aos 29:", "entre os 18 e os 29:"). (V1b) */
+      addMarks(/\bentre\s+(?:os\s+|as\s+)?(\d{2})(?:\s+anos)?\s+e\s+(?:os\s+|as\s+)?(\d{2})\s*anos\b/g, range);
+      addMarks(/\b(?:faixas?(?:\s+etarias?)?|idades?)\s*:?\s*(?:de\s+|dos\s+|das\s+|entre\s+(?:os\s+|as\s+)?)?(\d{2})\s*(?:aos|ate|as|a|e|-|–|—|−|\/|\.{2,}|…)\s*(?:os\s+|as\s+)?(\d{2})(?:\s*anos)?\b/g, range);
+      addMarks(/\b(?:de|dos|das)\s+(\d{2})(?:\s+anos)?\s+(?:aos|as)\s+(\d{2})\s*anos\b/g, range);
+      addMarks(/\b(\d{2})\s+aos\s+(\d{2})\s*anos\b/g, range);
+      addMarks(/\b(\d{2})\s+anos\s+(?:completos\s+)?(?:a|ate|aos)\s+(?:os\s+|as\s+)?(\d{2})\s*anos\b/g, range);
+      addMarks(/\bde\s+(\d{2})\s+ate\s+(?:os\s+|as\s+)?(\d{2})\s*anos\b/g, range);
+      addMarks(/\b(\d{2})\s+ate\s+(?:os\s+|as\s+)?(\d{2})\s*anos\b/g, range);
+      addMarks(/\b(\d{2})\s*(?:a|-|–|—|−|\/|\.{2,}|…)\s*(\d{2})\s*anos\b/g, range);
+      function tableRange(m) {
+        var a = parseInt(m[1], 10), b = parseInt(m[2], 10);
+        return (a >= 14 && a < b && b <= 80 && b - a <= 50) ? [a, b] : null;
+      }
+      addMarks(/\b(\d{2})\s*(?:-|–|—|−|a|\.{2,}|…)\s*(\d{2})\s*[:|]/g, tableRange);
+      addMarks(/\b(?:de|dos|das)\s+(\d{2})\s+(?:aos|as)\s+(\d{2})\s*[:|]/g, tableRange);
+      addMarks(/\bentre\s+(?:os\s+|as\s+)?(\d{2})\s+e\s+(?:os\s+|as\s+)?(\d{2})\s*[:|]/g, tableRange);
+      /* Faixa aberta. */
+      addMarks(/\b(\d{2})\s*anos\s+(?:em diante|para cima|pra cima|ou mais|adiante)\b/g, openFrom);
+      addMarks(/\b(?:a partir de|a partir dos|a partir das|desde os|desde as|desde)\s+(\d{2})\s*anos\b/g, openFrom);
+      addMarks(/\bigual ou superior a\s+(\d{2})\s*anos\b/g, openFrom);
+      addMarks(/\bidade\s+minima\s*:?\s*(?:de\s+)?(\d{2})\s*anos\b/g, openFrom);
+      addMarks(/\b(?:acima de|mais de|superior a)\s+(\d{2})\s*anos\b/g, openFromPlus);
+      addMarks(/\bate\s+(?:os\s+|as\s+)?(\d{2})\s*anos\b/g, openTo);
+      addMarks(/\bno maximo\s+(\d{2})\s*anos\b/g, openTo);
+      addMarks(/\bigual ou inferior a\s+(\d{2})\s*anos\b/g, openTo);
+      addMarks(/\bidade\s+maxima\s*:?\s*(?:de\s+)?(\d{2})\s*anos\b/g, openTo);
+      addMarks(/\b(?:menores de|abaixo de|inferior a)\s+(\d{2})\s*anos\b/g, openToMinus);
+      marks.sort(function (a, b) { return a.index - b.index || b.len - a.len; });
+      var kept = [];
+      marks.forEach(function (mk) {
+        var last = kept[kept.length - 1];
+        if (!last || mk.index >= last.index + last.len) kept.push(mk);
+      });
+      marks = kept;
+      var ranges = [];
+      marks.forEach(function (mk) {
+        var key = mk.min + "-" + mk.max;
+        if (!ranges.some(function (r) { return r.key === key; }))
+          ranges.push({ key: key, min: mk.min, max: mk.max });
+      });
+      /* Padrão etário presente mas não reconhecido (ex.: "18 ~ 29 anos",
+         faixa invertida, 3ª faixa em formato estranho): não chuta —
+         avisa e não preenche índice de faixa nenhuma. */
+      function overlapsMark(idx, len) {
+        return marks.some(function (mk) { return idx < mk.index + mk.len && mk.index < idx + len; });
+      }
+      var unrecognized = false;
+      function scanLeftover(re, plausible) {
+        var m; re.lastIndex = 0;
+        while ((m = re.exec(raw)) !== null) {
+          if (!overlapsMark(m.index, m[0].length) && (!plausible || plausible(m))) unrecognized = true;
+          if (m.index === re.lastIndex) re.lastIndex++;
+        }
+      }
+      scanLeftover(/\b\d{2}\s*(?:a|e|ate|-|–|—|−|\/|~)\s*\d{2}\s*anos\b/g);
+      scanLeftover(/\b(?:faixas?|idades?)\b[^.;\n]{0,40}?\b\d{2}\b/g);
+      scanLeftover(/\b\d{2}\s*anos\s+(?:em diante|para cima|pra cima|ou mais|adiante|acima)\b/g);
+      scanLeftover(/\b(?:ate|a partir de|acima de|menores de|mais de|abaixo de|superior a|inferior a)\s+(?:os\s+|as\s+)?\d{2}\s*anos\b/g);
+      /* V1b: conector NÃO reconhecido entre duas idades plausíveis —
+         "NN <1-3 palavras> NN anos" ("18 para os 29 anos") ou símbolo
+         estranho ("18 _ 29 anos", "18.29 anos") — avisa e não
+         preenche, mesmo com outra faixa reconhecida no texto.
+         Unidade/prova/pessoa/"anos" no meio não é conector etário:
+         "12 minutos, candidatos de 35 anos" e "30 repetições,
+         candidatos de 35 anos" seguem leitura normal, sem aviso. */
+      var NAO_CONECTOR_ETARIO = /\b(anos?|meses|mes|dias?|horas?|semanas?|minutos?|min|segundos?|seg|metros?|repeticoes|rep|reps|series|vezes|flexoes|execucoes|kg|cm|barra|flexao|abdominal|abdominais|corrida|cooper|shuttle|impulsao|salto|natacao|tiro|idade|idades|faixa|faixas|masculinos?|masculinas?|femininos?|femininas?|candidatos?|candidatas?|homens|homem|mulheres|mulher)\b/;
+      function idadesPlausiveis(a, b) {
+        return a >= 5 && a <= 90 && b >= 6 && b <= 99 && a !== b && Math.abs(b - a) <= 85;
+      }
+      scanLeftover(/\b(\d{2}),?\s+([a-z]{1,12}(?:\s+[a-z]{1,12}){0,2})\s+(\d{2})\s*anos\b/g, function (m) {
+        return idadesPlausiveis(parseInt(m[1], 10), parseInt(m[3], 10)) &&
+          !NAO_CONECTOR_ETARIO.test(m[2]);
+      });
+      scanLeftover(/\b(\d{2})\s+anos\s+([a-z]{1,12}(?:\s+[a-z]{1,12}){0,2})\s+(\d{2})\s*anos\b/g, function (m) {
+        return idadesPlausiveis(parseInt(m[1], 10), parseInt(m[3], 10)) &&
+          m[2].split(/\s+/).every(function (w) {
+            return /^(a|aos|as|ate|e|para|por|em|de|dos|das|os|completos|inclusive)$/.test(w);
+          });
+      });
+      scanLeftover(/\b(\d{2})\s*[~_+=#•·*<>^|\\]\s*(\d{2})\s*anos\b/g, function (m) {
+        return idadesPlausiveis(parseInt(m[1], 10), parseInt(m[2], 10));
+      });
+      scanLeftover(/\b(\d{2})\s*\.\s*(\d{2})\s*anos\b/g, function (m) {
+        return idadesPlausiveis(parseInt(m[1], 10), parseInt(m[2], 10));
+      });
+      /* Sem "anos"/dois-pontos (hífen, pontos "18..29", "de NN aos
+         NN", "entre os NN e os NN") sem contexto: só é sinal de faixa
+         se repetido, com palavra etária no texto ou com prova logo
+         depois — "12-14 minutos"/"20-30 repetições" não são faixa. */
+      var bare = [], mB;
+      var reBare = /\b(\d{2})\s*(?:[-–—−]|\.{2,}|…)\s*(\d{2})\b(?!\s*(?:minutos?|min|segundos?|seg|metros|repeticoes|rep|flexoes|execucoes|kg|cm|m)\b)/g;
+      while ((mB = reBare.exec(raw)) !== null) {
+        var ba = parseInt(mB[1], 10), bb = parseInt(mB[2], 10);
+        if (!overlapsMark(mB.index, mB[0].length) && ba >= 14 && ba < bb && bb <= 80) bare.push(mB);
+        if (mB.index === reBare.lastIndex) reBare.lastIndex++;
+      }
+      var reDeA = /\b(?:de|dos|das)\s+(\d{2})\s+(?:a|aos|as)\s+(\d{2})\b(?!\s*(?:anos|minutos?|min|segundos?|seg|metros|repeticoes|rep|flexoes|execucoes|kg|cm|m)\b)/g;
+      while ((mB = reDeA.exec(raw)) !== null) {
+        var da = parseInt(mB[1], 10), db = parseInt(mB[2], 10);
+        if (!overlapsMark(mB.index, mB[0].length) && da >= 14 && da < db && db <= 80) bare.push(mB);
+        if (mB.index === reDeA.lastIndex) reDeA.lastIndex++;
+      }
+      var reEntre = /\bentre\s+(?:os\s+|as\s+)?(\d{2})\s+e\s+(?:os\s+|as\s+)?(\d{2})\b(?!\s*(?:anos|minutos?|min|segundos?|seg|metros|repeticoes|rep|flexoes|execucoes|kg|cm|m)\b)/g;
+      while ((mB = reEntre.exec(raw)) !== null) {
+        var ea = parseInt(mB[1], 10), eb = parseInt(mB[2], 10);
+        if (!overlapsMark(mB.index, mB[0].length) && ea >= 14 && ea < eb && eb <= 80) bare.push(mB);
+        if (mB.index === reEntre.lastIndex) reEntre.lastIndex++;
+      }
+      if (bare.length >= 2 || (bare.length === 1 &&
+          (/\b(faixas?|idades?)\b/.test(raw) ||
+           PROVA_WORD.test(raw.slice(bare[0].index, bare[0].index + 40))))) unrecognized = true;
+      if (!marks.length && /\b(?:faixas?\s+etarias?|por\s+idade|conforme\s+a\s+idade|de\s+acordo\s+com\s+a\s+idade)\b/.test(raw))
+        unrecognized = true;
+      if (!marks.length && !unrecognized) return; /* sem faixa: leitura normal */
+      function faixaTxt(r) {
+        return r.min === 0 ? ("até " + r.max + " anos")
+          : r.max >= 999 ? (r.min + " anos ou mais")
+          : (r.min + " a " + r.max + " anos");
+      }
+      var ageNum = parseInt(age, 10);
+      var ageOk = isFinite(ageNum) && ageNum >= 5 && ageNum <= 100;
+      out._meta.faixaEtaria = { age: ageOk ? ageNum : null,
+        faixas: ranges.map(faixaTxt), escolhida: null };
+      var preamble = marks.length ? raw.slice(0, marks[0].index) : raw;
+      var cleanPre = stripIndexClauses(preamble);
+      function block(msg) {
+        uncertain("faixaEtaria", msg);
+        raw = marks.length ? cleanPre.text : stripIndexClauses(raw).text;
+      }
+      var faixasMsg = ranges.length ? " (" + ranges.map(faixaTxt).join("; ") + ")" : "";
+      if (unrecognized) {
+        block("o edital separa índices por faixa etária" + faixasMsg +
+          " num formato que não consegui ler com segurança — não preenchi índice de faixa nenhuma; confira a sua faixa e preencha");
+        return;
+      }
+      var segments = marks.map(function (mk, i) {
+        var end = i + 1 < marks.length ? marks[i + 1].index : raw.length;
+        return { min: mk.min, max: mk.max, len: mk.len, text: raw.slice(mk.index, end),
+                 body: raw.slice(mk.index + mk.len, end) };
+      });
+      /* Trecho de faixa sem nenhuma prova citada = provável tabela em
+         colunas ou referência cruzada: não chuta qual coluna é a sua. */
+      if (ranges.length >= 2 && segments.slice(0, -1).some(function (s) { return !PROVA_WORD.test(s.body); })) {
+        block("o edital separa índices por faixa etária" + faixasMsg +
+          " num formato que não consegui separar com segurança — não preenchi índice de faixa nenhuma; confira a sua faixa e preencha");
+        return;
+      }
+      if (!ageOk) {
+        block("o edital tem faixa etária" + faixasMsg +
+          " e não sei sua idade — não preenchi índice de faixa nenhuma; confira a sua faixa e preencha");
+        return;
+      }
+      var matching = segments.filter(function (s) { return ageNum >= s.min && ageNum <= s.max; });
+      var matchingRanges = [];
+      matching.forEach(function (s) {
+        var key = s.min + "-" + s.max;
+        if (matchingRanges.indexOf(key) === -1) matchingRanges.push(key);
+      });
+      if (!matching.length) {
+        block("sua idade (" + ageNum + ") não cai em nenhuma faixa do texto" + faixasMsg +
+          " — não preenchi índice de outra faixa; confira o edital");
+        return;
+      }
+      if (matchingRanges.length > 1) {
+        block("sua idade (" + ageNum + ") cai em mais de uma faixa do texto" + faixasMsg +
+          " — faixa ambígua, não preenchi índice nenhum; confira o edital");
+        return;
+      }
+      if (!matching.some(function (s) { return PROVA_WORD.test(s.body); })) {
+        block("o edital separa índices por faixa etária" + faixasMsg +
+          " num formato que não consegui separar com segurança — não preenchi índice de faixa nenhuma; confira a sua faixa e preencha");
+        return;
+      }
+      var chosen = { min: matching[0].min, max: matching[0].max };
+      out._meta.faixaEtaria.escolhida = faixaTxt(chosen);
+      /* O trecho da faixa pode embutir o cabeçalho da seção seguinte
+         ("...barra 4. Feminino: isometria 30s no geral."): corta no
+         marcador de sexo (preservando-o) para o genérico da outra seção
+         não vencer/vazar. Só corta se a faixa já trouxe índice antes. */
+      var droppedGeneric = cleanPre.stripped;
+      var cleaned = matching.map(function (s) {
+        var body = s.text.slice(s.len);
+        var sm = body.match(SEX_WORD);
+        if (sm && indexLike(body.slice(0, sm.index))) {
+          if (indexLike(body.slice(sm.index + sm[0].length))) droppedGeneric = true;
+          return s.text.slice(0, s.len + sm.index) + sm[1] + ".";
+        }
+        return s.text;
+      });
+      raw = cleanPre.text + "\n" + cleaned.join("\n");
+      if (droppedGeneric)
+        uncertain("faixaEtaria", "havia índice genérico fora da sua faixa (" + faixaTxt(chosen) +
+          ") — usei só os índices da sua faixa; confira se algum índice comum ficou de fora");
+    })();
 
     // Descanso/intervalo/pausa NUNCA é índice (ex.: "descanso de 10 minutos"
     // não vira tempo de corrida). Remove só a expressão do descanso, sem
@@ -6960,6 +7239,9 @@ setTimeout(window.__apexHideSplash, 6000);
     /* Dia sem treino na ficha (descanso da adaptação) continua descanso:
        check-in não inventa treino nele. */
     if (!dayObj.items.some(function (it) { return !it.isTaf; })) return;
+    /* RODADA3-A-PERSONAL: dia com ficha prescrita não ganha extra do
+       check-in (a ficha do personal é a ficha, inteira). */
+    if (dayObj.items.some(function (it) { return it.prescribed; })) return;
     var target = getCheckinTarget();
 
     // Ensure extras exist if target > current gym items count
@@ -6977,109 +7259,157 @@ setTimeout(window.__apexHideSplash, 6000);
     }
   }
 
-  function getVisibleDayItems() {
-    var dayObj = state.models[state.activeModel][state.activeDay] || { items: [] };
-    if (!dayObj.items.length) {
-      return [];
-    }
-    if (state.activeDay === "sab" || state.activeDay === "dom") {
-      return dayObj.items.filter(function (x) { return !x.isTaf; });
-    }
-    var gymItems = dayObj.items.filter(function (x) { return !x.isTaf; });
-    var tafItems = dayObj.items.filter(function (x) { return x.isTaf; });
-
+  /* RODADA3-A-PERSONAL: prescrito aparece sempre, inteiro — check-in
+     ajusta só os exercícios comuns, nunca esconde o do personal. */
+  function visibleDayItemsFor(items, dk) {
+    if (!items.length) return [];
+    if (dk === "sab" || dk === "dom")
+      return items.filter(function (x) { return !x.isTaf || x.prescribed; });
+    var gymItems = items.filter(function (x) { return !x.isTaf || x.prescribed; });
+    var tafItems = items.filter(function (x) { return x.isTaf && !x.prescribed; });
     var target = getCheckinTarget();
-    var visibleGym;
-    if (gymItems.length <= target) {
-      visibleGym = gymItems;
+    var prescribed = gymItems.filter(function (x) { return x.prescribed; });
+    var common = gymItems.filter(function (x) { return !x.prescribed; });
+    var visibleCommon;
+    if (prescribed.length) {
+      /* Com prescrito no dia, comum só entra até o alvo sem empurrar nada. */
+      visibleCommon = common.slice(0, Math.max(0, target - prescribed.length));
+    } else if (common.length <= target) {
+      visibleCommon = common;
     } else {
-      var doneGym = gymItems.filter(function (x) { return x.done; });
-      var undoneGym = gymItems.filter(function (x) { return !x.done; });
-      visibleGym = doneGym.concat(undoneGym).slice(0, Math.max(target, doneGym.length));
+      var doneGym = common.filter(function (x) { return x.done; });
+      var undoneGym = common.filter(function (x) { return !x.done; });
+      visibleCommon = doneGym.concat(undoneGym).slice(0, Math.max(target, doneGym.length));
     }
-
+    var visibleGym = gymItems.filter(function (x) {
+      return x.prescribed || visibleCommon.indexOf(x) !== -1;
+    });
     if (state.activeModel === "taf" && tafItems.length) {
       if (isBeginner()) {
         var iniTaf = tafItems.slice(0, 2);
-        return visibleGym.slice(0, Math.max(3, 5 - iniTaf.length)).concat(iniTaf);
+        var quota = Math.max(0, 5 - iniTaf.length);
+        var keep = [];
+        visibleGym.forEach(function (x) {
+          if (x.prescribed) keep.push(x);
+          else if (quota > 0) { keep.push(x); quota--; }
+        });
+        return keep.concat(iniTaf);
       }
-      // TAF sempre fica entre 1 e 3 itens fixos, sem somar com extras do check-in
       var fixedTaf = tafItems.slice(0, Math.min(3, Math.max(1, tafItems.length)));
       return visibleGym.concat(fixedTaf);
     }
     return visibleGym;
   }
 
+  function getVisibleDayItems() {
+    var dayObj = state.models[state.activeModel][state.activeDay] || { items: [] };
+    return visibleDayItemsFor(dayObj.items || [], state.activeDay);
+  }
+
   function syncTafBlockIntoWorkouts() {
+    /* RODADA3-A-TAF-COBERTURA (marcador dentro da função: patch vizinho
+       que substitui a função anterior não pode apagar a idempotência) */
     var goals = getCombinedTafGoals();
+    var tafModel = state.models.taf;
+    function ehPrescrito(it) { return !!(it && it.prescribed); }
     if (!goals.list.length) {
       /* Sem edital escolhido não existe bloco TAF na ficha. */
       ["seg", "ter", "qua", "qui", "sex", "sab", "dom"].forEach(function (dKey) {
-        var d = state.models.taf[dKey];
-        if (d) d.items = d.items.filter(function (it) { return !it.isTaf; });
+        var d = tafModel[dKey];
+        if (d) d.items = d.items.filter(function (it) { return !it.isTaf || ehPrescrito(it); });
       });
       return;
     }
-    var tafModel = state.models.taf;
-    var targetDays = ["seg", "ter", "qui", "sex"];
+    /* Fim de semana nunca carrega bloco TAF velho de edital anterior. */
+    ["sab", "dom"].forEach(function (dKey) {
+      var d = tafModel[dKey];
+      if (d) d.items = d.items.filter(function (it) { return !it.isTaf || ehPrescrito(it); });
+    });
 
-    targetDays.forEach(function (dKey) {
+    var hasRun = goals.maxDist > 0;
+    var barLbl = goals.sex === "F" ? "TAF: Isometria Barra" : goals.sex === "M" ? "TAF: Barra Fixa" : "TAF: Barra";
+    var barMeta = goals.barra ? ("Meta: " + goals.barra + " " + (goals.barraUnit || "")) : "";
+    function fmtBR(v, dec) { return Number(v).toFixed(dec).replace(".", ","); }
+
+    /* Plano da semana: cada prova do edital entra pelo menos 1x. */
+    var plan = { seg: [], ter: [], qua: [], qui: [], sex: [] };
+    if (hasRun) {
+      plan.seg.push({ id: "taf_run_seg",
+        name: "TAF: Tiros Esteira 6x 400m (" + goals.targetKmh.toFixed(1) + " km/h)",
+        sets: "6x 400m", note: "Alvo: " + goals.runDesc, alts: ["Tiros 8x 300m"] });
+      plan.sex.push({ id: "taf_run_sex", name: "TAF: Simulado Corrida 12 min",
+        sets: "12 min", note: "Alvo: " + goals.runDesc, alts: ["Tiros 6x 400m"] });
+    }
+    if (goals.tiro50) {
+      plan.seg.push({ id: "taf_tiro_seg", name: "TAF: Tiro de 50m",
+        sets: "6x 50m",
+        note: "Meta: ≤ " + fmtBR(goals.tiro50, 2) + "s • Saída explosiva e descanso completo andando de volta entre os tiros",
+        alts: ["Acelerações de 30m"] });
+    }
+    if (goals.abd) {
+      plan.ter.push({ id: "taf_abd_ter", name: "TAF: " + goals.abdLabel,
+        sets: "3x 20-25 reps", note: "Meta: " + goals.abd + "/1m",
+        alts: ["Abdominal Remador", "Abdominal Supra"] });
+    }
+    if (goals.shuttle !== null && goals.shuttle !== undefined) {
+      plan.ter.push({ id: "taf_shuttle_ter", name: "TAF: Shuttle Run",
+        sets: "4x 2x 9,14m", note: "Meta: ≤ " + fmtBR(goals.shuttle, 2) + "s",
+        alts: ["Tiros curtos 15m"] });
+    }
+    if (goals.salto) {
+      plan.qua.push({ id: "taf_salto_qua", name: "TAF: Salto horizontal (impulsão)",
+        sets: "5x 3 saltos",
+        note: "Meta: ≥ " + fmtBR(goals.salto, 2) + "m • Balanço de braços, caia com os dois pés e meça cada salto; descanse 1-2 min entre as séries",
+        alts: ["Salto vertical no lugar", "Agachamento com salto leve"] });
+    }
+    if (goals.barra) {
+      plan.qui.push({ id: "taf_bar_qui", name: barLbl, sets: "3x máximo",
+        note: barMeta, alts: ["Barra no Graviton", "Isometria barra fixa"] });
+    }
+    if (goals.flexao) {
+      plan.qui.push({ id: "taf_flex_qui", name: "TAF: Flexão de braços",
+        sets: "4x submáximo",
+        note: "Meta: " + goals.flexao + " reps • Corpo reto, peito perto do chão, pare 1-2 reps antes da falha",
+        alts: ["Flexão com joelhos no chão", "Flexão negativa (descida lenta)"] });
+    }
+    /* Sexta fecha a semana com a 2ª sessão de força/core do edital. */
+    var sexExtra = [];
+    if (goals.barra) sexExtra.push({ id: "taf_bar_sex", name: barLbl, sets: "3x máximo",
+      note: barMeta, alts: ["Barra no Graviton", "Isometria barra fixa"] });
+    if (goals.abd) sexExtra.push({ id: "taf_abd_sex", name: "TAF: " + goals.abdLabel,
+      sets: "3x 20-25 reps", note: "Meta: " + goals.abd + "/1m",
+      alts: ["Abdominal Remador", "Abdominal Supra"] });
+    if (goals.flexao) sexExtra.push({ id: "taf_flex_sex", name: "TAF: Flexão de braços",
+      sets: "4x submáximo", note: "Meta: " + goals.flexao + " reps",
+      alts: ["Flexão com joelhos no chão"] });
+    sexExtra.forEach(function (it) { if (plan.sex.length < 2) plan.sex.push(it); });
+    if (goals.hasNatacao) {
+      var natMeta = goals.natacao ? ("meta ≤ " + goals.natacao + "s nos 50m") : "completar os 50m (tempo livre)";
+      var natItem = { id: null, name: "TAF: Natação 50m — não é treinada aqui",
+        sets: "1-2x/semana na piscina",
+        note: "Esta prova não é treinada aqui no app (precisa de piscina). Prepare assim: 1-2 sessões por semana nadando séries de 25m/50m no ritmo da prova (" + natMeta + "), com descanso entre elas; registre seu tempo em Evolução > TAF. Marque ✓ na semana em que nadar.",
+        alts: [] };
+      var natDay = ["ter", "qua", "qui", "seg", "sex"].filter(function (d) { return plan[d].length < 2; })[0] || "ter";
+      natItem.id = "taf_nat_" + natDay;
+      plan[natDay].push(natItem);
+    }
+
+    ["seg", "ter", "qua", "qui", "sex"].forEach(function (dKey) {
       var dayObj = tafModel[dKey];
       if (!dayObj) return;
       var oldMap = {};
-      dayObj.items.forEach(function (it) { if (it.isTaf) oldMap[it.id] = it; });
-      var gymOnly = dayObj.items.filter(function (it) { return !it.isTaf; });
-      var tafItems = [];
+      dayObj.items.forEach(function (it) { if (it.isTaf && !ehPrescrito(it)) oldMap[it.id] = it; });
+      /* Prescrito do personal nunca é apagado pelo bloco TAF. */
+      var gymOnly = dayObj.items.filter(function (it) { return !it.isTaf || ehPrescrito(it); });
+      var tafItems = (plan[dKey] || []).map(function (p) {
+        var ex = mkEx(p.id, p.name, p.sets, p.note, p.alts, true);
+        if (oldMap[p.id]) { ex.done = oldMap[p.id].done; ex.load = oldMap[p.id].load; }
+        return ex;
+      });
 
-      // Bloco TAF fixo (1 a 3 itens no maximo, sem somar provas extras)
-      if (dKey === "seg") {
-        var runIdS = "taf_run_" + dKey;
-        var runExS = mkEx(runIdS, "TAF: Tiros Esteira 6x 400m (" + goals.targetKmh.toFixed(1) + " km/h)", "6x 400m", "Alvo: " + goals.runDesc, ["Tiros 8x 300m"], true);
-        if (oldMap[runIdS]) { runExS.done = oldMap[runIdS].done; runExS.load = oldMap[runIdS].load; }
-        tafItems.push(runExS);
-      } else if (dKey === "ter") {
-        var abdIdT = "taf_abd_" + dKey;
-        var abdExT = mkEx(abdIdT, "TAF: " + goals.abdLabel, "3x 20-25 reps", goals.abd ? ("Meta: " + goals.abd + "/1m") : "Foco core TAF", ["Abdominal Remador", "Abdominal Supra"], true);
-        if (oldMap[abdIdT]) { abdExT.done = oldMap[abdIdT].done; abdExT.load = oldMap[abdIdT].load; }
-        tafItems.push(abdExT);
-
-        var shIdT = goals.shuttle !== null ? "taf_shuttle_" + dKey : "taf_run_" + dKey;
-        var shExT = goals.shuttle !== null
-          ? mkEx(shIdT, "TAF: Shuttle Run", "4x 2x 9,14m", "Meta: <= " + goals.shuttle + "s", ["Tiros curtos 15m"], true)
-          : mkEx(shIdT, "TAF: Tiros Esteira 6x 400m", "6x 400m", "Alvo: " + goals.runDesc, ["Tiros 8x 300m"], true);
-        if (oldMap[shIdT]) { shExT.done = oldMap[shIdT].done; shExT.load = oldMap[shIdT].load; }
-        tafItems.push(shExT);
-      } else if (dKey === "qui") {
-        var barIdQ = "taf_bar_" + dKey;
-        var barLblQ = goals.sex === "F" ? "TAF: Isometria Barra" : goals.sex === "M" ? "TAF: Barra Fixa" : "TAF: Barra";
-        var barMetaQ = goals.barra ? ("Meta: " + goals.barra + " " + goals.barraUnit) : "Foco pegada TAF";
-        var barExQ = mkEx(barIdQ, barLblQ, "3x maximo", barMetaQ, ["Barra no Graviton", "Isometria barra fixa"], true);
-        if (oldMap[barIdQ]) { barExQ.done = oldMap[barIdQ].done; barExQ.load = oldMap[barIdQ].load; }
-        tafItems.push(barExQ);
-      } else if (dKey === "sex") {
-        var abdIdX = "taf_abd_" + dKey;
-        var abdExX = mkEx(abdIdX, "TAF: " + goals.abdLabel, "3x 20-25 reps", goals.abd ? ("Meta: " + goals.abd + "/1m") : "Foco core TAF", ["Abdominal Remador", "Abdominal Supra"], true);
-        if (oldMap[abdIdX]) { abdExX.done = oldMap[abdIdX].done; abdExX.load = oldMap[abdIdX].load; }
-        tafItems.push(abdExX);
-
-        var barIdX = "taf_bar_" + dKey;
-        var barLblX = goals.sex === "F" ? "TAF: Isometria Barra" : goals.sex === "M" ? "TAF: Barra Fixa" : "TAF: Barra";
-        var barMetaX = goals.barra ? ("Meta: " + goals.barra + " " + goals.barraUnit) : "Foco pegada TAF";
-        var barExX = mkEx(barIdX, barLblX, "3x maximo", barMetaX, ["Barra no Graviton", "Isometria barra fixa"], true);
-        if (oldMap[barIdX]) { barExX.done = oldMap[barIdX].done; barExX.load = oldMap[barIdX].load; }
-        tafItems.push(barExX);
-
-        var runIdX = "taf_run_" + dKey;
-        var runExX = mkEx(runIdX, "TAF: Simulado Corrida 12 min", "12 min", "Alvo: " + goals.runDesc, ["Tiros 6x 400m"], true);
-        if (oldMap[runIdX]) { runExX.done = oldMap[runIdX].done; runExX.load = oldMap[runIdX].load; }
-        tafItems.push(runExX);
-      }
-
-      /* FISCAL-3: iniciante TAF treina TAF de verdade, submáximo:
-         corrida leve contínua (nada de tiros 6x400m), 1-2 itens TAF
-         sempre presentes dentro do teto de 5 do dia. */
+      /* Iniciante TAF treina TAF de verdade, submáximo, sem prova sumir:
+         corrida leve contínua, salto/flexão/tiro em técnica leve. */
       if (isBeginner()) {
-        if (!gymOnly.length) { dayObj.items = gymOnly; return; }
         tafItems.forEach(function (it) {
           if (/^taf_run_/.test(it.id)) {
             it.name = "TAF: Corrida leve contínua";
@@ -7091,6 +7421,21 @@ setTimeout(window.__apexHideSplash, 6000);
             it.sets = "3x ida e volta leve";
             it.note = "Técnica e giro, sem sprint máximo • " + (it.note || "");
             it.alts = ["Deslocamento lateral leve"];
+          } else if (/^taf_salto_/.test(it.id)) {
+            it.name = "TAF: Salto horizontal leve (técnica)";
+            it.sets = "4x 3 saltos leves";
+            it.note = "Salto submáximo com técnica e aterrissagem macia, sem impacto máximo • " + (it.note || "");
+            it.alts = ["Salto vertical leve no lugar"];
+          } else if (/^taf_tiro_/.test(it.id)) {
+            it.name = "TAF: Acelerações leves de 50m";
+            it.sets = "4x 50m leve";
+            it.note = "Acelere sem sprint máximo por enquanto • " + (it.note || "");
+            it.alts = ["Acelerações de 30m"];
+          } else if (/^taf_flex_/.test(it.id)) {
+            it.sets = "3x submáximo";
+            it.note = (it.note ? it.note + " • " : "") + "Joelhos no chão se precisar; pare antes da falha";
+          } else if (/^taf_nat_/.test(it.id)) {
+            /* Declaração da natação fica como está, também pro iniciante. */
           } else if (/^taf_abd_/.test(it.id)) {
             it.sets = "2x 12-15 reps";
             it.note = (it.note ? it.note + " • " : "") + "Pare antes da falha";
@@ -7100,7 +7445,14 @@ setTimeout(window.__apexHideSplash, 6000);
           }
         });
         var tafKeep = tafItems.slice(0, 2);
-        dayObj.items = gymOnly.slice(0, Math.max(3, 5 - tafKeep.length)).concat(tafKeep);
+        /* Teto de 5 do dia, mas prescrito nunca é cortado. */
+        var quota = Math.max(0, 5 - tafKeep.length);
+        var gymKeep = [];
+        gymOnly.forEach(function (it) {
+          if (ehPrescrito(it)) { gymKeep.push(it); }
+          else if (quota > 0) { gymKeep.push(it); quota--; }
+        });
+        dayObj.items = gymKeep.concat(tafKeep);
         return;
       }
       dayObj.items = gymOnly.concat(tafItems.slice(0, 3));
@@ -7612,7 +7964,7 @@ setTimeout(window.__apexHideSplash, 6000);
     document.body.setAttribute("data-model",m);
     var chs=document.getElementById("corridaHeadSub");
     if(chs)chs.textContent=isTaf?"Esteira, GPS e atividades do TAF.":"Esteira, GPS e timer de treino.";
-    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.41":"ApexFit \u2022 Treino v14.41"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.42":"ApexFit \u2022 Treino v14.42"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -8427,13 +8779,14 @@ setTimeout(window.__apexHideSplash, 6000);
     if (goals.shuttle) parts.push("Shuttle <strong>\u2264" + goals.shuttle + "s</strong>");
     if (goals.salto) parts.push("Salto <strong>\u2265" + goals.salto.toFixed(2) + "m</strong>");
     if (goals.tiro50) parts.push("50m <strong>\u2264" + goals.tiro50 + "s</strong>");
+    if (goals.hasNatacao) parts.push(goals.natacao ? "Nata\u00e7\u00e3o 50m <strong>\u2264" + goals.natacao + "s</strong>" : "Nata\u00e7\u00e3o 50m <strong>completar</strong>");
 
     document.getElementById("editalSummary").innerHTML = goals.list.length
       ? "<strong>Meta (" + (goals.sex === "F" ? "Fem" : goals.sex === "M" ? "Masc" : "escolha seu sexo na avaliação") + "):</strong> " + parts.join(" \u2022 ")
       : "Nenhum edital escolhido ainda — pesquise o seu concurso para montar as metas do TAF.";
     document.getElementById("editalDetails").innerHTML = goals.list.map(function (ed) {
       return '<div style="margin-bottom:6px;"><strong style="color:var(--orange);">' + ed.name + '</strong> (' + ed.ref + '): ' + ed.summary + '</div>';
-    }).join("") + '<div style="font-size:11px;color:var(--muted);margin-top:6px;">Sempre confirme as exig\u00eancias finais no edital oficial publicado pela banca.</div>';
+    }).join("") + (goals.list.length ? '<div style="font-size:11.5px;color:var(--muted);margin-top:6px;">Sua ficha TAF treina todas as provas acima' + (goals.hasNatacao ? ', menos a <strong style="color:var(--text);">nata\u00e7\u00e3o: ela n\u00e3o \u00e9 treinada aqui</strong> (precisa de piscina 1-2x/semana; o item na ficha diz como preparar)' : '') + '.</div>' : '') + '<div style="font-size:11px;color:var(--muted);margin-top:6px;">Sempre confirme as exig\u00eancias finais no edital oficial publicado pela banca.</div>';
   }
 
   function renderDayTabs() {
@@ -8454,7 +8807,9 @@ setTimeout(window.__apexHideSplash, 6000);
     var visibleItems = getVisibleDayItems();
     document.getElementById("dayTitle").textContent = dayData.title;
     var wkNum = getCurrentWeekIndex() + 1;
-    document.getElementById("daySubtitle").textContent = dayData.sub + (dayData.items.length ? " • Semana " + wkNum + "/4" : "");
+    var _nPrescrito = dayData.items.filter(function (x) { return x.prescribed; }).length;
+    document.getElementById("daySubtitle").textContent = dayData.sub + (dayData.items.length ? " • Semana " + wkNum + "/4" : "") +
+      (_nPrescrito ? " • Ficha do personal inteira (" + _nPrescrito + " exercícios) — check-in não corta" : "");
     /* ETAPA A: descanso (inclusive primeira abertura no sábado) nunca é
        "Descanso 0/0" vazio: mostra o próximo treino de verdade. */
     var nextWorkout = null;
@@ -8564,31 +8919,11 @@ setTimeout(window.__apexHideSplash, 6000);
     return d && Array.isArray(d.items) ? d.items : [];
   }
   function hojeVisibleItems(dk) {
-    /* Mesma regra de getVisibleDayItems, mas para qualquer dia e sem
-       depender de state.activeDay (a Hoje mostra HOJE mesmo se a pessoa
-       estiver espiando outro dia no calendário). Somente leitura. */
-    var items = hojeDayItems(dk);
-    if (!items.length) return [];
-    if (dk === "sab" || dk === "dom") return items.filter(function (x) { return !x.isTaf; });
-    var gym = items.filter(function (x) { return !x.isTaf; });
-    var taf = items.filter(function (x) { return x.isTaf; });
-    var target = getCheckinTarget();
-    var visibleGym;
-    if (gym.length <= target) visibleGym = gym;
-    else {
-      var doneGym = gym.filter(function (x) { return x.done; });
-      var undoneGym = gym.filter(function (x) { return !x.done; });
-      visibleGym = doneGym.concat(undoneGym).slice(0, Math.max(target, doneGym.length));
-    }
-    if (state.activeModel === "taf" && taf.length) {
-      if (isBeginner()) {
-        var iniTaf = taf.slice(0, 2);
-        return visibleGym.slice(0, Math.max(3, 5 - iniTaf.length)).concat(iniTaf);
-      }
-      return visibleGym.concat(taf.slice(0, Math.min(3, Math.max(1, taf.length))));
-    }
-    return visibleGym;
+    /* Mesma regra de getVisibleDayItems (visibleDayItemsFor), para qualquer
+       dia: prescrito do personal nunca some da Hoje pelo check-in. */
+    return visibleDayItemsFor(hojeDayItems(dk), dk);
   }
+
   function hojeNextWorkout(fromDk) {
     var ordem = ["seg", "ter", "qua", "qui", "sex", "sab", "dom"];
     var nomes = { seg: "segunda", ter: "terça", qua: "quarta", qui: "quinta", sex: "sexta", sab: "sábado", dom: "domingo" };
@@ -8954,7 +9289,7 @@ setTimeout(window.__apexHideSplash, 6000);
       var btn = document.createElement("button");
       btn.type = "button"; btn.className = ex.name === optName ? "pill-btn accent" : "mini-btn swap";
       btn.textContent = ex.name === optName ? "Em uso" : "Usar este";
-      btn.onclick = function () { var prevName = ex.name; ex.name = optName; ex.userSwapped = true; closeModals(); renderExercises(); if (detailExId) renderExDetail(); saveState(); showUndo("Trocado para: " + optName, function () { ex.name = prevName; renderExercises(); if (detailExId) renderExDetail(); saveState(); }); };
+      btn.onclick = function () { var prevName = ex.name; exStashLoadAndRename(ex, optName); ex.userSwapped = true; closeModals(); renderExercises(); if (detailExId) renderExDetail(); saveState(); showUndo("Trocado para: " + optName, function () { exStashLoadAndRename(ex, prevName); renderExercises(); if (detailExId) renderExDetail(); saveState(); }); };
       row.appendChild(btn); pane.appendChild(row);
     });
     // Alternativas do catálogo (mesmo grupo muscular) — garante opção de troca mesmo sem alts salvas
@@ -8980,8 +9315,8 @@ setTimeout(window.__apexHideSplash, 6000);
           var prevName = ex.name;
           if (!ex.originalName) ex.originalName = prevName;
           if ((ex.alts || []).indexOf(prevName) === -1 && prevName !== ex.originalName) { ex.alts = ex.alts || []; ex.alts.push(prevName); }
-          ex.name = co.n; ex.userSwapped = true; closeModals(); renderExercises(); if (detailExId) renderExDetail(); saveState();
-          showUndo("Trocado para: " + co.n, function () { ex.name = prevName; renderExercises(); if (detailExId) renderExDetail(); saveState(); });
+          exStashLoadAndRename(ex, co.n); ex.userSwapped = true; closeModals(); renderExercises(); if (detailExId) renderExDetail(); saveState();
+          showUndo("Trocado para: " + co.n, function () { exStashLoadAndRename(ex, prevName); renderExercises(); if (detailExId) renderExDetail(); saveState(); });
         };
         row.appendChild(btn); pane.appendChild(row);
       });
@@ -10907,7 +11242,8 @@ setTimeout(window.__apexHideSplash, 6000);
       { s:"ok",   t:"Anotar série cabe em tela de 320px", ver:"v14.36", how:"Linha de série refeita e provada em 320px e 360px." },
       { s:"ok",   t:"Treino marcado não some sem Encerrar", ver:"v14.38", how:"Exercício/série marcados entram no histórico na hora e a virada do dia confirma ontem." },
       { s:"ok",   t:"Check-in do iniciante coerente e selecionado", ver:"v14.38", how:"Botões mostram 4/5/5 (teto), o escolhido fica marcado e descanso não abre modal." },
-      { s:"ok",   t:"Link de treino do personal corta exercícios sem avisar", ver:"v14.41", how:"Link leva a ficha inteira (sem corte do check-in), o dia/modelo certo, carga, alternativas e instruções; reenvio atualiza o que já existe. Link antigo continua abrindo." }
+      { s:"ok",   t:"Link de treino do personal corta exercícios sem avisar", ver:"v14.41", how:"Link leva a ficha inteira (sem corte do check-in), o dia/modelo certo, carga, alternativas e instruções; reenvio atualiza o que já existe. Link antigo continua abrindo." },
+      { s:"ok",   t:"Rotação semanal renomeia exercício do personal e apaga a nota dele", ver:"v14.42", how:"RODADA3-A-MAPA: exercício importado vira prescrito intocável (rotação/check-in não renomeiam, escondem nem apagam descanso/RPE/cadência); carga só acompanha o mesmo exercício; reenvio do link atualiza sem duplicar." }
     ]},
     { area: "Corrida / GPS", items: [
       { s:"ok",   t:"Parado conta 0m e tela bloqueada registra", ver:"v14.40/APK v10", how:"Filtro anti-jitter no APK e agora também no navegador/PWA: parado ~0m nos dois." },
@@ -10918,7 +11254,9 @@ setTimeout(window.__apexHideSplash, 6000);
     { area: "TAF / Edital", items: [
       { s:"ok",   t:"APTO só com a prova realmente feita", ver:"v14.35", how:"Sem tempo vira INCOMPLETO; projeção aparece rotulada como estimativa." },
       { s:"ok",   t:"Parser de edital não inventa índice", ver:"v14.35", how:"Não achou = campo vazio pra conferir; tabela M/F respeita o sexo." },
-      { s:"ok",   t:"Digitação errada ainda pode dar APTO falso", ver:"v14.41", how:"Valor implausível (salto 205, tempo absurdo) pede conferência ao salvar e fica CONFERIR no semáforo — nunca APTO calado." }
+      { s:"ok",   t:"Digitação errada ainda pode dar APTO falso", ver:"v14.41", how:"Valor implausível (salto 205, tempo absurdo) pede conferência ao salvar e fica CONFERIR no semáforo — nunca APTO calado." },
+      { s:"ok",   t:"Ficha TAF não treina todas as provas do edital (salto, flexão, tiro, natação fora)", ver:"v14.42", how:"Ficha monta treino de todas as provas do edital escolhido e nenhuma fora dele; natação declarada na tela como não treinada aqui, com como preparar na piscina." },
+      { s:"ok",   t:"Parser de edital ignora faixa etária e pode dar APTO com índice de outra faixa", ver:"v14.42", how:"Com faixas no texto, lê só a faixa da sua idade; sem idade/faixa ambígua avisa e não preenche índice de outra faixa." }
     ]},
     { area: "Comunidade", items: [
       { s:"ok",   t:"Seguir, curtir e postar liberados", ver:"v14.35", how:"Regras do servidor publicadas e verificadas: tudo respondendo 200." },
@@ -11404,8 +11742,12 @@ setTimeout(window.__apexHideSplash, 6000);
     ensureExSetsData(ex);
     var today=getTodayDateStr();
     if(ex.done||ex.setsDate===today)return false;
+    /* RODADA3-A-PERSONAL: carga pré-preenchida só de sessão do MESMO
+       exercício (nome exato) — variante da rotação não herda carga. */
     if(ex.setLogs.some(function(x){return x.done;}))return false;
-    var sess=exSessions(ex,true);
+    var sess=(ensureExerciseLog()[exLogKey(ex.name)]||[]).filter(function(e){
+      return e&&e.date!==today&&Array.isArray(e.sets)&&e.sets.length;
+    });
     ex.setsDate=today;
     if(!sess.length)return false;
     var last=sess[sess.length-1];var ws=workSetsOf(last.sets);
@@ -13013,22 +13355,39 @@ var ANIM_TARGET = {
     function toEx(it,i){
       var ex=mkEx("imp_"+stamp+"_"+i,it.name,it.sets,it.note,it.alts||[],!!it.isTaf);
       ex.load=it.load||"";
+      /* RODADA3-A-PERSONAL: importado é prescrito — rotação/check-in não
+         renomeiam, escondem nem apagam nota/carga dele. */
+      ex.prescribed=true;ex.imported=true;ex.originalName=it.name;
       return ex;
     }
     var added=0,updated=0;
     if(replace){dayObj.items=d.items.map(toEx);dayObj.title=d.title;added=d.items.length;}
     else{
       /* Reenvio de atualizacao: exercicio que ja existe e ATUALIZADO
-         (series/nota/carga/alternativas), nao ignorado pelo dedupe. */
+         (series/nota/carga/alternativas), nao duplicado. Casa por nome,
+         nome original ou base (ficha antiga renomeada pela rotação volta
+         ao nome prescrito), com fila para nomes repetidos na ficha. */
       var byKey={};
-      dayObj.items.forEach(function(ex){byKey[exLogKey(ex.name)]=ex;});
+      function fila(key){return byKey[key]||(byKey[key]=[]);}
+      dayObj.items.forEach(function(ex){
+        [ex.name,ex.originalName,ex.baseName].forEach(function(n){
+          if(n&&fila(exLogKey(n)).indexOf(ex)===-1)fila(exLogKey(n)).push(ex);
+        });
+      });
       d.items.forEach(function(it,i){
-        var cur=byKey[exLogKey(it.name)];
+        var q=fila(exLogKey(it.name));
+        var cur=q.length?q.shift():null;
         if(cur){
-          var changed=cur.sets!==it.sets||(cur.note||"")!==(it.note||"")||
+          /* Tira o item das outras filas para não casar duas vezes. */
+          Object.keys(byKey).forEach(function(k){
+            var ix=byKey[k].indexOf(cur);if(ix!==-1)byKey[k].splice(ix,1);
+          });
+          var changed=cur.name!==it.name||cur.sets!==it.sets||(cur.note||"")!==(it.note||"")||
             (cur.load||"")!==(it.load||"")||JSON.stringify(cur.alts||[])!==JSON.stringify(it.alts||[]);
+          cur.name=it.name;cur.originalName=it.name;cur.prescribed=true;cur.imported=true;
+          if(cur._noteBase!==undefined)delete cur._noteBase;
           if(changed){cur.sets=it.sets;cur.note=it.note;cur.load=it.load||"";cur.alts=it.alts||[];updated++;}
-        }else{var ex=toEx(it,i);dayObj.items.push(ex);byKey[exLogKey(ex.name)]=ex;added++;}
+        }else{var ex=toEx(it,i);dayObj.items.push(ex);added++;}
       });
       if(!added&&!updated){showToast("Sua ficha já está igual à do link — nada para atualizar.");dismissRoutineImport();return;}
     }
@@ -14501,7 +14860,7 @@ var ANIM_TARGET = {
       var sexChosenP = tafFinderOpenedFromOnboarding ? obDraft.sex : state.profile.sex;
       if (sexChosenP !== "F" && sexChosenP !== "M") { showToast("Escolha seu sexo na avaliação antes de ler o edital — os índices variam por sexo."); return; }
       var sex = sexChosenP;
-      var p = parseEditalTextToSpec(txt, sex);
+      var p = parseEditalTextToSpec(txt, sex, tafFinderOpenedFromOnboarding ? obDraft.age : (state.profile && state.profile.age));
       var fieldIds = { barra: "ctBarra", flexao: "ctFlexao", abd: "ctAbd", corridaDist: "ctCorrDist",
         corridaSec: "ctCorrMin", shuttleSec: "ctShuttle", saltoM: "ctSalto", tiro50Sec: "ctTiro50", natacaoSec: "ctNatacao" };
       document.getElementById("ctBarra").value = p.barra === null ? "" : p.barra;
@@ -14536,6 +14895,7 @@ var ANIM_TARGET = {
       if (status) {
         var html = "";
         if (meta.found.length) html += "<div>✅ Lidos do texto (" + meta.found.length + "): confira os valores antes de salvar.</div>";
+        if (meta.faixaEtaria && meta.faixaEtaria.escolhida) html += "<div>🎂 Índices da sua faixa etária (" + escHtml(meta.faixaEtaria.escolhida) + ", idade " + meta.faixaEtaria.age + ") — confira se a idade do perfil está certa.</div>";
         meta.missing.forEach(function (x) {
           html += "<div>⚠️ <strong>" + escHtml(x.label) + "</strong>: não achei no texto — campo vazio, confira/preencha (não chutei um padrão).</div>";
         });
