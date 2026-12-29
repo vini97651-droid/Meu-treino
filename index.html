@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- ApexFit v14.34 — Vídeos 40/40: shuttle real (Pexels, ida/toque na linha/volta) fecha o último padrão; base v14.34 intacta -->
+<!-- ApexFit v14.35 — Fatia 1 confiança: corrida persistida+recuperação (C1), sync sem perda silenciosa (C2), semáforo TAF honesto (C3), parser de edital nunca inventa (C4), erro Comunidade honesto (C9) -->
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino &amp; TAF Brasil v14.34</title>
+<title>ApexFit &bull; Treino &amp; TAF Brasil v14.35</title>
 <style>
 :root {
   --bg: #0b0f14;
@@ -2831,7 +2831,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.34</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.35</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -3031,25 +3031,28 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
         <button class="btn-secondary" id="btnGoogleFromReader" type="button" style="padding:10px;font-size:12.5px;">&#127760; Abrir Edital no Google</button>
       </div>
 
-      <div class="section-label orange" style="margin-bottom:8px;">&Iacute;ndices Detectados / Personalizados (seu sexo)</div>
+      <div id="ctParseStatus" style="display:none;font-size:12px;margin-bottom:10px;line-height:1.5;"></div>
+      <div class="section-label orange" style="margin-bottom:8px;">&Iacute;ndices Detectados / Personalizados (seu sexo) &mdash; vazio = n&atilde;o achei, confira/preencha</div>
       <div class="grid-2">
-        <div class="field"><label for="ctBarra">Barra (reps ou seg)</label><input class="input" id="ctBarra" type="number" placeholder="Vazio = n&atilde;o cai" /></div>
-        <div class="field"><label for="ctFlexao">Flex&atilde;o de Bra&ccedil;os</label><input class="input" id="ctFlexao" type="number" placeholder="Vazio = n&atilde;o cai" /></div>
-        <div class="field"><label for="ctAbd">Abdominal (1 min)</label><input class="input" id="ctAbd" type="number" placeholder="Ex: 40" /></div>
+        <div class="field"><label for="ctBarra">Barra</label><input class="input" id="ctBarra" type="number" placeholder="N&atilde;o achei = vazio" /></div>
+        <div class="field"><label for="ctBarraUnit">Unidade da barra</label><select class="input" id="ctBarraUnit"><option value="">Confira: reps ou seg?</option><option value="reps">Repeti&ccedil;&otilde;es</option><option value="seg">Segundos (isometria)</option></select></div>
+        <div class="field"><label for="ctFlexao">Flex&atilde;o de Bra&ccedil;os</label><input class="input" id="ctFlexao" type="number" placeholder="N&atilde;o achei = vazio" /></div>
+        <div class="field"><label for="ctAbd">Abdominal (1 min)</label><input class="input" id="ctAbd" type="number" placeholder="N&atilde;o achei = vazio" /></div>
         <div class="field">
           <label for="ctAbdType">Tipo de Abdominal</label>
           <select class="input" id="ctAbdType">
+            <option value="">Confira o tipo</option>
             <option value="Abdominal Remador">Remador</option>
             <option value="Abdominal Supra">Supra</option>
             <option value="Abdominal Curl-Up">Curl-Up</option>
           </select>
         </div>
-        <div class="field"><label for="ctCorrDist">Corrida (metros)</label><input class="input" id="ctCorrDist" type="number" placeholder="Ex: 2400" /></div>
-        <div class="field"><label for="ctCorrMin">Tempo Corrida (min)</label><input class="input" id="ctCorrMin" type="number" step="0.5" placeholder="Ex: 12" /></div>
-        <div class="field"><label for="ctShuttle">Shuttle Run (seg)</label><input class="input" id="ctShuttle" type="number" step="0.1" placeholder="Ex: 11.0" /></div>
-        <div class="field"><label for="ctSalto">Salto / Impuls&atilde;o (m)</label><input class="input" id="ctSalto" type="number" step="0.05" placeholder="Ex: 2.05" /></div>
-        <div class="field"><label for="ctTiro50">Tiro 50m (seg)</label><input class="input" id="ctTiro50" type="number" step="0.1" placeholder="Ex: 8.0" /></div>
-        <div class="field"><label for="ctNatacao">Nata&ccedil;&atilde;o 50m (seg)</label><input class="input" id="ctNatacao" type="number" placeholder="Ex: 60 (999=livre)" /></div>
+        <div class="field"><label for="ctCorrDist">Corrida (metros)</label><input class="input" id="ctCorrDist" type="number" placeholder="N&atilde;o achei = vazio" /></div>
+        <div class="field"><label for="ctCorrMin">Tempo Corrida (min)</label><input class="input" id="ctCorrMin" type="number" step="0.01" placeholder="N&atilde;o achei = vazio (12,5 = 12min30s)" /></div>
+        <div class="field"><label for="ctShuttle">Shuttle Run (seg)</label><input class="input" id="ctShuttle" type="number" step="0.1" placeholder="N&atilde;o achei = vazio" /></div>
+        <div class="field"><label for="ctSalto">Salto / Impuls&atilde;o (m)</label><input class="input" id="ctSalto" type="number" step="0.05" placeholder="N&atilde;o achei = vazio" /></div>
+        <div class="field"><label for="ctTiro50">Tiro 50m (seg)</label><input class="input" id="ctTiro50" type="number" step="0.1" placeholder="N&atilde;o achei = vazio" /></div>
+        <div class="field"><label for="ctNatacao">Nata&ccedil;&atilde;o 50m (seg)</label><input class="input" id="ctNatacao" type="number" placeholder="N&atilde;o achei = vazio (999=livre)" /></div>
       </div>
       <button class="btn-orange" id="btnSaveCustomTaf" type="button">Salvar e Ativar Esse TAF no Treino</button>
     </div>
@@ -3975,6 +3978,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     var inBtns = document.getElementById("cloudLoggedInBtns");
     if (!pill) return;
     updateAdminVisibility();
+    if (typeof syncRefreshBackupBtn === "function") syncRefreshBackupBtn();
 
     if (!isCloudReady()) {
       pill.className = "cloud-pill local";
@@ -3990,11 +3994,12 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     if (currentUser) {
       var isSyncing = syncStateText === "syncing";
       var isError = syncStateText === "error";
-      pill.className = "cloud-pill " + (isSyncing ? "syncing" : (isError ? "local" : "synced"));
-      pill.innerHTML = isSyncing ? "&#128260; Salvando" : (isError ? "&#9888;&#65039; Erro ao salvar" : "&#9729;&#65039; Salvo");
+      var isConflict = syncStateText === "conflict" || (typeof syncConflictPending !== "undefined" && !!syncConflictPending);
+      pill.className = "cloud-pill " + (isSyncing ? "syncing" : ((isError || isConflict) ? "local" : "synced"));
+      pill.innerHTML = isConflict ? "&#9888;&#65039; Escolher dados" : (isSyncing ? "&#128260; Salvando" : (isError ? "&#9888;&#65039; Erro ao salvar" : "&#9729;&#65039; Salvo"));
       if (title) title.textContent = currentUser.displayName || currentUser.email || "Conta Conectada";
-      if (sub) sub.textContent = (currentUser.email || "") + (isError ? " \u2022 Falha ao sincronizar, tente de novo" : " \u2022 Sincronizado na nuvem");
-      if (badge) { badge.className = "badge " + (isError ? "falta" : "apto"); badge.textContent = isSyncing ? "Salvando..." : (isError ? "Erro de sync" : "Online \u2713"); }
+      if (sub) sub.textContent = (currentUser.email || "") + (isConflict ? " \u2022 Este aparelho e a nuvem t\u00eam dados diferentes: toque no selo para escolher" : (isError ? " \u2022 Ainda n\u00e3o sincronizou; seus dados est\u00e3o neste aparelho" : " \u2022 Sincronizado na nuvem"));
+      if (badge) { badge.className = "badge " + ((isError || isConflict) ? "falta" : "apto"); badge.textContent = isConflict ? "Escolher dados" : (isSyncing ? "Salvando..." : (isError ? "Erro de sync" : "Online \u2713")); }
       if (outBtns) outBtns.style.display = "none";
       if (inBtns) inBtns.style.display = "grid";
     } else {
@@ -4008,35 +4013,553 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     }
   }
 
+  /* ==================== Fatia 1 (C2): sync sem perda silenciosa ====================
+     Antes: estado era um blob unico; nuvem com timestamp maior substituia o
+     local inteiro sem merge nem aviso (treino offline sumia) e sair da conta
+     apagava o local sem perguntar.
+     Agora: metadados por aparelho (qual versao da nuvem era a base + se o
+     local mudou desde o ultimo sync), merge por item e escolha do usuario
+     em conflito real. Copia de seguranca local antes de substituir. */
+  var SYNC_META_KEY = STORAGE_KEY + "_syncmeta_v1";
+  var SYNC_BACKUP_KEY = STORAGE_KEY + "_backup_antes_sync";
+  var SYNC_BACKUP_CLOUD_KEY = STORAGE_KEY + "_backup_nuvem_antes_sync";
+  var syncConflictPending = null; // {uid, cloudState, cloudTs, diff}
+  var syncPushWaiters = [];
+
+  /* SYNC_PURE_START */
+  function syncClone(o) {
+    if (o == null) return o;
+    try { return JSON.parse(JSON.stringify(o)); } catch (e) { return o; }
+  }
+  function syncArr(o, k) { return (o && Array.isArray(o[k])) ? o[k] : []; }
+  function syncHasLocalData(s) {
+    if (!s || typeof s !== "object") return false;
+    if (s.onboarded) return true;
+    if (syncArr(s, "workoutHistory").length || syncArr(s, "runHistory").length) return true;
+    if (syncArr(s, "weights").length > 1 || syncArr(s, "tafSimulados").length) return true;
+    if (s.exerciseLog && typeof s.exerciseLog === "object" && Object.keys(s.exerciseLog).length) return true;
+    return false;
+  }
+  function syncStableStringify(o) {
+    if (o == null || typeof o !== "object") return JSON.stringify(o);
+    if (Array.isArray(o)) return "[" + o.map(syncStableStringify).join(",") + "]";
+    return "{" + Object.keys(o).sort().map(function (k) {
+      return JSON.stringify(k) + ":" + syncStableStringify(o[k]);
+    }).join(",") + "}";
+  }
+  function syncStatesIdentical(a, b) {
+    var ca = syncClone(a) || {}, cb = syncClone(b) || {};
+    delete ca._updatedAt; delete cb._updatedAt;
+    return syncStableStringify(ca) === syncStableStringify(cb);
+  }
+  function syncItemKey(kind, it) {
+    if (!it || typeof it !== "object") return kind + "|?";
+    var ts = Number(it.ts) || 0;
+    if (kind === "workout") return "w|" + (ts || ((it.date || "") + "|" + (it.title || "") + "|" + (it.doneCount || 0)));
+    if (kind === "run") return "r|" + (ts || ((it.date || "") + "|" + (it.distM || 0) + "|" + (it.elapsedSec || 0)));
+    if (kind === "weight") return "p|" + (ts || ((it.date || "") + "|" + (it.val || 0)));
+    if (kind === "taf") return "t|" + (ts ? (ts + "|" + (it.val || 0)) : ((it.date || "") + "|" + (it.val || 0)));
+    if (kind === "simulado") return "s|" + (ts || ((it.date || "") + "|" + (it.pct || 0)));
+    if (kind === "feedback") return "f|" + (ts || ((it.date || "") + "|" + (it.level || "")));
+    if (kind === "exercise") return "e|" + (it.date || ts || "?");
+    if (kind === "customTaf") return "c|" + (it.id || it.name || "?");
+    if (kind === "fortLoad") return "l|" + (it.id || it.name || "?");
+    if (kind === "modelItem") return "m|" + (it.id || it.name || "?");
+    if (kind === "routine") return "rt|" + (it.id || it.title || "?");
+    if (kind === "challenge") return "ch|" + (it.id || it.title || it.name || "?");
+    return kind + "|" + (it.id || ts || it.date || it.name || "?");
+  }
+  // Mesmo item dos dois lados com conteudo diferente: fica o mais completo.
+  function syncRicher(kind, a, b) {
+    if (kind === "workout") {
+      if ((b.doneCount || 0) !== (a.doneCount || 0)) return (b.doneCount || 0) > (a.doneCount || 0) ? b : a;
+      return syncArr(b, "items").length > syncArr(a, "items").length ? b : a;
+    }
+    if (kind === "run") {
+      var ta = Array.isArray(a.track) ? a.track.length : 0, tb = Array.isArray(b.track) ? b.track.length : 0;
+      if (tb !== ta) return tb > ta ? b : a;
+      return (b.distM || 0) > (a.distM || 0) ? b : a;
+    }
+    if (kind === "exercise") return syncArr(b, "sets").length > syncArr(a, "sets").length ? b : a;
+    if (kind === "modelItem") {
+      var da = syncArr(a, "setLogs").filter(function (x) { return x && x.done; }).length;
+      var db = syncArr(b, "setLogs").filter(function (x) { return x && x.done; }).length;
+      if (db !== da) return db > da ? b : a;
+      if (!!b.done !== !!a.done) return b.done ? b : a;
+      return a;
+    }
+    if (kind === "fortLoad") return (Number(b.load) || 0) > (Number(a.load) || 0) ? b : a;
+    return JSON.stringify(b).length > JSON.stringify(a).length ? b : a;
+  }
+  function syncSortByTs(arr) {
+    return arr.sort(function (a, b) {
+      var d = (Number(a && a.ts) || 0) - (Number(b && b.ts) || 0);
+      if (d) return d;
+      var da = String((a && a.date) || ""), db = String((b && b.date) || "");
+      return da < db ? -1 : (da > db ? 1 : 0);
+    });
+  }
+  // Uniao sem duplicar: chave por item; repetido fica o mais completo.
+  function syncUnion(localArr, cloudArr, kind, stats) {
+    var map = {}, order = [];
+    function add(it) {
+      if (!it || typeof it !== "object") return;
+      var k = syncItemKey(kind, it);
+      if (!map[k]) { map[k] = syncClone(it); order.push(k); return; }
+      if (JSON.stringify(map[k]) !== JSON.stringify(it)) {
+        if (stats) stats.conflicts++;
+        map[k] = syncClone(syncRicher(kind, map[k], it));
+      }
+    }
+    (cloudArr || []).forEach(add);
+    (localArr || []).forEach(add);
+    return syncSortByTs(order.map(function (k) { return map[k]; }));
+  }
+  function syncCollectionKeys(s) {
+    var keys = {};
+    function collect(arr, kind, prefix) {
+      (arr || []).forEach(function (it) { keys[(prefix || kind) + ":" + syncItemKey(kind, it)] = true; });
+    }
+    collect(syncArr(s, "workoutHistory"), "workout");
+    collect(syncArr(s, "runHistory"), "run");
+    collect(syncArr(s, "weights"), "weight");
+    collect(syncArr(s, "tafSimulados"), "simulado");
+    collect(syncArr(s, "workoutFeedback"), "feedback");
+    var th = (s && s.tafHistory) || {};
+    Object.keys(th).forEach(function (k) { collect(th[k], "taf", "taf-" + k); });
+    var el = (s && s.exerciseLog) || {};
+    Object.keys(el).forEach(function (k) { collect(el[k], "exercise", "ex-" + k); });
+    return keys;
+  }
+  function syncDiffCounts(local, cloud) {
+    var lk = syncCollectionKeys(local), ck = syncCollectionKeys(cloud);
+    var localOnly = 0, cloudOnly = 0;
+    Object.keys(lk).forEach(function (k) { if (!ck[k]) localOnly++; });
+    Object.keys(ck).forEach(function (k) { if (!lk[k]) cloudOnly++; });
+    return { localOnly: localOnly, cloudOnly: cloudOnly, identical: syncStatesIdentical(local, cloud) };
+  }
+  // Merge sensato: historicos em uniao por item; configuracao/perfil do lado
+  // mais recente (preenchendo vazios com o outro lado). Nada de historico some.
+  function syncMergeStates(local, cloud, localTs, cloudTs) {
+    local = local || {}; cloud = cloud || {};
+    var stats = { conflicts: 0 };
+    var diff = syncDiffCounts(local, cloud);
+    var newer = (Number(localTs) || 0) > (Number(cloudTs) || 0) ? local : cloud;
+    var older = newer === local ? cloud : local;
+    var out = syncClone(newer) || {};
+    out.workoutHistory = syncUnion(syncArr(local, "workoutHistory"), syncArr(cloud, "workoutHistory"), "workout", stats).slice(-365);
+    out.runHistory = syncUnion(syncArr(local, "runHistory"), syncArr(cloud, "runHistory"), "run", stats).slice(-500);
+    out.weights = syncUnion(syncArr(local, "weights"), syncArr(cloud, "weights"), "weight", stats).slice(-365);
+    out.tafSimulados = syncUnion(syncArr(local, "tafSimulados"), syncArr(cloud, "tafSimulados"), "simulado", stats).slice(-30);
+    out.workoutFeedback = syncUnion(syncArr(local, "workoutFeedback"), syncArr(cloud, "workoutFeedback"), "feedback", stats).slice(-90);
+    out.customTafs = syncUnion(syncArr(local, "customTafs"), syncArr(cloud, "customTafs"), "customTaf", stats);
+    out.fortLoads = syncUnion(syncArr(local, "fortLoads"), syncArr(cloud, "fortLoads"), "fortLoad", stats);
+    // Historico TAF por prova
+    out.tafHistory = {};
+    var tafKeys = {};
+    Object.keys(local.tafHistory || {}).concat(Object.keys(cloud.tafHistory || {})).forEach(function (k) { tafKeys[k] = true; });
+    Object.keys(tafKeys).forEach(function (k) {
+      out.tafHistory[k] = syncUnion(syncArr(local.tafHistory, k), syncArr(cloud.tafHistory, k), "taf", stats).slice(-60);
+    });
+    // Historico por exercicio (1 sessao por dia/exercicio por desenho do app)
+    out.exerciseLog = {};
+    var exKeys = {};
+    Object.keys(local.exerciseLog || {}).concat(Object.keys(cloud.exerciseLog || {})).forEach(function (k) { exKeys[k] = true; });
+    Object.keys(exKeys).forEach(function (k) {
+      var merged = syncUnion(syncArr(local.exerciseLog, k), syncArr(cloud.exerciseLog, k), "exercise", stats).slice(-40);
+      if (merged.length) out.exerciseLog[k] = merged;
+    });
+    // Modelos de treino: uniao de exercicios por dia; feito/series mais completos vencem
+    out.models = syncClone(newer.models) || {};
+    [local, cloud].forEach(function (side) {
+      Object.keys(side.models || {}).forEach(function (mk) {
+        if (!out.models[mk]) out.models[mk] = syncClone(side.models[mk]);
+        Object.keys(side.models[mk] || {}).forEach(function (dk) {
+          if (!out.models[mk][dk]) { out.models[mk][dk] = syncClone(side.models[mk][dk]); return; }
+          var lItems = syncArr(local.models && local.models[mk] && local.models[mk][dk], "items");
+          var cItems = syncArr(cloud.models && cloud.models[mk] && cloud.models[mk][dk], "items");
+          out.models[mk][dk].items = syncUnion(lItems, cItems, "modelItem", stats);
+        });
+      });
+    });
+    // Rotina diaria: mesmo dia = feito em qualquer aparelho conta
+    var sameDay = local.lastActiveDate && local.lastActiveDate === cloud.lastActiveDate;
+    out.routine = syncUnion(syncArr(local, "routine"), syncArr(cloud, "routine"), "routine", stats);
+    if (sameDay) {
+      var doneById = {};
+      syncArr(local, "routine").concat(syncArr(cloud, "routine")).forEach(function (r) {
+        if (r && r.done) doneById[syncItemKey("routine", r)] = true;
+      });
+      out.routine.forEach(function (r) { if (doneById[syncItemKey("routine", r)]) r.done = true; });
+    }
+    // Corridas da semana por dia: fica a maior distancia registrada
+    out.weeklyRuns = {};
+    var wrKeys = {};
+    Object.keys(local.weeklyRuns || {}).concat(Object.keys(cloud.weeklyRuns || {})).forEach(function (k) { wrKeys[k] = true; });
+    Object.keys(wrKeys).forEach(function (k) {
+      var a = (local.weeklyRuns || {})[k], b = (cloud.weeklyRuns || {})[k];
+      out.weeklyRuns[k] = syncClone(!a ? b : (!b ? a : ((b.distM || 0) > (a.distM || 0) ? b : a)));
+    });
+    // Ultima corrida: a mais recente
+    var lrL = local.lastRunSummary, lrC = cloud.lastRunSummary;
+    out.lastRunSummary = syncClone(!lrL ? lrC : (!lrC ? lrL : ((Number(lrC.ts) || 0) > (Number(lrL.ts) || 0) ? lrC : lrL))) || null;
+    // Perfil: lado mais recente, preenchendo vazios com o outro
+    out.profile = syncClone(newer.profile) || {};
+    Object.keys(older.profile || {}).forEach(function (k) {
+      if (out.profile[k] === "" || out.profile[k] == null) out.profile[k] = syncClone(older.profile[k]);
+    });
+    // Resultados TAF atuais: mais recente; zero/vazio nao apaga valor do outro lado
+    out.tafResults = syncClone(newer.tafResults) || {};
+    Object.keys(older.tafResults || {}).forEach(function (k) {
+      var v = out.tafResults[k];
+      if (v === 0 || v === "" || v == null) out.tafResults[k] = older.tafResults[k];
+    });
+    // Comunidade: preferencias do lado mais recente; bloqueios/clubes/desafios em uniao
+    var cNew = newer.community || {}, cOld = older.community || {};
+    out.community = syncClone(cNew);
+    var blocked = {};
+    (cNew.blocked || []).concat(cOld.blocked || []).forEach(function (u) { if (u) blocked[u] = true; });
+    out.community.blocked = Object.keys(blocked).slice(0, 200);
+    var clubs = {};
+    (cNew.clubs || []).concat(cOld.clubs || []).forEach(function (c) { if (c) clubs[c] = true; });
+    out.community.clubs = Object.keys(clubs);
+    out.community.myChallenges = syncUnion(cNew.myChallenges || [], cOld.myChallenges || [], "challenge", stats);
+    out.community.joinedChallenges = syncUnion(cNew.joinedChallenges || [], cOld.joinedChallenges || [], "challenge", stats);
+    if (!out.community.photoDataUrl && cOld.photoDataUrl) out.community.photoDataUrl = cOld.photoDataUrl;
+    if (!out.community.displayName && cOld.displayName) out.community.displayName = cOld.displayName;
+    // Ranking: consentimento mais recente vence (privacidade nao volta sozinha)
+    var rL = local.ranking || {}, rC = cloud.ranking || {};
+    out.ranking = syncClone((Number(rC.updatedAt) || 0) > (Number(rL.updatedAt) || 0) ? rC : rL);
+    // Editais ativos em uniao; jornada/feedback: nao-nulo mais recente
+    var ed = {};
+    syncArr(local, "activeEditais").concat(syncArr(cloud, "activeEditais")).forEach(function (e) { if (e) ed[e] = true; });
+    out.activeEditais = Object.keys(ed);
+    if (!out.jornada && older.jornada) out.jornada = syncClone(older.jornada);
+    if (!out.feedbackAdjust && older.feedbackAdjust) out.feedbackAdjust = syncClone(older.feedbackAdjust);
+    out.onboarded = !!(local.onboarded || cloud.onboarded);
+    var created = [Number(local.createdAt) || 0, Number(cloud.createdAt) || 0].filter(function (x) { return x > 0; });
+    if (created.length) out.createdAt = Math.min.apply(null, created);
+    out.lastActiveDate = [local.lastActiveDate || "", cloud.lastActiveDate || ""].sort().pop() || out.lastActiveDate;
+    out._updatedAt = Math.max(Number(localTs) || 0, Number(cloudTs) || 0, Number(local._updatedAt) || 0, Number(cloud._updatedAt) || 0);
+    return { state: out, stats: { addedFromLocal: diff.localOnly, addedFromCloud: diff.cloudOnly, conflicts: stats.conflicts } };
+  }
+  // Decisao do pull. Nunca "sobrescrever calado": ou e seguro (so um lado
+  // mudou desde a base / local vazio / local e subconjunto da nuvem mais
+  // nova), ou pergunta. Sem base conhecida (versao antiga), item exclusivo
+  // de um lado contra timestamp maior do outro tambem pergunta.
+  function syncDecidePull(o) {
+    o = o || {};
+    if (!o.cloudHasData) return { action: "keep-local-push", reason: "nuvem-vazia" };
+    if (!o.localHasData) return { action: "apply-cloud", reason: "local-vazio" };
+    if (o.identical) return { action: "noop", reason: "iguais" };
+    if (Number(o.baseCloudTs) > 0) {
+      var cloudChanged = Number(o.cloudTs) !== Number(o.baseCloudTs);
+      var localChanged = !!o.dirty || Number(o.localTs) > Number(o.syncedLocalTs);
+      if (cloudChanged && localChanged) return { action: "ask", reason: "ambos-mudaram" };
+      if (cloudChanged) return { action: "apply-cloud", reason: "so-nuvem-mudou" };
+      if (localChanged) return { action: "keep-local-push", reason: "so-local-mudou" };
+      return { action: "noop", reason: "sem-mudanca-desde-base" };
+    }
+    var localOnly = Number(o.localOnly) || 0, cloudOnly = Number(o.cloudOnly) || 0;
+    if (localOnly > 0 && cloudOnly > 0) return { action: "ask", reason: "sem-base-ambos-tem-itens" };
+    if (localOnly > 0 && Number(o.cloudTs) >= Number(o.localTs)) return { action: "ask", reason: "local-offline-nuvem-mais-nova" };
+    if (cloudOnly > 0 && Number(o.localTs) > Number(o.cloudTs)) return { action: "ask", reason: "nuvem-tem-itens-local-mais-novo" };
+    if (localOnly > 0) return { action: "keep-local-push", reason: "local-mais-novo" };
+    if (Number(o.cloudTs) >= Number(o.localTs)) return { action: "apply-cloud", reason: "nuvem-mais-nova-sem-item-local-exclusivo" };
+    return { action: "keep-local-push", reason: "local-mais-novo" };
+  }
+  // Plano de saida da conta: o que avisar e quais opcoes oferecer.
+  function syncLogoutPlan(o) {
+    o = o || {};
+    var unsynced = !!(o.hasData && (o.conflictPending || o.dirty || !o.baseKnown ||
+      Number(o.localTs) > Number(o.syncedLocalTs)));
+    return {
+      unsynced: unsynced,
+      needsConfirm: !!o.hasData,
+      options: !o.hasData ? ["sair"]
+        : (unsynced
+          ? ["sincronizar-e-sair", "manter-neste-aparelho", "apagar-neste-aparelho", "cancelar"]
+          : ["manter-neste-aparelho", "apagar-neste-aparelho", "cancelar"])
+    };
+  }
+  /* SYNC_PURE_END */
+
+  function syncReadMeta() {
+    try {
+      var m = JSON.parse(localStorage.getItem(SYNC_META_KEY) || "null");
+      return (m && typeof m === "object") ? m : null;
+    } catch (e) { return null; }
+  }
+  function syncWriteMeta(m) {
+    try { localStorage.setItem(SYNC_META_KEY, JSON.stringify(m)); } catch (e) {}
+  }
+  function syncMarkDirty() {
+    if (isApplyingCloudData) return;
+    if (typeof state === "undefined" || !state || !syncHasLocalData(state)) return;
+    var m = syncReadMeta() || {};
+    if (!m.dirtySince) { m.dirtySince = Date.now(); syncWriteMeta(m); }
+  }
+  // Copia de seguranca antes de substituir. Sem foto de perfil nem track GPS
+  // (pesados e recuperaveis) para caber no armazenamento local.
+  function syncSaveBackup(stateToSave, reason, key) {
+    try {
+      var copy = syncClone(stateToSave);
+      if (copy && copy.community) delete copy.community.photoDataUrl;
+      syncArr(copy, "runHistory").forEach(function (r) { if (r) delete r.track; });
+      if (copy && copy.lastRunSummary) delete copy.lastRunSummary.track;
+      localStorage.setItem(key || SYNC_BACKUP_KEY, JSON.stringify({ savedAt: Date.now(), reason: reason || "", state: copy }));
+      return true;
+    } catch (e) { return false; }
+  }
+  function syncReadBackup(key) {
+    try {
+      var b = JSON.parse(localStorage.getItem(key || SYNC_BACKUP_KEY) || "null");
+      return (b && b.state && typeof b.state === "object") ? b : null;
+    } catch (e) { return null; }
+  }
+  function syncRefreshBackupBtn() {
+    try {
+      var card = document.getElementById("cloudAccountCard");
+      if (!card) return;
+      var btn = document.getElementById("btnSyncRestoreBackup");
+      if (!syncReadBackup()) { if (btn) btn.style.display = "none"; return; }
+      if (!btn) {
+        btn = document.createElement("button");
+        btn.id = "btnSyncRestoreBackup";
+        btn.type = "button";
+        btn.className = "btn-secondary";
+        btn.style.cssText = "width:100%;margin-top:10px;padding:12px;";
+        btn.textContent = "Restaurar cópia guardada deste aparelho";
+        btn.onclick = function () {
+          var b = syncReadBackup();
+          if (!b) { showToast("Não há cópia guardada neste aparelho."); return; }
+          if (!window.confirm("Restaurar a cópia guardada neste aparelho? O que está agora vira a nova cópia guardada, então dá para voltar atrás do mesmo jeito.")) return;
+          var ok = syncApplyState(b.state, {
+            uid: currentUser ? currentUser.uid : "",
+            cloudTs: 0, requireBackup: false, pushAfter: !!currentUser,
+            toast: "Cópia restaurada neste aparelho."
+          });
+          if (!ok) showToast("Não foi possível restaurar agora. Nada foi apagado.");
+        };
+        card.appendChild(btn);
+      }
+      btn.style.display = "block";
+    } catch (e) {}
+  }
+  // Modal de escolha simples (conflito de sync / sair da conta).
+  function syncShowChoice(title, body, options, cb) {
+    var old = document.getElementById("syncChoiceOverlay");
+    if (old) old.remove();
+    var ov = document.createElement("div");
+    ov.id = "syncChoiceOverlay";
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-modal", "true");
+    ov.style.cssText = "position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center;padding:16px;box-sizing:border-box;";
+    var card = document.createElement("div");
+    card.style.cssText = "background:var(--card,#111827);color:var(--text,#f8fafc);border:1px solid var(--border,#334155);border-radius:20px;padding:20px;width:100%;max-width:480px;max-height:88vh;overflow:auto;box-sizing:border-box;";
+    var h = document.createElement("div");
+    h.style.cssText = "font-size:18px;font-weight:900;margin-bottom:8px;";
+    h.textContent = title;
+    var p = document.createElement("div");
+    p.style.cssText = "font-size:14px;line-height:1.5;color:var(--muted,#94a3b8);margin-bottom:16px;";
+    p.textContent = body;
+    card.appendChild(h); card.appendChild(p);
+    var done = false;
+    function finish(id) { if (done) return; done = true; ov.remove(); cb(id); }
+    options.forEach(function (opt) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.style.cssText = "display:block;width:100%;text-align:left;border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;box-sizing:border-box;" +
+        (opt.kind === "primary"
+          ? "background:var(--accent,#a3e635);color:#0b0f14;border:none;"
+          : (opt.kind === "danger"
+            ? "background:transparent;color:var(--red,#f87171);border:1px solid var(--red,#f87171);"
+            : "background:var(--card-2,#1f2937);color:var(--text,#f8fafc);border:1px solid var(--border,#334155);"));
+      var t = document.createElement("div");
+      t.style.cssText = "font-size:15px;font-weight:900;";
+      t.textContent = opt.label;
+      b.appendChild(t);
+      if (opt.desc) {
+        var d = document.createElement("div");
+        d.style.cssText = "font-size:12.5px;line-height:1.45;margin-top:3px;opacity:.85;";
+        d.textContent = opt.desc;
+        b.appendChild(d);
+      }
+      b.onclick = function () { finish(opt.id); };
+      card.appendChild(b);
+    });
+    ov.appendChild(card);
+    ov.onclick = function (ev) { if (ev.target === ov) finish(null); };
+    document.body.appendChild(ov);
+    try {
+      var btns = card.querySelectorAll("button");
+      var focusIdx = 0;
+      options.forEach(function (opt, i) { if (opt.kind === "primary") focusIdx = i; });
+      if (btns[focusIdx]) btns[focusIdx].focus();
+    } catch (e) {}
+  }
+  // Aplica um estado (nuvem/mesclado/restaurado) guardando copia do atual.
+  function syncApplyState(newState, opts) {
+    opts = opts || {};
+    var backupOk = true;
+    if (syncHasLocalData(state) && !syncStatesIdentical(state, newState)) {
+      backupOk = syncSaveBackup(state, opts.reason || "antes-de-substituir");
+      if (!backupOk && opts.requireBackup) return false;
+    }
+    var prevPage = ((document.querySelector(".page.active") || {}).id || "page-treino").replace("page-", "");
+    isApplyingCloudData = true;
+    try {
+      state = normalizeState(syncClone(newState));
+      checkAndResetForNewDay(false);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      loadSessionData();
+      applyTheme(state.theme || "apex");
+      renderAll();
+      updateSessionUI();
+      ensureSessionTicker();
+    } finally {
+      isApplyingCloudData = false;
+    }
+    // Render pode ter salvo de novo: o que vale como sincronizado e o estado final.
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    var meta = syncReadMeta() || {};
+    if (opts.uid) meta.uid = opts.uid;
+    if (opts.cloudTs) meta.baseCloudTs = opts.cloudTs;
+    meta.syncedLocalTs = Number(state._updatedAt) || Date.now();
+    meta.dirtySince = opts.pushAfter ? Date.now() : 0;
+    syncWriteMeta(meta);
+    if (state.onboarded) {
+      closeOnboarding();
+      if (prevPage && prevPage !== "treino") switchPage(prevPage);
+    }
+    updateCloudStatusUI(opts.pushAfter ? "syncing" : "synced");
+    syncRefreshBackupBtn();
+    var msg = opts.toast || "";
+    if (!backupOk && msg) msg += " (Não consegui guardar a cópia de segurança neste aparelho.)";
+    if (opts.pushAfter) {
+      pushStateToCloud(true).then(function (ok) {
+        if (ok) { if (msg) showToast(msg); }
+        else showToast("Dados mantidos neste aparelho, mas ainda não salvaram na nuvem. Confira a internet e toque em Sincronizar agora.");
+      });
+    } else if (msg) {
+      showToast(msg);
+    }
+    return true;
+  }
+  function syncOpenConflictChoice() {
+    var pend = syncConflictPending;
+    if (!pend) return;
+    var diff = pend.diff || { localOnly: 0, cloudOnly: 0 };
+    var body = "Este aparelho e a nuvem têm dados diferentes. " +
+      "Aqui há " + diff.localOnly + " registro(s) que não estão na nuvem; " +
+      "na nuvem há " + diff.cloudOnly + " que não estão aqui. " +
+      "Nada foi apagado ainda. Como você quer juntar?";
+    syncShowChoice("Seus dados estão em dois lugares", body, [
+      { id: "mesclar", kind: "primary", label: "Mesclar os dois (recomendado)", desc: "Junta treinos, corridas e históricos dos dois lados, sem duplicar. Configurações ficam as do lado mais recente. Guardo uma cópia do que está neste aparelho antes." },
+      { id: "local", label: "Manter só este aparelho", desc: "Envia o que está aqui para a nuvem, substituindo a versão de lá." },
+      { id: "nuvem", label: "Usar só a nuvem", desc: "Substitui o que está aqui pela versão da nuvem. Guardo uma cópia do que está neste aparelho antes, dá para restaurar em Conta e nuvem." },
+      { id: "depois", label: "Decidir depois", desc: "Nada muda agora e nada é enviado para a nuvem até você decidir. Toque no selo da nuvem para voltar aqui." }
+    ], function (choice) {
+      if (!choice || choice === "depois") {
+        updateCloudStatusUI("conflict");
+        showToast("Nada foi apagado. Toque no selo da nuvem quando quiser decidir.");
+        return;
+      }
+      var localTs = Number(state._updatedAt) || 0;
+      if (choice === "mesclar") {
+        var merged = syncMergeStates(state, pend.cloudState, localTs, pend.cloudTs);
+        syncConflictPending = null;
+        var okM = syncApplyState(merged.state, {
+          uid: pend.uid, cloudTs: pend.cloudTs, requireBackup: false, pushAfter: true, reason: "antes-de-mesclar",
+          toast: "Dados mesclados e salvos na nuvem. Nada foi apagado; a cópia anterior ficou guardada neste aparelho."
+        });
+        if (!okM) { syncConflictPending = pend; updateCloudStatusUI("conflict"); showToast("Não foi possível mesclar agora. Nada foi apagado."); }
+        return;
+      }
+      if (choice === "local") {
+        syncSaveBackup(pend.cloudState, "nuvem-antes-de-manter-local", SYNC_BACKUP_CLOUD_KEY);
+        syncConflictPending = null;
+        var meta = syncReadMeta() || {};
+        meta.uid = pend.uid; meta.baseCloudTs = pend.cloudTs; meta.dirtySince = Date.now();
+        syncWriteMeta(meta);
+        pushStateToCloud(true).then(function (ok) {
+          showToast(ok ? "Dados deste aparelho enviados para a nuvem."
+            : "Ainda não salvou na nuvem. Seus dados continuam neste aparelho; confira a internet e toque em Sincronizar agora.");
+        });
+        return;
+      }
+      if (choice === "nuvem") {
+        var backupOk = !syncHasLocalData(state) || syncSaveBackup(state, "antes-de-usar-nuvem");
+        if (!backupOk && !window.confirm("Não consegui guardar uma cópia do que está neste aparelho (armazenamento cheio?). Substituir pela nuvem mesmo assim? O que só existe aqui pode sumir.")) {
+          updateCloudStatusUI("conflict");
+          return;
+        }
+        syncConflictPending = null;
+        var okN = syncApplyState(pend.cloudState, {
+          uid: pend.uid, cloudTs: pend.cloudTs, requireBackup: false, pushAfter: false, reason: "antes-de-usar-nuvem",
+          toast: "Versão da nuvem aplicada. A cópia do que estava neste aparelho ficou guardada em Conta e nuvem."
+        });
+        if (!okN) { syncConflictPending = pend; updateCloudStatusUI("conflict"); showToast("Não foi possível aplicar a nuvem agora. Nada foi apagado."); }
+      }
+    });
+  }
+
   function pushStateToCloud(immediate) {
-    if (!isCloudReady() || !currentUser || isApplyingCloudData) return;
+    if (!isCloudReady() || !currentUser || isApplyingCloudData) return Promise.resolve(false);
+    if (syncConflictPending && syncConflictPending.uid === currentUser.uid) {
+      // Nao sobrescreve a nuvem antes de o usuario decidir o conflito.
+      updateCloudStatusUI("conflict");
+      return Promise.resolve(false);
+    }
     clearTimeout(cloudSyncTimer);
     var pushUid = currentUser.uid;
     var doPush = function () {
-      if (!currentUser || !fbDb || currentUser.uid !== pushUid) return;
-      updateCloudStatusUI("syncing");
-      if (!state.createdAt) state.createdAt = Date.now();
-      var payload = {
-        uid: currentUser.uid,
-        createdAt: state.createdAt,
-        email: currentUser.email || "",
-        displayName: (state.profile && state.profile.name) || currentUser.displayName || "Atleta",
-        activeModel: state.activeModel || "taf",
-        activeEditais: state.activeEditais || [],
-        weight: (state.profile && state.profile.weight) || 0,
-        rankingConsent: (state.ranking && state.ranking.consent === true) ? true : ((state.ranking && state.ranking.consent === false) ? false : null),
-        updatedAt: Date.now(),
-        appStateJson: JSON.stringify(state)
-      };
-      fbDb.collection("users").doc(currentUser.uid).set(payload, { merge: true }).then(function () {
-        updateCloudStatusUI("synced");
-      }).catch(function (err) {
-        updateCloudStatusUI("error");
-        console.warn("Firestore sync error:", err);
+      return new Promise(function (resolve) {
+        if (!currentUser || !fbDb || currentUser.uid !== pushUid) { resolve(false); return; }
+        if (syncConflictPending && syncConflictPending.uid === pushUid) { updateCloudStatusUI("conflict"); resolve(false); return; }
+        updateCloudStatusUI("syncing");
+        if (!state.createdAt) state.createdAt = Date.now();
+        if (!state._updatedAt) state._updatedAt = Date.now();
+        var snapshotTs = Number(state._updatedAt) || Date.now();
+        var payload = {
+          uid: currentUser.uid,
+          createdAt: state.createdAt,
+          email: currentUser.email || "",
+          displayName: (state.profile && state.profile.name) || currentUser.displayName || "Atleta",
+          activeModel: state.activeModel || "taf",
+          activeEditais: state.activeEditais || [],
+          weight: (state.profile && state.profile.weight) || 0,
+          rankingConsent: (state.ranking && state.ranking.consent === true) ? true : ((state.ranking && state.ranking.consent === false) ? false : null),
+          updatedAt: Date.now(),
+          appStateJson: JSON.stringify(state)
+        };
+        fbDb.collection("users").doc(currentUser.uid).set(payload, { merge: true }).then(function () {
+          var meta = syncReadMeta() || {};
+          meta.uid = pushUid;
+          meta.baseCloudTs = payload.updatedAt;
+          meta.syncedLocalTs = snapshotTs;
+          // Mudou durante o envio: continua pendente, nao finge que salvou tudo.
+          meta.dirtySince = (Number(state._updatedAt) || 0) > snapshotTs ? (meta.dirtySince || Date.now()) : 0;
+          syncWriteMeta(meta);
+          updateCloudStatusUI("synced");
+          resolve(true);
+        }).catch(function (err) {
+          var meta = syncReadMeta() || {};
+          if (!meta.dirtySince) { meta.dirtySince = Date.now(); syncWriteMeta(meta); }
+          updateCloudStatusUI("error");
+          console.warn("Firestore sync error:", err);
+          resolve(false);
+        });
       });
     };
-    if (immediate) doPush();
-    else cloudSyncTimer = setTimeout(doPush, 1200);
+    if (immediate) return doPush();
+    return new Promise(function (resolve) {
+      syncPushWaiters.push(resolve);
+      cloudSyncTimer = setTimeout(function () {
+        var waiters = syncPushWaiters; syncPushWaiters = [];
+        doPush().then(function (ok) { waiters.forEach(function (f) { f(ok); }); });
+      }, 1200);
+    });
   }
 
   function pullStateFromCloud(user) {
@@ -4044,38 +4567,67 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     updateCloudStatusUI("syncing");
     fbDb.collection("users").doc(user.uid).get().then(function (doc) {
       if (doc.exists && doc.data() && doc.data().appStateJson) {
-        try {
-          var cloudState = JSON.parse(doc.data().appStateJson);
-          if (cloudState && cloudState.models && cloudState.profile) {
-            var cloudTs = Number(doc.data().updatedAt) || Number(cloudState._updatedAt) || 0;
-            var localTs = Number(state._updatedAt) || 0;
-            if (state.onboarded && localTs > cloudTs && cloudTs > 0) {
-              // Local mais novo que a nuvem: não sobrescrever, enviar o local.
-              pushStateToCloud(true);
-              updateCloudStatusUI("synced");
-              return;
-            }
-            isApplyingCloudData = true;
-            state = normalizeState(cloudState);
-            checkAndResetForNewDay(false);
-            var prevPage = (document.querySelector(".page.active") && document.querySelector(".page.active").id || "page-treino").replace("page-", "");
-            loadSessionData();
-            applyTheme(state.theme || "apex");
-            renderAll();
-            updateSessionUI();
-            ensureSessionTicker();
-            isApplyingCloudData = false;
-            if (state.onboarded) {
-              closeOnboarding();
-              if (prevPage && prevPage !== "treino") switchPage(prevPage);
-            }
-            updateCloudStatusUI("synced");
-            showToast("Dados carregados da nuvem!");
-            return;
-          }
-        } catch (e) {
-          isApplyingCloudData = false;
+        var cloudState = null;
+        try { cloudState = JSON.parse(doc.data().appStateJson); } catch (e) { cloudState = null; }
+        if (!cloudState || !cloudState.models || !cloudState.profile) {
+          // Nuvem ilegivel: mantem o local e avisa. Nunca empurra por cima calado.
+          updateCloudStatusUI("error");
+          showToast("Não consegui ler os dados da nuvem agora. Seus dados deste aparelho foram mantidos, nada foi apagado.");
+          return;
         }
+        var cloudTs = Number(doc.data().updatedAt) || Number(cloudState._updatedAt) || 0;
+        var localTs = Number(state._updatedAt) || 0;
+        var meta = syncReadMeta();
+        if (meta && meta.uid !== user.uid) meta = null;
+        var diff = syncDiffCounts(state, cloudState);
+        var decision = syncDecidePull({
+          localHasData: syncHasLocalData(state),
+          cloudHasData: true,
+          identical: diff.identical,
+          baseCloudTs: meta ? (Number(meta.baseCloudTs) || 0) : 0,
+          syncedLocalTs: meta ? (Number(meta.syncedLocalTs) || 0) : 0,
+          dirty: !!(meta && meta.dirtySince),
+          localTs: localTs, cloudTs: cloudTs,
+          localOnly: diff.localOnly, cloudOnly: diff.cloudOnly
+        });
+        if (decision.action === "apply-cloud") {
+          var hadLocal = syncHasLocalData(state);
+          var okApply = syncApplyState(cloudState, {
+            uid: user.uid, cloudTs: cloudTs, requireBackup: hadLocal, pushAfter: false, reason: "antes-de-aplicar-nuvem",
+            toast: hadLocal ? "Dados da nuvem aplicados. Guardei uma cópia do que estava neste aparelho em Conta e nuvem." : "Dados carregados da nuvem."
+          });
+          if (!okApply) {
+            syncConflictPending = { uid: user.uid, cloudState: cloudState, cloudTs: cloudTs, diff: diff };
+            updateCloudStatusUI("conflict");
+            showToast("Não consegui guardar uma cópia de segurança neste aparelho, então não substituí nada. Escolha como juntar os dados.");
+            syncOpenConflictChoice();
+          }
+          return;
+        }
+        if (decision.action === "ask") {
+          syncConflictPending = { uid: user.uid, cloudState: cloudState, cloudTs: cloudTs, diff: diff };
+          updateCloudStatusUI("conflict");
+          syncOpenConflictChoice();
+          return;
+        }
+        if (decision.action === "noop") {
+          var m2 = meta || {};
+          m2.uid = user.uid; m2.baseCloudTs = cloudTs;
+          if (diff.identical) { m2.syncedLocalTs = localTs; m2.dirtySince = 0; syncWriteMeta(m2); updateCloudStatusUI("synced"); }
+          else { syncWriteMeta(m2); pushStateToCloud(true); }
+          return;
+        }
+        // keep-local-push: local e a versao que vale; nuvem nao apaga nada daqui.
+        var m3 = meta || {};
+        m3.uid = user.uid; m3.baseCloudTs = cloudTs;
+        if (!m3.dirtySince) m3.dirtySince = Date.now();
+        syncWriteMeta(m3);
+        var warnKeep = !meta || diff.localOnly > 0;
+        pushStateToCloud(true).then(function (ok) {
+          if (ok && warnKeep) showToast("Seus dados deste aparelho foram mantidos e salvos na nuvem.");
+          if (!ok) showToast("Seus dados continuam neste aparelho, mas ainda não salvaram na nuvem. Confira a internet e toque em Sincronizar agora.");
+        });
+        return;
       }
       // Conta nova na nuvem sem avaliacao salva ainda
       if (user.displayName && (!state.profile.name || state.profile.name === "Atleta")) {
@@ -4092,13 +4644,112 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
         showToast("Conta conectada e plano salvo na nuvem!");
       } else {
         updateCloudStatusUI("synced");
-        showToast("Conta conectada! Agora fa\u00e7a sua avalia\u00e7\u00e3o r\u00e1pida.");
+        showToast("Conta conectada! Agora faça sua avaliação rápida.");
       }
     }).catch(function () {
       updateCloudStatusUI("error");
-      showToast("N\u00e3o foi poss\u00edvel sincronizar agora. Tente novamente em instantes.");
+      showToast("Não foi possível sincronizar agora. Seus dados deste aparelho foram mantidos; tente de novo em instantes.");
     });
   }
+
+  function syncDoLogout(eraseLocal) {
+    clearTimeout(cloudSyncTimer); clearTimeout(rankingSyncTimer);
+    if (rankingUnsubscribe) { try { rankingUnsubscribe(); } catch (e) {} rankingUnsubscribe = null; }
+    fbAuth.signOut().then(function () {
+      currentUser = null;
+      syncConflictPending = null;
+      remoteRankingEntries = [];
+      if (eraseLocal) {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem(SESSION_KEY);
+          localStorage.removeItem(RANK_CACHE_KEY);
+          localStorage.removeItem(SYNC_META_KEY);
+          localStorage.removeItem(SYNC_BACKUP_KEY);
+          localStorage.removeItem(SYNC_BACKUP_CLOUD_KEY);
+        } catch (e) {}
+        state = createDefaultState();
+        applyTheme(state.theme || "apex");
+        renderAll();
+        updateCloudStatusUI();
+        syncRefreshBackupBtn();
+        openOnboarding(false);
+        showToast("Você saiu e os dados deste aparelho foram apagados. Os da nuvem continuam na sua conta.");
+      } else {
+        renderAll();
+        updateCloudStatusUI();
+        syncRefreshBackupBtn();
+        showToast("Você saiu da conta. Seus dados continuam neste aparelho.");
+      }
+    }).catch(function () { showToast("Não foi possível sair agora. Nada foi apagado; tente de novo."); });
+  }
+  function syncLogoutFlow() {
+    if (!fbAuth) return;
+    var uid = currentUser ? currentUser.uid : "";
+    var meta = syncReadMeta();
+    var metaMine = !!(meta && meta.uid === uid);
+    var plan = syncLogoutPlan({
+      hasData: syncHasLocalData(state),
+      conflictPending: !!syncConflictPending,
+      dirty: !!(metaMine && meta.dirtySince),
+      baseKnown: !!(metaMine && Number(meta.baseCloudTs) > 0),
+      localTs: Number(state._updatedAt) || 0,
+      syncedLocalTs: metaMine ? (Number(meta.syncedLocalTs) || 0) : 0
+    });
+    if (!plan.needsConfirm) { syncDoLogout(false); return; }
+    var labels = {
+      "sincronizar-e-sair": { kind: "primary", label: "Sincronizar agora e sair", desc: "Salva tudo na nuvem primeiro e depois apaga a cópia deste aparelho. Se não salvar, você continua na conta e nada é apagado." },
+      "manter-neste-aparelho": { kind: plan.unsynced ? "" : "primary", label: "Sair e manter os dados neste aparelho", desc: "Você sai da conta, mas treinos e históricos continuam aqui e dá para usar sem login." },
+      "apagar-neste-aparelho": { kind: "danger", label: "Sair e apagar os dados deste aparelho", desc: plan.unsynced ? "O que ainda não sincronizou some daqui e não volta ao entrar de novo." : "Apaga a cópia daqui. A versão da nuvem continua na sua conta." },
+      "cancelar": { label: "Cancelar e continuar na conta", desc: "Nada muda." }
+    };
+    syncShowChoice(
+      plan.unsynced ? "Há dados ainda não sincronizados" : "Sair da conta?",
+      plan.unsynced
+        ? "Este aparelho tem dados que ainda não foram salvos na nuvem. Se apagar agora, eles somem deste aparelho e não voltam ao entrar de novo."
+        : "Seus dados estão salvos na nuvem. Você pode manter uma cópia neste aparelho ou apagar daqui ao sair.",
+      plan.options.map(function (id) {
+        var l = labels[id] || { label: id };
+        return { id: id, kind: l.kind || "", label: l.label, desc: l.desc || "" };
+      }),
+      function (choice) {
+        if (!choice || choice === "cancelar") { showToast("Você continua na conta. Nada foi apagado."); return; }
+        if (choice === "manter-neste-aparelho") { syncDoLogout(false); return; }
+        if (choice === "apagar-neste-aparelho") {
+          if (plan.unsynced && !window.confirm("Apagar mesmo assim? Os dados que ainda não sincronizaram vão sumir deste aparelho e não voltam ao entrar de novo.")) {
+            showToast("Você continua na conta. Nada foi apagado.");
+            return;
+          }
+          syncDoLogout(true);
+          return;
+        }
+        if (choice === "sincronizar-e-sair") {
+          if (syncConflictPending) {
+            showToast("Primeiro escolha como juntar os dados deste aparelho com os da nuvem.");
+            syncOpenConflictChoice();
+            return;
+          }
+          showToast("Sincronizando antes de sair...");
+          pushStateToCloud(true).then(function (ok) {
+            if (!ok) { showToast("Não consegui sincronizar, então você continua na conta e nada foi apagado. Confira a internet e tente de novo."); return; }
+            var mDepois = syncReadMeta();
+            if (mDepois && mDepois.dirtySince) {
+              showToast("Você fez uma alteração durante a sincronização, então continuei na conta para não apagar nada. Toque em Sair de novo para sincronizar e sair.");
+              return;
+            }
+            syncDoLogout(true);
+          });
+        }
+      }
+    );
+  }
+  window.__apexSync = {
+    mergeStates: syncMergeStates,
+    decidePull: syncDecidePull,
+    diffCounts: syncDiffCounts,
+    logoutPlan: syncLogoutPlan,
+    hasLocalData: syncHasLocalData
+  };
 
   function initFirebaseIfConfigured() {
     var cfg = getActiveFirebaseConfig();
@@ -4846,8 +5497,32 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
   }
 
   function saveState() {
+    // Fatia 1 (C2): renderAll() chama saveState() sempre. Sem comparar o
+    // conteudo, todo render bumpava _updatedAt e marcaria pendencia de sync
+    // falsa (conflito fantasma ao trocar de aparelho). So conta como mudanca
+    // se o conteudo (sem _updatedAt) diferir do que ja esta guardado.
+    var prevRaw = null;
+    try { prevRaw = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+    var contentJson = null;
+    try {
+      contentJson = JSON.stringify(state, function (k, v) {
+        return (k === "_updatedAt" && this === state) ? undefined : v;
+      });
+    } catch (e) {}
+    var unchanged = false;
+    if (prevRaw && contentJson) {
+      try {
+        var prev = JSON.parse(prevRaw);
+        var prevTs = Number(prev && prev._updatedAt) || 0;
+        if (prev && typeof prev === "object") delete prev._updatedAt;
+        unchanged = JSON.stringify(prev) === contentJson;
+        if (unchanged && !state._updatedAt && prevTs) state._updatedAt = prevTs;
+      } catch (e) {}
+    }
+    if (unchanged) { scheduleAutoRankingPublish(); return; }
     state._updatedAt = Date.now();
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    if (typeof syncMarkDirty === "function") syncMarkDirty();
     pushStateToCloud(false);
     scheduleAutoRankingPublish();
   }
@@ -4864,7 +5539,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     el.textContent = msg;
     el.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2600);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, Math.min(8000, 2600 + String(msg || "").length * 28));
   }
 
   // ==================== UNIVERSAL TAF DATABASE HELPERS ====================
@@ -4920,102 +5595,385 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
   }
 
   // ==================== SMART EDITAL TEXT PARSER (OFFLINE) ====================
+  // FATIA1-TAF-C3C4 (C4): parser de edital que NUNCA inventa índice.
+  // Índice não encontrado no texto = null (campo vazio na tela: "não achei,
+  // confira/preencha"). Nada de padrão silencioso (barra 5, shuttle 11,5,
+  // corrida 2400m/12min, natação 60s...). Tabela/seção M/F respeita o sexo
+  // selecionado; "12:30" é 12min30s; descanso/intervalo não vira índice.
+  // O retorno traz _meta {found, missing, uncertain, mentioned} para a tela
+  // marcar o que não achou e o que foi interpretado com incerteza, para o
+  // usuário confirmar antes de salvar.
   function parseEditalTextToSpec(text, sex) {
-    var t = normalizeStr(text);
-    var out = {
-      barra: null, barraUnit: sex === "F" ? "seg" : "reps",
-      abd: null, abdType: "Abdominal Remador",
-      corridaDist: null, corridaSec: 720,
-      natacaoSec: null, shuttleSec: null, saltoM: null, flexao: null, tiro50Sec: null
-    };
+    sex = sex === "F" ? "F" : "M";
+    var raw = normalizeStr(text || "");
+    var LABELS = { barra: "Barra", flexao: "Flexão de braços", abd: "Abdominal",
+      corridaDist: "Corrida (distância)", corridaSec: "Corrida (tempo)",
+      shuttleSec: "Shuttle run", saltoM: "Salto / impulsão", tiro50Sec: "Tiro 50m",
+      natacaoSec: "Natação", abdType: "Tipo de abdominal", barraUnit: "Unidade da barra",
+      sexo: "Sexo do índice", geral: "Índices do edital" };
+    var out = { barra: null, barraUnit: null, abd: null, abdType: null,
+      corridaDist: null, corridaSec: null, natacaoSec: null, shuttleSec: null,
+      saltoM: null, flexao: null, tiro50Sec: null,
+      _meta: { sex: sex, found: [], missing: [], uncertain: [], mentioned: [] } };
+    function uncertain(field, msg) {
+      for (var i = 0; i < out._meta.uncertain.length; i++)
+        if (out._meta.uncertain[i].field === field) return;
+      out._meta.uncertain.push({ field: field, label: LABELS[field] || field, msg: msg });
+    }
+    function mentioned(field, re) {
+      if (re.test(raw) && out._meta.mentioned.indexOf(field) === -1) out._meta.mentioned.push(field);
+    }
+    mentioned("barra", /\bbarra\b/);
+    mentioned("flexao", /flex[a-z]*\s+(de\s+)?(braco|solo|apoio)/);
+    mentioned("abd", /abdomin/);
+    mentioned("corridaDist", /\b(corrida|cooper|correr)\b/);
+    mentioned("shuttleSec", /shuttle|ir e vir/);
+    mentioned("saltoM", /impulsao|\bsalto\b/);
+    mentioned("tiro50Sec", /\btiro\b|corrida de velocidade/);
+    mentioned("natacaoSec", /natacao/);
 
-    if (t.indexOf("remador") !== -1) out.abdType = "Abdominal Remador";
-    else if (t.indexOf("curl") !== -1) out.abdType = "Abdominal Curl-Up";
-    else if (t.indexOf("supra") !== -1 || t.indexOf("abdominal") !== -1) out.abdType = "Abdominal Supra";
-
-    // Número de repetições perto de uma palavra-chave, ignorando tempos
-    // ("em 1 minuto: 40 repetições" -> 40, não 1).
-    function repsNear(keywordRe, min, max) {
-      var m = t.match(keywordRe);
-      if (!m) return null;
-      var tail = t.slice(m.index, m.index + 140);
-      var nums = tail.match(/\d+(?:[.,]\d+)?/g) || [];
-      for (var i = 0; i < nums.length; i++) {
-        var v = parseFloat(nums[i].replace(",", "."));
-        var after = tail.slice(tail.indexOf(nums[i]) + nums[i].length, tail.indexOf(nums[i]) + nums[i].length + 12);
-        if (/^\s*(min|minuto|seg|segundo|s\b)/.test(after)) continue; // é tempo, não reps
-        if (v >= min && v <= max) return Math.round(v);
-      }
+    // Descanso/intervalo/pausa NUNCA é índice (ex.: "descanso de 10 minutos"
+    // não vira tempo de corrida). Remove só a expressão do descanso, sem
+    // comer a prova seguinte da frase.
+    function stripRest(s) {
+      return s
+        .replace(/(descanso|intervalo|recuperacao|pausa)\s+(de\s+)?\d+(?:[.,]\d+)?\s*(minutos?|min|segundos?|seg|s)\b/g, " ")
+        .replace(/\d+(?:[.,]\d+)?\s*(minutos?|min|segundos?|seg|s)\s+de\s+(descanso|intervalo|recuperacao|pausa)\b/g, " ")
+        .replace(/(descanso|intervalo|recuperacao|pausa)\s+(de\s+)?\d{1,2}[:']\d{2}/g, " ");
+    }
+    function num(s) { return parseFloat(String(s).replace(",", ".")); }
+    function allMatches(s, re) {
+      var res = [], m; re.lastIndex = 0;
+      while ((m = re.exec(s)) !== null) { res.push(m); if (m.index === re.lastIndex) re.lastIndex++; }
+      return res;
+    }
+    // Tempos "12:30", "12'30", "12 min 30 s", "12 minutos e 30 segundos", "12m30s".
+    function parseClock(s) {
+      var m = s.match(/(\d{1,2})[:'](\d{2})(?!\d)/);
+      if (m) return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+      m = s.match(/(\d{1,2})\s*(?:minutos?|min|m)\s*(?:e\s*)?(\d{1,2})\s*(?:segundos?|seg|s)\b/);
+      if (m) return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+      return null;
+    }
+    function parseStandaloneMin(s, minSec, maxSec) {
+      // "12 minutos" / "12 min" — mas nunca o "30 min" de um "12:30 min"
+      // (o relógio mm:ss tem prioridade e é lido antes; aqui removemos
+      // qualquer mm:ss para o pedaço não ser relido como minutos).
+      // Devolve o primeiro candidato dentro da faixa plausível da prova
+      // (um "1 minuto" de outra prova na janela não bloqueia o tempo certo).
+      var clean = s.replace(/\d{1,2}[:']\d{2}/g, " ");
+      var cands = allMatches(clean, /(\d{1,2})\s*(minutos?|min)\b/g)
+        .map(function (x) { return parseInt(x[1], 10) * 60; });
+      for (var i = 0; i < cands.length; i++)
+        if (cands[i] >= (minSec || 0) && cands[i] <= (maxSec || 1e9)) return cands[i];
       return null;
     }
 
-    // Barra (reps ou isometria em segundos)
-    var mBarIso = t.match(/barra[^0-9]{0,60}?(\d+)\s*(seg|segundos|s\b)/);
-    var mBarRep = t.match(/barra[^0-9]{0,60}?(\d+)\s*(rep|repeticoes|flexoes|execucoes)/);
-    if (sex === "F" && mBarIso) { out.barra = parseInt(mBarIso[1], 10); out.barraUnit = "seg"; }
-    else if (mBarRep) { out.barra = parseInt(mBarRep[1], 10); out.barraUnit = "reps"; }
-    else if (mBarIso) { out.barra = parseInt(mBarIso[1], 10); out.barraUnit = "seg"; }
-    else if (t.indexOf("barra fixa") !== -1 || t.indexOf("barra") !== -1) out.barra = sex === "F" ? 15 : 5;
+    // ---- Tabela M/F em colunas: "Prova | Masculino | Feminino" + linhas ----
+    // Se a tabela existe, lê a coluna do sexo selecionado e tira as linhas
+    // da tabela do texto restante (para a leitura corrida não pegar a
+    // coluna do outro sexo). Linha com um valor só = incerto, não chuta.
+    var tableFields = {};
+    (function parseTable() {
+      var lines = raw.split(/\n/);
+      var headerIdx = -1, mascFirst = true;
+      for (var i = 0; i < lines.length; i++) {
+        var mi = lines[i].search(/\b(masculinos|masculinas|masculino|masculina|candidatos|candidato|homens)\b/);
+        var fi = lines[i].search(/\b(femininos|femininas|feminino|feminina|candidatas|candidata|mulheres)\b/);
+        if (mi !== -1 && fi !== -1 && !/\d/.test(lines[i])) { headerIdx = i; mascFirst = mi < fi; break; }
+      }
+      if (headerIdx === -1) return;
+      var col = (sex === "M") === mascFirst ? 0 : 1;
+      var consumed = {};
+      consumed[headerIdx] = true;
+      function pick(tokens, field) {
+        if (tokens.length >= 2) return tokens[col];
+        if (tokens.length === 1) uncertain(field, "tabela M/F com um valor só nesta linha — confira de qual sexo é");
+        return null;
+      }
+      for (var j = headerIdx + 1; j < lines.length; j++) {
+        var line = stripRest(lines[j]);
+        if (!line.trim()) continue;
+        var isRow = false, m, toks;
+        if (/\bbarra\b/.test(line)) {
+          isRow = true;
+          toks = allMatches(line, /(\d+(?:[.,]\d+)?)\s*(repeticoes|rep|flexoes|execucoes|segundos?|seg|s\b)?/g)
+            .filter(function (x) { return x[2]; });
+          m = pick(toks, "barra");
+          if (m) { out.barra = Math.round(num(m[1])); out.barraUnit = /seg|^s$/.test(m[2]) ? "seg" : "reps"; tableFields.barra = true; }
+        } else if (/flex[a-z]*\s+(de\s+)?(braco|solo|apoio)/.test(line)) {
+          isRow = true;
+          toks = allMatches(line.replace(/\d+\s*(minutos?|min|segundos?|seg)\b/g, " "), /(\d+)\s*(repeticoes|rep|flexoes|execucoes)?/g);
+          m = pick(toks, "flexao");
+          if (m) { out.flexao = parseInt(m[1], 10); tableFields.flexao = true; }
+        } else if (/abdomin/.test(line)) {
+          isRow = true;
+          toks = allMatches(line.replace(/\d+\s*(minutos?|min|segundos?|seg)\b/g, " "), /(\d+)\s*(repeticoes|rep|execucoes)?/g);
+          m = pick(toks, "abd");
+          if (m) { out.abd = parseInt(m[1], 10); tableFields.abd = true; }
+          if (/remador/.test(line)) out.abdType = "Abdominal Remador";
+          else if (/curl/.test(line)) out.abdType = "Abdominal Curl-Up";
+          else if (/supra/.test(line)) out.abdType = "Abdominal Supra";
+        } else if (/\b(corrida|cooper)\b/.test(line)) {
+          isRow = true;
+          var dists = allMatches(line, /(\d{1,2}[.,]\d{3}|\d{3,4})\s*(metros|m\b)/g);
+          var dm = pick(dists, "corridaDist");
+          if (dm) { out.corridaDist = parseInt(dm[1].replace(/[.,]/g, ""), 10); tableFields.corridaDist = true; }
+          var times = allMatches(line, /(\d{1,2})[:'](\d{2})(?!\d)|(\d{1,2})\s*(minutos?|min)\b/g)
+            .map(function (x) { return x[1] ? parseInt(x[1], 10) * 60 + parseInt(x[2], 10) : parseInt(x[3], 10) * 60; });
+          if (times.length >= 2) { out.corridaSec = times[col]; tableFields.corridaSec = true; }
+          else if (times.length === 1) uncertain("corridaSec", "tabela M/F com um tempo de corrida só — confira de qual sexo é");
+        } else if (/shuttle|ir e vir/.test(line)) {
+          isRow = true;
+          toks = allMatches(line.replace(/9[.,]14\s*m?/g, " ").replace(/4\s*x/g, " "), /(\d{1,2}(?:[.,]\d{1,2})?)\s*(segundos?|seg|s\b)/g);
+          m = pick(toks, "shuttleSec");
+          if (m) { out.shuttleSec = num(m[1]); tableFields.shuttleSec = true; }
+        } else if (/impulsao|\bsalto\b/.test(line)) {
+          isRow = true;
+          toks = allMatches(line, /(\d[.,]\d{2})\s*(metros|m\b)?/g);
+          m = pick(toks, "saltoM");
+          if (m) { out.saltoM = num(m[1]); tableFields.saltoM = true; }
+        } else if (/\btiro\b/.test(line)) {
+          isRow = true;
+          toks = allMatches(line, /(\d{1,2}(?:[.,]\d{1,2})?)\s*(segundos?|seg|s\b)/g);
+          m = pick(toks, "tiro50Sec");
+          if (m) { out.tiro50Sec = num(m[1]); tableFields.tiro50Sec = true; }
+        } else if (/natacao/.test(line)) {
+          isRow = true;
+          toks = allMatches(line, /(\d{2,3})\s*(segundos?|seg|s\b)/g);
+          m = pick(toks, "natacaoSec");
+          if (m) { out.natacaoSec = parseInt(m[1], 10); tableFields.natacaoSec = true; }
+        }
+        if (isRow) consumed[j] = true;
+      }
+      if (Object.keys(tableFields).length || Object.keys(consumed).length > 1) {
+        raw = lines.filter(function (_, idx) { return !consumed[idx]; }).join("\n");
+      }
+    })();
 
-    // Flexão de braços / solo
-    out.flexao = repsNear(/flex[a-z]*\s*(de\s*)?(braco|solo)/, 5, 100);
+    // ---- Seções/trechos por sexo: só lê o trecho do sexo selecionado ----
+    // (preâmbulo antes do primeiro marcador é comum às duas). Se o texto só
+    // traz o outro sexo, não copia nada dele: campos ficam vazios.
+    var t = raw;
+    (function sexFilter() {
+      var re = /\b(sexo\s+)?(masculinos|masculinas|masculino|masculina|candidatos|candidato|homens|homem|femininos|femininas|feminino|feminina|candidatas|candidata|mulheres|mulher)\b/g;
+      var marks = [], m;
+      while ((m = re.exec(raw)) !== null) {
+        var w = m[2];
+        marks.push({ index: m.index, sex: (w === "feminino" || w === "feminina" || w === "femininos" || w === "femininas" || w === "candidatas" || w === "candidata" || w === "mulheres" || w === "mulher") ? "F" : "M" });
+      }
+      if (!marks.length) return;
+      var preamble = raw.slice(0, marks[0].index);
+      var parts = [preamble], hasSelected = false;
+      for (var i = 0; i < marks.length; i++) {
+        if (marks[i].sex !== sex) continue;
+        hasSelected = true;
+        var end = i + 1 < marks.length ? marks[i + 1].index : raw.length;
+        parts.push(raw.slice(marks[i].index, end));
+      }
+      if (!hasSelected) {
+        uncertain("sexo", "o texto só traz índices do outro sexo — não copiei nenhum; confira/preencha os do seu sexo");
+        t = preamble;
+      } else {
+        t = parts.join("\n");
+      }
+    })();
+    t = stripRest(t);
 
-    // Abdominal
-    out.abd = repsNear(/abdomin[a-z]*/, 15, 80);
-
-    // Corrida: distância e tempo ancorados perto de "corrida" (não pega
-    // descanso de 10 minutos nem distância de outra prova).
-    var runIdx = t.search(/corrida|correr|cooper/);
-    var runZone = runIdx >= 0 ? t.slice(Math.max(0, runIdx - 40), runIdx + 220) : t;
-    var mDist = runZone.match(/(\d[.,]?\d{3})\s*(m\b|metros)/) || t.match(/(\d[.,]?\d{3})\s*(m\b|metros)/);
-    if (mDist) {
-      var dist = parseInt(mDist[1].replace(/[.,]/g, ""), 10);
-      if (dist >= 800 && dist <= 5000) out.corridaDist = dist;
+    // Zona de uma prova: do nome dela até a próxima prova (não atravessa).
+    var PROVA_RE = /\b(barra|flexao|abdominal|abdominais|corrida|cooper|shuttle|impulsao|salto|natacao|tiro)\b/;
+    function zoneInfo(keywordRe, before, len) {
+      var m = t.match(keywordRe);
+      if (!m) return null;
+      var start = Math.max(0, m.index - (before || 0));
+      // A janela "antes" não pode trazer número de outra prova: corta na
+      // última separação de frase ou descarta o "antes" se outra prova
+      // aparece nele ("flexão 30 reps, barra fixa..." não vira barra=30).
+      var beforePart = t.slice(start, m.index);
+      var sep = Math.max(beforePart.lastIndexOf(";"), beforePart.lastIndexOf("."), beforePart.lastIndexOf("\n"));
+      if (sep !== -1) start = start + sep + 1;
+      else if (PROVA_RE.test(beforePart)) start = m.index;
+      var z = t.slice(start, m.index + (len || 180));
+      var rel = (m.index - start) + 8;
+      var next = z.slice(rel).search(PROVA_RE);
+      if (next !== -1) z = z.slice(0, rel + next);
+      return { z: z, kw: m.index - start };
     }
-    var mMin = runZone.match(/(\d{1,2})\s*(min|minutos)/);
-    if (mMin) {
-      var mn = parseInt(mMin[1], 10);
-      if (mn >= 6 && mn <= 25) out.corridaSec = mn * 60;
+    function zone(keywordRe, before, len) {
+      var info = zoneInfo(keywordRe, before, len);
+      return info ? info.z : null;
     }
-    var mRunTime = runZone.match(/(\d{1,2})[:'](\d{2})\s*(min|s|seg)?/);
-    if (mRunTime && !mMin) {
-      var totalSec = parseInt(mRunTime[1], 10) * 60 + parseInt(mRunTime[2], 10);
-      if (totalSec >= 360 && totalSec <= 1500) out.corridaSec = totalSec;
+    // Repetições perto da palavra-chave, ignorando tempos ("em 1 minuto:
+    // 40 repetições" -> 40). Dois valores distintos = incerto, não escolhe.
+    function repsIn(info, field, min, max) {
+      if (!info) return null;
+      var z = typeof info === "string" ? info : info.z;
+      var kw = typeof info === "string" ? 0 : info.kw;
+      var clean = z.replace(/\d{1,2}[:']\d{2}/g, " ")
+                   .replace(/\d+(?:[.,]\d+)?\s*(minutos?|min|segundos?|seg|s)\b/g, " ");
+      var cands = allMatches(clean, /(\d+)\s*(repeticoes|rep|flexoes|execucoes)?/g)
+        .map(function (x) { return { v: parseInt(x[1], 10), unit: !!x[2], after: x.index >= kw }; })
+        .filter(function (c) { return c.v >= min && c.v <= max; });
+      // Valor depois do nome da prova manda; número antes só vale se não
+      // houver valor depois (senão é número da prova anterior da lista).
+      var pool = cands.filter(function (c) { return c.after && c.unit; });
+      if (!pool.length) pool = cands.filter(function (c) { return c.after; });
+      if (!pool.length) pool = cands.filter(function (c) { return c.unit; });
+      if (!pool.length) pool = cands;
+      var distinct = [];
+      pool.forEach(function (c) { if (distinct.indexOf(c.v) === -1) distinct.push(c.v); });
+      if (!distinct.length) return null;
+      if (distinct.length > 1) {
+        uncertain(field, "achei valores diferentes (" + distinct.join(" e ") + ") — confira qual é o índice");
+        return null;
+      }
+      return distinct[0];
+    }
+
+    // Barra (reps ou isometria em segundos) — sem número = vazio, sem padrão.
+    if (!tableFields.barra) {
+      var zb = zone(/\bbarra\b/, 40, 180);
+      if (zb) {
+        var mIso = zb.match(/(\d+)\s*(segundos?|seg|s\b)/);
+        var mRep = zb.match(/(\d+)\s*(repeticoes|rep|flexoes|execucoes)/);
+        var isoV = mIso ? parseInt(mIso[1], 10) : null;
+        var repV = mRep ? parseInt(mRep[1], 10) : null;
+        if (isoV !== null && (isoV < 3 || isoV > 300)) isoV = null;
+        if (repV !== null && (repV < 1 || repV > 60)) repV = null;
+        if (isoV !== null && repV !== null) {
+          // Os dois formatos no mesmo trecho: usa o do sexo, mas marca.
+          if (sex === "F") { out.barra = isoV; out.barraUnit = "seg"; }
+          else { out.barra = repV; out.barraUnit = "reps"; }
+          uncertain("barra", "achei repetições e segundos para a barra — confira a unidade");
+        } else if (repV !== null) { out.barra = repV; out.barraUnit = "reps"; }
+        else if (isoV !== null) { out.barra = isoV; out.barraUnit = "seg"; }
+        else {
+          var mBare = zb.match(/barra[^0-9]{0,40}?(\d{1,2})(?!\d)(?![.,]\d)/);
+          if (mBare && parseInt(mBare[1], 10) >= 1 && parseInt(mBare[1], 10) <= 60) {
+            out.barra = parseInt(mBare[1], 10);
+            out.barraUnit = /isometria|sustentacao/.test(zb) ? "seg" : null;
+            if (!out.barraUnit) uncertain("barraUnit", "número da barra sem unidade — confirme se é repetições ou segundos");
+          }
+        }
+      }
+    }
+
+    // Flexão de braços/solo (flexão na barra é barra, não flexão de solo).
+    if (!tableFields.flexao) {
+      var zf = zoneInfo(/flex[a-z]*\s+(de\s+)?(braco|solo|apoio)/, 20, 160);
+      out.flexao = repsIn(zf, "flexao", 3, 120);
+    }
+
+    // Abdominal + tipo só se o texto disser o tipo (genérico = incerto).
+    if (!tableFields.abd) {
+      var za = zoneInfo(/abdomin[a-z]*/, 20, 180);
+      out.abd = repsIn(za, "abd", 5, 120);
+    }
+    if (out.abdType) { /* tipo já lido na tabela */ }
+    else if (/remador/.test(t)) out.abdType = "Abdominal Remador";
+    else if (/curl/.test(t)) out.abdType = "Abdominal Curl-Up";
+    else if (/supra/.test(t)) out.abdType = "Abdominal Supra";
+    else if (out.abd !== null) uncertain("abdType", "o texto não diz o tipo de abdominal — escolha antes de salvar");
+
+    // Corrida: distância e tempo ancorados na prova. "12:30" = 750s.
+    if (!tableFields.corridaDist || !tableFields.corridaSec) {
+      var zr = zone(/\b(corrida|cooper|correr)\b/, 60, 260);
+      if (zr && /velocidade/.test(zr.slice(0, 60)) && !/\d{3,4}\s*(metros|m\b)/.test(zr)) zr = null; // corrida de velocidade = tiro
+      if (zr) {
+        if (!tableFields.corridaDist) {
+          var dists = [];
+          allMatches(zr, /(\d+(?:[.,]\d+)?)\s*km\b/g).forEach(function (x) { dists.push(Math.round(num(x[1]) * 1000)); });
+          allMatches(zr, /(\d{1,2}[.,]\d{3}|\d{3,4})\s*(metros|m\b)/g).forEach(function (x) {
+            var d = parseInt(x[1].replace(/[.,]/g, ""), 10);
+            if (d >= 400 && d <= 10000) dists.push(d);
+          });
+          var dd = [];
+          dists.forEach(function (d) { if (dd.indexOf(d) === -1) dd.push(d); });
+          if (dd.length === 1) out.corridaDist = dd[0];
+          else if (dd.length > 1) uncertain("corridaDist", "achei distâncias diferentes (" + dd.join("m e ") + "m) — confira qual é a do índice");
+        }
+        if (!tableFields.corridaSec) {
+          var sec = parseClock(zr);
+          if (sec === null) sec = parseStandaloneMin(zr, 180, 3600);
+          if (sec !== null && sec >= 180 && sec <= 3600) out.corridaSec = sec;
+        }
+      }
     }
 
     // Shuttle run: tempo em segundos, ignorando o percurso (4x 9,14m).
-    if (t.indexOf("shuttle") !== -1 || t.indexOf("ir e vir") !== -1) {
-      var shIdx = Math.max(t.indexOf("shuttle"), t.indexOf("ir e vir"));
-      var shZone = t.slice(shIdx, shIdx + 160).replace(/9[.,]14\s*m?/g, " ").replace(/4\s*x/g, " ");
-      var mShut = shZone.match(/(\d{1,2}[.,]\d{1,2})\s*(s\b|seg|segundos)/) || shZone.match(/(\d{1,2}[.,]\d{1,2})/);
-      var shVal = mShut ? parseFloat(mShut[1].replace(",", ".")) : null;
-      out.shuttleSec = (shVal && shVal >= 7 && shVal <= 20) ? shVal : (sex === "F" ? 12.5 : 11.5);
+    if (!tableFields.shuttleSec) {
+      var zs = zone(/shuttle|ir e vir/, 10, 180);
+      if (zs) {
+        var zsc = zs.replace(/9[.,]14\s*m?/g, " ").replace(/4\s*x/g, " ");
+        var mSh = zsc.match(/(\d{1,2}(?:[.,]\d{1,2})?)\s*(segundos?|seg|s\b)/);
+        if (mSh && num(mSh[1]) >= 5 && num(mSh[1]) <= 30) out.shuttleSec = num(mSh[1]);
+        else {
+          var mShBare = zsc.match(/(\d{1,2}[.,]\d{1,2}|\d{1,2})(?![\d.,])/);
+          if (mShBare && num(mShBare[1]) >= 5 && num(mShBare[1]) <= 30) {
+            out.shuttleSec = num(mShBare[1]);
+            uncertain("shuttleSec", "tempo do shuttle sem unidade no texto — confira se é segundos");
+          }
+        }
+      }
     }
 
-    // Salto / impulsão horizontal
-    var mSalto = t.match(/(impulsao|salto)[^0-9]{0,60}?(\d[.,]\d{2})\s*m?\b/);
-    if (mSalto) {
-      var saltoVal = parseFloat(mSalto[2].replace(",", "."));
-      if (saltoVal >= 1 && saltoVal <= 3.5) out.saltoM = saltoVal;
-    }
-    if (out.saltoM === null && (t.indexOf("impulsao") !== -1 || t.indexOf("salto") !== -1)) out.saltoM = sex === "F" ? 1.60 : 2.05;
-
-    // Tiro de velocidade (50m): ancorado em tiro/velocidade, mesmo se houver natação.
-    var mTiro = t.match(/(tiro|velocidade)[\s\S]{0,80}?(\d[.,]\d{1,2})\s*(s\b|seg|segundos)/);
-    if (mTiro) {
-      var tiroVal = parseFloat(mTiro[2].replace(",", "."));
-      if (tiroVal >= 5 && tiroVal <= 15) out.tiro50Sec = tiroVal;
-    }
-
-    // Natação: tempo em segundos depois da distância (50m em 55 segundos -> 55).
-    if (t.indexOf("natacao") !== -1) {
-      var natIdx = t.indexOf("natacao");
-      var natZone = t.slice(natIdx, natIdx + 160);
-      var mNat = natZone.match(/(\d{2,3})\s*(seg|segundos|s\b)/);
-      var natVal = mNat ? parseInt(mNat[1], 10) : null;
-      out.natacaoSec = (natVal && natVal >= 20 && natVal <= 300) ? natVal : 60;
+    // Salto / impulsão horizontal (m ou cm) — sem número = vazio.
+    if (!tableFields.saltoM) {
+      var zj = zone(/impulsao|\bsalto\b/, 10, 160);
+      if (zj) {
+        var mCm = zj.match(/(\d{3})\s*cm\b/);
+        var mM = zj.match(/(\d[.,]\d{2})\s*(metros|m\b)?/);
+        if (mCm && parseInt(mCm[1], 10) >= 80 && parseInt(mCm[1], 10) <= 400) out.saltoM = parseInt(mCm[1], 10) / 100;
+        else if (mM && num(mM[1]) >= 0.8 && num(mM[1]) <= 4) {
+          out.saltoM = num(mM[1]);
+          if (!mM[2]) uncertain("saltoM", "salto sem unidade no texto — confira se é metros");
+        }
+      }
     }
 
+    // Tiro de velocidade (50m).
+    if (!tableFields.tiro50Sec) {
+      var zt = zone(/\btiro\b|corrida de velocidade/, 10, 180);
+      if (zt) {
+        var mTi = zt.match(/(\d{1,2}(?:[.,]\d{1,2})?)\s*(segundos?|seg|s\b)/);
+        if (mTi && num(mTi[1]) >= 4 && num(mTi[1]) <= 30) out.tiro50Sec = num(mTi[1]);
+      }
+    }
+
+    // Natação: tempo depois da distância; "tempo livre" explícito = 999
+    // (convenção do app). Sem tempo no texto = vazio, nunca 60s chutado.
+    if (!tableFields.natacaoSec) {
+      var zn = zone(/natacao/, 10, 200);
+      if (zn) {
+        if (/tempo livre|sem (tempo|limite)|completar/.test(zn)) out.natacaoSec = 999;
+        else {
+          var nsec = parseClock(zn);
+          if (nsec === null) {
+            var mNat = zn.match(/(\d{2,3})\s*(segundos?|seg|s\b)/);
+            if (mNat) nsec = parseInt(mNat[1], 10);
+          }
+          if (nsec === null) nsec = parseStandaloneMin(zn, 15, 600);
+          if (nsec !== null && nsec >= 15 && nsec <= 600) out.natacaoSec = nsec;
+        }
+      }
+    }
+
+    // Fecha o _meta: achados, faltantes (prova citada sem índice lido).
+    ["barra", "flexao", "abd", "corridaDist", "corridaSec", "shuttleSec", "saltoM", "tiro50Sec", "natacaoSec"]
+      .forEach(function (f) { if (out[f] !== null && out[f] !== undefined) out._meta.found.push(f); });
+    out._meta.mentioned.forEach(function (f) {
+      if (out[f] === null || out[f] === undefined)
+        out._meta.missing.push({ field: f, label: LABELS[f] || f, msg: "não achei no texto — confira/preencha" });
+    });
+    // Corrida pela metade (só distância ou só tempo) também é faltante.
+    if (out.corridaDist !== null && out.corridaSec === null &&
+        !out._meta.missing.some(function (x) { return x.field === "corridaSec"; }))
+      out._meta.missing.push({ field: "corridaSec", label: LABELS.corridaSec, msg: "achei a distância, mas não o tempo — confira/preencha" });
+    if (out.corridaSec !== null && out.corridaDist === null &&
+        !out._meta.missing.some(function (x) { return x.field === "corridaDist"; }))
+      out._meta.missing.push({ field: "corridaDist", label: LABELS.corridaDist, msg: "achei o tempo, mas não a distância — confira/preencha" });
+    if (!out._meta.found.length && !out._meta.missing.length)
+      out._meta.missing.push({ field: "geral", label: LABELS.geral, msg: "não achei nenhum índice no texto — confira/preencha" });
     return out;
   }
 
@@ -5058,7 +6016,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
       var newId = "LIVE_" + Date.now();
       res.M.summary = buildSummaryLine(res.M);
       if (res.F) res.F.summary = buildSummaryLine(res.F);
-      else res.F = JSON.parse(JSON.stringify(res.M));
+      else res.F = { barra: null, barraUnit: null, abd: null, abdType: null, corridaDist: null, corridaSec: null, natacaoSec: null, shuttleSec: null, saltoM: null, flexao: null, tiro50Sec: null, summary: "" }; // FATIA1-TAF: sem copiar índice do outro sexo
 
       var obj = {
         id: newId,
@@ -5117,11 +6075,11 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     var list = state.activeEditais.map(function (id) {
       var base = findTafById(id);
       if (!base) return null;
-      var s = base[sex] || base.M;
+      var s = base[sex] || { barra: null, barraUnit: null, abd: null, abdType: null, corridaDist: null, corridaSec: null, natacaoSec: null, shuttleSec: null, saltoM: null, flexao: null, tiro50Sec: null }; // FATIA1-TAF: sem herdar índice do outro sexo
       return {
         id: base.id, name: base.name, full: base.full, ref: base.ref || "",
-        barra: s.barra, barraUnit: s.barraUnit || (sex === "F" ? "seg" : "reps"),
-        abd: s.abd, abdType: s.abdType || "Abdominal Remador",
+        barra: s.barra, barraUnit: s.barraUnit || null,
+        abd: s.abd, abdType: s.abdType || null,
         corridaDist: s.corridaDist, corridaSec: s.corridaSec,
         natacaoSec: s.natacaoSec, shuttleSec: s.shuttleSec,
         saltoM: s.saltoM, flexao: s.flexao, tiro50Sec: s.tiro50Sec,
@@ -5142,8 +6100,13 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     var maxDist = 0;
     var runReqs = [];
     var bestSpeed = 0;
-    var bestRunDesc = "2400m em 12m";
+    var bestRunDesc = "sem índice de corrida"; // FATIA1-TAF: sem descrição inventada
     list.forEach(function (e) {
+      if (e.corridaDist && !e.corridaSec) {
+        runReqs.push({ name: e.name, dist: e.corridaDist, sec: null });
+        if (e.corridaDist > maxDist) maxDist = e.corridaDist;
+        if (bestRunDesc === "sem índice de corrida") bestRunDesc = e.corridaDist + "m (sem tempo no edital)";
+      }
       if (e.corridaDist && e.corridaSec) {
         runReqs.push({ name: e.name, dist: e.corridaDist, sec: e.corridaSec });
         if (e.corridaDist > maxDist) maxDist = e.corridaDist;
@@ -5168,7 +6131,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     return {
       list: list, sex: sex,
       barra: barraVals.length ? Math.max.apply(null, barraVals) : null,
-      barraUnit: sex === "F" ? "seg" : "reps",
+      barraUnit: (list.filter(function (e) { return e.barra && e.barraUnit; })[0] || {}).barraUnit || (sex === "F" ? "seg" : "reps"),
       abd: abdVals.length ? Math.max.apply(null, abdVals) : null,
       abdLabel: abdTypes.length ? abdTypes.join(" / ") : "Abdominal",
       maxDist: maxDist, runReqs: runReqs, targetKmh: targetKmh, runDesc: bestRunDesc,
@@ -5182,7 +6145,22 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
   }
 
 
-  // APTO da corrida pareando distância + tempo de cada edital ativo.
+  // FATIA1-TAF-C3C4 (C3): APTO da corrida só com a prova realmente feita na
+  // distância/condição do índice. Sem tempo registrado = incompleto (nunca
+  // APTO). Distância menor que a do índice (ou tempo total maior que o do
+  // índice) com pace bom = projeção rotulada ("pelo seu ritmo, projeção:
+  // ..."), nunca APTO nem 100%. Percentual e veredito coerentes: 100% só
+  // com APTO de verdade; senão piso (floor) com teto de 99% — nada de
+  // "100% mas não apto" por arredondamento. Vale para todas as provas via
+  // tafPctHonesto (barra, flexão, abdominal, shuttle, salto, tiro, natação).
+  function tafPctHonesto(cur, meta, lower) {
+    cur = Number(cur) || 0; meta = Number(meta) || 0;
+    if (!meta || cur <= 0) return 0;
+    var apto = lower ? cur <= meta : cur >= meta;
+    if (apto) return 100;
+    var ratio = lower ? meta / cur : cur / meta;
+    return Math.max(0, Math.min(99, Math.floor(ratio * 100)));
+  }
   function parseTempoCorridaSec(v) {
     if (v === null || v === undefined || v === "") return null;
     if (typeof v === "number") return v > 0 ? v : null;
@@ -5197,25 +6175,61 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     var sec = parseTempoCorridaSec(r && r.tempoCorrida);
     var reqs = (goals && goals.runReqs && goals.runReqs.length) ? goals.runReqs
       : (goals && goals.maxDist ? [{ name: "", dist: goals.maxDist, sec: null }] : []);
-    if (!reqs.length) return { apto: false, pct: 0, detail: "" };
-    // Sem tempo registrado: critério antigo (só distância), sem inventar pace.
-    if (!sec || !dist) {
-      var need = Math.max.apply(null, reqs.map(function (x) { return x.dist; }));
-      return { apto: dist >= need, pct: Math.min(100, Math.round(dist / need * 100)), detail: "" };
+    function fmtMS(s) { s = Math.round(s); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+    if (!reqs.length) return { apto: false, pct: 0, has: false, state: "sem-indice", label: "SEM ÍNDICE", incomplete: false, projection: false, detail: "sem índice de corrida no edital ativo" };
+    if (!dist) return { apto: false, pct: 0, has: false, state: "sem-registro", label: "SEM REGISTRO", incomplete: false, projection: false, detail: "" };
+    var timed = reqs.filter(function (x) { return x.sec; });
+    // Corrida só com distância, índice com tempo: incompleto, nunca APTO.
+    if (!sec && timed.length) {
+      var need = Math.max.apply(null, timed.map(function (x) { return x.dist; }));
+      return { apto: false, has: true, state: "incompleto", label: "INCOMPLETO", incomplete: true, projection: false,
+        pct: Math.min(99, Math.floor(dist / need * 100)),
+        detail: "sem tempo registrado — incompleto: registre o tempo para valer como prova" };
     }
-    // Com tempo: o pace precisa cobrir cada par distância/tempo dos editais.
+    // Índice só de distância (edital sem tempo): a prova é a distância.
+    if (!sec) {
+      var needD = Math.max.apply(null, reqs.map(function (x) { return x.dist; }));
+      var okD = dist >= needD;
+      return { apto: okD, has: true, state: okD ? "apto" : "falta", label: okD ? "APTO ✓" : "FALTA",
+        incomplete: false, projection: false, pct: tafPctHonesto(dist, needD, false),
+        detail: "índice só de distância" };
+    }
     var pace = sec / dist; // seg por metro
-    var worstPct = 100, apto = true, worst = null;
+    var worstRatio = 1, allProven = true, allPacePass = true, worst = null, anyProjection = false;
     reqs.forEach(function (req) {
-      if (!req.sec) { if (dist < req.dist) apto = false; return; }
-      var projected = pace * req.dist;
-      var pct = Math.min(100, Math.round(req.sec / projected * 100));
-      if (pct < worstPct) { worstPct = pct; worst = req; }
-      if (projected > req.sec) apto = false;
+      var proven, ratio;
+      if (req.sec) {
+        // Prova feita: cobriu a distância do índice dentro do tempo do
+        // índice (correr mais longe dentro do tempo também prova).
+        proven = dist >= req.dist && sec <= req.sec;
+        var pacePass = pace * req.dist <= req.sec;
+        if (!pacePass) allPacePass = false;
+        if (!proven && pacePass) anyProjection = true;
+        ratio = Math.min(Math.min(1, dist / req.dist), req.sec / (pace * req.dist));
+      } else {
+        proven = dist >= req.dist;
+        if (!proven) allPacePass = false;
+        ratio = Math.min(1, dist / req.dist);
+      }
+      if (!proven) allProven = false;
+      if (ratio < worstRatio) { worstRatio = ratio; worst = req; }
     });
     var paceKm = pace * 1000;
     var paceStr = Math.floor(paceKm / 60) + ":" + ("0" + Math.round(paceKm % 60)).slice(-2) + "/km";
-    return { apto: apto, pct: worstPct, detail: "pace " + paceStr + (worst && worst.name ? " • edital mais exigente: " + worst.name : "") };
+    if (allProven) {
+      return { apto: true, pct: 100, has: true, state: "apto", label: "APTO ✓", incomplete: false, projection: false,
+        detail: "pace " + paceStr + " • prova feita na distância do índice" };
+    }
+    var pct = Math.max(0, Math.min(99, Math.floor(worstRatio * 100)));
+    var projReq = worst && worst.sec ? worst : timed[0];
+    var projTxt = projReq ? "pelo seu ritmo, projeção: " + projReq.dist + "m em " + fmtMS(pace * projReq.dist) +
+      " (estimativa — ainda não é a prova feita na distância do índice)" : "";
+    if (anyProjection && allPacePass) {
+      return { apto: false, pct: pct, has: true, state: "projecao", label: "PROJEÇÃO", incomplete: false, projection: true,
+        detail: "pace " + paceStr + " • " + projTxt };
+    }
+    return { apto: false, pct: pct, has: true, state: "falta", label: "FALTA", incomplete: false, projection: false,
+      detail: "pace " + paceStr + (dist < (projReq ? projReq.dist : 0) && projTxt ? " • " + projTxt : "") };
   }
 
   var CHECKIN_EXTRAS = {
@@ -5888,7 +6902,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     document.body.setAttribute("data-model",m);
     var chs=document.getElementById("corridaHeadSub");
     if(chs)chs.textContent=isTaf?"Esteira, GPS e atividades do TAF.":"Esteira, GPS e timer de treino.";
-    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.34":"ApexFit \u2022 Treino v14.34";
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.35":"ApexFit \u2022 Treino v14.35";
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -6188,15 +7202,18 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
   function fmtNumBR(v,dec){ var n=Number(v)||0; return n.toFixed(dec==null?0:dec).replace(".",","); }
   function fmtMinSec(sec){ sec=Math.max(0,Math.round(sec)); return Math.floor(sec/60)+":"+("0"+(sec%60)).slice(-2); }
 
-  // Semáforo por prova a partir dos índices combinados dos editais ativos.
+  // FATIA1-TAF-C3C4 (C3): semáforo por prova — 100% só com APTO de verdade
+  // (tafPctHonesto: piso com teto 99% para quem não está apto), corrida
+  // incompleta/projeção rotuladas, prova sem índice não entra no semáforo.
   function tafProvasStatus(goals,r){
     goals=goals||getCombinedTafGoals(); r=r||state.tafResults||{};
     var out=[];
     function higher(key,name,cur,meta,unit,dec){
       if(meta===null||meta===undefined)return;
-      cur=Number(cur)||0; var has=cur>0;
-      var pct=has?Math.min(100,Math.round(cur/meta*100)):0;
-      out.push({key:key,name:name,has:has,pct:pct,apto:has&&cur>=meta,
+      cur=Number(cur)||0; var has=cur>0; var apto=has&&cur>=meta;
+      out.push({key:key,name:name,has:has,pct:has?tafPctHonesto(cur,meta,false):0,apto:apto,
+        label:!has?"SEM REGISTRO":(apto?"APTO ✓":"FALTA"),state:!has?"sem-registro":(apto?"apto":"falta"),
+        incomplete:false,projection:false,
         curTxt:has?fmtNumBR(cur,dec)+" "+unit:"sem registro",
         metaTxt:"≥ "+fmtNumBR(meta,dec)+" "+unit,
         falta:has&&cur<meta?("faltam "+fmtNumBR(meta-cur,dec)+" "+unit):"",
@@ -6204,9 +7221,10 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     }
     function lower(key,name,cur,meta,unit,dec){
       if(meta===null||meta===undefined)return;
-      cur=Number(cur)||0; var has=cur>0;
-      var pct=has?Math.min(100,Math.round(meta/cur*100)):0;
-      out.push({key:key,name:name,has:has,pct:pct,apto:has&&cur<=meta,
+      cur=Number(cur)||0; var has=cur>0; var apto=has&&cur<=meta;
+      out.push({key:key,name:name,has:has,pct:has?tafPctHonesto(cur,meta,true):0,apto:apto,
+        label:!has?"SEM REGISTRO":(apto?"APTO ✓":"FALTA"),state:!has?"sem-registro":(apto?"apto":"falta"),
+        incomplete:false,projection:false,
         curTxt:has?fmtNumBR(cur,dec)+" "+unit:"sem registro",
         metaTxt:"≤ "+fmtNumBR(meta,dec)+" "+unit,
         falta:has&&cur>meta?("faltam baixar "+fmtNumBR(cur-meta,dec)+" "+unit):"",
@@ -6215,38 +7233,54 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     higher("barra",goals.sex==="F"?"Isometria na barra":"Barra fixa",r.barra,goals.barra,goals.barraUnit==="seg"?"s":"reps",0);
     higher("flexao","Flexão de braços",r.flexao,goals.flexao,"reps",0);
     higher("abd",goals.abdLabel||"Abdominal",r.abd,goals.abd,"reps/1min",0);
-    // Corrida: pareia distância + tempo de cada edital (runAptoInfo).
-    var runInfo=runAptoInfo(r,goals);
-    var dist=Number(r.corrida)||0, sec=parseTempoCorridaSec(r.tempoCorrida);
-    var faltaRun="",gapRun=null,gapRunUnit="m";
-    if(dist>0&&sec&&goals.runReqs&&goals.runReqs.length){
-      var pace=sec/dist,worstGap=0,worstReq=null;
-      goals.runReqs.forEach(function(req){ if(req.sec){ var g=pace*req.dist-req.sec; if(g>worstGap){worstGap=g;worstReq=req;} } });
-      if(worstGap>0&&worstReq){ faltaRun="faltam baixar "+Math.ceil(worstGap)+"s no ritmo (pace atual projeta "+fmtMinSec(pace*worstReq.dist)+" p/ "+worstReq.dist+"m; índice "+fmtMinSec(worstReq.sec)+")"; gapRun=worstGap; gapRunUnit="s de ritmo"; }
-    } else if(dist>0&&goals.maxDist&&dist<goals.maxDist){
-      faltaRun="faltam "+(goals.maxDist-dist)+"m na distância do índice"; gapRun=goals.maxDist-dist;
+    // Corrida: só entra se o edital tem índice de corrida; veredito vem de
+    // runAptoInfo (incompleto sem tempo, projeção rotulada, APTO só feito).
+    var hasRunGoal=(goals.runReqs&&goals.runReqs.length)||goals.maxDist;
+    if(hasRunGoal){
+      var runInfo=runAptoInfo(r,goals);
+      var dist=Number(r.corrida)||0, sec=parseTempoCorridaSec(r.tempoCorrida);
+      var faltaRun="",gapRun=null,gapRunUnit="m";
+      if(runInfo.incomplete){
+        faltaRun=dist<goals.maxDist?("faltam "+(goals.maxDist-dist)+"m e registrar o tempo — sem tempo não é APTO")
+          :"sem tempo registrado — registre o tempo para valer como prova (sem tempo não é APTO)";
+        gapRun=dist<goals.maxDist?goals.maxDist-dist:null;
+      } else if(runInfo.projection){
+        faltaRun="falta fazer a prova na distância do índice — projeção pelo ritmo não é APTO";
+        gapRun=dist<goals.maxDist?goals.maxDist-dist:null;
+      } else if(dist>0&&sec&&goals.runReqs&&goals.runReqs.length&&!runInfo.apto){
+        var pace=sec/dist,worstGap=0,worstReq=null;
+        goals.runReqs.forEach(function(req){ if(req.sec){ var g=pace*req.dist-req.sec; if(g>worstGap){worstGap=g;worstReq=req;} } });
+        if(worstGap>0&&worstReq){ faltaRun="faltam baixar "+Math.ceil(worstGap)+"s no ritmo (pelo seu ritmo, projeção: "+fmtMinSec(pace*worstReq.dist)+" p/ "+worstReq.dist+"m; índice "+fmtMinSec(worstReq.sec)+")"; gapRun=worstGap; gapRunUnit="s de ritmo"; }
+        else if(dist<goals.maxDist){ faltaRun="faltam "+(goals.maxDist-dist)+"m na distância do índice"; gapRun=goals.maxDist-dist; }
+      } else if(dist>0&&goals.maxDist&&dist<goals.maxDist&&!runInfo.apto){
+        faltaRun="faltam "+(goals.maxDist-dist)+"m na distância do índice"; gapRun=goals.maxDist-dist;
+      }
+      out.push({key:"corrida",name:"Corrida",has:dist>0,pct:runInfo.pct,apto:runInfo.apto,
+        label:runInfo.label,state:runInfo.state,incomplete:!!runInfo.incomplete,projection:!!runInfo.projection,
+        curTxt:dist>0?(dist+"m"+(r.tempoCorrida?" em "+r.tempoCorrida:" — sem tempo registrado")+(runInfo.detail?" • "+runInfo.detail:"")):"sem registro",
+        metaTxt:goals.runDesc,falta:faltaRun,gap:gapRun,unit:gapRunUnit,dec:0,lower:gapRunUnit!=="m",cur:dist,meta:goals.maxDist});
     }
-    out.push({key:"corrida",name:"Corrida",has:dist>0,pct:runInfo.pct,apto:runInfo.apto,
-      curTxt:dist>0?(dist+"m"+(r.tempoCorrida?" em "+r.tempoCorrida:"")+(runInfo.detail?" • "+runInfo.detail:"")):"sem registro",
-      metaTxt:goals.runDesc,falta:faltaRun,gap:gapRun,unit:gapRunUnit,dec:0,lower:gapRunUnit!=="m",cur:dist,meta:goals.maxDist});
     lower("shuttle","Shuttle run",r.shuttle,goals.shuttle,"s",1);
     higher("salto","Impulsão / salto",r.salto,goals.salto,"m",2);
     lower("tiro50","Tiro 50m",r.tiro50,goals.tiro50,"s",1);
     if(goals.hasNatacao){
       if(goals.natacao) lower("natacao","Natação 50m",r.natacao,goals.natacao,"s",0);
       else { var nc=Number(r.natacao)||0;
+        // Índice "tempo livre" explícito: completar a travessia é a prova.
         out.push({key:"natacao",name:"Natação 50m",has:nc>0,pct:nc>0?100:0,apto:nc>0,
-          curTxt:nc>0?nc+"s":"sem registro",metaTxt:"tempo livre",falta:nc>0?"":"registre uma travessia",
+          label:nc>0?"APTO ✓":"SEM REGISTRO",state:nc>0?"apto":"sem-registro",incomplete:false,projection:false,
+          curTxt:nc>0?nc+"s":"sem registro",metaTxt:"completar (tempo livre)",falta:nc>0?"":"registre uma travessia",
           gap:null,unit:"s",dec:0,lower:true,cur:nc,meta:null}); }
     }
     out.forEach(function(p){
-      p.status=!p.has?"sem":(p.apto?"verde":(p.pct>=85?"amarelo":"vermelho"));
+      p.status=!p.has?"sem":(p.apto?"verde":((p.incomplete||p.projection||p.pct>=85)?"amarelo":"vermelho"));
     });
     return out;
   }
   function tafOverallPct(provas){
     if(!provas||!provas.length)return 0;
-    return Math.round(provas.reduce(function(a,p){return a+p.pct;},0)/provas.length);
+    if(provas.every(function(p){return p.apto;}))return 100;
+    return Math.min(99,Math.floor(provas.reduce(function(a,p){return a+p.pct;},0)/provas.length));
   }
   // Meta da semana: fecha o gap em parcelas iguais até a prova, com tetos sãos.
   function tafWeeklyTarget(p,weeksLeft){
@@ -6335,7 +7369,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
         '<div style="font-size:13px;font-weight:800;"><span style="color:'+dot[p.status]+';">●</span> '+escHtml(p.name)+' <span style="color:var(--muted);font-weight:700;">'+p.pct+'%</span></div>'+
         '<div style="font-size:11.5px;color:var(--muted);">Atual: <strong style="color:var(--text);">'+escHtml(p.curTxt)+'</strong> • Índice: '+escHtml(p.metaTxt)+(p.falta?' • <strong style="color:var(--orange);">'+escHtml(p.falta)+'</strong>':"")+'</div>'+
         (weekly?'<div style="font-size:11.5px;color:var(--accent);font-weight:700;">Meta da semana: '+escHtml(weekly)+'</div>':"")+
-        '</div><span class="badge '+(p.status==="verde"?"apto":p.status==="amarelo"?"warn":p.status==="vermelho"?"falta":"info")+'">'+lbl[p.status]+'</span></div>';
+        '</div><span class="badge '+(p.status==="verde"?"apto":p.status==="amarelo"?"warn":p.status==="vermelho"?"falta":"info")+'">'+escHtml(p.label||lbl[p.status])+'</span></div>';
     }).join("");
     html+='<div class="row" style="gap:8px;margin-top:10px;"><button class="btn-orange" id="btnSaveSimulado" type="button" style="flex:1;">🏁 Salvar simulado</button>'+
       '<button class="pill-btn blue" id="btnShareTaf" type="button">Compartilhar diagnóstico</button></div>'+
@@ -7246,6 +8280,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
   }
 
   var gpsWatchId = null;
+  var gpsStartTs = 0;
   var gpsLastPos = null;
   var gpsElapsedInterval = null;
   var gpsWakeLock = null;
@@ -7293,6 +8328,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     var btnGps = document.getElementById("btnGpsToggle");
     if (gpsWatchId !== null) {
       saveLastRunSnapshot("Corrida GPS");
+      apexRunFinishAfterSave();
       stopBtSim();
       btState.speedKmh = 0;
       setBtBadgeState(false, "Offline");
@@ -7307,6 +8343,11 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
       return;
     }
 
+    if (!window.__apexRecovering && apexRunPendingInfo()) {
+      apexRunDismissedFor = null;
+      apexRunRecoveryCheck(true);
+      return;
+    }
     setRunMetricsMode("gps");
     gpsAccuracyM = null;
     // Zera para iniciar nova corrida de rua limpa
@@ -7330,7 +8371,8 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
       navigator.wakeLock.request("screen").then(function (wl) { gpsWakeLock = wl; }).catch(function () {});
     }
 
-    var gpsStartTs = Date.now();
+    gpsStartTs = Date.now() - Math.round((window.__apexResumeBaseSec || 0) * 1000);
+    window.__apexResumeBaseSec = 0;
     gpsElapsedInterval = setInterval(function () {
       btState.elapsedSec = Math.floor((Date.now() - gpsStartTs) / 1000);
       var elEl = document.getElementById("btElapsed");
@@ -7377,15 +8419,328 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
       btState.speedKmh = speedKmh;
       btState.lastTs = now;
       updateBtUI();
+      apexRunPersistTick(false);
     }, function (err) {
       stopBtSim();
-      if ((btState.distM || 0) >= 10) { try { saveLastRunSnapshot("GPS interrompido (salvo automático)"); } catch (e) {} }
+      if ((btState.distM || 0) >= 10) { try { saveLastRunSnapshot("GPS interrompido (salvo automático)"); apexRunFinishAfterSave(); } catch (e) {} }
       setBtBadgeState(false, "Offline");
       var msg = (err && err.code === 1) ? "Permissão de localização negada." : "Erro ao obter sinal de GPS.";
       document.getElementById("btStatusText").textContent = msg;
       showToast(msg);
     }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 });
   }
+
+  /*APEXFIT-CORRIDA-RECUPERACAO-V1*/
+  // ==================== Corrida interrompida: persistencia + recuperacao ====================
+  // Bug C1 (teste 10 agentes): se o Android matar o app no meio da corrida,
+  // o percurso evaporava. Agora:
+  //  - No APK, o servico nativo grava cada ponto no disco durante a corrida
+  //    (RunStore) e a tela consulta ApexNative.getPendingRunSummary().
+  //  - No PWA/navegador, a tela grava o andamento (distancia, tempo, trajeto)
+  //    no localStorage a cada poucos segundos durante a corrida.
+  //  - Ao reabrir com corrida nao encerrada, aparece o cartao de recuperacao:
+  //    Retomar de onde parou / Salvar o registrado / Descartar (so com toque
+  //    explicito + confirmacao) / Depois. Nunca descarta em silencio.
+  //  - Encerrar normalmente (Parar e Salvar) limpa o registro guardado.
+  var APEX_RUN_PENDING_KEY = "apexfit_run_pending_v1";
+  var APEX_RUN_SAVED_KEY = "apexfit_run_saved_sessions_v1";
+  var apexRunLocalSessionId = null;
+  var apexRunPersistLast = 0;
+  var apexRunDismissedFor = null;
+
+  function apexRunNative() {
+    return (typeof window !== "undefined" && window.ApexNative) ? window.ApexNative : null;
+  }
+  function apexRunSavedSessions() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(APEX_RUN_SAVED_KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function apexRunMarkSaved(id) {
+    if (!id) return;
+    try {
+      var arr = apexRunSavedSessions();
+      if (arr.indexOf(id) === -1) arr.push(id);
+      localStorage.setItem(APEX_RUN_SAVED_KEY, JSON.stringify(arr.slice(-20)));
+    } catch (e) {}
+  }
+  function apexRunCurrentSessionId() {
+    var nat = apexRunNative();
+    if (nat && nat.getSessionId) {
+      try { var id = nat.getSessionId(); if (id) return id; } catch (e) {}
+    }
+    if (!apexRunLocalSessionId)
+      apexRunLocalSessionId = "local-" + Date.now() + "-" + Math.floor(Math.random() * 1e6);
+    return apexRunLocalSessionId;
+  }
+  // Grava o andamento durante a corrida (PWA; no APK e o espelho da tela).
+  function apexRunPersistTick(force) {
+    if (gpsWatchId === null) return;
+    var now = Date.now();
+    if (!force && now - apexRunPersistLast < 2000) return;
+    apexRunPersistLast = now;
+    try {
+      localStorage.setItem(APEX_RUN_PENDING_KEY, JSON.stringify({
+        v: 1,
+        sessionId: apexRunCurrentSessionId(),
+        startedAt: gpsStartTs || now,
+        updatedAt: now,
+        distM: Math.round(btState.distM || 0),
+        elapsedSec: Math.round(btState.elapsedSec || 0),
+        track: (gpsTrackPoints || []).slice(-300)
+      }));
+    } catch (e) {}
+  }
+  function apexRunClearLocal() {
+    try { localStorage.removeItem(APEX_RUN_PENDING_KEY); } catch (e) {}
+    apexRunLocalSessionId = null;
+  }
+  // Chamado depois de salvar a corrida (Parar e Salvar / erro com salvamento):
+  // so agora o registro guardado pode sumir, no aparelho e no nativo.
+  function apexRunFinishAfterSave() {
+    apexRunMarkSaved(apexRunCurrentSessionId());
+    apexRunClearLocal();
+    var nat = apexRunNative();
+    if (nat && nat.finishGps) { try { nat.finishGps(); } catch (e) {} }
+  }
+  function apexRunFmtKm(m) {
+    return ((m || 0) / 1000).toFixed(2).replace(".", ",") + " km";
+  }
+  // Corrida guardada nao decidida? Nativo tem prioridade (inclui os pontos
+  // gravados com a tela bloqueada/app morto, que a tela nao viu).
+  function apexRunPendingInfo() {
+    var nat = apexRunNative();
+    if (nat && nat.getPendingRunSummary) {
+      try {
+        var raw = nat.getPendingRunSummary();
+        if (raw) {
+          var s = JSON.parse(raw);
+          if (s && s.sessionId) {
+            if (apexRunSavedSessions().indexOf(s.sessionId) !== -1) {
+              // Ja salva (ex.: salvou e o app morreu antes de limpar):
+              // limpa o registro sem oferecer de novo, sem duplicar.
+              if (nat.finishGps) nat.finishGps();
+              apexRunClearLocal();
+              return null;
+            }
+            return {
+              source: "native", sessionId: s.sessionId,
+              startedAt: s.startedAt, firstTs: s.firstTs, lastTs: s.lastTs,
+              distM: s.approxDistM || 0,
+              elapsedSec: Math.max(0, Math.round(((s.lastTs || 0) - (s.firstTs || 0)) / 1000)),
+              running: !!s.running
+            };
+          }
+        }
+      } catch (e) {}
+    }
+    try {
+      var local = JSON.parse(localStorage.getItem(APEX_RUN_PENDING_KEY) || "null");
+      if (!local || !local.sessionId) return null;
+      if (apexRunSavedSessions().indexOf(local.sessionId) !== -1) {
+        apexRunClearLocal();
+        return null;
+      }
+      var ageMs = Date.now() - (local.updatedAt || 0);
+      var meaningful = (local.distM || 0) >= 10 || (local.elapsedSec || 0) >= 30;
+      if (!meaningful || ageMs > 48 * 3600 * 1000) {
+        if (!meaningful) apexRunClearLocal();
+        return null;
+      }
+      return {
+        source: "local", sessionId: local.sessionId,
+        startedAt: local.startedAt, lastTs: local.updatedAt,
+        distM: local.distM || 0, elapsedSec: local.elapsedSec || 0,
+        track: Array.isArray(local.track) ? local.track : []
+      };
+    } catch (e) { return null; }
+  }
+  function apexRunHideCard() {
+    var old = document.getElementById("apexRunRecoveryCard");
+    if (old) old.remove();
+  }
+  function apexRunRecoveryCheck(force) {
+    if (typeof document === "undefined") return;
+    if (gpsWatchId !== null) { apexRunHideCard(); return; }
+    var info = apexRunPendingInfo();
+    if (!info) { apexRunHideCard(); return; }
+    if (!force && apexRunDismissedFor === info.sessionId) return;
+    if (document.getElementById("apexRunRecoveryCard")) return;
+    var when = "";
+    try {
+      var d = new Date(info.lastTs || info.startedAt || Date.now());
+      var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+      when = " Registrado até " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ".";
+    } catch (e) {}
+    var box = document.createElement("div");
+    box.id = "apexRunRecoveryCard";
+    box.setAttribute("style",
+      "position:fixed;left:16px;right:16px;bottom:24px;z-index:99998;" +
+      "background:#12202e;color:#fff;border:1px solid #2dd4bf;" +
+      "border-radius:14px;padding:16px;font-family:sans-serif;" +
+      "font-size:15px;line-height:1.45;box-shadow:0 8px 30px rgba(0,0,0,.5)");
+    var title = document.createElement("div");
+    title.textContent = "Corrida interrompida";
+    title.setAttribute("style", "font-weight:800;font-size:17px;margin-bottom:6px");
+    var txt = document.createElement("div");
+    txt.textContent =
+      "Guardamos aproximadamente " + apexRunFmtKm(info.distM) + " em " +
+      fmtSec(info.elapsedSec || 0) + " de corrida." + when +
+      " O app foi interrompido, mas o percurso não foi apagado. " +
+      "O tempo fora do app não entra na conta.";
+    box.appendChild(title);
+    box.appendChild(txt);
+    function addBtn(label, primary, fn) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = label;
+      b.setAttribute("style",
+        "display:block;width:100%;margin-top:10px;border:0;border-radius:10px;" +
+        "padding:12px;font-size:15px;font-weight:700;" +
+        (primary
+          ? "background:#2dd4bf;color:#04211c"
+          : "background:#1d3247;color:#fff"));
+      b.onclick = function () { fn(info); };
+      box.appendChild(b);
+      return b;
+    }
+    addBtn("Retomar de onde parou", true, apexRunRecoverResume);
+    addBtn("Salvar o registrado", false, apexRunRecoverSave);
+    addBtn("Descartar corrida", false, apexRunRecoverDiscard);
+    addBtn("Decidir depois", false, function (inf) {
+      apexRunDismissedFor = inf.sessionId;
+      apexRunHideCard();
+    });
+    document.body.appendChild(box);
+  }
+  function apexRunRecoverSave(info) {
+    if (apexRunSavedSessions().indexOf(info.sessionId) !== -1) {
+      apexRunFinishAfterSave();
+      apexRunHideCard();
+      showToast("Essa corrida já estava salva.");
+      return;
+    }
+    if (info.source === "native") {
+      var nat = apexRunNative();
+      var data = null;
+      try { data = JSON.parse(nat.getPendingRun() || "null"); } catch (e) {}
+      if (!data || !Array.isArray(data.points) || data.points.length < 2) {
+        showToast("Não consegui ler a corrida guardada. Ela continua guardada no aparelho.");
+        return;
+      }
+      // Mesma conta da corrida ao vivo: filtro da ponte (parado=0, salto
+      // fora) + soma haversine com as regras da tela.
+      var emitted = (typeof window.__apexFilterPoints === "function")
+        ? window.__apexFilterPoints(data.points)
+        : data.points.map(function (a) {
+            return { lat: a[0], lon: a[1], ts: a[6] };
+          });
+      var dist = 0, prev = null;
+      emitted.forEach(function (p) {
+        if (prev) {
+          var dM = haversineMeters(prev.lat, prev.lon, p.lat, p.lon);
+          var dt = (p.ts - prev.ts) / 1000;
+          if (dM >= 2 && dt > 0 && (dM / dt) < 20) dist += dM;
+        }
+        prev = p;
+      });
+      var firstTs = data.points[0][6];
+      var lastTs = data.points[data.points.length - 1][6];
+      setRunMetricsMode("gps");
+      btState.distM = dist;
+      btState.elapsedSec = Math.max(0, Math.round((lastTs - firstTs) / 1000));
+      btState.speedKmh = 0;
+      gpsTrackPoints = emitted.map(function (p) {
+        return [Math.round(p.lat * 1e5) / 1e5, Math.round(p.lon * 1e5) / 1e5];
+      });
+      saveLastRunSnapshot("Corrida recuperada (app interrompido)");
+      apexRunMarkSaved(info.sessionId);
+      apexRunClearLocal();
+      if (nat.finishGps) { try { nat.finishGps(); } catch (e) {} }
+    } else {
+      setRunMetricsMode("gps");
+      btState.distM = info.distM || 0;
+      btState.elapsedSec = info.elapsedSec || 0;
+      btState.speedKmh = 0;
+      gpsTrackPoints = info.track || [];
+      saveLastRunSnapshot("Corrida recuperada (app interrompido)");
+      apexRunMarkSaved(info.sessionId);
+      apexRunClearLocal();
+    }
+    apexRunHideCard();
+    updateBtUI();
+    showToast("Corrida recuperada e salva: " + apexRunFmtKm(btState.distM) + ".");
+  }
+  function apexRunRecoverResume(info) {
+    if (info.source === "native") {
+      var nat = apexRunNative();
+      var data = null;
+      try { data = JSON.parse(nat.resumePendingRun() || "null"); } catch (e) {}
+      if (!data || !Array.isArray(data.points) || !data.points.length) {
+        showToast("Não consegui retomar agora. A corrida continua guardada no aparelho.");
+        return;
+      }
+      var firstTs = data.points[0][6];
+      var lastTs = data.points[data.points.length - 1][6];
+      window.__apexResumeBaseSec = Math.max(0, (lastTs - firstTs) / 1000);
+      window.__apexRecovering = true;
+      toggleGpsRun();
+      window.__apexRecovering = false;
+      if (gpsWatchId === null) {
+        showToast("Não consegui retomar agora. A corrida continua guardada no aparelho.");
+        return;
+      }
+      // Repete o percurso guardado pelo mesmo filtro ao vivo: distancia e
+      // trajeto voltam pra tela, e a gravacao continua na mesma sessao.
+      data.points.forEach(function (a) {
+        if (typeof window.__apexGpsDeliver === "function")
+          window.__apexGpsDeliver(a[0], a[1], a[2], a[3], a[4], a[5], a[6]);
+      });
+      // Interrupcao longa: o trecho sem registro nao vira distancia.
+      if (Date.now() - lastTs > 60000 &&
+          typeof window.__apexGpsReanchorNext === "function")
+        window.__apexGpsReanchorNext();
+    } else {
+      window.__apexResumeBaseSec = info.elapsedSec || 0;
+      window.__apexRecovering = true;
+      toggleGpsRun();
+      window.__apexRecovering = false;
+      if (gpsWatchId === null) {
+        showToast("Não consegui retomar agora. A corrida continua guardada.");
+        return;
+      }
+      btState.distM = info.distM || 0;
+      gpsTrackPoints = info.track || [];
+      gpsLastPos = null;
+    }
+    apexRunHideCard();
+    apexRunPersistTick(true);
+    updateBtUI();
+    showToast("Corrida retomada de onde parou: " + apexRunFmtKm(btState.distM) + ".");
+  }
+  function apexRunRecoverDiscard(info) {
+    var ok = window.confirm(
+      "Descartar a corrida guardada de aproximadamente " +
+      apexRunFmtKm(info.distM) + "? Isso apaga o percurso registrado e não tem volta.");
+    if (!ok) return;
+    var nat = apexRunNative();
+    if (info.source === "native" && nat && nat.discardGps) {
+      try { nat.discardGps(); } catch (e) {}
+    }
+    apexRunClearLocal();
+    apexRunHideCard();
+    showToast("Corrida guardada descartada.");
+  }
+  window.__apexRunRecoveryCheck = function () { apexRunRecoveryCheck(false); };
+  try {
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) apexRunPersistTick(true);
+    });
+    window.addEventListener("pagehide", function () { apexRunPersistTick(true); });
+    setTimeout(function () { apexRunRecoveryCheck(false); }, 1200);
+  } catch (e) {}
+  /*FIM-APEXFIT-CORRIDA-RECUPERACAO-V1*/
 
   // ==================== EVOLUTION & WEIGHT ====================
   function ensureEvoDefaults() {
@@ -7485,14 +8840,14 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     if (goals.flexao !== null) rows.push({ name: "Flex\u00e3o de Bra\u00e7os", cur: (r.flexao || 0) + " reps", meta: "\u2265 " + goals.flexao + " reps", apto: (r.flexao || 0) >= goals.flexao });
     if (goals.abd !== null) rows.push({ name: goals.abdLabel, cur: (r.abd || 0) + " reps", meta: "\u2265 " + goals.abd + " / 1m", apto: (r.abd || 0) >= goals.abd });
     var runInfo = runAptoInfo(r, goals);
-    rows.push({ name: "Corrida", cur: (r.corrida || 0) + "m" + (r.tempoCorrida ? " (" + r.tempoCorrida + ")" : "") + (runInfo.detail ? " \u2022 " + runInfo.detail : ""), meta: goals.runDesc, apto: runInfo.apto });
+    if ((goals.runReqs && goals.runReqs.length) || goals.maxDist) rows.push({ name: "Corrida", cur: (r.corrida || 0) + "m" + (r.tempoCorrida ? " (" + r.tempoCorrida + ")" : " (sem tempo registrado)") + (runInfo.detail ? " \u2022 " + runInfo.detail : ""), meta: goals.runDesc, apto: runInfo.apto, label: runInfo.label });
     if (goals.shuttle !== null) rows.push({ name: "Shuttle Run", cur: r.shuttle ? r.shuttle + "s" : "--", meta: "\u2264 " + goals.shuttle + "s", apto: r.shuttle > 0 && r.shuttle <= goals.shuttle });
     if (goals.salto !== null) rows.push({ name: "Impuls\u00e3o / Salto", cur: r.salto ? r.salto + "m" : "--", meta: "\u2265 " + goals.salto.toFixed(2) + "m", apto: r.salto >= goals.salto });
     if (goals.tiro50 !== null) rows.push({ name: "Tiro 50m", cur: r.tiro50 ? r.tiro50 + "s" : "--", meta: "\u2264 " + goals.tiro50 + "s", apto: r.tiro50 > 0 && r.tiro50 <= goals.tiro50 });
     if (goals.hasNatacao) rows.push({ name: "Nata\u00e7\u00e3o 50m", cur: r.natacao ? r.natacao + "s" : "--", meta: goals.natacao ? "\u2264 " + goals.natacao + "s" : "Tempo livre", apto: goals.natacao ? (r.natacao > 0 && r.natacao <= goals.natacao) : (r.natacao > 0) });
 
     document.getElementById("tafStatusCards").innerHTML = rows.map(function (it) {
-      return '<div class="alt-item" style="margin-bottom:7px;"><div><div style="font-size:13px;font-weight:800;">' + it.name + '</div><div style="font-size:11px;color:var(--muted);">Atual: <strong>' + it.cur + '</strong> &bull; Meta: ' + it.meta + '</div></div><span class="badge ' + (it.apto ? 'apto' : 'falta') + '">' + (it.apto ? 'APTO \u2713' : 'FALTA') + '</span></div>';
+      return '<div class="alt-item" style="margin-bottom:7px;"><div><div style="font-size:13px;font-weight:800;">' + it.name + '</div><div style="font-size:11px;color:var(--muted);">Atual: <strong>' + it.cur + '</strong> &bull; Meta: ' + it.meta + '</div></div><span class="badge ' + (it.apto ? 'apto' : (it.label === 'INCOMPLETO' || it.label === 'PROJEÇÃO' ? 'warn' : 'falta')) + '">' + (it.label || (it.apto ? 'APTO \u2713' : 'FALTA')) + '</span></div>';
     }).join("");
     syncTafActivitiesVisibility();
     renderTafChart();
@@ -7630,15 +8985,15 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
     if (!svg) return;
     var goals = getCombinedTafGoals(), r = state.tafResults || {};
     var items = [];
-    if (goals.barra !== null) items.push({ lbl: "Barra", pct: Math.min(100, Math.round(((r.barra || 0) / goals.barra) * 100)), apto: (r.barra || 0) >= goals.barra });
-    if (goals.flexao !== null) items.push({ lbl: "Flex.", pct: Math.min(100, Math.round(((r.flexao || 0) / goals.flexao) * 100)), apto: (r.flexao || 0) >= goals.flexao });
-    if (goals.abd !== null) items.push({ lbl: "Abd.", pct: Math.min(100, Math.round(((r.abd || 0) / goals.abd) * 100)), apto: (r.abd || 0) >= goals.abd });
+    if (goals.barra !== null) items.push({ lbl: "Barra", pct: tafPctHonesto(r.barra, goals.barra, false), apto: (r.barra || 0) > 0 && (r.barra || 0) >= goals.barra });
+    if (goals.flexao !== null) items.push({ lbl: "Flex.", pct: tafPctHonesto(r.flexao, goals.flexao, false), apto: (r.flexao || 0) > 0 && (r.flexao || 0) >= goals.flexao });
+    if (goals.abd !== null) items.push({ lbl: "Abd.", pct: tafPctHonesto(r.abd, goals.abd, false), apto: (r.abd || 0) > 0 && (r.abd || 0) >= goals.abd });
     var runInfoC = runAptoInfo(r, goals);
-    items.push({ lbl: "Corr.", pct: runInfoC.pct, apto: runInfoC.apto });
-    if (goals.shuttle !== null) items.push({ lbl: "Shutt.", pct: r.shuttle > 0 ? Math.min(100, Math.round((goals.shuttle / r.shuttle) * 100)) : 0, apto: r.shuttle > 0 && r.shuttle <= goals.shuttle });
-    if (goals.salto !== null) items.push({ lbl: "Salto", pct: r.salto > 0 ? Math.min(100, Math.round((r.salto / goals.salto) * 100)) : 0, apto: r.salto >= goals.salto });
-    if (goals.tiro50 !== null) items.push({ lbl: "50m", pct: r.tiro50 > 0 ? Math.min(100, Math.round((goals.tiro50 / r.tiro50) * 100)) : 0, apto: r.tiro50 > 0 && r.tiro50 <= goals.tiro50 });
-    if (goals.hasNatacao) items.push({ lbl: "Nata\u00e7.", pct: r.natacao > 0 ? (goals.natacao ? Math.min(100, Math.round((goals.natacao / r.natacao) * 100)) : 100) : 0, apto: goals.natacao ? (r.natacao > 0 && r.natacao <= goals.natacao) : (r.natacao > 0) });
+    if ((goals.runReqs && goals.runReqs.length) || goals.maxDist) items.push({ lbl: "Corr.", pct: runInfoC.pct, apto: runInfoC.apto });
+    if (goals.shuttle !== null) items.push({ lbl: "Shutt.", pct: tafPctHonesto(r.shuttle, goals.shuttle, true), apto: r.shuttle > 0 && r.shuttle <= goals.shuttle });
+    if (goals.salto !== null) items.push({ lbl: "Salto", pct: tafPctHonesto(r.salto, goals.salto, false), apto: r.salto > 0 && r.salto >= goals.salto });
+    if (goals.tiro50 !== null) items.push({ lbl: "50m", pct: tafPctHonesto(r.tiro50, goals.tiro50, true), apto: r.tiro50 > 0 && r.tiro50 <= goals.tiro50 });
+    if (goals.hasNatacao) items.push({ lbl: "Nata\u00e7.", pct: r.natacao > 0 ? (goals.natacao ? tafPctHonesto(r.natacao, goals.natacao, true) : 100) : 0, apto: goals.natacao ? (r.natacao > 0 && r.natacao <= goals.natacao) : (r.natacao > 0) });
 
     var aptoCount = items.filter(function (x) { return x.apto; }).length;
     var badge = document.getElementById("tafChartAptoBadge");
@@ -8170,7 +9525,7 @@ body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr
   function fmtDateBR(s){var d=parseDateStr(s);if(!d)return s||"";var m=d.getMonth()+1,da=d.getDate();return (da<10?"0":"")+da+"/"+(m<10?"0":"")+m+"/"+d.getFullYear();}
   var DAY_SHORT={seg:"Seg",ter:"Ter",qua:"Qua",qui:"Qui",sex:"Sex",sab:"Sáb",dom:"Dom"};
   var undoFn=null,undoTimer=null;
-  function showUndo(msg,fn){var bar=document.getElementById("undoBar"),txt=document.getElementById("undoTxt");if(!bar){showToast(msg);return;}txt.textContent=msg;undoFn=fn;bar.classList.add("show");clearTimeout(undoTimer);undoTimer=setTimeout(function(){bar.classList.remove("show");undoFn=null;},6000);}
+  function showUndo(msg,fn,label,ms){var bar=document.getElementById("undoBar"),txt=document.getElementById("undoTxt"),btn=document.getElementById("btnUndo");if(!bar){showToast(msg);return;}txt.textContent=msg;if(btn)btn.textContent=label||"Desfazer";undoFn=fn;bar.classList.add("show");clearTimeout(undoTimer);undoTimer=setTimeout(function(){bar.classList.remove("show");undoFn=null;if(btn)btn.textContent="Desfazer";},ms||6000);}
   function vibrateMs(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
   var timerWakeLock=null;
   function acquireTimerWakeLock(){try{if(navigator.wakeLock&&navigator.wakeLock.request&&!timerWakeLock){navigator.wakeLock.request("screen").then(function(wl){timerWakeLock=wl;wl.addEventListener&&wl.addEventListener("release",function(){timerWakeLock=null;});}).catch(function(){});}}catch(e){}}
@@ -9323,9 +10678,9 @@ var ANIM_TARGET = {
     var apto=rows.filter(function(r){return r.apto;}).length;
     var goals=getCombinedTafGoals(),r=state.tafResults||{};
     var pcts=[];
-    function addPct(name,cur,goal,lower){if(goal===null||goal===undefined||!goal)return;var pct=lower?(cur>0?Math.min(100,Math.round(goal/cur*100)):0):Math.min(100,Math.round((cur||0)/goal*100));pcts.push({name:name,pct:pct});}
+    function addPct(name,cur,goal,lower){if(goal===null||goal===undefined||!goal)return;pcts.push({name:name,pct:tafPctHonesto(cur,goal,lower)});}
     addPct("Barra",r.barra,goals.barra,false);addPct("Flexão",r.flexao,goals.flexao,false);addPct("Abdominal",r.abd,goals.abd,false);
-    pcts.push({name:"Corrida",pct:runAptoInfo(r,goals).pct});addPct("Shuttle",r.shuttle,goals.shuttle,true);addPct("Salto",r.salto,goals.salto,false);
+    if((goals.runReqs&&goals.runReqs.length)||goals.maxDist)pcts.push({name:"Corrida",pct:runAptoInfo(r,goals).pct});addPct("Shuttle",r.shuttle,goals.shuttle,true);addPct("Salto",r.salto,goals.salto,false);
     addPct("Tiro 50m",r.tiro50,goals.tiro50,true);if(goals.hasNatacao)addPct("Natação",r.natacao,goals.natacao,true);
     pcts.sort(function(a,b){return a.pct-b.pct;});
     var weak=pcts.length?pcts[0]:null;
@@ -10811,6 +12166,7 @@ var ANIM_TARGET = {
 
     // Cloud & Auth events
     document.getElementById("btnCloudStatus").onclick = function () {
+      if (typeof syncConflictPending !== "undefined" && syncConflictPending) { syncOpenConflictChoice(); return; }
       if (currentUser) switchPage("rotina");
       else openAuthModal();
     };
@@ -11000,25 +12356,17 @@ var ANIM_TARGET = {
 
     document.getElementById("btnForceSyncNow").onclick = function () {
       if (!currentUser) return;
-      pushStateToCloud(true);
+      if (typeof syncConflictPending !== "undefined" && syncConflictPending) { syncOpenConflictChoice(); return; }
       showToast("Sincronizando com a nuvem...");
+      pushStateToCloud(true).then(function (ok) {
+        showToast(ok ? "Sincronizado com a nuvem." : "Ainda não sincronizou. Seus dados estão neste aparelho; confira a internet e tente de novo.");
+      });
     };
 
     document.getElementById("btnLogoutCloud").onclick = function () {
-      if (!fbAuth) return;
-      clearTimeout(cloudSyncTimer); clearTimeout(rankingSyncTimer);
-      if (rankingUnsubscribe) { try { rankingUnsubscribe(); } catch (e) {} rankingUnsubscribe = null; }
-      fbAuth.signOut().then(function () {
-        currentUser = null;
-        try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(SESSION_KEY); localStorage.removeItem(RANK_CACHE_KEY); } catch (e) {}
-        remoteRankingEntries = [];
-        state = createDefaultState();
-        applyTheme(state.theme || "apex");
-        renderAll();
-        updateCloudStatusUI();
-        openOnboarding(false);
-        showToast("Voc\u00ea saiu da conta. Pronto para novo acesso!");
-      }).catch(function () { showToast("N\u00e3o foi poss\u00edvel sair agora. Tente de novo."); });
+      // Fatia 1 (C2): avisa se ha dado nao sincronizado e so apaga o local
+      // com confirmacao explicita. Ver syncLogoutFlow.
+      syncLogoutFlow();
     };
 
     // Onboarding
@@ -11109,42 +12457,110 @@ var ANIM_TARGET = {
       if (!txt) { showToast("Cole o texto do edital primeiro!"); return; }
       var sex = (tafFinderOpenedFromOnboarding ? obDraft.sex : state.profile.sex) === "F" ? "F" : "M";
       var p = parseEditalTextToSpec(txt, sex);
-      document.getElementById("ctBarra").value = p.barra || "";
-      document.getElementById("ctFlexao").value = p.flexao || "";
-      document.getElementById("ctAbd").value = p.abd || "";
-      document.getElementById("ctAbdType").value = p.abdType;
-      document.getElementById("ctCorrDist").value = p.corridaDist || "";
-      document.getElementById("ctCorrMin").value = p.corridaSec ? (p.corridaSec / 60) : "";
-      document.getElementById("ctShuttle").value = p.shuttleSec || "";
-      document.getElementById("ctSalto").value = p.saltoM || "";
-      document.getElementById("ctTiro50").value = p.tiro50Sec || "";
-      document.getElementById("ctNatacao").value = p.natacaoSec || "";
-      showToast("Texto lido! Confira os campos e salve.");
+      var fieldIds = { barra: "ctBarra", flexao: "ctFlexao", abd: "ctAbd", corridaDist: "ctCorrDist",
+        corridaSec: "ctCorrMin", shuttleSec: "ctShuttle", saltoM: "ctSalto", tiro50Sec: "ctTiro50", natacaoSec: "ctNatacao" };
+      document.getElementById("ctBarra").value = p.barra === null ? "" : p.barra;
+      document.getElementById("ctBarraUnit").value = p.barraUnit || "";
+      document.getElementById("ctFlexao").value = p.flexao === null ? "" : p.flexao;
+      document.getElementById("ctAbd").value = p.abd === null ? "" : p.abd;
+      document.getElementById("ctAbdType").value = p.abdType || "";
+      document.getElementById("ctCorrDist").value = p.corridaDist === null ? "" : p.corridaDist;
+      document.getElementById("ctCorrMin").value = p.corridaSec === null ? "" : (p.corridaSec / 60);
+      document.getElementById("ctShuttle").value = p.shuttleSec === null ? "" : p.shuttleSec;
+      document.getElementById("ctSalto").value = p.saltoM === null ? "" : p.saltoM;
+      document.getElementById("ctTiro50").value = p.tiro50Sec === null ? "" : p.tiro50Sec;
+      document.getElementById("ctNatacao").value = p.natacaoSec === null ? "" : p.natacaoSec;
+      // Marca visualmente: vazio = não achei; contorno laranja = confira.
+      Object.keys(fieldIds).forEach(function (f) {
+        var el = document.getElementById(fieldIds[f]);
+        if (el) el.style.outline = "";
+      });
+      ["ctBarraUnit", "ctAbdType"].forEach(function (id) {
+        var el = document.getElementById(id); if (el) el.style.outline = "";
+      });
+      var meta = p._meta || { found: [], missing: [], uncertain: [] };
+      meta.missing.forEach(function (x) {
+        var el = document.getElementById(fieldIds[x.field]);
+        if (el) el.style.outline = "2px solid var(--orange)";
+      });
+      meta.uncertain.forEach(function (x) {
+        var el = document.getElementById(fieldIds[x.field] || (x.field === "barraUnit" ? "ctBarraUnit" : x.field === "abdType" ? "ctAbdType" : ""));
+        if (el) el.style.outline = "2px solid var(--orange)";
+      });
+      var status = document.getElementById("ctParseStatus");
+      if (status) {
+        var html = "";
+        if (meta.found.length) html += "<div>✅ Lidos do texto (" + meta.found.length + "): confira os valores antes de salvar.</div>";
+        meta.missing.forEach(function (x) {
+          html += "<div>⚠️ <strong>" + escHtml(x.label) + "</strong>: não achei no texto — campo vazio, confira/preencha (não chutei um padrão).</div>";
+        });
+        meta.uncertain.forEach(function (x) {
+          html += "<div>❓ <strong>" + escHtml(x.label) + "</strong>: " + escHtml(x.msg) + " — confirme antes de salvar.</div>";
+        });
+        if (!meta.found.length) html += "<div>⚠️ Nenhum índice foi lido. Preencha manualmente conferindo o edital.</div>";
+        status.innerHTML = html;
+        status.style.display = "block";
+      }
+      showToast(meta.missing.length || meta.uncertain.length
+        ? "Texto lido com pendências — confira os campos marcados."
+        : "Texto lido! Confira os campos e salve.");
     };
     document.getElementById("btnSaveCustomTaf").onclick = function () {
       var name = document.getElementById("customTafName").value.trim();
       if (!name) { showToast("Informe o nome do concurso."); return; }
       var sex = (tafFinderOpenedFromOnboarding ? obDraft.sex : state.profile.sex) === "F" ? "F" : "M";
-      var corrMin = parseFloat(document.getElementById("ctCorrMin").value) || 12;
+      // Campo vazio continua vazio (null): salvar NÃO completa com padrão
+      // (nada de corrida 2400m/12min chutada). Corrida pela metade não salva.
+      var corrDistRaw = document.getElementById("ctCorrDist").value.trim();
+      var corrMinRaw = document.getElementById("ctCorrMin").value.trim();
+      if ((corrDistRaw === "") !== (corrMinRaw === "")) {
+        showToast("Corrida incompleta: preencha distância E tempo, ou deixe os dois vazios.");
+        return;
+      }
+      var barraRaw = document.getElementById("ctBarra").value.trim();
+      var barraUnit = document.getElementById("ctBarraUnit").value || null;
+      if (barraRaw !== "" && !barraUnit) {
+        showToast("Confirme a unidade da barra: repetições ou segundos.");
+        return;
+      }
+      var abdRaw = document.getElementById("ctAbd").value.trim();
+      var abdType = document.getElementById("ctAbdType").value || null;
+      if (abdRaw !== "" && !abdType) {
+        showToast("Escolha o tipo de abdominal do edital antes de salvar.");
+        return;
+      }
       var sObj = {
-        barra: parseInt(document.getElementById("ctBarra").value, 10) || null,
-        barraUnit: sex === "F" ? "seg" : "reps",
+        barra: barraRaw === "" ? null : parseInt(barraRaw, 10),
+        barraUnit: barraRaw === "" ? null : barraUnit,
         flexao: parseInt(document.getElementById("ctFlexao").value, 10) || null,
-        abd: parseInt(document.getElementById("ctAbd").value, 10) || null,
-        abdType: document.getElementById("ctAbdType").value,
-        corridaDist: parseInt(document.getElementById("ctCorrDist").value, 10) || 2400,
-        corridaSec: Math.round(corrMin * 60),
+        abd: abdRaw === "" ? null : parseInt(abdRaw, 10),
+        abdType: abdRaw === "" ? null : abdType,
+        corridaDist: corrDistRaw === "" ? null : parseInt(corrDistRaw, 10),
+        corridaSec: corrMinRaw === "" ? null : Math.round(parseFloat(corrMinRaw) * 60),
         shuttleSec: parseFloat(document.getElementById("ctShuttle").value) || null,
         saltoM: parseFloat(document.getElementById("ctSalto").value) || null,
         tiro50Sec: parseFloat(document.getElementById("ctTiro50").value) || null,
         natacaoSec: parseInt(document.getElementById("ctNatacao").value, 10) || null
       };
+      var anyIndex = ["barra", "flexao", "abd", "corridaDist", "shuttleSec", "saltoM", "tiro50Sec", "natacaoSec"]
+        .some(function (k) { return sObj[k] !== null && sObj[k] !== undefined; });
+      if (!anyIndex) {
+        showToast("Nenhum índice preenchido — confira o edital e preencha pelo menos um.");
+        return;
+      }
       sObj.summary = buildSummaryLine(sObj);
+      var emptySpec = { barra: null, barraUnit: null, flexao: null, abd: null, abdType: null,
+        corridaDist: null, corridaSec: null, shuttleSec: null, saltoM: null, tiro50Sec: null,
+        natacaoSec: null, summary: "" };
       var newId = "CUST_" + Date.now();
       var newTaf = {
         id: newId, name: name.slice(0, 22), full: name,
-        tags: normalizeStr(name), ref: "Edital Personalizado",
-        M: JSON.parse(JSON.stringify(sObj)), F: JSON.parse(JSON.stringify(sObj))
+        tags: normalizeStr(name),
+        ref: "Edital Personalizado (índices do sexo " + (sex === "F" ? "feminino" : "masculino") + " — confira o edital)",
+        // Só o sexo conferido recebe os índices; o outro fica vazio em vez
+        // de herdar cópia (índice do outro sexo não é índice).
+        M: sex === "M" ? sObj : JSON.parse(JSON.stringify(emptySpec)),
+        F: sex === "F" ? sObj : JSON.parse(JSON.stringify(emptySpec))
       };
       state.customTafs.unshift(newTaf);
       if (tafFinderOpenedFromOnboarding) {
@@ -11157,7 +12573,6 @@ var ANIM_TARGET = {
       closeModals();
       showToast("TAF \"" + newTaf.name + "\" adicionado e ativado!");
     };
-
 
 
     // General Navigation & Modals
@@ -11497,6 +12912,7 @@ var ANIM_TARGET = {
   try { initFirebaseIfConfigured(); } catch (e) { console.warn("initFirebaseIfConfigured error:", e); }
   window.addEventListener("online", function () {
     try {
+      if (typeof currentUser !== "undefined" && currentUser) pushStateToCloud(true);
       if (state.ranking && state.ranking.consent === true) {
         publishRankingToCloud();
         fetchRankingEntries();
@@ -11646,8 +13062,8 @@ var ANIM_TARGET = {
     var fail = function (err) {
       console.warn("commSavePendingPhoto", err && err.code);
       showToast(err && String(err.code || "").indexOf("permission-denied") !== -1
-        ? "O servidor não permitiu salvar a foto agora. Confira sua participação na Comunidade e toque em Salvar foto de novo — a prévia continua aqui."
-        : "Não consegui salvar a foto agora. Confira a internet e toque em Salvar foto de novo.");
+        ? "Não foi possível salvar a foto agora: o servidor recusou neste momento, e isso não é algo que você fez errado. A prévia continua aqui; toque em Salvar foto de novo em instantes."
+        : "Não consegui salvar a foto agora. Confira a internet e toque em Salvar foto de novo; a prévia continua aqui.");
     };
     if (pending.kind === "perfil") {
       fbDb.collection("communityProfiles").doc(currentUser.uid).set({
@@ -11752,7 +13168,7 @@ var ANIM_TARGET = {
   }
   function commIsBlocked(uid) { return ensureCommunityState().blocked.indexOf(uid) !== -1; }
   function commRulesPendingMsg() {
-    return "O servidor não permitiu essa ação agora. Confira se sua participação na Comunidade está ativada e tente de novo em instantes.";
+    return "Não foi possível concluir agora: o servidor recusou neste momento, e isso não é algo que você fez errado. Tente de novo em instantes; se continuar, feche e abra o app.";
   }
   // As regras exigem o perfil publico (optIn) NO SERVIDOR para seguir/curtir/
   // comentar/postar. O opt-in local pode divergir (troca de conta, sync que
@@ -11777,12 +13193,15 @@ var ANIM_TARGET = {
       throw err;
     });
   }
-  function commErrMsg(err) {
-    if (err && err.commStage === "optin") return "Não consegui confirmar sua participação na Comunidade no servidor agora. Toque de novo em instantes.";
+  function commErrMsg(err, context) {
+    var prefix = context === "post" ? "Seu post NÃO foi publicado. " : "";
+    if (err && err.commStage === "optin") return prefix + "Não foi possível confirmar sua participação na Comunidade no servidor agora (falha temporária). Tente de novo em instantes.";
     var code = (err && err.code) || "";
-    if (code.indexOf("permission-denied") !== -1) return commRulesPendingMsg();
-    if (code.indexOf("unavailable") !== -1 || code.indexOf("network") !== -1) return "Sem conexão com a nuvem agora. Verifique a internet e tente de novo.";
-    return "Não foi possível carregar a Comunidade agora. Tente de novo em instantes.";
+    if (code.indexOf("permission-denied") !== -1) return prefix + commRulesPendingMsg();
+    if (code.indexOf("unavailable") !== -1 || code.indexOf("network") !== -1) return prefix + "Sem conexão com a nuvem agora. Verifique a internet e tente de novo.";
+    return prefix + (context === "post"
+      ? "Não foi possível publicar agora. Tente de novo em instantes."
+      : "Não foi possível carregar a Comunidade agora. Tente de novo em instantes.");
   }
 
   // ---- construção pura dos posts (testável) ----
@@ -11831,15 +13250,31 @@ var ANIM_TARGET = {
       createdAtMs: Number(run.ts) || Date.now()
     };
   }
+  // Post automatico que falha NUNCA some em silencio: avisa que nao postou
+  // e oferece tentar de novo com o mesmo docId (retry nao duplica).
+  function commShowAutoPostFailed(post, docId, err) {
+    var oQue = post && post.kind === "corrida" ? "Sua corrida" : "Seu treino";
+    var msg = oQue + " foi salvo neste aparelho, mas NÃO foi postado na Comunidade. " +
+      commErrMsg(err);
+    if (typeof showUndo === "function") {
+      showUndo(msg, function () { communityPublishPost(post, docId); }, "Tentar de novo", 15000);
+    } else {
+      showToast(msg);
+    }
+  }
   function communityPublishPost(post, docId) {
-    if (!post || !commIsOptIn() || !currentUser || !fbDb) return Promise.resolve(false);
-    if (post.uid !== currentUser.uid) return Promise.resolve(false);
+    if (!post || !commIsOptIn()) return Promise.resolve(false);
+    if (!currentUser || !fbDb || post.uid !== currentUser.uid) {
+      commShowAutoPostFailed(post, docId, { code: "unavailable" });
+      return Promise.resolve(false);
+    }
     return commEnsureServerOptIn().then(function () { return fbDb.collection("posts").doc(docId).set(post); }).then(function () {
-      showToast("Treino postado na Comunidade! 👥");
+      showToast(post.kind === "corrida" ? "Corrida postada na Comunidade! 👥" : "Treino postado na Comunidade! 👥");
       commLoadedOnce = false;
       return true;
     }).catch(function (err) {
       console.warn("communityPublishPost", err && err.code);
+      commShowAutoPostFailed(post, docId, err);
       return false;
     });
   }
@@ -11938,6 +13373,7 @@ var ANIM_TARGET = {
       createdAtMs: Date.now()
     };
     commComposerBusy = true;
+    var typedText = ta ? ta.value : "";
     renderCommComposer();
     commEnsureServerOptIn().then(function () { return fbDb.collection("posts").doc(currentUser.uid + "_m_" + Date.now()).set(post); }).then(function () {
       commComposerBusy = false;
@@ -11949,7 +13385,9 @@ var ANIM_TARGET = {
     }).catch(function (err) {
       commComposerBusy = false;
       renderCommComposer();
-      showToast(commErrMsg(err));
+      var ta2 = document.getElementById("commComposerText");
+      if (ta2 && typedText) ta2.value = typedText;
+      showToast(commErrMsg(err, "post") + " Seu texto continua aqui; toque em Publicar para tentar de novo.");
     });
   }
 
@@ -12654,7 +14092,7 @@ var ANIM_TARGET = {
         else commOpenCustomChallenge(challengeId);
       }).catch(function (err) {
         btn.disabled = false; btn.textContent = "Publicar prova 🏆";
-        showToast(commErrMsg(err));
+        showToast(commErrMsg(err, "post") + " Toque em Publicar prova para tentar de novo.");
       });
     };
   }
