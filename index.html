@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino v14.42</title>
+<title>ApexFit &bull; Treino v14.43</title>
 <style>
 /* FATIA2-A3: splash no primeiro paint (CSS inline, sem depender do JS do app) */
 #apexSplash{position:fixed;inset:0;z-index:1000;background:#0b0f14;color:#f3f6fa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;transition:opacity .35s ease}
@@ -1665,6 +1665,40 @@ input.input,select.input,textarea.input,textarea.textarea{min-height:44px}
 .terms-body b,.terms-body strong{color:var(--text)}
 .terms-body ul{margin:6px 0;padding-left:20px}
 .terms-link{min-height:44px;border:none;background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:800;cursor:pointer;padding:10px 6px;text-decoration:underline}
+/* ===== Rodada3-B acessibilidade/Hoje =====
+   Iniciar flutuante: alvo >=44px (era 80x35) e dock acima da pilula de
+   estatisticas com folga, sem sobrepor pilula nem conteudo (main ja
+   reserva padding-bottom pro dock+nav). */
+.fsd-btn{min-height:48px;min-width:48px;padding:12px 18px;font-size:14px;justify-content:center}
+.floating-session-dock{bottom:calc(132px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 28px)}
+body.focus-mode .floating-session-dock{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.floating-stats-pill{max-width:calc(100vw - 28px);flex-wrap:wrap;justify-content:center}
+/* Fonte grande 130-200%: nada estoura na horizontal. Barra inferior
+   encolhe e quebra o rotulo em vez de vazar; chips quebram linha. */
+html,body{overflow-x:clip}
+.bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+.nav-btn{min-width:0;overflow-wrap:anywhere;line-height:1.15}
+.nav-icon{flex-shrink:0}
+.chip{white-space:normal;text-align:center;overflow-wrap:anywhere}
+.hoje-checkin{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hoje-chip{min-width:0;overflow-wrap:anywhere}
+.hoje-atalhos{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hoje-atalho{min-width:0;overflow-wrap:anywhere}
+.hoje-prog-big{white-space:normal;overflow-wrap:anywhere}
+.hoje-dots{grid-template-columns:repeat(7,minmax(0,1fr))}
+.hoje-dot{min-width:0}
+.hoje-cta,.hoje-cta2{overflow-wrap:anywhere}
+.hoje-hero-tools{margin-top:10px}
+.today-btn{min-height:44px}
+.row{flex-wrap:wrap}
+/* Lembrete opt-in (bloco Minha semana) */
+.hoje-reminder{margin-top:12px;border-top:1px solid var(--border);padding-top:10px}
+.hoje-rem-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:10px 0}
+.hoje-rem-day{min-height:48px;padding:7px 2px}
+.hoje-rem-lbl{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--muted);flex-wrap:wrap}
+.hoje-rem-time{width:auto;min-height:48px;font-size:16px}
+@media (max-width:340px){.hoje-rem-days{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:340px){.nav-btn{font-size:10px;padding:6px 0;letter-spacing:-.2px}}
 </style>
 <!-- Firebase SDK (Auth + Firestore) - compat v10.14.1 -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -2028,10 +2062,10 @@ setTimeout(window.__apexHideSplash, 6000);
 
     <!-- ETAPA B v14.39: tela inicial Hoje fundida a esta aba (renderHoje) -->
     <div id="hojeHome"></div>
-    <div class="row" style="margin-bottom:12px;align-items:center;"><div style="font-size:13px;color:var(--muted);font-weight:700;" id="todayLineLabel">Treino de hoje</div><button class="today-btn" id="btnTodayCal" type="button">Hoje</button></div>
+    <div class="row" id="todayRowDup" style="margin-bottom:12px;align-items:center;"><div style="font-size:13px;color:var(--muted);font-weight:700;" id="todayLineLabel">Treino de hoje</div><button class="today-btn" id="btnTodayCal" type="button">Hoje</button></div>
     <div id="routineImportHost"></div>
 
-    <div class="card">
+    <div class="card" id="dayCardDup">
       <div class="row">
         <div>
           <div style="font-size:16px;font-weight:800;" id="dayTitle">Treino do dia</div>
@@ -3061,7 +3095,7 @@ setTimeout(window.__apexHideSplash, 6000);
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.42</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.43</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -3112,7 +3146,7 @@ setTimeout(window.__apexHideSplash, 6000);
       </div>
     </div>
     <div class="fm-phone" aria-label="Esboço das telas do app">
-      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.42</span></div>
+      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.43</span></div>
       <div class="fm-sketch">
         <div class="sk"><b>Entrada / Hoje?</b>primeira tela, sem nascer TAF</div>
         <div class="sk"><b>Treino</b>ficha do dia e anotar série</div>
@@ -5884,6 +5918,8 @@ setTimeout(window.__apexHideSplash, 6000);
       feedbackAdjust: null,
       community: { optIn: false, displayName: "", blocked: [] },
       runHistory: [],
+      reminder: { enabled: false, time: "18:00", days: [], lastNotified: "" },
+      bonusWorkout: null,
       routine: buildRoutineForProfile(p)
     };
   }
@@ -6059,6 +6095,17 @@ setTimeout(window.__apexHideSplash, 6000);
       if (!out.exerciseLog[k].length) delete out.exerciseLog[k];
     });
     if (!Array.isArray(out.runHistory)) out.runHistory = [];
+    if (!out.reminder || typeof out.reminder !== "object") out.reminder = { enabled: false, time: "18:00", days: [], lastNotified: "" };
+    out.reminder.enabled = !!out.reminder.enabled;
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(out.reminder.time || ""))) out.reminder.time = "18:00";
+    if (!Array.isArray(out.reminder.days)) out.reminder.days = [];
+    out.reminder.days = out.reminder.days.filter(function (dk) { return ["seg","ter","qua","qui","sex","sab","dom"].indexOf(dk) !== -1; });
+    if (typeof out.reminder.lastNotified !== "string") out.reminder.lastNotified = "";
+    /* FISCAL1443 ressalva 3: ligado sem dia escolhido nunca toca
+       (reminderNext=null) — sanitiza pra desligado em vez de a tela
+       anunciar "ligado" com os dias planejados de fallback. */
+    if (!out.reminder.days.length) out.reminder.enabled = false;
+    if (!out.bonusWorkout || typeof out.bonusWorkout !== "object" || !out.bonusWorkout.date || !out.bonusWorkout.dk) out.bonusWorkout = null;
     if (!Array.isArray(out.weights)) out.weights = def.weights;
     out.weights = out.weights.filter(function(w){ return w && isFinite(Number(w.val)); });
     if(!out.onboarded&&out.weights.length===1&&Number(out.weights[0].val)===70&&!out.weights[0].ts)out.weights=[];
@@ -7964,7 +8011,7 @@ setTimeout(window.__apexHideSplash, 6000);
     document.body.setAttribute("data-model",m);
     var chs=document.getElementById("corridaHeadSub");
     if(chs)chs.textContent=isTaf?"Esteira, GPS e atividades do TAF.":"Esteira, GPS e timer de treino.";
-    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.42":"ApexFit \u2022 Treino v14.42"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.43":"ApexFit \u2022 Treino v14.43"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -8846,14 +8893,21 @@ setTimeout(window.__apexHideSplash, 6000);
         _nextHtml = '<div style="text-align:left;margin-top:14px;border-top:1px solid var(--border);padding-top:12px;">'
           + '<div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);">Próximo treino • ' + _quando + '</div>'
           + '<div style="font-weight:900;font-size:16px;margin-top:4px;">' + escHtml(nextWorkout.data.title || "Treino") + '</div>'
-          + '<div style="font-size:12.5px;color:var(--muted);margin-top:2px;">' + _nxItems.length + ' exercícios: ' + escHtml(_nxItems.slice(0, 3).map(function (it) { return it.name; }).join(" • ")) + (_nxItems.length > 3 ? "…" : "") + '</div>'
+          + '<div style="font-size:12.5px;color:var(--muted);margin-top:2px;">' + hojeBonusVisibleCount(nextWorkout.dk) + ' exercícios: ' + escHtml(_nxItems.slice(0, 3).map(function (it) { return it.name; }).join(" • ")) + (_nxItems.length > 3 ? "…" : "") + '</div>'
           + '<button class="btn-primary" id="btnRestNextWorkout" type="button" style="width:100%;padding:13px;margin-top:12px;">Ver o treino de ' + nextWorkout.nome + '</button></div>';
       }
       var _convite = !state.onboarded
         ? '<button class="btn-secondary" id="btnRestBuildPlan" type="button" style="width:100%;padding:12px;margin-top:10px;">Montar meu plano (1 min)</button>'
           + '<div style="font-size:12px;color:var(--muted);margin-top:8px;">Você está vendo um treino de exemplo. Monte o seu pra ficha nascer nos seus dias.</div>'
-        : '<div style="font-size:12.5px;color:var(--muted);margin-top:10px;">Semana: <strong style="color:var(--text);">' + _st.week + '/' + _st.goal + ' dias ativos (' + _st.pct + '% da meta)</strong>'
+        : '<div style="font-size:12.5px;color:var(--muted);margin-top:10px;">Semana: <strong style="color:var(--text);">' + (_st.week === 0 && !_st.streak && !(_st.record > 0) ? 'começa no 1º treino 🌱' : _st.week + '/' + _st.goal + ' dias ativos (' + _st.pct + '% da meta)') + '</strong>'
           + (_st.streak ? ' • sequência de <strong style="color:var(--text);">' + _st.streak + ' dia(s)</strong> — descanso não quebra.' : '.') + '</div>';
+      if (state.activeDay === getTodayDayId() && document.getElementById("hojeHome")) {
+        /* Hoje em descanso: o heroi (bloco 1) ja diz tudo e oferece
+           treinar hoje — segundo card igual era a duplicacao. */
+        listEl.innerHTML = "";
+        try { renderHoje(); } catch (e) { console.warn("hoje", e); }
+        return;
+      }
       listEl.innerHTML = '<div class="card" style="text-align:center;padding:24px 14px;"><div style="font-size:28px;margin-bottom:6px;">&#128564;</div>'
         + '<div style="font-weight:800;font-size:15px;">Hoje é descanso — e isso conta</div>'
         + '<div style="font-size:12px;color:var(--muted);margin-top:4px;">Recupera\u00e7\u00e3o muscular, sono, \u00e1gua e prote\u00edna. Quer se mexer? Uma caminhada leve ou corrida entra na sua sequência.</div>'
@@ -8913,7 +8967,7 @@ setTimeout(window.__apexHideSplash, 6000);
      em 1 card (sem feed) 5 Atalhos miúdos + amanhã nomeado.
      Só lê estado local existente; não duplica estado nem cria dado novo.
      TAF só aparece no modo TAF. */
-  var _hojeRendering = false;
+  var _hojeRendering = false, _reminderArmedOnce = false;
   function hojeDayItems(dk) {
     var d = state.models && state.models[state.activeModel] && state.models[state.activeModel][dk];
     return d && Array.isArray(d.items) ? d.items : [];
@@ -8938,10 +8992,61 @@ setTimeout(window.__apexHideSplash, 6000);
     return null;
   }
   function hojeIsRunner() {
-    /* Não existe objetivo "corrida" no onboarding; corredor é quem corre
-       de verdade no app (histórico real), não chute por objetivo. */
+    /* Rodada3-B: corredor aparece na Hoje ja com 1 corrida registrada
+       (antes exigia 2 e o corredor novo era invisivel). Objetivo
+       "corrida" tambem conta, se um dia existir no onboarding. */
+    if (state.profile && state.profile.goal === "corrida") return true;
     var runs = (state.runHistory || []).filter(function (r) { return r && (r.distM || 0) > 0; });
-    return runs.length >= 2;
+    return runs.length >= 1;
+  }
+  /* Rodada3-B: treino de hoje mesmo em dia de descanso ("bonus").
+     Nao muda a ficha nem os dias escolhidos: so libera o proximo treino
+     HOJE. Marcar feito conta na sequencia/semana como qualquer treino;
+     amanha a semana segue igual, sem punicao nem treino duplicado
+     obrigatorio (o dia original continua la, a pessoa decide). */
+  function hojeBonusToday() {
+    var b = state.bonusWorkout;
+    if (!b || b.date !== getTodayDateStr() || !b.dk) return null;
+    return hojeDayItems(b.dk).some(function (it) { return !it.isTaf; }) ? b : null;
+  }
+  /* FISCAL1443 ressalva 2: a contagem anunciada no convite do bonus tem
+     que ser a da lista que abre. Abrir a lista chama applyCheckinToDay
+     (extras ate o alvo do check-in: iniciante 4 -> 5) e
+     visibleDayItemsFor corta no alvo. Simula os dois SEM mutar a ficha
+     do dia futuro durante o render. */
+  function hojeBonusVisibleCount(dk) {
+    try {
+      var items = hojeDayItems(dk).slice();
+      var temGym = items.some(function (it) { return !it.isTaf; });
+      var temPrescrito = items.some(function (it) { return it.prescribed; });
+      if (dk !== "sab" && dk !== "dom" && temGym && !temPrescrito) {
+        var target = getCheckinTarget();
+        var extras = CHECKIN_EXTRAS[dk] || [];
+        var gym = items.filter(function (it) { return !it.isTaf; }).length;
+        for (var i = 0; i < extras.length && gym < target; i++) {
+          var cand = extras[i];
+          var exists = items.some(function (it) { return it.id === cand.id || it.name === cand.name; });
+          if (!exists) {
+            items.push({ id: isBeginner() ? "ini_" + cand.id : cand.id, name: cand.name, isTaf: false, done: false });
+            gym++;
+          }
+        }
+      }
+      return visibleDayItemsFor(items, dk).length;
+    } catch (e) { return hojeVisibleItems(dk).length; }
+  }
+  function hojeStartBonus() {
+    var nx = hojeNextWorkout(getTodayDayId());
+    if (!nx) return;
+    state.bonusWorkout = { date: getTodayDateStr(), dk: nx.dk };
+    state.activeDay = nx.dk;
+    saveState(); renderDayTabs(); renderExercises();
+    try { startWorkoutSession(); } catch (e) {}
+    renderHoje(); hojeScrollToList();
+    showToast("Treino liberado pra hoje — sua semana continua igual.");
+  }
+  function hojeHasAnyActive() {
+    try { return Object.keys(activeDatesMap()).length > 0; } catch (e) { return false; }
   }
   function hojeScrollToList() {
     var el = document.getElementById("exerciseList");
@@ -8949,11 +9054,192 @@ setTimeout(window.__apexHideSplash, 6000);
   }
   function hojeGoToday() {
     var todayId = getTodayDayId();
+    var bonus = hojeBonusToday();
+    if (bonus && state.activeDay === bonus.dk) return;
     if (state.activeDay !== todayId) {
       state.activeDay = todayId;
       saveState(); renderDayTabs(); renderExercises();
     }
   }
+  /* ===== Rodada3-B: lembrete de treino OPT-IN =====
+     Pessoa escolhe horario e dias; permissao so e pedida no toque em
+     Ativar, com o contexto na tela (nunca na abertura). So dias
+     escolhidos, desligavel num toque, sem repetir no mesmo dia e sem
+     lembrar se ja treinou hoje.
+     Web/PWA: Notification API + timer enquanto o app esta aberto (ou
+     em segundo plano recente). Com o navegador fechado o web NAO
+     garante — a tela diz isso, sem promessa falsa.
+     APK: ponte ApexNative.scheduleReminder(json)/cancelReminder()
+     agenda notificacao local nativa (toca com app fechado); o codigo
+     nativo vai em rodada3-testes/etapaB/nativo/ pra coordenacao. */
+  var _reminderTimer = null, _reminderFormOpen = false, _reminderNativeFailed = false, _reminderNativeTried = false; /* FISCAL1443 */
+  function reminderCfg() {
+    if (!state.reminder || typeof state.reminder !== "object")
+      state.reminder = { enabled: false, time: "18:00", days: [], lastNotified: "" };
+    return state.reminder;
+  }
+  function reminderPlannedDays() {
+    return ["seg","ter","qua","qui","sex","sab","dom"].filter(function (dk) {
+      return hojeDayItems(dk).some(function (it) { return !it.isTaf; });
+    });
+  }
+  function reminderNext(cfg, from) {
+    if (!cfg || !cfg.enabled || !Array.isArray(cfg.days) || !cfg.days.length) return null;
+    var parts = String(cfg.time || "18:00").split(":");
+    var hh = parseInt(parts[0], 10), mm = parseInt(parts[1], 10);
+    if (!(hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59)) return null;
+    var ids = ["dom","seg","ter","qua","qui","sex","sab"];
+    for (var i = 0; i < 8; i++) {
+      var d = new Date(from); d.setDate(d.getDate() + i); d.setHours(hh, mm, 0, 0);
+      if (d > from && cfg.days.indexOf(ids[d.getDay()]) !== -1) return d;
+    }
+    return null;
+  }
+  function reminderNative() {
+    var n = (typeof window !== "undefined" && window.ApexNative) ? window.ApexNative : null;
+    return (n && typeof n.scheduleReminder === "function") ? n : null;
+  }
+  /* FISCAL1443 ressalva 4: o retorno distingue sem-ponte (null, web) de
+     ponte que lancou erro (false); a falha fica registrada pra tela nao
+     dizer "ligado" quando o nativo nao agendou nada. */
+  function reminderSyncNative() {
+    var cfg = reminderCfg(), n = reminderNative();
+    if (!n) return null;
+    try {
+      if (cfg.enabled) n.scheduleReminder(JSON.stringify({ time: cfg.time, days: cfg.days,
+        title: "Hora do treino 💪", body: "Seu treino de hoje está te esperando no ApexFit." }));
+      else if (typeof n.cancelReminder === "function") n.cancelReminder();
+      _reminderNativeFailed = false; _reminderNativeTried = true;
+      return true;
+    } catch (e) { _reminderNativeFailed = true; _reminderNativeTried = true; return false; }
+  }
+  function reminderFire() {
+    var cfg = reminderCfg();
+    var today = getTodayDateStr();
+    if (!cfg.enabled || cfg.lastNotified === today) return;
+    var ids = ["dom","seg","ter","qua","qui","sex","sab"];
+    if (cfg.days.indexOf(ids[new Date().getDay()]) === -1) return;
+    try { if (activeDatesMap()[today]) return; } catch (e) {}
+    cfg.lastNotified = today; saveState();
+    var title = "Hora do treino 💪", body = "Seu treino de hoje está te esperando — Começar é 1 toque.";
+    if ("Notification" in window && Notification.permission === "granted") {
+      try {
+        if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+          navigator.serviceWorker.ready.then(function (reg) {
+            if (reg && reg.showNotification) reg.showNotification(title, { body: body, tag: "apexfit-treino" });
+            else new Notification(title, { body: body, tag: "apexfit-treino" });
+          }).catch(function () { try { new Notification(title, { body: body }); } catch (e) {} });
+        } else new Notification(title, { body: body, tag: "apexfit-treino" });
+      } catch (e) { showToast(title + " " + body); }
+    } else showToast(title + " " + body);
+  }
+  function reminderArm() {
+    if (_reminderTimer) { clearTimeout(_reminderTimer); _reminderTimer = null; }
+    var cfg = reminderCfg();
+    if (!cfg.enabled) return;
+    reminderSyncNative();
+    var next = reminderNext(cfg, new Date());
+    if (!next) return;
+    var wait = next.getTime() - Date.now();
+    if (wait > 2147483647) wait = 2147483647;
+    _reminderTimer = setTimeout(function () { reminderFire(); reminderArm(); }, Math.max(1000, wait));
+  }
+  function reminderHtml() {
+    var cfg = reminderCfg();
+    var nomes = { seg: "Seg", ter: "Ter", qua: "Qua", qui: "Qui", sex: "Sex", sab: "Sáb", dom: "Dom" };
+    var dias = cfg.days.length ? cfg.days : reminderPlannedDays();
+    var html = '<div class="hoje-reminder">';
+    /* FISCAL1443 ressalvas 1/3/4: "ligado" so com dia escolhido; a copy
+       diz "nos dias escolhidos" (pode ser so dia de descanso); ponte
+       nativa que falhou nao vira "ligado". A 1a tentativa de sync
+       acontece aqui porque este bloco e montado antes do reminderArm
+       da abertura — sem ela a 1a tela diria "ligado" no escuro. */
+    if (cfg.enabled && cfg.days.length && !_reminderFormOpen) {
+      if (reminderNative() && !_reminderNativeTried) reminderSyncNative();
+      if (reminderNative() && _reminderNativeFailed) {
+        html += '<div class="hoje-sub">⚠️ <strong>Lembrete não ligou no aparelho:</strong> a ponte do app falhou ao agendar, então ele não vai tocar. Toque em Mudar horário/dias e ative de novo; se repetir, atualize o app.</div>'
+          + '<div class="hoje-row2"><button class="hoje-cta2" id="btnHojeReminderCfg" type="button">Mudar horário/dias</button>'
+          + '<button class="hoje-link" id="btnHojeReminderOff" type="button">Desligar lembrete</button></div>';
+      } else {
+      html += '<div class="hoje-sub">🔔 <strong>Lembrete ligado:</strong> ' +
+        dias.map(function (dk) { return nomes[dk]; }).join(", ") + ' às ' + escHtml(cfg.time) +
+        ' (nos dias escolhidos, e não lembra se você já treinou).</div>'
+        + '<div class="hoje-row2"><button class="hoje-cta2" id="btnHojeReminderCfg" type="button">Mudar horário/dias</button>'
+        + '<button class="hoje-link" id="btnHojeReminderOff" type="button">Desligar lembrete</button></div>';
+      }
+    } else if (_reminderFormOpen) {
+      html += '<div class="hoje-sub"><strong>🔔 Lembrete de treino</strong> — escolha horário e dias. Ao ativar, o aparelho pede permissão de notificação (é só pra isso; desligar é um toque aqui).</div>'
+        + '<div class="hoje-row2"><label class="hoje-rem-lbl">Horário <input type="time" id="hojeReminderTime" class="input hoje-rem-time" value="' + escHtml(cfg.time) + '"></label></div>'
+        + '<div class="hoje-rem-days" role="group" aria-label="Dias do lembrete">'
+        + ["seg","ter","qua","qui","sex","sab","dom"].map(function (dk) {
+            var on = dias.indexOf(dk) !== -1;
+            return '<button class="hoje-chip hoje-rem-day' + (on ? ' active' : '') + '" data-rem-day="' + dk + '" type="button" aria-pressed="' + on + '">' + nomes[dk] + '</button>';
+          }).join("") + '</div>'
+        + '<div class="hoje-sub">' + (reminderNative()
+            ? 'No app instalado (APK), o lembrete toca mesmo com o app fechado.'
+            : 'No navegador, o lembrete toca com o ApexFit aberto ou em segundo plano recente — com o navegador fechado ele não garante. No APK, toca com o app fechado.') + '</div>'
+        + '<div class="hoje-row2"><button class="hoje-cta2" id="btnHojeReminderOn" type="button">Ativar lembrete</button>'
+        + (cfg.enabled ? '<button class="hoje-link" id="btnHojeReminderOff" type="button">Desligar</button>' : '')
+        + '<button class="hoje-link" id="btnHojeReminderCancel" type="button">Agora não</button></div>';
+    } else {
+      html += '<div class="hoje-sub">🔔 Quer um empurrão nos dias de treino? Lembrete no seu horário, sem spam.</div>'
+        + '<div class="hoje-row2"><button class="hoje-cta2" id="btnHojeReminderCfg" type="button">Configurar lembrete</button></div>';
+    }
+    return html + '</div>';
+  }
+  function reminderWire() {
+    var bc = document.getElementById("btnHojeReminderCfg");
+    if (bc) bc.onclick = function () { _reminderFormOpen = true; renderHoje(); };
+    var bx = document.getElementById("btnHojeReminderCancel");
+    if (bx) bx.onclick = function () { _reminderFormOpen = false; renderHoje(); };
+    document.querySelectorAll("[data-rem-day]").forEach(function (btn) {
+      btn.onclick = function () {
+        var on = btn.classList.toggle("active");
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+      };
+    });
+    var boff = document.getElementById("btnHojeReminderOff");
+    if (boff) boff.onclick = function () {
+      var cfg = reminderCfg(); cfg.enabled = false; _reminderFormOpen = false;
+      saveState(); reminderArm(); reminderSyncNative(); renderHoje();
+      showToast("Lembrete desligado. Sem ressentimento 🙂");
+    };
+    var bon = document.getElementById("btnHojeReminderOn");
+    if (bon) bon.onclick = function () {
+      var t = document.getElementById("hojeReminderTime");
+      var days = [];
+      document.querySelectorAll("[data-rem-day].active").forEach(function (b) { days.push(b.getAttribute("data-rem-day")); });
+      if (!days.length) { showToast("Escolha pelo menos um dia pro lembrete."); return; }
+      var cfg = reminderCfg();
+      cfg.time = (t && /^([01]\d|2[0-3]):[0-5]\d$/.test(t.value)) ? t.value : "18:00";
+      cfg.days = days; cfg.enabled = true; _reminderFormOpen = false;
+      saveState(); reminderArm();
+      var nativo = reminderSyncNative();
+      renderHoje();
+      /* Permissao COM contexto, so neste toque. Negada nao desliga a
+         escolha: o lembrete vira aviso na tela ao abrir, dito na tela. */
+      var nat = (typeof window !== "undefined" && window.ApexNative) ? window.ApexNative : null;
+      if (nativo === false) {
+        showToast("O lembrete não ligou no aparelho: a ponte do app falhou ao agendar. Tente ativar de novo; se repetir, atualize o app.");
+      } else if (nat && typeof nat.requestReminderPermission === "function") {
+        try { nat.requestReminderPermission(); } catch (e) {}
+        showToast("Lembrete ligado às " + cfg.time + " nos dias escolhidos.");
+      } else if ("Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission().then(function (perm) {
+          showToast(perm === "granted"
+            ? "Lembrete ligado às " + cfg.time + " nos dias escolhidos."
+            : "Lembrete salvo, mas sem permissão ele só aparece com o app aberto. Dá pra liberar nas configurações do navegador.");
+          renderHoje();
+        }).catch(function () { renderHoje(); });
+      } else if ("Notification" in window && Notification.permission === "denied") {
+        showToast("Lembrete salvo — mas as notificações estão bloqueadas pro ApexFit. Libere nas configurações do navegador/app pra ele tocar.");
+      } else {
+        showToast("Lembrete ligado às " + cfg.time + " nos dias escolhidos." + (nativo ? "" : ""));
+      }
+    };
+  }
+  window.__apexEtapaB = { workoutStreak: workoutStreak, hojeIsRunner: hojeIsRunner,
+    reminderNext: reminderNext, reminderCfg: reminderCfg, getState: function () { return state; } };
   function renderHoje() {
     var host = document.getElementById("hojeHome");
     if (!host || _hojeRendering) return;
@@ -8962,6 +9248,11 @@ setTimeout(window.__apexHideSplash, 6000);
       var todayId = getTodayDayId();
       var dayData = (state.models && state.models[state.activeModel] && state.models[state.activeModel][todayId]) || { title: "Treino", sub: "", items: [] };
       var visible = hojeVisibleItems(todayId);
+      var bonus = visible.length === 0 ? hojeBonusToday() : null;
+      if (bonus) {
+        visible = hojeVisibleItems(bonus.dk);
+        dayData = (state.models[state.activeModel] || {})[bonus.dk] || dayData;
+      }
       var total = visible.length;
       var done = visible.filter(function (x) { return exIsDoneToday(x); }).length;
       var isRest = total === 0;
@@ -9007,20 +9298,33 @@ setTimeout(window.__apexHideSplash, 6000);
               : 'O de hoje é <strong>' + escHtml(dayData.title || "Treino") + '</strong>, com ' + total + ' exercícios logo abaixo.')
           + ' Conta é opcional: só sincroniza entre aparelhos.</div>'
           + '<button class="hoje-cta" id="btnHojePlan" type="button">Montar meu plano (1 min)</button>'
+          + (isRest && nextNv ? '<button class="hoje-cta" id="btnHojeBonus" type="button">▶ Fazer o treino de ' + nextNv.nome + ' hoje mesmo</button>' : '')
           + '<div class="hoje-row2"><button class="hoje-cta2" id="btnHojeExample" type="button">' + (isRest && nextNv ? 'Ver o treino de ' + nextNv.nome : 'Ver o treino de exemplo') + '</button>'
           + '<button class="hoje-link" id="btnHojeLogin" type="button">Já tenho conta</button></div>';
       } else if (isRest) {
         var next = hojeNextWorkout(todayId);
-        html += '<div class="hoje-title">Hoje é descanso 😴</div>'
-          + '<div class="hoje-sub">Recuperação também é treino — e descanso planejado não quebra sua sequência.'
-          + (next ? ' Próximo treino: <strong>' + escHtml(next.data.title || "Treino") + '</strong> ' + (next.emDias === 1 ? 'amanhã' : 'na ' + next.nome) + ' (' + (next.data.items || []).filter(function (it) { return !it.isTaf; }).length + ' exercícios).' : '')
-          + '</div>';
-        if (runner) html += '<button class="hoje-cta hoje-cta-run" id="btnHojeRun" type="button">▶ Correr GPS</button>';
-        if (next) html += '<button class="' + (runner ? 'hoje-cta2 hoje-cta2-full' : 'hoje-cta') + '" id="btnHojeNext" type="button">Ver o treino de ' + next.nome + '</button>';
+        var novato = !hojeHasAnyActive();
+        if (novato && next) {
+          /* Rodada3-B alta 4: cadastro terminando em descanso (4/7 dias)
+             nao cai em tela morta: primeiro treino guiado HOJE. */
+          html += '<div class="hoje-title">Seu primeiro treino pode ser hoje 💪</div>'
+            + '<div class="hoje-sub">Pelo seu plano, hoje seria descanso e o primeiro treino cairia ' + (next.emDias === 1 ? 'amanhã' : 'na ' + next.nome) + ' — mas você não precisa esperar: liberei o treino de ' + next.nome + ' (<strong>' + escHtml(next.data.title || "Treino") + '</strong>, ' + hojeBonusVisibleCount(next.dk) + ' exercícios) pra hoje, sem bagunçar sua semana. Prefere descansar? Sem problema: descanso planejado não quebra nada.</div>'
+            + '<button class="hoje-cta" id="btnHojeBonus" type="button">▶ Começar meu primeiro treino hoje</button>'
+            + '<div class="hoje-row2"><button class="hoje-cta2" id="btnHojeNext" type="button">Ver o treino de ' + next.nome + ' antes</button></div>';
+        } else {
+          html += '<div class="hoje-title">Hoje é descanso 😴</div>'
+            + '<div class="hoje-sub">Recuperação também é treino — e descanso planejado não quebra sua sequência.'
+            + (next ? ' Próximo treino: <strong>' + escHtml(next.data.title || "Treino") + '</strong> ' + (next.emDias === 1 ? 'amanhã' : 'na ' + next.nome) + ' (' + hojeBonusVisibleCount(next.dk) + ' exercícios). Quer treinar hoje mesmo assim? Pode — conta na sequência e sua semana continua igual.' : '')
+            + '</div>';
+          if (runner) html += '<button class="hoje-cta hoje-cta-run" id="btnHojeRun" type="button">▶ Correr GPS</button>';
+          if (next) html += '<button class="' + (runner ? 'hoje-cta2 hoje-cta2-full' : 'hoje-cta') + '" id="btnHojeBonus" type="button">▶ Treinar hoje mesmo assim</button>'
+            + '<div class="hoje-row2"><button class="hoje-cta2" id="btnHojeNext" type="button">Ver o treino de ' + next.nome + '</button></div>';
+        }
       } else {
         var setsTotal = visible.reduce(function (a, ex) { return a + (parseSetCount(ex.sets) || 0); }, 0);
         var estMin = setsTotal ? Math.max(10, Math.round(setsTotal * 2.5 / 5) * 5) : 0;
         html += '<div class="hoje-title">' + escHtml(dayData.title || "Treino de hoje") + '</div>'
+          + (bonus ? '<div class="hoje-sub">✨ Treino adiantado pra hoje — sua semana continua igual, sem punição.</div>' : '')
           + '<div class="hoje-sub">' + total + ' exercícios' + (estMin ? ' • ≈' + estMin + ' min (estimativa)' : '')
           + (done ? ' • <strong>' + done + '/' + total + ' feitos</strong>' : '') + '</div>';
         if (done) html += '<div class="prog-track hoje-prog"><div class="prog-fill" style="width:' + Math.round(done / total * 100) + '%;"></div></div>';
@@ -9039,6 +9343,10 @@ setTimeout(window.__apexHideSplash, 6000);
         html += '<button class="hoje-cta" id="btnHojeStart" type="button">' + ctaLabel + '</button>';
         if (runner && !isTaf) html += '<button class="hoje-cta hoje-cta-run" id="btnHojeRun" type="button">▶ Correr GPS</button>';
       }
+      html += '<div class="hoje-row2 hoje-hero-tools">'
+        + '<button class="hoje-cta2" id="btnHojeFocus" type="button">🎯 Focar</button>'
+        + '<button class="hoje-cta2" id="btnHojeCal" type="button">📅 Calendário</button>'
+        + '<button class="hoje-link" id="btnHojeReset" type="button">Limpar marcas</button></div>';
       html += '</div>';
       /* Blocos 2-5 vao DEPOIS da lista de exercicios (hojeRest): a lista
          fica logo abaixo do heroi, nao depois da home inteira. */
@@ -9062,14 +9370,17 @@ setTimeout(window.__apexHideSplash, 6000);
         var weekKm = 0;
         var weekStart = new Date(monday); weekStart.setHours(0, 0, 0, 0); /* segunda 00:00, nao meio-dia */
         (state.runHistory || []).forEach(function (r) { if (r && (r.ts || 0) >= weekStart.getTime()) weekKm += (r.distM || 0) / 1000; });
+        var semDado = !hojeHasAnyActive();
         rest += '<div class="card hoje-bloco" data-hoje-bloco="2"><div class="hoje-bloco-head"><span>Minha semana</span>'
-          + '<strong>' + st.week + '/' + st.goal + ' dias ativos (' + st.pct + '%)</strong></div>'
+          + '<strong>' + (semDado ? 'começa no 1º treino 🌱' : st.week + '/' + st.goal + ' dias ativos (' + st.pct + '%)') + '</strong></div>'
           + '<div class="hoje-dots">' + dots + '</div>'
-          + '<div class="hoje-sub">' + (st.streak > 0
-              ? '🔥 Sequência de <strong>' + st.streak + (st.streak === 1 ? ' dia ativo' : ' dias ativos') + '</strong> — descanso planejado não quebra.'
-              : 'Sua sequência começa no próximo treino ou corrida — hoje conta.')
+          + '<div class="hoje-sub">' + (semDado
+              ? 'Nenhum treino ainda — e tudo bem: o primeiro acende a semana. Regra justa desde já: 1 falta por semana não zera sua sequência (graça), e seu recorde fica guardado.'
+              : (st.streak > 0
+              ? '🔥 Sequência de <strong>' + st.streak + (st.streak === 1 ? ' dia ativo' : ' dias ativos') + '</strong> — descanso planejado não quebra. 1 falta por semana tem graça: congela e retoma, não zera' + (st.record > st.streak ? '. Recorde: <strong>' + st.record + ' dias</strong>.' : '.')
+              : 'Sua sequência começa no próximo treino ou corrida — hoje conta.' + (st.record > 0 ? ' Seu recorde é <strong>' + st.record + ' dias</strong> — ele não some.' : ' 1 falta por semana tem graça: não zera.')))
           + (weekKm > 0 ? ' • 🏃 ' + String(Math.round(weekKm * 10) / 10).replace(".", ",") + ' km na semana.' : '')
-          + '</div></div>';
+          + '</div>' + reminderHtml() + '</div>';
 
         /* ---------- Bloco 3: Um número de progresso ---------- */
         var prog = null;
@@ -9177,6 +9488,7 @@ setTimeout(window.__apexHideSplash, 6000);
         + (amanhaTxt ? '<div class="hoje-amanha">' + escHtml(amanhaTxt) + '</div>' : '');
 
       host.innerHTML = html;
+      if (!_reminderArmedOnce) { _reminderArmedOnce = true; try { reminderArm(); } catch (e) {} }
       var restHost = document.getElementById("hojeRest");
       if (restHost) restHost.innerHTML = rest;
 
@@ -9190,6 +9502,22 @@ setTimeout(window.__apexHideSplash, 6000);
         if (isRest) { var nx = hojeNextWorkout(todayId); if (nx) { state.activeDay = nx.dk; saveState(); renderDayTabs(); renderExercises(); } }
         hojeScrollToList();
       };
+      var bBonus = document.getElementById("btnHojeBonus");
+      if (bBonus) bBonus.onclick = hojeStartBonus;
+      var bFocus = document.getElementById("btnHojeFocus");
+      if (bFocus) bFocus.onclick = function () { var t = document.getElementById("btnEnterFocus"); if (t) t.click(); };
+      var bCal = document.getElementById("btnHojeCal");
+      if (bCal) bCal.onclick = function () { var t = document.getElementById("btnTodayCal"); if (t) t.click(); };
+      var bReset = document.getElementById("btnHojeReset");
+      if (bReset) bReset.onclick = function () { var t = document.getElementById("btnResetDay"); if (t) t.click(); };
+      /* Rodada3-B: um bloco so — card do dia + linha Hoje somem quando o
+         heroi ja mostra esse mesmo dia (hoje ou bonus). Espiando outro
+         dia, o card volta (ai ele nao duplica, informa). */
+      var dupCard = document.getElementById("dayCardDup");
+      var dupRow = document.getElementById("todayRowDup");
+      var heroCobreLista = state.activeDay === todayId || (bonus && state.activeDay === bonus.dk);
+      if (dupCard) dupCard.style.display = heroCobreLista ? "none" : "";
+      if (dupRow) dupRow.style.display = heroCobreLista ? "none" : "";
       var bNext = document.getElementById("btnHojeNext");
       if (bNext) bNext.onclick = function () {
         var nx2 = hojeNextWorkout(todayId);
@@ -9223,6 +9551,7 @@ setTimeout(window.__apexHideSplash, 6000);
           showToast("Salvo! Treino ajustado para " + getCheckinTarget() + " exercícios hoje.");
         };
       });
+      reminderWire();
       var bProg = document.getElementById("btnHojeProg");
       if (bProg) bProg.onclick = function () { switchPage("evolucao"); };
       var bComm = document.getElementById("btnHojeComm");
@@ -11235,7 +11564,11 @@ setTimeout(window.__apexHideSplash, 6000);
       { s:"ok",   t:"Valor antes de conta, com splash na abertura", ver:"v14.36", how:"Primeira tela é treino de exemplo. Ressalva: em rede muito ruim o splash pode demorar a aparecer (fatia 3)." },
       { s:"ok",   t:"Sequência conta corrida e meta usa seus dias", ver:"v14.38", how:"Corrida entra na sequência; quem treina 3x vê 3/3 = 100%, nunca /7." },
       { s:"ok",   t:"Tela inicial “Hoje” fundida ao Treino", ver:"v14.39", how:"Primeira aba virou Hoje: treino do dia com Começar em 1 toque, check-in inline sem modal, semana, progresso, desafio e atalhos — navegação continua com 5 itens." },
-      { s:"ok",   t:"Descanso mostra o próximo treino, sem “0/0”", ver:"v14.38", how:"Sábado/descanso mostra próximo treino, semana e convite — nunca tela vazia." }
+      { s:"ok",   t:"Descanso mostra o próximo treino, sem “0/0”", ver:"v14.38", how:"Sábado/descanso mostra próximo treino, semana e convite — nunca tela vazia." },
+      { s:"ok",   t:"Cadastro termina em descanso e cai em tela morta", ver:"v14.43", how:"primeiro treino liberado hoje em qualquer dia, sem bagunçar a semana; novato não vê 0/3 (0%). Falta publicar e confirmar no aparelho." },
+      { s:"ok",   t:"Uma falta zera a sequência inteira", ver:"v14.43", how:"1 graça por semana (congela e retoma) e recorde sempre visível. Falta publicar." },
+      { s:"ok",   t:"Sem lembrete de treino", ver:"v14.43", how:"lembrete opt-in com horário/dias da pessoa. No navegador toca com app aberto; com app fechado só no APK (código nativo pronto, falta gerar/integrar). Falta publicar e testar no Redmi." },
+      { s:"ok",   t:"Iniciar pequeno sobrepondo a tela e fonte grande quebrando", ver:"v14.43", how:"Iniciar ≥44px sem sobrepor, barra inferior e Hoje sem overflow com fonte 130–200%, herói sem card duplicado e corredor visível com 1 corrida. Falta publicar e confirmar com fonte grande/TalkBack no Redmi." }
     ]},
     { area: "Treino", items: [
       { s:"ok",   t:"Iniciante leve de verdade", ver:"v14.36", how:"Máx. 5 exercícios/dia, 2–3 séries, sem HIIT nem “até a falha”." },
@@ -11667,9 +12000,15 @@ setTimeout(window.__apexHideSplash, 6000);
   function toggleExDone(ex,fromDetail){
     var prev=ex.done;ex.done=!ex.done;if(ex.done)ex.skippedReason="";
     if(ex.done)recordExerciseSession(ex);
-    renderDayTabs();renderExercises();saveState();
-    if(ex.done){showUndo(ex.name+" feito",function(){ex.done=prev;renderDayTabs();renderExercises();saveState();});startQuickRest(restSecForEx(ex));}
-    else showUndo(ex.name+" desmarcado",function(){ex.done=prev;renderDayTabs();renderExercises();saveState();});
+    /* FISCAL1443 B1: saveState ANTES do render — e ele que roda
+       syncAutoHistory(), e o renderHoje (fim do renderExercises) le
+       activeDatesMap()/workoutStreak() desse historico. Renderizar
+       antes deixava a 1a marca com "Nenhum treino ainda" na tela (e
+       desmarcar a unica com semana/sequencia velhas). saveState nao
+       renderiza: sem loop. */
+    saveState();renderDayTabs();renderExercises();
+    if(ex.done){showUndo(ex.name+" feito",function(){ex.done=prev;saveState();renderDayTabs();renderExercises();});startQuickRest(restSecForEx(ex));}
+    else showUndo(ex.name+" desmarcado",function(){ex.done=prev;saveState();renderDayTabs();renderExercises();});
   }
   function lastTimeForEx(ex){
     var sess=exSessions(ex,true);
@@ -12833,6 +13172,17 @@ var ANIM_TARGET = {
     }).length;
     return planned>0?planned:3;
   }
+  /* Rodada3-B alta 5: regra justa — 1 falta por semana (seg-dom) NAO
+     zera a sequencia: congela e retoma no proximo treino. A graca so
+     protege semana em que a pessoa treinou pelo menos 1x (sumir a
+     semana inteira quebra, senao a sequencia congelava pra sempre).
+     Recorde e calculado do historico inteiro e nunca some. */
+  function streakWeekKey(d){var m=new Date(d);m.setHours(12,0,0,0);m.setDate(m.getDate()-((m.getDay()+6)%7));return dateStrOf(m);}
+  function streakWeekHasActive(dates,d){
+    var m=new Date(d);m.setHours(12,0,0,0);m.setDate(m.getDate()-((m.getDay()+6)%7));
+    for(var i=0;i<7;i++){var dd=new Date(m);dd.setDate(m.getDate()+i);if(dates[dateStrOf(dd)])return true;}
+    return false;
+  }
   function workoutStreak(){
     var dates=activeDatesMap();
     var goal=weeklyGoalDays();
@@ -12843,20 +13193,39 @@ var ANIM_TARGET = {
     var streak=0;var d=new Date();d.setHours(12,0,0,0);
     // Hoje ainda sem treino não quebra a sequência (o dia não acabou).
     if(!dates[dateStrOf(d)])d.setDate(d.getDate()-1);
-    var restRun=0;
-    for(var guard=0;guard<400;guard++){
+    var restRun=0;var graceUsed={};var graceThisWeek=false;
+    var thisWeek=streakWeekKey(new Date());
+    for(var guard=0;guard<800;guard++){
       if(dates[dateStrOf(d)]){streak++;restRun=0;}
       else if(plannedAny&&isPlannedRestDate(d)){
-        /* descanso planejado não quebra nem soma — mas ficha vazia/semana
-           inteira de descanso não congela a sequência pra sempre. */
         if(++restRun>14)break;
+      }
+      else if(streak>0&&!graceUsed[streakWeekKey(d)]&&streakWeekHasActive(dates,d)){
+        /* a falta da semana: graca, nao soma nem zera */
+        graceUsed[streakWeekKey(d)]=true;restRun=0;
+        if(streakWeekKey(d)===thisWeek)graceThisWeek=true;
       }
       else break;
       d.setDate(d.getDate()-1);
     }
+    /* Recorde: varre do primeiro dia ativo ate hoje com a mesma regra. */
+    var record=streak;
+    var keys=Object.keys(dates).sort();
+    if(keys.length){
+      var cur=0;var gUsed={};var rr=0;
+      var start=new Date(keys[0]+"T12:00:00");var end=new Date();end.setHours(12,0,0,0);
+      if(!dates[dateStrOf(end)])end.setDate(end.getDate()-1);
+      for(var dd=new Date(start);dd<=end;dd.setDate(dd.getDate()+1)){
+        if(dates[dateStrOf(dd)]){cur++;rr=0;if(cur>record)record=cur;}
+        else if(plannedAny&&isPlannedRestDate(dd)){if(++rr>14)cur=0;}
+        else if(cur>0&&!gUsed[streakWeekKey(dd)]&&streakWeekHasActive(dates,dd)){gUsed[streakWeekKey(dd)]=true;rr=0;}
+        else{cur=0;rr=0;}
+      }
+    }
     var weekCount=0;var monday=new Date();monday.setHours(12,0,0,0);var off=(monday.getDay()+6)%7;monday.setDate(monday.getDate()-off);
-    for(var i=0;i<7;i++){var dd=new Date(monday);dd.setDate(monday.getDate()+i);if(dates[dateStrOf(dd)])weekCount++;}
-    return{streak:streak,week:weekCount,goal:goal,pct:goal>0?Math.min(100,Math.round(weekCount/goal*100)):0};
+    for(var i=0;i<7;i++){var dw=new Date(monday);dw.setDate(monday.getDate()+i);if(dates[dateStrOf(dw)])weekCount++;}
+    return{streak:streak,week:weekCount,goal:goal,pct:goal>0?Math.min(100,Math.round(weekCount/goal*100)):0,
+      record:record,graceThisWeek:graceThisWeek,totalActive:keys.length};
   }
 
   // ---- Conta / perfil ----
@@ -14998,7 +15367,7 @@ var ANIM_TARGET = {
     };
     document.getElementById("btnResetDay").onclick = function () {
       state.models[state.activeModel][state.activeDay].items.forEach(function (x) { x.done = false; });
-      renderDayTabs(); renderExercises(); saveState(); showToast("Dia limpo!");
+      saveState(); renderDayTabs(); renderExercises(); showToast("Dia limpo!"); /* FISCAL1443 B1 */
     };
     document.querySelectorAll("[data-rest]").forEach(function (b) { b.onclick = function () { startQuickRest(parseInt(b.getAttribute("data-rest"), 10)); }; });
     var stopQrBtn = document.getElementById("btnStopQuickRest"); if (stopQrBtn) stopQrBtn.onclick = function () { clearInterval(quickRestInterval); releaseTimerWakeLock(); var qrBox = document.getElementById("quickRestBox"); if (qrBox) qrBox.classList.remove("show"); };

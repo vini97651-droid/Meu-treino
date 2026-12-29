@@ -1,6 +1,6 @@
-/* ApexFit service worker v14.42 (Fatia 3 — C2)
+/* ApexFit service worker v14.43 (Fatia 3 — C2)
  *
- * - App shell versionado (apexfit-shell-v14-42): troca a cada versão.
+ * - App shell versionado (apexfit-shell-v14-43): troca a cada versão.
  * - Mídia persistente (apexfit-media-v1): vídeos/imagens dos exercícios
  *   e SDK do Firebase. Atualizar o app NÃO apaga a mídia — nada de
  *   re-baixar ~1,5 MB a cada update.
@@ -9,7 +9,7 @@
  * - Mídia: cache-first + revalida em segundo plano (stale-while-
  *   revalidate), com teto de itens (limpeza dos mais antigos).
  */
-const SHELL_CACHE = "apexfit-shell-v14-42";
+const SHELL_CACHE = "apexfit-shell-v14-43";
 const MEDIA_CACHE = "apexfit-media-v1";
 const MEDIA_MAX_ITEMS = 220;
 const NAV_TIMEOUT_MS = 3000;
