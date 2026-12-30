@@ -12,13 +12,41 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino v14.49</title>
+<title>ApexFit &bull; Treino v14.50</title>
+<script>
+/* RODADA4-UI bug 11: tema salvo aplicado ANTES da primeira pintura.
+   applyTheme grava a chave rapida apexfit_theme_v1; aparelho antigo sem
+   ela cai pro theme do estado salvo. Sem isso o claro so voltava (quando
+   voltava) depois do boot — flash escuro e tema "que nao restaura". */
+(function () {
+  var cores = { apex:"#0b0f14", ocean:"#07111c", tactical:"#11100d",
+    military:"#0f120c", crimson:"#12090b", cyber:"#0c0914",
+    emerald:"#06120e", gold:"#0e0d0a", amoled:"#000000", rose:"#140a10",
+    light:"#f1f5f9", sand:"#f6f1e9" };
+  var t = null;
+  try { t = localStorage.getItem("apexfit_theme_v1"); } catch (e) {}
+  if (!t || !cores[t]) {
+    try {
+      var raw = localStorage.getItem("apexfit_taf_v12");
+      if (raw) { var th = (JSON.parse(raw) || {}).theme; if (cores[th]) t = th; }
+    } catch (e) {}
+  }
+  if (!t || !cores[t]) t = "apex";
+  window.__apexThemePre = t;
+  var el = document.documentElement;
+  el.setAttribute("data-theme-pre", t);
+  el.style.backgroundColor = cores[t];
+  el.style.colorScheme = (t === "light" || t === "sand") ? "light" : "dark";
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", cores[t]);
+})();
+</script>
 <style>
 /* FATIA2-A3: splash no primeiro paint (CSS inline, sem depender do JS do app) */
-#apexSplash{position:fixed;inset:0;z-index:1000;background:#0b0f14;color:#f3f6fa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;transition:opacity .35s ease}
+#apexSplash{position:fixed;inset:0;z-index:1000;background:var(--bg,#0b0f14);color:var(--text,#f3f6fa);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;transition:opacity .35s ease}
 #apexSplash .sp-logo{width:76px;height:76px;border-radius:20px;background:#a3e635;color:#0b0f14;font-weight:900;font-size:30px;display:grid;place-items:center}
 #apexSplash .sp-name{font-size:26px;font-weight:900;letter-spacing:-.02em}
-#apexSplash .sp-sub{font-size:13.5px;color:#8b9bb0;margin-top:-8px}
+#apexSplash .sp-sub{font-size:13.5px;color:var(--muted,#8b9bb0);margin-top:-8px}
 #apexSplash .sp-spin{width:34px;height:34px;border-radius:50%;border:4px solid #1a232e;border-top-color:#a3e635;animation:apexSpin .8s linear infinite}
 @keyframes apexSpin{to{transform:rotate(360deg)}}
 #apexSplash.hide{opacity:0;pointer-events:none}
@@ -1760,8 +1788,64 @@ html,body{overflow-x:clip}
 body[data-theme="light"] .fm-ok,body[data-theme="sand"] .fm-ok{color:#15803d}
 body[data-theme="light"] .fm-pend,body[data-theme="sand"] .fm-pend{color:#c2410c}
 </style>
+<style>
+/* RODADA4-UI bug 11: fonte grande (1,3x-2x) em 320px sem colapsar.
+   A barra inferior tem teto de altura e o rotulo quebra em no maximo
+   2 linhas (antes: overflow-wrap:anywhere sem teto = barra com 67% da
+   tela e pilula escondida atras dela). Pilula e dock ficam ACIMA da
+   barra em z-index e em folga, mesmo se a sonda de fonte falhar. */
+.bottom-nav{max-height:calc(96px + env(safe-area-inset-bottom,0px));overflow:hidden}
+#mainNav .nav-btn,#adminNav .nav-btn{min-height:44px;max-height:78px;overflow:hidden;min-width:0}
+.nav-btn .nav-icon{max-height:26px;overflow:hidden;line-height:1}
+.nav-btn>span:not(.nav-icon):not(.comm-nav-badge){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;width:100%;max-width:100%;min-width:0;text-align:center;overflow-wrap:anywhere;line-height:1.15}
+.floating-stats-pill{z-index:45;bottom:calc(88px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 20px);flex-wrap:nowrap;white-space:nowrap;overflow:hidden;max-height:56px;padding:6px 12px}
+.floating-session-dock{z-index:46;bottom:calc(144px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 20px)}
+body.focus-mode .floating-stats-pill{bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+body.focus-mode .floating-session-dock{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+body.fonte-grande .floating-stats-pill{bottom:calc(106px + env(safe-area-inset-bottom,0px))}
+body.fonte-grande .floating-session-dock{bottom:calc(164px + env(safe-area-inset-bottom,0px))}
+body.fonte-grande.focus-mode .floating-stats-pill{bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+body.fonte-grande.focus-mode .floating-session-dock{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+body.fonte-muito-grande .nav-btn .nav-icon{height:20px;max-height:20px;display:grid;place-items:center;overflow:visible;transform:scale(.55)}
+body.fonte-muito-grande #mainNav .nav-btn,body.fonte-muito-grande #adminNav .nav-btn{padding:2px 0;gap:0}
+body.fonte-muito-grande .nav-btn>span:not(.nav-icon):not(.comm-nav-badge){line-height:1.05}
+body.fonte-muito-grande .floating-stats-pill{max-height:62px}
+.toast{bottom:calc(104px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 24px);text-align:center}
+main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+body.fonte-grande main{padding-bottom:calc(172px + env(safe-area-inset-bottom,0px))}
+/* Grades: coluna nunca maior que a tela (opcao vazando a direita em 1,3x). */
+.theme-grid,.grid-2,.health-grid,.ob-sex-grid,.ex-opts-grid,.adm-kpis,.adm-detail-grid,.comm-ch-grid,.comm-overview,.fm-sketch{grid-template-columns:repeat(2,minmax(0,1fr))}
+.live-stats-strip,.grid-3,.checkin-grid,.checkin-modal-grid,#accountSubTabs,.comm-counters,.focus-stats-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+#commTabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#evoSubTabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+body[data-model]:not([data-model="taf"]) #evoSubTabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+#timerSubTabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:minmax(0,1fr)}
+.cal-grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+.ob-days-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fm-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (min-width:560px){.adm-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.theme-grid>*,.grid-2>*,.grid-3>*,.checkin-grid>*,.checkin-modal-grid>*,.health-grid>*,.ob-sex-grid>*,.ex-opts-grid>*,.live-stats-strip>*,.focus-stats-row>*,.fm-sketch>*,.fm-tabs>*{min-width:0}
+button,input,select,textarea{max-width:100%}
+.chip,.mini-btn,.pill-btn,.theme-btn,.checkin-btn,.checkin-modal-btn{overflow-wrap:anywhere;min-width:0}
+.ex-group-title{flex-wrap:wrap;gap:4px 10px}
+.ex-group-title>span{min-width:0;overflow-wrap:anywhere}
+.fm-count{white-space:normal;overflow-wrap:anywhere;text-align:right;min-width:0}
+.hoje-bloco-head>*{min-width:0;overflow-wrap:anywhere}
+.h-scroll{max-width:100%}
+img,video,canvas,svg{max-width:100%}
+@media (max-width:340px){
+  .bottom-nav{padding-left:2px;padding-right:2px}
+  #mainNav .nav-btn,#adminNav .nav-btn{padding:5px 0}
+  .floating-stats-pill{right:8px}
+  .floating-session-dock{right:8px}
+}
+</style>
 </head>
 <body>
+<script>/* RODADA4-UI bug 11: data-theme no body antes da splash pintar. */
+if(window.__apexThemePre)document.body.setAttribute("data-theme",window.__apexThemePre);
+</script>
 <!-- FATIA2-A3: abertura com vida; some quando o app está pronto (fallback 6s) -->
 <div id="apexSplash" role="status" aria-label="Carregando o ApexFit">
   <div class="sp-logo">AF</div>
@@ -1899,6 +1983,13 @@ setTimeout(window.__apexHideSplash, 6000);
         <button class="ob-choice-btn" data-days="5" type="button">5+ dias</button>
       </div>
       <div style="font-size:11.5px;color:var(--muted);">Quem est&aacute; come&ccedil;ando monta a ficha com esses dias (sem escolher, s&atilde;o 3). D&aacute; pra mudar depois.</div>
+
+      <div class="section-label" style="margin:14px 0 6px;">Onde voc&ecirc; treina? (opcional)</div>
+      <div class="ob-sex-grid">
+        <button class="ob-choice-btn" data-local="academia" type="button">Academia</button>
+        <button class="ob-choice-btn" data-local="casa" type="button">Casa / pista (sem equipamento)</button>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted);">Casa/pista troca esteira e m&aacute;quinas por peso corporal e pista no TAF.</div>
 
       <div class="ob-warn" id="obWarn2" role="alert"></div>
       <div class="ob-footer">
@@ -3126,7 +3217,7 @@ setTimeout(window.__apexHideSplash, 6000);
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.49</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.50</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -3177,7 +3268,7 @@ setTimeout(window.__apexHideSplash, 6000);
       </div>
     </div>
     <div class="fm-phone" aria-label="Esboço das telas do app">
-      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.49</span></div>
+      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.50</span></div>
       <div class="fm-sketch">
         <div class="sk"><b>Entrada / Hoje?</b>primeira tela, sem nascer TAF</div>
         <div class="sk"><b>Treino</b>ficha do dia e anotar série</div>
@@ -3190,7 +3281,7 @@ setTimeout(window.__apexHideSplash, 6000);
     </div>
     <div class="fm-legend"><span><span class="fm-ok">&#10003;</span> corrigido e publicado</span><span><span class="fm-pend">&#9679;</span> pendente</span><span>Toque num cartão pra abrir/fechar.</span></div>
     <div id="fixMapAreas"></div>
-    <div class="fm-note"><b style="color:var(--text);">Leitura rápida:</b> as três fatias estão fechadas e publicadas — <b style="color:var(--text);">confiança</b> (fatia 1), <b style="color:var(--text);">primeira impressão</b> (fatia 2) e <b style="color:var(--text);">ficar/pagar</b> (fatia 3: número honesto, tela Hoje, pausa/GPS e, na v14.41, desafio com progresso, link do personal inteiro, termos/LGPD, acessibilidade e sanidade do TAF). O que só o aparelho confirma está dito em cada entrega.<br><br>Créditos de vídeo: Exercise video by <a href="https://ymove.app" target="_blank" rel="noopener" style="color:var(--accent);font-weight:800;">Your Move</a> (remada baixa, stiff/terra, mesa flexora, elevação lateral e lateral na polia, supino e supino máquina, crucifixo, puxada neutra, agachamento e goblet, leg press, extensora, rosca e martelo, serrote, swing, kickback, woodchop, face pull e tríceps). Wikimedia Commons CC BY 3.0: FitnessScape (remada cavalinho T-bar, remada curvada, desenvolvimento barra, infra suspenso) e DeltaBolic (puxada aberta); CC BY-SA 4.0: Taco fleur (farmer walk — vídeo editado/recortado para o app; o derivado é licenciado sob a mesma CC BY-SA 4.0, ShareAlike); domínio público: CDC (cadeira flexora). Demais vídeos: Pexels e Mixkit. Fontes completas em CREDITOS-VIDEOS.md.</div>
+    <div class="fm-note"><b style="color:var(--text);">Leitura rápida:</b> as fatias 1–3 estão fechadas e publicadas — <b style="color:var(--text);">confiança</b> (fatia 1), <b style="color:var(--text);">primeira impressão</b> (fatia 2) e <b style="color:var(--text);">ficar/pagar</b> (fatia 3). A <b style="color:var(--text);">rodada 3</b> de testes entrou nas v14.42–v14.44 (personal intocável, Hoje/sequência/lembrete, convite/sino e abertura leve). Na <b style="color:var(--text);">v14.48</b> o motor/mente de treinador passou a limitar a sessão por tetos auditáveis; na <b style="color:var(--text);">v14.49</b>, o tempo da esteira (relógio do equipamento, tela bloqueada) e o envio ao ranking no iPhone — as confirmações na esteira e no iPhone reais seguem ditas nos itens. A <b style="color:var(--text);">rodada 4</b> de testes (10 agentes) entrou na <b style="color:var(--text);">v14.50</b>: piso por grupamento e progressão só do exercício exato no motor, TAF em casa/pista com polimento antes da prova, saúde adaptando a seleção, GPS degradado rotulado sem penhasco de precisão, esteira sem duplicar km ao pausar, ficha do personal completa e intocável, graça da sequência visível na manhã pós-falta, tema que restaura ao abrir e fonte grande sem colapsar a navegação — ressalvas de aparelho ditas em cada item. O que só o aparelho confirma está dito em cada entrega.<br><br>Créditos de vídeo: Exercise video by <a href="https://ymove.app" target="_blank" rel="noopener" style="color:var(--accent);font-weight:800;">Your Move</a> (remada baixa, stiff/terra, mesa flexora, elevação lateral e lateral na polia, supino e supino máquina, crucifixo, puxada neutra, agachamento e goblet, leg press, extensora, rosca e martelo, serrote, swing, kickback, woodchop, face pull e tríceps). Wikimedia Commons CC BY 3.0: FitnessScape (remada cavalinho T-bar, remada curvada, desenvolvimento barra, infra suspenso) e DeltaBolic (puxada aberta); CC BY-SA 4.0: Taco fleur (farmer walk — vídeo editado/recortado para o app; o derivado é licenciado sob a mesma CC BY-SA 4.0, ShareAlike); domínio público: CDC (cadeira flexora). Demais vídeos: Pexels e Mixkit. Fontes completas em CREDITOS-VIDEOS.md.</div>
   </section>
 
   <!-- ==================== MODO ADM (abas trocam no login do administrador) ==================== -->
@@ -5524,12 +5615,13 @@ setTimeout(window.__apexHideSplash, 6000);
     if (/remada|serrote|cavalinho/.test(n)) return "remada";
     if (/rosca/.test(n)) return "rosca";
     if (/triceps|mergulho/.test(n)) return "triceps";
+    if (/flexao pike/.test(n)) return "empurrarVertical";
     if (/face pull|crucifixo inverso|posterior/.test(n)) return "ombroPosterior";
     if (/elevacao lateral/.test(n)) return "ombroLateral";
     if (/desenvolvimento|elevacao frontal|arnold/.test(n)) return "empurrarVertical";
-    if (/supino|peck deck|crucifixo|crossover|flexao de bracos|chest press|voador/.test(n)) return "empurrarHorizontal";
+    if (/supino|peck deck|crucifixo|crossover|flexao|chest press|voador/.test(n)) return "empurrarHorizontal";
     if (/panturrilha/.test(n)) return "panturrilha";
-    if (/abdutora|adutora/.test(n)) return "quadril";
+    if (/abdutora|adutora|abducao|aducao/.test(n)) return "quadril";
     if (/stiff|terra|mesa flexora|cadeira flexora|flexora|elevacao pelvica|hip thrust/.test(n)) return "hinge";
     if (/agachamento|leg press|hack|afundo|bulgaro|extensora/.test(n)) return "agachamento";
     return "outro";
@@ -5681,6 +5773,12 @@ setTimeout(window.__apexHideSplash, 6000);
       var iso = pats.every(function (p) { return MOTOR_ISOLATION[p]; });
       return iso ? 4 : 2;
     }
+    /* RODADA4-CORRIDA-PERSONAL: ordem prescrita e intocavel — dia com
+       ficha do personal mantem a ordem da ficha, sem reordenar por tier
+       (isolador antes do composto etc. e decisao do personal). */
+    if (out.some(function (x) { return x.prescribed; })) {
+      return out.slice().sort(function (a, b) { return list.indexOf(a) - list.indexOf(b); });
+    }
     return out.map(function (x, i) { return { x: x, i: i, o: ordem(x) }; })
       .sort(function (a, b) { return a.o - b.o || a.i - b.i; })
       .map(function (s) { return s.x; });
@@ -5728,8 +5826,10 @@ setTimeout(window.__apexHideSplash, 6000);
   function motorSanitizeGenerated(models, level, daysPerWeek) {
     var lim = MOTOR_LIMITS[level] || MOTOR_LIMITS.intermediario;
     var d = [2, 3, 4, 5].indexOf(Number(daysPerWeek)) !== -1 ? Number(daysPerWeek) : 5;
+    /* RODADA4-1: 4x mantem seg-qua+qui (pernas E ombros); quem sai
+       e a sexta de complemento, nao o dia de ombros. */
     var trainDays = { 2: ["seg", "qui"], 3: ["seg", "qua", "sex"],
-                      4: ["seg", "ter", "qua", "sex"], 5: ["seg", "ter", "qua", "qui", "sex"] }[d];
+                      4: ["seg", "ter", "qua", "qui"], 5: ["seg", "ter", "qua", "qui", "sex"] }[d];
     function stripDayTechniques(items) {
       var techItems = items.filter(function (x) { return motorTechniqueOf(x); });
       if (techItems.length <= lim.tecnica) return;
@@ -5802,6 +5902,8 @@ setTimeout(window.__apexHideSplash, 6000);
               items: motorSelectDay(buckets[bi].items, { level: level }) };
           }
         });
+        motorFloorRepairModel(models[model], level);
+        motorTrimWeeklyModel(models[model], level);
         return;
       }
       ["seg", "ter", "qua", "qui", "sex"].forEach(function (dk) {
@@ -5814,6 +5916,8 @@ setTimeout(window.__apexHideSplash, 6000);
         stripDayTechniques(day.items);
         day.items = motorSelectDay(day.items, { level: level });
       });
+      motorTrimWeeklyModel(models[model], level);
+      motorFloorRepairModel(models[model], level);
       motorTrimWeeklyModel(models[model], level);
     });
     return models;
@@ -5852,7 +5956,9 @@ setTimeout(window.__apexHideSplash, 6000);
         return (b.iso - a.iso) || (b.di - a.di) || (b.contrib - a.contrib);
       });
       var c = cands.filter(function (cand) {
-        return parseSetCount(cand.x.sets) > 2 || modelObj[cand.dk].items.length > 3;
+        return parseSetCount(cand.x.sets) > 2 ||
+          (modelObj[cand.dk].items.length > 3 &&
+           !(typeof motorSoleDirect === "function" && motorSoleDirect(modelObj, cand.x)));
       })[0];
       if (!c) break;
       var items = modelObj[c.dk].items;
@@ -5866,6 +5972,11 @@ setTimeout(window.__apexHideSplash, 6000);
      tambem respeita o teto semanal declarado (14/grupamento). */
   function motorSanitizeBeginner(models) {
     Object.keys(models).forEach(function (model) {
+      motorTrimWeeklyModel(models[model], "iniciante");
+      /* RODADA4-1: iniciante 2x/4x nao fica sem pernas nem costas.
+         TAF fica pro piso pos-sync (a cota das provas corta a
+         musculacao; piso antes da cota trocaria o item errado). */
+      if (model !== "taf") motorFloorRepairModel(models[model], "iniciante");
       motorTrimWeeklyModel(models[model], "iniciante");
     });
     return models;
@@ -5913,9 +6024,14 @@ setTimeout(window.__apexHideSplash, 6000);
       if (parseInt(state.dailyCheckin, 10) === 6) f = Math.min(f, 0.8);
       if (state.activeModel === "taf" && state.tafProvaDate) {
         var dias = daysUntilDate(state.tafProvaDate);
-        if (dias !== null && dias >= 0 && dias <= 7) f = Math.min(f, 0.65);
+        if (dias !== null && dias >= 0 && dias <= 1) f = Math.min(f, 0.5);
+        else if (dias !== null && dias > 1 && dias <= 7) f = Math.min(f, 0.65);
         else if (dias !== null && dias > 7 && dias <= 28) f = Math.min(f, 0.9);
       }
+      /* RODADA4-13: deload da jornada aplicado no motor (teto de
+         series x0,6 = volume ~-40%), nao so anunciado no card. */
+      if (typeof motorDeloadActive === "function" && motorDeloadActive())
+        f = Math.min(f, 0.6);
       var fb = state.feedbackAdjust;
       if (fb && fb.level === "down" && fb.date) {
         var age = Math.round((new Date(getTodayDateStr()) - new Date(fb.date)) / 86400000);
@@ -6004,7 +6120,8 @@ setTimeout(window.__apexHideSplash, 6000);
         });
         var c = cands.filter(function (cand) {
           return parseSetCount(cand.x.sets) > 2 ||
-            (vis[cand.dk].length > 4 && modelObj[cand.dk].items.indexOf(cand.x) !== -1);
+            (vis[cand.dk].length > 4 && modelObj[cand.dk].items.indexOf(cand.x) !== -1 &&
+             !(typeof motorSoleDirect === "function" && motorSoleDirect(modelObj, cand.x)));
         })[0];
         if (!c) break;
         var items = modelObj[c.dk].items;
@@ -6014,6 +6131,384 @@ setTimeout(window.__apexHideSplash, 6000);
       }
     } catch (e) { /* motor nunca quebra a abertura do app */ }
   }
+
+  /* ================= RODADA4-MENTE (bugs 1,6,7,13) =================
+     Piso por grupamento na geracao/render, TAF casa/pista, saude
+     adaptando a selecao, polimento ancorado na prova e deload real.
+     Adaptacao guarda o original em _motorBase (reversivel): tirar a
+     marcacao/local volta a ficha original. Prescrito, feito e troca
+     manual da pessoa nunca sao reescritos. Sem diagnostico: a nota
+     diz o que a pessoa marcou e o que foi trocado. */
+  function motorHealthFlags() {
+    try {
+      var h = (state && state.profile && state.profile.health) || [];
+      return h.filter(function (x) { return x && x !== "nenhuma"; });
+    } catch (e) { return []; }
+  }
+  function motorTrainLocation() {
+    try {
+      var p = (state && state.profile) || {};
+      var v = motorNorm(p.trainLocation || p.local || p.location || "");
+      if (/casa|pista|sem equipamento|bodyweight/.test(v)) return "casa";
+      if (p.equipment === false || p.semEquipamento) return "casa";
+      return "academia";
+    } catch (e) { return "academia"; }
+  }
+  function motorDeloadActive() {
+    try {
+      if (typeof jornadaInfo !== "function") return false;
+      var info = jornadaInfo();
+      return !!(info && !info.done && info.j && info.j.status !== "paused" &&
+        info.j.model === state.activeModel && info.phase &&
+        info.phase.name === "Deload");
+    } catch (e) { return false; }
+  }
+  function motorTaperDays() {
+    try {
+      if (!state || !state.tafProvaDate || typeof daysUntilDate !== "function") return null;
+      var d = daysUntilDate(state.tafProvaDate);
+      return (d !== null && d >= 0 && d <= 7) ? d : null;
+    } catch (e) { return null; }
+  }
+  /* ---- Bug 1: piso por grupamento ---- */
+  var MOTOR_FLOOR_EX = {
+    pernas: { ini: "Agachamento goblet (leve)", nome: "Agachamento livre ou Smith",
+              alts: ["Leg Press 45°", "Hack Machine"] },
+    costas: { ini: "Remada baixa (máquina)", nome: "Remada baixa (triângulo)",
+               alts: ["Puxada alta neutra", "Remada articulada máquina"] },
+    peito:  { ini: "Supino reto máquina", nome: "Supino reto máquina",
+              alts: ["Supino reto halteres", "Peck deck"] },
+    ombros: { ini: "Elevação lateral (halteres leves)", nome: "Elevação lateral",
+              alts: ["Elevação lateral polia", "Desenvolvimento máquina"] },
+    biceps: { ini: "Rosca direta leve", nome: "Rosca direta barra W",
+              alts: ["Rosca martelo", "Rosca polia"] }
+  };
+  var MOTOR_FLOOR_LABEL = { pernas: "pernas", costas: "costas", peito: "peito",
+    ombros: "ombros (elevação lateral direta)", biceps: "bíceps" };
+  /* Item e o unico direto de grupamento principal/lateral? */
+  function motorSoleDirect(modelObj, x) {
+    var pats = motorPatterns(x), sole = false;
+    pats.forEach(function (pp) {
+      var g = MOTOR_GROUP[pp];
+      if (["costas", "peito", "pernas", "ombros"].indexOf(g) === -1 &&
+          pp !== "ombroLateral") return;
+      var count = 0;
+      ["seg", "ter", "qua", "qui", "sex"].forEach(function (dk) {
+        ((modelObj[dk] || {}).items || []).forEach(function (y) {
+          if (pp === "ombroLateral"
+              ? motorPatterns(y).indexOf("ombroLateral") !== -1
+              : motorPatterns(y).some(function (q) { return MOTOR_GROUP[q] === g; }))
+            count++;
+        });
+      });
+      if (count <= 1) sole = true;
+    });
+    return sole;
+  }
+  function motorContribGrupo(x, g) {
+    var ser = parseSetCount(x.sets), total = 0;
+    motorPatterns(x).forEach(function (pp) {
+      if (MOTOR_GROUP[pp] === g) total += ser;
+      if ((MOTOR_INDIRECT[pp] || []).indexOf(g) !== -1) total += ser * 0.5;
+    });
+    return total;
+  }
+  /* Troca excedente/repetido pelo grupamento que ficou zerado ou
+     muito abaixo do piso, dentro dos tetos (sessao, semana, max 2
+     do mesmo padrao no dia). Nunca mexe em prescrito/feito/TAF. */
+  function motorFloorRepairModel(modelObj, level) {
+    try {
+      if (!modelObj) return modelObj;
+      var lim = MOTOR_LIMITS[level] || MOTOR_LIMITS[motorLevel()];
+      var dias = ["seg", "ter", "qua", "qui", "sex"].filter(function (dk) {
+        return modelObj[dk] && (modelObj[dk].items || []).length;
+      });
+      if (!dias.length) return modelObj;
+      var tafCrowded = dias.reduce(function (a, dk) {
+        return a + modelObj[dk].items.filter(function (x) { return x.isTaf; }).length;
+      }, 0) >= 4;
+      /* Iniciante 2x com cota TAF: piso 2 ponderado ja tira o zero
+         sem roubar o unico item de outro grupamento. */
+      var pisoMain = dias.length <= 2
+        ? (level === "iniciante" && tafCrowded ? 2 : 3) : 4;
+      for (var guard = 0; guard < 24; guard++) {
+        var vol = motorWeeklyVolume(dias.map(function (dk) { return modelObj[dk].items; }));
+        var latCount = 0;
+        dias.forEach(function (dk) {
+          modelObj[dk].items.forEach(function (x) {
+            if (motorPatterns(x).indexOf("ombroLateral") !== -1) latCount++;
+          });
+        });
+        var deficit = null;
+        if ((vol.pernas || 0) < pisoMain) deficit = { g: "pernas" };
+        else if ((vol.costas || 0) < pisoMain) deficit = { g: "costas" };
+        else if ((vol.peito || 0) < pisoMain) deficit = { g: "peito" };
+        else if ((vol.ombros || 0) < pisoMain) deficit = { g: "ombros", lat: true };
+        else if (!latCount && !tafCrowded) deficit = { g: "ombros", lat: true };
+        else if ((vol.biceps || 0) < 2 && !tafCrowded) deficit = { g: "biceps" };
+        else if ((vol.triceps || 0) > (vol.costas || 0) * 1.4 &&
+                 (vol.triceps || 0) - (vol.costas || 0) > 2.5) deficit = { g: "costas" };
+        if (!deficit) break;
+        var spec = MOTOR_FLOOR_EX[deficit.g];
+        var nome = level === "iniciante" ? spec.ini : spec.nome;
+        var pat = motorPatternOf(nome);
+        var cands = [];
+        dias.forEach(function (dk, di) {
+          var items = modelObj[dk].items;
+          var patDay = 0;
+          items.forEach(function (y) {
+            motorPatterns(y).forEach(function (pp) { if (pp === pat) patDay++; });
+          });
+          items.forEach(function (x, i) {
+            if (x.prescribed || x.done || x.isTaf || x.userSwapped) return;
+            if (/^piso_/.test(x.id || "")) return;
+            if (x.name === nome) return;
+            var pats = motorPatterns(x);
+            if (patDay - (pats.indexOf(pat) !== -1 ? 1 : 0) >= lim.padrao) return;
+            if (latCount <= 1 && pats.indexOf("ombroLateral") !== -1 &&
+                deficit.g !== "ombros") return;
+            var groups = {};
+            pats.forEach(function (pp) { groups[MOTOR_GROUP[pp]] = 1; });
+            for (var g in groups) {
+              if (g === deficit.g) continue;
+              if (["costas", "peito", "pernas", "ombros"].indexOf(g) !== -1 &&
+                  (vol[g] || 0) - motorContribGrupo(x, g) < pisoMain) return;
+              if (g === "biceps" && (vol.biceps || 0) - motorContribGrupo(x, g) < 2) return;
+            }
+            var serIn = Math.min(3, parseSetCount(x.sets));
+            var tetoSemana = lim.semanaGrupo -
+              ((vol[deficit.g] || 0) - motorContribGrupo(x, deficit.g));
+            if (serIn > tetoSemana) serIn = Math.floor(tetoSemana);
+            if (serIn < 2) return;
+            var score = di + parseSetCount(x.sets);
+            /* Unico item direto de um grupamento principal nao e
+               moeda de troca se houver alternativa (ex.: desenv
+               unico de ombros no TAF 2x). */
+            if (motorSoleDirect(modelObj, x) &&
+                pats.some(function (pp) { return MOTOR_GROUP[pp] !== deficit.g; }))
+              score -= 20;
+            Object.keys(groups).forEach(function (g2) {
+              score += Math.max(0, (vol[g2] || 0) - pisoMain);
+            });
+            if (pats.some(function (pp) { return pp === "rosca" || pp === "triceps"; })) score += 14;
+            else if (pats.some(function (pp) { return pp === "antebraco" || pp === "trapezio"; })) score += 12;
+            else if (pats.some(function (pp) { return pp === "core"; })) score += 8;
+            else if (pats.some(function (pp) { return pp === "quadril" || pp === "panturrilha"; })) score += 6;
+            else if (pats.some(function (pp) { return pp === "cardio"; })) score += 4;
+            else if (pats.every(function (pp) { return MOTOR_ISOLATION[pp]; })) score += 6;
+            cands.push({ dk: dk, i: i, x: x, serIn: serIn, score: score });
+          });
+        });
+        if (!cands.length) break;
+        cands.sort(function (a, b) { return b.score - a.score; });
+        var c = cands[0];
+        modelObj[c.dk].items[c.i] = {
+          id: "piso_" + deficit.g + "_" + c.dk, name: nome, originalName: nome,
+          sets: c.serIn + "x " + (level === "iniciante" ? "10-15" : "10-12") + " reps",
+          note: "Piso do motor: " + MOTOR_FLOOR_LABEL[deficit.g] +
+            " não fica zerado nem esquecido na semana — entrou no lugar de um exercício excedente.",
+          alts: (spec.alts || []).slice(), load: "", done: false, isTaf: false
+        };
+      }
+    } catch (e) { /* motor nunca quebra a abertura do app */ }
+    return modelObj;
+  }
+  /* ---- Bug 6: casa/pista (peso corporal, sem academia/esteira) ---- */
+  function motorCasaNome(name) {
+    var bruto = String(name || "");
+    if (!/^taf:/i.test(bruto) && bruto.indexOf(" + ") !== -1) {
+      var mudou = false;
+      var partes = bruto.split(" + ").map(function (p) {
+        var novo = motorCasaNome(p.trim());
+        if (novo && novo !== p.trim()) mudou = true;
+        return novo || p.trim();
+      });
+      return mudou ? partes.join(" + ") : null;
+    }
+    var n = motorNorm(bruto);
+    var regras = [
+      [/tiros.*esteira|esteira.*tiros/, "TAF: Tiros na pista 6x 400m"],
+      [/simulado.*corrida/, "TAF: Simulado Corrida 12 min (pista/rua plana)"],
+      [/hiit.*esteira|esteira.*hiit/, "HIIT na rua (forte/leve alternando)"],
+      [/graviton/, "Barra fixa negativa / isometria (praça ou barra firme)"],
+      [/puxada|pulldown/, "Remada invertida (mesa firme ou barra baixa)"],
+      [/remada serrote/, "Remada com mochila/garrafas"],
+      [/remada/, "Remada invertida (mesa firme ou barra baixa)"],
+      [/supino inclinado/, "Flexão de braços (pés elevados, se confortável)"],
+      [/supino|chest press/, "Flexão de braços"],
+      [/peck deck|crossover|crucifixo(?! inverso)/, "Flexão de braços (mãos abertas)"],
+      [/desenvolvimento|arnold/, "Flexão pike (ombros, peso corporal)"],
+      [/elevacao lateral/, "Elevação lateral com garrafas/mochila leve"],
+      [/elevacao frontal/, "Elevação frontal com garrafas"],
+      [/crucifixo inverso|face pull/, "Crucifixo inverso com garrafas (tronco inclinado)"],
+      [/leg press|hack|extensora/, "Agachamento peso corporal (amplitude confortável)"],
+      [/agachamento/, "Agachamento peso corporal"],
+      [/afundo|bulgaro/, "Afundo peso corporal"],
+      [/mesa flexora|cadeira flexora|flexora/, "Elevação pélvica (peso corporal)"],
+      [/abdutora|adutora/, "Abdução de quadril deitado (peso corporal)"],
+      [/panturrilha/, "Panturrilha no degrau (peso corporal)"],
+      [/triceps.*(testa|frances)/, "Flexão fechada (tríceps)"],
+      [/triceps/, "Mergulho entre cadeiras firmes"],
+      [/rosca punho|farmer|sustentacao/, "Caminhada com mochila pesada (pegada)"],
+      [/rosca/, "Rosca com mochila/garrafas"],
+      [/encolhimento/, "Encolhimento com mochilas/garrafas"],
+      [/stiff|terra/, "Stiff com mochila/garrafas"],
+      [/abdominal.*(polia|maquina|cabo)/, "Abdominal supra (peso corporal)"],
+      [/bike|bicicleta|eliptico/, "Caminhada rápida / trote leve na rua"],
+      [/caminhada inclinada/, "Caminhada rápida na rua"],
+      [/esteira/, "Corrida/caminhada na rua ou pista"]
+    ];
+    for (var i = 0; i < regras.length; i++)
+      if (regras[i][0].test(n)) return regras[i][1];
+    return null;
+  }
+  /* ---- Bug 7: saude adapta a selecao (sem diagnosticar) ---- */
+  var MOTOR_HEALTH_LABEL = { joelho: "dor no joelho", lombar: "lombar",
+    ombro: "dor no ombro", hipertensao: "pressão alta",
+    cardiaco: "condição cardíaca", asma: "asma", diabetes: "diabetes" };
+  function motorSaudeAdapt(name, sets, casa) {
+    var flags = motorHealthFlags();
+    if (!flags.length) return null;
+    var n = motorNorm(name), s = motorNorm(sets);
+    function tem(f) { return flags.indexOf(f) !== -1; }
+    var cardio = tem("hipertensao") ? "hipertensao" : (tem("cardiaco") ? "cardiaco" : null);
+    function resp(nome, series, flag, motivo) {
+      return { name: nome, sets: series,
+        note: "Saúde: adaptado porque você marcou " + MOTOR_HEALTH_LABEL[flag] +
+          " — " + motivo + " Sem diagnóstico; dor que persiste ou piora pede avaliação profissional." };
+    }
+    var impacto = tem("joelho") ? "joelho" : (cardio || (tem("asma") ? "asma" : null));
+    if (impacto && /hiit|tiros|shuttle|salto|sprint|tiro de|aceleracoes|simulado/.test(n)) {
+      if (/salto/.test(n)) return resp("TAF: Salto horizontal leve (técnica, sem impacto máximo)",
+        "2x 3 saltos leves", impacto, "salto máximo saiu; ficou técnica submáxima.");
+      if (/shuttle/.test(n)) return resp("TAF: Shuttle leve (técnica)",
+        "2x ida e volta leve", impacto, "sprint máximo saiu; ficou técnica e giro leves.");
+      if (/tiro de|aceleracoes/.test(n)) return resp("TAF: Acelerações leves de 50m",
+        "2x 50m leve", impacto, "tiro máximo saiu; ficou aceleração submáxima.");
+      return resp("TAF: Corrida leve contínua (ritmo controlado)", "12 min leve",
+        impacto, "tiro/HIIT/simulado máximo saiu; ficou ritmo controlado, sem estourar.");
+    }
+    if (tem("joelho") && /agachamento|afundo|bulgaro|extensora|leg press|hack/.test(n))
+      return resp(casa ? "Elevação pélvica (peso corporal)"
+                       : "Leg Press horizontal leve (amplitude confortável)",
+        null, "joelho", "agachamento pesado/impacto saiu; ficou perna sem dor, amplitude confortável.");
+    if (tem("lombar") && /stiff|terra/.test(n))
+      return resp(casa ? "Elevação pélvica (peso corporal)" : "Mesa flexora",
+        null, "lombar", "carga com coluna flexionada saiu; ficou posterior apoiado.");
+    if (tem("lombar") && /remada.*(curvada|cavalinho)|cavalinho/.test(n))
+      return resp(casa ? "Remada invertida (mesa firme ou barra baixa)"
+                       : "Remada máquina apoiada (peito no apoio)",
+        null, "lombar", "remada sem apoio saiu; ficou remada apoiada.");
+    if (tem("lombar") && /agachamento/.test(n))
+      return resp(casa ? "Elevação pélvica (peso corporal)"
+                       : "Leg Press horizontal leve (amplitude confortável)",
+        null, "lombar", "agachamento pesado saiu; ficou perna com coluna apoiada.");
+    if (tem("ombro") && /desenvolvimento|elevacao frontal|flexao pike/.test(n))
+      return resp(casa ? "Crucifixo inverso com garrafas (leve, amplitude confortável)"
+                       : "Face pull leve (amplitude confortável)",
+        null, "ombro", "empurrar acima da cabeça saiu; ficou ombro sem dor.");
+    if (tem("ombro") && /supino|flexao de bracos/.test(n))
+      return resp(casa ? "Flexão inclinada (mãos numa bancada firme)"
+                       : "Supino máquina pegada neutra (amplitude confortável)",
+        null, "ombro", "amplitude que força o ombro saiu; ficou pegada neutra e confortável.");
+    if ((tem("ombro") || cardio) && /barra/.test(n) && /maximo|falha/.test(s))
+      return resp(name, "2x submáximo", tem("ombro") ? "ombro" : cardio,
+        "barra máxima saiu; ficou submáxima, parando antes da falha.");
+    if (cardio && /agachamento/.test(n))
+      return resp("Agachamento (carga submáxima)", parseSetCount(sets) + "x 10-12 reps",
+        cardio, "carga máxima saiu; respire continuamente, sem prender o ar.");
+    if ((cardio || tem("ombro") || tem("joelho")) && /falha/.test(s))
+      return resp(name, String(sets).replace(/at[ée] a falha/gi, "submáximo (RIR 2)"),
+        cardio || (tem("ombro") ? "ombro" : "joelho"),
+        "série até a falha saiu; pare 2 reps antes.");
+    return null;
+  }
+  /* ---- Bug 6: polimento ancorado na data da prova (taper) ---- */
+  function motorTaperAdapt(name, sets) {
+    var d = motorTaperDays();
+    if (d === null) return null;
+    var n = motorNorm(name), s = motorNorm(sets);
+    var note = "Polimento (prova em " + d + (d === 1 ? " dia" : " dias") +
+      "): sem simulado pesado, tiro máximo nem barra máxima — chegar descansado vale mais que um último teste.";
+    if (/tiros|simulado|corrida/.test(n) && !/leve|controlado|ativacao/.test(n)) {
+      if (d <= 1) return { name: "TAF: Ativação leve pré-prova (caminhada + trote leve)",
+        sets: "10 min leve", note: note };
+      if (/simulado/.test(n)) return { name: "TAF: Corrida em ritmo controlado (sem simulado)",
+        sets: "8 min controlado", note: note };
+      return { name: String(name).replace(/6x/g, "3x") + " — controlado (polimento)",
+        sets: "3x 400m controlado", note: note };
+    }
+    if (/shuttle|salto|tiro de 50|aceleracoes/.test(n) && !/leve/.test(n)) {
+      if (/salto/.test(n)) return { name: "TAF: Salto horizontal leve (técnica, polimento)",
+        sets: "2x 3 saltos leves", note: note };
+      if (/shuttle/.test(n)) return { name: "TAF: Shuttle leve (técnica, polimento)",
+        sets: "2x ida e volta leve", note: note };
+      return { name: "TAF: Acelerações leves de 50m (polimento)",
+        sets: "2x 50m leve", note: note };
+    }
+    if (/barra/.test(n) && /maximo/.test(s))
+      return { name: /submaxim/.test(n) ? name : name + " submáxima (polimento)",
+        sets: "2x submáximo", note: note };
+    if (/flexao|abdominal/.test(n) && parseSetCount(sets) >= 3)
+      return { name: name, sets: "2x submáximo", note: note };
+    return null;
+  }
+  /* Aplica casa + saude + taper num item, a partir do original
+     guardado; sem adaptacao ativa, restaura o original. */
+  function motorAdaptItem(ex, opts) {
+    opts = opts || {};
+    if (!ex || ex.prescribed || ex.done || ex.userSwapped) return ex;
+    var base = ex._motorBase || { name: ex.name, sets: ex.sets,
+      note: ex.note || "", alts: (ex.alts || []).slice() };
+    var name = base.name, sets = base.sets, alts = (base.alts || []).slice(), notes = [];
+    if (opts.casa) {
+      var novo = motorCasaNome(name);
+      if (novo && novo !== name) {
+        name = novo;
+        notes.push("Casa/pista: alternativa sem academia/esteira (peso corporal/pista).");
+      } else if (/barra fixa|isometria.*barra/.test(motorNorm(name))) {
+        notes.push("Casa/pista: barra em praça ou barra de porta firme; sem barra, remada invertida em mesa firme.");
+      }
+      alts = alts.map(function (a) { return motorCasaNome(a) || a; })
+        .filter(function (a) {
+          return !/esteira|maquina|polia|leg press|graviton|peck deck|crossover|hack/.test(motorNorm(a));
+        });
+    }
+    var saude = motorSaudeAdapt(name, sets, !!opts.casa);
+    if (saude) {
+      name = saude.name;
+      if (saude.sets) sets = saude.sets;
+      notes.push(saude.note);
+    }
+    if (ex.isTaf) {
+      var taper = motorTaperAdapt(name, sets);
+      if (taper) { name = taper.name; sets = taper.sets; notes.push(taper.note); }
+    }
+    var note = base.note || "";
+    notes.forEach(function (nt) {
+      if (note.indexOf(nt) === -1) note = (note ? note + " • " : "") + nt;
+    });
+    if (name !== base.name || sets !== base.sets || note !== (base.note || "") ||
+        JSON.stringify(alts) !== JSON.stringify(base.alts || [])) {
+      ex._motorBase = base;
+      ex.name = name; ex.sets = sets; ex.note = note; ex.alts = alts;
+    } else if (ex._motorBase) {
+      ex.name = base.name; ex.sets = base.sets; ex.note = base.note; ex.alts = base.alts;
+      delete ex._motorBase;
+    }
+    return ex;
+  }
+  function motorAdaptModelInPlace(modelObj, opts) {
+    try {
+      if (!modelObj) return modelObj;
+      ["seg", "ter", "qua", "qui", "sex", "sab", "dom"].forEach(function (dk) {
+        ((modelObj[dk] || {}).items || []).forEach(function (ex) {
+          motorAdaptItem(ex, opts);
+        });
+      });
+    } catch (e) { /* motor nunca quebra a abertura do app */ }
+    return modelObj;
+  }
   window.__apexMotor = { limits: MOTOR_LIMITS, selectDay: motorSelectDay,
     auditDay: motorAuditDay, weeklyVolume: motorWeeklyVolume,
     patternOf: motorPatternOf, seriesOf: motorSeriesOf,
@@ -6021,7 +6516,11 @@ setTimeout(window.__apexHideSplash, 6000);
     isBiset: motorIsBiset, painRecent: motorPainRecent, tafDose: motorTafDose,
     dayFactor: motorDayFactor, trimWeeklyModel: motorTrimWeeklyModel,
     sanitizeBeginner: motorSanitizeBeginner, trimTafWeekly: motorTrimTafWeekly,
-    sanitizeGenerated: motorSanitizeGenerated };
+    sanitizeGenerated: motorSanitizeGenerated,
+    floorRepair: motorFloorRepairModel, adaptModel: motorAdaptModelInPlace,
+    adaptItem: motorAdaptItem, healthFlags: motorHealthFlags,
+    trainLocation: motorTrainLocation, deloadActive: motorDeloadActive,
+    taperDays: motorTaperDays, casaNome: motorCasaNome };
 
 
   var WEEKLY_ROTATION_ALTS = {
@@ -6204,7 +6703,10 @@ setTimeout(window.__apexHideSplash, 6000);
          não apaga nota (descanso/RPE/cadência) e não mexe na carga dele.
          Só gira o primeiro exercício comum elegível do dia. */
       var first = dayObj.items.filter(function (it) {
-        return !it.isTaf && !it.prescribed && !it.done && !it.userSwapped;
+        /* RODADA4: item adaptado (casa/saude/taper) ou do piso nao
+           e renomeado pela rotacao (voltaria o exercicio errado). */
+        return !it.isTaf && !it.prescribed && !it.done && !it.userSwapped &&
+          !it._motorBase && !/^piso_/.test(it.id || "");
       })[0];
       if (!first || first.name === chosen) return;
       /* Nunca duplica exercício que já está no dia. */
@@ -6417,8 +6919,9 @@ setTimeout(window.__apexHideSplash, 6000);
   }
   function buildBeginnerModels(base, daysPerWeek) {
     var d = [2, 3, 4, 5].indexOf(Number(daysPerWeek)) !== -1 ? Number(daysPerWeek) : 3;
+    /* RODADA4-1: 4x iniciante tambem mantem pernas (qua) e ombros (qui). */
     var trainDays = { 2: ["seg", "qui"], 3: ["seg", "qua", "sex"],
-                      4: ["seg", "ter", "qui", "sex"], 5: ["seg", "ter", "qua", "qui", "sex"] }[d];
+                      4: ["seg", "ter", "qua", "qui"], 5: ["seg", "ter", "qua", "qui", "sex"] }[d];
     var out = {};
     Object.keys(base).forEach(function (model) {
       out[model] = {};
@@ -6573,7 +7076,7 @@ setTimeout(window.__apexHideSplash, 6000);
     /* FATIA2-C6: nasce SEM objetivo/sexo/nível presumidos. activeModel
        "fortificar" aqui é só o treino de exemplo pra olhar o app antes de
        escolher (banner avisa); não é o objetivo da pessoa. */
-    var p = { name: "", sex: "", level: "", daysPerWeek: null, weight: 70.0, height: 170, age: 25, health: ["nenhuma"], healthNote: "" };
+    var p = { name: "", sex: "", level: "", daysPerWeek: null, weight: 70.0, height: 170, age: 25, health: ["nenhuma"], healthNote: "", trainLocation: "academia" };
     return {
       onboarded: false,
       lastActiveDate: getTodayDateStr(),
@@ -6820,6 +7323,7 @@ setTimeout(window.__apexHideSplash, 6000);
     out.community.blocked = out.community.blocked.filter(function(u){ return typeof u === "string" && u; }).slice(0, 200);
     if (typeof out.dailyCheckin !== "number" || !isFinite(out.dailyCheckin)) out.dailyCheckin = 8;
     if ([2,3,4,5].indexOf(Number(out.profile.daysPerWeek)) === -1) out.profile.daysPerWeek = null;
+    if (["academia", "casa"].indexOf(out.profile.trainLocation) === -1) out.profile.trainLocation = "academia";
     if (["seg","ter","qua","qui","sex","sab","dom"].indexOf(out.activeDay) === -1) out.activeDay = getTodayDayId();
     return out;
   }
@@ -7927,6 +8431,12 @@ setTimeout(window.__apexHideSplash, 6000);
     var t = Object.prototype.hasOwnProperty.call(themeColors, themeId) ? themeId : "apex";
     state.theme = t;
     document.body.setAttribute("data-theme", t);
+    /* RODADA4-UI bug 11: chave rapida pro pre-pintura da proxima abertura. */
+    try { localStorage.setItem("apexfit_theme_v1", t); } catch (e) {}
+    document.documentElement.setAttribute("data-theme-pre", t);
+    document.documentElement.style.backgroundColor = themeColors[t];
+    document.documentElement.style.colorScheme =
+      (t === "light" || t === "sand") ? "light" : "dark";
     document.querySelectorAll("#themeGrid .theme-btn").forEach(function (btn) {
       btn.classList.toggle("active", btn.getAttribute("data-theme") === t);
     });
@@ -7940,12 +8450,14 @@ setTimeout(window.__apexHideSplash, 6000);
   function updateCheckinUI() {
     var target = getCheckinTarget();
     var _ck = MOTOR_LIMITS[motorLevel()].checkin;
-    var lblMap = { 6: "Leve (" + _ck[6] + " exercícios no total, séries reduzidas)",
-                   8: "Normal (" + _ck[8] + " exercícios no total)",
-                   10: "Forte / No gás (" + _ck[10] + " exercícios — teto do seu nível)" };
-    /* Rotulos mostram o numero real da sessao (TAF incluso no total). */
-    var spanMap = { 6: _ck[6] + " exercícios", 8: _ck[8] + " exercícios",
-                    10: _ck[10] + " exercícios (teto)" };
+    /* RODADA4-12: chip sem numero prometido — o teto de series pode
+       entregar um exercicio a menos; o rotulo promete esforco, nao
+       contagem. O numero real aparece na lista do dia. */
+    var lblMap = { 6: "Leve (menos exercícios e séries reduzidas)",
+                   8: "Normal (sessão padrão do seu nível)",
+                   10: "Forte / No gás (teto do seu nível)" };
+    var spanMap = { 6: "menos e mais leve", 8: "sessão padrão",
+                    10: "teto do nível" };
     document.querySelectorAll("#checkinGrid .checkin-btn").forEach(function (b) {
       var sp = b.querySelector("span");
       if (sp) sp.textContent = spanMap[parseInt(b.getAttribute("data-checkin"), 10)] || sp.textContent;
@@ -7957,7 +8469,7 @@ setTimeout(window.__apexHideSplash, 6000);
     var cfgLbl = document.getElementById("cfgCheckinStatus");
     if (cfgLbl) cfgLbl.textContent = lblMap[checkinChoice()] || lblMap[8];
     var activeLbl = document.getElementById("checkinActiveLbl");
-    if (activeLbl) activeLbl.textContent = target + " exercícios no total" + (checkinChoice() === 10 ? " (teto)" : "");
+    if (activeLbl) activeLbl.textContent = "esforço de hoje (dentro do teto do nível)";
     document.querySelectorAll("#checkinGrid .checkin-btn").forEach(function (b) {
       var on = parseInt(b.getAttribute("data-checkin"), 10) === checkinChoice();
       b.classList.toggle("active", on);
@@ -7993,6 +8505,10 @@ setTimeout(window.__apexHideSplash, 6000);
       var novo = isBeginner()
         ? mkEx("ini_" + cand.id, beginnerCleanName(cand.name), "2x 12-15 reps", "Pare 2-3 reps antes da falha", cand.alts, false)
         : mkEx(cand.id, cand.name, cand.sets, cand.note, cand.alts, false);
+      /* RODADA4-6/7: extra do check-in tambem passa por casa/saude. */
+      if (typeof motorAdaptItem === "function")
+        motorAdaptItem(novo, { casa: state.activeModel === "taf" &&
+          typeof motorTrainLocation === "function" && motorTrainLocation() === "casa" });
       var test = motorSelectDay(dayObj.items.concat([novo]),
         { exCap: target, seriesFactor: motorDayFactor() });
       /* Extra preenche vaga vazia: nunca desloca exercicio da ficha
@@ -8006,6 +8522,9 @@ setTimeout(window.__apexHideSplash, 6000);
       var capSemana = MOTOR_LIMITS[motorLevel()].semanaGrupo;
       var estoura = ["costas", "peito", "biceps", "triceps", "ombros", "pernas"]
         .some(function (g) { return (vol[g] || 0) > capSemana; });
+      /* RODADA4-1: extra nao desequilibra braco x costas. */
+      if ((vol.triceps || 0) > (vol.costas || 0) * 1.6 ||
+          (vol.biceps || 0) > (vol.costas || 0) * 1.6) estoura = true;
       if (!estoura) dayObj.items.push(novo);
     }
   }
@@ -8041,6 +8560,8 @@ setTimeout(window.__apexHideSplash, 6000);
         var d = tafModel[dKey];
         if (d) d.items = d.items.filter(function (it) { return !it.isTaf || ehPrescrito(it); });
       });
+      motorFloorRepairModel(tafModel, motorLevel());
+      motorAdaptModelInPlace(tafModel, { casa: motorTrainLocation() === "casa" });
       return;
     }
     /* Fim de semana nunca carrega bloco TAF velho de edital anterior. */
@@ -8228,6 +8749,21 @@ setTimeout(window.__apexHideSplash, 6000);
       motorTafDose(tafItems);
       dayObj.items = gymOnly.concat(tafItems);
     });
+    /* RODADA4-1/6/7: piso depois da cota TAF (prova nao apaga
+       pernas), casa/pista, saude e polimento na ficha visivel. */
+    motorFloorRepairModel(tafModel, motorLevel());
+    motorAdaptModelInPlace(tafModel, { casa: motorTrainLocation() === "casa" });
+    (function () {
+      var d = motorTaperDays();
+      ["seg", "ter", "qua", "qui", "sex"].forEach(function (dk) {
+        var dd = tafModel[dk];
+        if (!dd || !dd.sub) return;
+        dd.sub = dd.sub.replace(/ • Polimento: prova em[^.]*\./, "");
+        if (d !== null && (dd.items || []).length)
+          dd.sub += " • Polimento: prova em " + d + (d === 1 ? " dia" : " dias") +
+            " — sem simulado pesado, tiros máximos nem barra máxima.";
+      });
+    })();
     motorTrimTafWeekly();
   }
 
@@ -8238,7 +8774,7 @@ setTimeout(window.__apexHideSplash, 6000);
     step: 1, goal: null, editais: [],
     name: "", sex: null, level: null, daysPerWeek: null,
     weight: 70.0, height: 170, age: 25,
-    health: ["nenhuma"], healthNote: ""
+    health: ["nenhuma"], healthNote: "", trainLocation: null
   };
   function obWarn(id, msg) {
     var el = document.getElementById(id);
@@ -8262,6 +8798,7 @@ setTimeout(window.__apexHideSplash, 6000);
       obDraft.age = state.profile.age || 25;
       obDraft.health = (state.profile.health && state.profile.health.length) ? state.profile.health.slice() : ["nenhuma"];
       obDraft.healthNote = state.profile.healthNote || "";
+      obDraft.trainLocation = state.profile.trainLocation || null;
     } else {
       obDraft.goal = null;
       obDraft.editais = [];
@@ -8274,6 +8811,7 @@ setTimeout(window.__apexHideSplash, 6000);
       obDraft.age = 25;
       obDraft.health = ["nenhuma"];
       obDraft.healthNote = "";
+      obDraft.trainLocation = null;
     }
     syncOnboardingUI();
     document.getElementById("onboardingOverlay").classList.add("open");
@@ -8357,6 +8895,7 @@ setTimeout(window.__apexHideSplash, 6000);
     document.querySelectorAll("[data-sex]").forEach(function (b) { b.classList.toggle("selected", b.getAttribute("data-sex") === obDraft.sex); });
     document.querySelectorAll("[data-level]").forEach(function (b) { b.classList.toggle("selected", b.getAttribute("data-level") === obDraft.level); });
     document.querySelectorAll("[data-days]").forEach(function (b) { b.classList.toggle("selected", parseInt(b.getAttribute("data-days"), 10) === obDraft.daysPerWeek); });
+    document.querySelectorAll("[data-local]").forEach(function (b) { b.classList.toggle("selected", b.getAttribute("data-local") === obDraft.trainLocation); });
     obWarn("obWarn1", ""); obWarn("obWarn2", "");
     document.getElementById("obWeightSlider").value = obDraft.weight;
     document.getElementById("obHeightSlider").value = obDraft.height;
@@ -8432,7 +8971,8 @@ setTimeout(window.__apexHideSplash, 6000);
       name: (obDraft.name || "").trim() || "Atleta",
       sex: obDraft.sex, level: obDraft.level, daysPerWeek: obDraft.daysPerWeek,
       weight: obDraft.weight, height: obDraft.height, age: obDraft.age,
-      health: obDraft.health.slice(), healthNote: (obDraft.healthNote || "").trim()
+      health: obDraft.health.slice(), healthNote: (obDraft.healthNote || "").trim(),
+      trainLocation: obDraft.trainLocation || "academia"
     };
     state.activeModel = obDraft.goal;
     state.activeEditais = obDraft.goal === "taf" ? obDraft.editais.slice() : [];
@@ -8760,7 +9300,7 @@ setTimeout(window.__apexHideSplash, 6000);
     document.body.setAttribute("data-model",m);
     var chs=document.getElementById("corridaHeadSub");
     if(chs)chs.textContent=isTaf?"Esteira, GPS e atividades do TAF.":"Esteira, GPS e timer de treino.";
-    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.49":"ApexFit \u2022 Treino v14.49"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.50":"ApexFit \u2022 Treino v14.50"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -9448,7 +9988,7 @@ setTimeout(window.__apexHideSplash, 6000);
   };
   function jornadaPhase(week,weeks){
     if(week>=weeks)return {name:"Fechamento / teste",guide:"Semana de testar suas marcas: simulado ou cargas máximas com técnica, e registrar a evolução."};
-    if(week%4===0)return {name:"Deload",guide:"Semana leve de propósito: reduza o volume ~40% e mantenha a técnica. Recuperar também é treinar."};
+    if(week%4===0)return {name:"Deload",guide:"Semana leve de propósito: o motor já reduziu o teto de séries em ~40% nesta semana. Mantenha a técnica e as cargas confortáveis. Recuperar também é treinar."};
     var frac=week/weeks;
     if(frac<=0.3)return {name:"Base",guide:"Técnica e constância primeiro: volume moderado, cargas confortáveis, aprender os movimentos."};
     if(frac<=0.65)return {name:"Construção",guide:"Suba o volume: +1 série nos compostos e progressão guiada ativa nas cargas."};
@@ -9588,6 +10128,16 @@ setTimeout(window.__apexHideSplash, 6000);
   function renderAll() {
     motorMigrateTechniques();
     syncTafBlockIntoWorkouts();
+    /* RODADA4-1/7: ficha ja salva tambem ganha piso e adaptacao de
+       saude (casa so no TAF); prescrito/feito/troca manual intactos. */
+    try {
+      var _mAtivo = state.models && state.models[state.activeModel];
+      if (_mAtivo) {
+        motorFloorRepairModel(_mAtivo, motorLevel());
+        motorAdaptModelInPlace(_mAtivo,
+          { casa: state.activeModel === "taf" && motorTrainLocation() === "casa" });
+      }
+    } catch (e) { /* motor nunca quebra a abertura do app */ }
     try { renderFirstRunAndBeginner(); } catch (e) { console.warn("banner", e); }
     applyWeeklyRotationToModel(state.activeModel);
     syncTafModeVisibility();
@@ -9625,7 +10175,7 @@ setTimeout(window.__apexHideSplash, 6000);
     card.style.display = "block";
     var labels = flags.map(function (f) { return HEALTH_LABELS[f] || f; });
     if (state.profile.healthNote) labels.push(state.profile.healthNote);
-    document.getElementById("healthBannerText").textContent = "Cuidados ativos: " + labels.join(" \u2022 ") + ". Exerc\u00edcios sens\u00edveis exibem alertas amarelos.";
+    document.getElementById("healthBannerText").textContent = "Cuidados ativos: " + labels.join(" \u2022 ") + ". A ficha já vem adaptada (HIIT/tiro/salto e carga pesada trocados conforme a marcação, com o motivo em cada exercício).";
   }
 
   function renderModelTabs() {
@@ -9746,6 +10296,7 @@ setTimeout(window.__apexHideSplash, 6000);
     var wkNum = getCurrentWeekIndex() + 1;
     var _nPrescrito = dayData.items.filter(function (x) { return x.prescribed; }).length;
     document.getElementById("daySubtitle").textContent = dayData.sub + (dayData.items.length ? " • Semana " + wkNum + "/4" : "") +
+      (motorDeloadActive() ? " • Deload: teto de séries −40% aplicado pelo motor" : "") +
       (_nPrescrito ? " • Ficha do personal inteira (" + _nPrescrito + " exercícios) — check-in não corta" : "");
     /* ETAPA A: descanso (inclusive primeira abertura no sábado) nunca é
        "Descanso 0/0" vazio: mostra o próximo treino de verdade. */
@@ -9790,7 +10341,7 @@ setTimeout(window.__apexHideSplash, 6000);
         ? '<button class="btn-secondary" id="btnRestBuildPlan" type="button" style="width:100%;padding:12px;margin-top:10px;">Montar meu plano (1 min)</button>'
           + '<div style="font-size:12px;color:var(--muted);margin-top:8px;">Você está vendo um treino de exemplo. Monte o seu pra ficha nascer nos seus dias.</div>'
         : '<div style="font-size:12.5px;color:var(--muted);margin-top:10px;">Semana: <strong style="color:var(--text);">' + (_st.week === 0 && !_st.streak && !(_st.record > 0) ? 'começa no 1º treino 🌱' : _st.week + '/' + _st.goal + ' dias ativos (' + _st.pct + '% da meta)') + '</strong>'
-          + (_st.streak ? ' • sequência de <strong style="color:var(--text);">' + _st.streak + ' dia(s)</strong> — descanso não quebra.' : '.') + '</div>';
+          + (_st.streak ? ' • sequência de <strong style="color:var(--text);">' + _st.streak + ' dia(s)</strong>' + (_st.frozen ? ' — congelada na graça — treine pra retomar.' : ' — descanso não quebra.') : '.') + '</div>';
       if (state.activeDay === getTodayDayId() && document.getElementById("hojeHome")) {
         /* Hoje em descanso: o heroi (bloco 1) ja diz tudo e oferece
            treinar hoje — segundo card igual era a duplicacao. */
@@ -9852,6 +10403,26 @@ setTimeout(window.__apexHideSplash, 6000);
       visibleItems.filter(function (x) { return !x.isTaf && !motorIsExplosive(x); }), false);
     appendGroup("Bloco TAF (dentro do teto da sessao)",
       visibleItems.filter(function (x) { return x.isTaf && !motorIsExplosive(x); }), true);
+    /* RODADA4-UI bug 18: exercicio que o teto da sessao deixou fora nao
+       some calado — 1 linha nomeia o corte e diz que continua na ficha.
+       TAF fora do modo TAF/fim de semana nao e corte do motor: fora da conta. */
+    var _poolCorte = (dayData.items || []).filter(function (x) {
+      if (x.isTaf && !x.prescribed && state.activeModel !== "taf") return false;
+      if ((state.activeDay === "sab" || state.activeDay === "dom") && x.isTaf && !x.prescribed) return false;
+      return true;
+    });
+    var _cortados = _poolCorte.filter(function (x) { return visibleItems.indexOf(x) === -1; });
+    if (_cortados.length) {
+      var _nomesCorte = _cortados.slice(0, 4).map(function (x) { return x.name; }).join(", ")
+        + (_cortados.length > 4 ? " e mais " + (_cortados.length - 4) : "");
+      var _notaCorte = document.createElement("div");
+      _notaCorte.className = "hint";
+      _notaCorte.setAttribute("data-motor-corte", "1");
+      _notaCorte.style.cssText = "margin:10px 2px 4px;font-size:12.5px;line-height:1.45;";
+      _notaCorte.textContent = "Fora da sessão de hoje pelo teto do seu nível: " + _nomesCorte
+        + ". Continua na sua ficha — volta quando couber (check-in maior ou ficha menor), nada foi apagado.";
+      listEl.appendChild(_notaCorte);
+    }
     try { renderHoje(); } catch (e) { console.warn("hoje", e); }
   }
 
@@ -10230,7 +10801,8 @@ setTimeout(window.__apexHideSplash, 6000);
           + (done ? ' • <strong>' + done + '/' + total + ' feitos</strong>' : '') + '</div>';
         if (done) html += '<div class="prog-track hoje-prog"><div class="prog-fill" style="width:' + Math.round(done / total * 100) + '%;"></div></div>';
         /* Check-in inline (aposenta o modal automático). */
-        var spanMap = isBeginner() ? { 6: "4 ex.", 8: "5 ex.", 10: "5 ex. (teto)" } : { 6: "6 ex.", 8: "8 ex.", 10: "10 ex." };
+        /* RODADA4-12: sem numero no chip (prometido != entregue). */
+        var spanMap = { 6: "menos e mais leve", 8: "sessão padrão", 10: "teto do nível" };
         var lblMap = { 6: "😴 Leve", 8: "💪 Normal", 10: "🔥 No gás" };
         html += '<div class="hoje-checkin-lbl">Como você está hoje?</div><div class="hoje-checkin" role="group" aria-label="Check-in de hoje">'
           + [6, 8, 10].map(function (v) {
@@ -10277,9 +10849,11 @@ setTimeout(window.__apexHideSplash, 6000);
           + '<div class="hoje-dots">' + dots + '</div>'
           + '<div class="hoje-sub">' + (semDado
               ? 'Nenhum treino ainda — e tudo bem: o primeiro acende a semana. Regra justa desde já: 1 falta por semana não zera sua sequência (graça), e seu recorde fica guardado.'
+              : (st.frozen && st.streak > 0
+              ? '❄️ Sequência <strong>congelada em ' + st.streak + (st.streak === 1 ? ' dia ativo' : ' dias ativos') + '</strong> — sua falta usou a graça da semana e não zerou. Treine hoje pra retomar de onde parou' + (st.record > st.streak ? '. Recorde: <strong>' + st.record + ' dias</strong>.' : '.')
               : (st.streak > 0
               ? '🔥 Sequência de <strong>' + st.streak + (st.streak === 1 ? ' dia ativo' : ' dias ativos') + '</strong> — descanso planejado não quebra. 1 falta por semana tem graça: congela e retoma, não zera' + (st.record > st.streak ? '. Recorde: <strong>' + st.record + ' dias</strong>.' : '.')
-              : 'Sua sequência começa no próximo treino ou corrida — hoje conta.' + (st.record > 0 ? ' Seu recorde é <strong>' + st.record + ' dias</strong> — ele não some.' : ' 1 falta por semana tem graça: não zera.')))
+              : 'Sua sequência começa no próximo treino ou corrida — hoje conta.' + (st.record > 0 ? ' Seu recorde é <strong>' + st.record + ' dias</strong> — ele não some.' : ' 1 falta por semana tem graça: não zera.'))))
           + (weekKm > 0 ? ' • 🏃 ' + String(Math.round(weekKm * 10) / 10).replace(".", ",") + ' km na semana.' : '')
           + '</div>' + reminderHtml() + '</div>';
 
@@ -10449,7 +11023,7 @@ setTimeout(window.__apexHideSplash, 6000);
           updateCheckinUI();
           saveState();
           renderExercises(); /* re-renderiza lista + Hoje (progresso/chips) */
-          showToast("Salvo! Treino ajustado para " + getCheckinTarget() + " exercícios hoje.");
+          showToast("Salvo! Hoje são " + hojeVisibleItems(todayId).length + " exercícios na sua lista.");
         };
       });
       reminderWire();
@@ -10812,6 +11386,13 @@ setTimeout(window.__apexHideSplash, 6000);
     var totalSec = Math.max(elapsedSec, Math.round(btState.totalSec || 0));
     var pausedSec = Math.max(0, Math.round(btState.pausedSec || (totalSec - elapsedSec)));
     var gapSec = Math.max(0, Math.round(btState.gapSec || 0));
+    /* RODADA4-CORRIDA: rotulo honesto do GPS degradado + identidade da
+       sessao (snapshot na pausa e cumulativo na retomada sao a MESMA
+       corrida: historico/weekKm/desafio contam o total uma vez). */
+    var gpsDegradedSec = Math.max(0, Math.round(btState.gpsDegradedSec || 0));
+    var gpsDegradedDistM = Math.max(0, Math.round(btState.gpsDegradedDistM || 0));
+    var gpsWorstAcc = Math.max(0, Math.round(btState.gpsWorstAcc || 0));
+    var runSessionId = btState._runSessionId || null;
     if (distM < 10 && elapsedSec < 3) return false;
     var avgKmh = elapsedSec > 0 ? ((distM / 1000) / (elapsedSec / 3600)) : (btState.speedKmh || 0);
     var d = new Date();
@@ -10834,6 +11415,9 @@ setTimeout(window.__apexHideSplash, 6000);
     };
     if (totalSec > elapsedSec) { state.lastRunSummary.totalSec = totalSec; state.lastRunSummary.pausedSec = pausedSec; }
     if (gapSec > 0) state.lastRunSummary.gapSec = gapSec;
+    if (gpsDegradedSec > 0) state.lastRunSummary.gpsDegradedSec = gpsDegradedSec;
+    if (gpsDegradedDistM > 0) state.lastRunSummary.gpsDegradedDistM = gpsDegradedDistM;
+    if (gpsWorstAcc > 25) state.lastRunSummary.gpsWorstAcc = gpsWorstAcc;
     if (!state.weeklyRuns) state.weeklyRuns = {};
     var dayKey = getTodayDayId();
     state.weeklyRuns[dayKey] = {
@@ -10845,16 +11429,58 @@ setTimeout(window.__apexHideSplash, 6000);
       avgPace: calcPaceStr(avgKmh),
       dateStr: dateStr
     };
+    if (gpsDegradedSec > 0) state.weeklyRuns[dayKey].gpsDegradedSec = gpsDegradedSec;
+    if (gpsWorstAcc > 25) state.weeklyRuns[dayKey].gpsWorstAcc = gpsWorstAcc;
     ensureV14();
-    var lastHist = state.runHistory[state.runHistory.length - 1];
-    if (!lastHist || Math.abs((lastHist.ts || 0) - Date.now()) > 120000 || lastHist.distM !== distM) {
-      state.runHistory.push({ runId: "run_" + Date.now() + "_" + distM + "_" + Math.floor(Math.random() * 1e6), ts: Date.now() - totalSec * 1000, totalSec: totalSec > elapsedSec ? totalSec : undefined, pausedSec: pausedSec > 0 ? pausedSec : undefined, gapSec: gapSec > 0 ? gapSec : undefined, date: getTodayDateStr(), distM: distM, elapsedSec: elapsedSec, avgKmh: Math.round(avgKmh * 10) / 10, avgPace: calcPaceStr(avgKmh), reason: reason || "", track: trackPts.length >= 2 ? trackPts : undefined, hrAvg: hrSnap ? hrSnap.hrAvg : undefined, hrMax: hrSnap ? hrSnap.hrMax : undefined, hrZones: hrSnap ? hrSnap.hrZones : undefined });
-      if (state.runHistory.length > 500) state.runHistory = state.runHistory.slice(-500);
-      try { communityPostRun(state.runHistory[state.runHistory.length - 1]); } catch (e) { console.warn("communityPostRun", e); }
+    /* RODADA4-CORRIDA (bug 4): mesma sessao atualiza a entrada que ja
+       existe em vez de somar snapshot+cumulativo (3km na pausa + 5km no
+       fim = 5km na semana, nunca 8). Sessao nova = entrada nova. */
+    var existingRun = null;
+    if (runSessionId) {
+      for (var _ri = state.runHistory.length - 1; _ri >= 0; _ri--) {
+        if (state.runHistory[_ri] && state.runHistory[_ri].sessionId === runSessionId) {
+          existingRun = state.runHistory[_ri]; break;
+        }
+      }
+    }
+    var runEntry = { runId: existingRun ? existingRun.runId : "run_" + Date.now() + "_" + distM + "_" + Math.floor(Math.random() * 1e6),
+      sessionId: runSessionId || undefined,
+      ts: existingRun ? existingRun.ts : Date.now() - totalSec * 1000,
+      totalSec: totalSec > elapsedSec ? totalSec : undefined,
+      pausedSec: pausedSec > 0 ? pausedSec : undefined,
+      gapSec: gapSec > 0 ? gapSec : undefined,
+      gpsDegradedSec: gpsDegradedSec > 0 ? gpsDegradedSec : undefined,
+      gpsDegradedDistM: gpsDegradedDistM > 0 ? gpsDegradedDistM : undefined,
+      gpsWorstAcc: gpsWorstAcc > 25 ? gpsWorstAcc : undefined,
+      date: existingRun ? existingRun.date : getTodayDateStr(),
+      distM: distM, elapsedSec: elapsedSec,
+      avgKmh: Math.round(avgKmh * 10) / 10, avgPace: calcPaceStr(avgKmh),
+      reason: reason || "",
+      track: trackPts.length >= 2 ? trackPts : (existingRun ? existingRun.track : undefined),
+      hrAvg: hrSnap ? hrSnap.hrAvg : (existingRun ? existingRun.hrAvg : undefined),
+      hrMax: hrSnap ? hrSnap.hrMax : (existingRun ? existingRun.hrMax : undefined),
+      hrZones: hrSnap ? hrSnap.hrZones : (existingRun ? existingRun.hrZones : undefined) };
+    if (existingRun) {
+      for (var _rk in runEntry) existingRun[_rk] = runEntry[_rk];
+      try { communityPostRun(existingRun); } catch (e) { console.warn("communityPostRun", e); }
+    } else {
+      var lastHist = state.runHistory[state.runHistory.length - 1];
+      if (!lastHist || Math.abs((lastHist.ts || 0) - Date.now()) > 120000 || lastHist.distM !== distM) {
+        state.runHistory.push(runEntry);
+        if (state.runHistory.length > 500) state.runHistory = state.runHistory.slice(-500);
+        try { communityPostRun(state.runHistory[state.runHistory.length - 1]); } catch (e) { console.warn("communityPostRun", e); }
+      }
     }
     runSplits = [];
     // v14.49: soma do ranking + outbox ANTES de gravar (antes gravava e
     // somava depois: fechar o app no meio perdia o total do ranking).
+    /* RODADA4-CORRIDA: delta do ranking amarrado a sessao (re-save do
+       mesmo total nao soma de novo; sessao nova recomeca do zero, com a
+       entrada existente como piso se o app recarregou no meio). */
+    if (runSessionId && btState._rankingSessionId !== runSessionId) {
+      btState._rankingSessionId = runSessionId;
+      btState._rankingRecordedM = existingRun ? Math.min(existingRun.distM || 0, distM) : 0;
+    }
     var alreadyRecorded = btState._rankingRecordedM || 0;
     var deltaM = distM - alreadyRecorded;
     if (deltaM > 0) { btState._rankingRecordedM = distM; recordRankingRunDistance(deltaM); }
@@ -10878,6 +11504,11 @@ setTimeout(window.__apexHideSplash, 6000);
     if (r.totalSec && r.totalSec > r.elapsedSec)
       extraRun += " \u2022 total " + fmtSec(r.totalSec) + " (pausa de " + fmtSec(r.pausedSec || (r.totalSec - r.elapsedSec)) + " fora do pace)";
     if (r.gapSec) extraRun += " \u2022 " + r.gapSec + "s sem sinal n\u00e3o contados";
+    /* RODADA4-CORRIDA: resumo rotula o trecho degradado, nunca 0m calado. */
+    if (r.gpsDegradedSec) extraRun += " \u2022 GPS degradado" +
+      (r.gpsWorstAcc ? " (\u00b1" + r.gpsWorstAcc + "m)" : "") + " por " + r.gpsDegradedSec + "s: " +
+      (r.gpsDegradedDistM ? Math.round(r.gpsDegradedDistM) + "m aproximados rotulados"
+                          : "dist\u00e2ncia desse trecho n\u00e3o registrada (n\u00e3o inventada)");
     document.getElementById("lastRunDate").textContent = r.dateStr + (r.reason ? " \u2022 " + r.reason : "") + extraRun;
     document.getElementById("lastRunDist").textContent = r.distM + " m";
     document.getElementById("lastRunTime").textContent = fmtSec(r.elapsedSec);
@@ -11134,6 +11765,11 @@ setTimeout(window.__apexHideSplash, 6000);
   var tmClock = makeTreadmillClock(function (type, snap) {
     if (type === "start") {
       btState._rankingRecordedM = 0;
+      btState._rankingSessionId = null;
+      /* RODADA4-CORRIDA: identidade da sessao da esteira (pausa/retomada
+         da mesma sessao atualiza o mesmo registro). */
+      btState._runSessionId = "tm_" + snap.sessionId + "_" + Date.now();
+      btState.gpsDegradedSec = 0; btState.gpsDegradedDistM = 0; btState.gpsWorstAcc = 0;
       btState.gapSec = 0;
       runSplits = [];
       btAutoStarted = true;
@@ -11181,6 +11817,8 @@ setTimeout(window.__apexHideSplash, 6000);
     btState.speedKmh = 0; btState.distM = 0; btState.elapsedSec = 0;
     btState.totalSec = 0; btState.pausedSec = 0; btState.gapSec = 0;
     btState.lastTs = 0; btState._rankingRecordedM = 0;
+    btState._runSessionId = null; btState._rankingSessionId = null; /* RODADA4-CORRIDA */
+    btState.gpsDegradedSec = 0; btState.gpsDegradedDistM = 0; btState.gpsWorstAcc = 0;
   }
 
   function updateBtUI() {
@@ -11309,6 +11947,25 @@ setTimeout(window.__apexHideSplash, 6000);
   var gpsPausedAccumMs = 0;
   var gpsGapSecTotal = 0;
   var gpsGapCount = 0;
+  /* RODADA4-CORRIDA: degradado rotulado na tela e no resumo. */
+  var gpsDegradedSecTotal = 0;
+  var gpsDegradedDistM = 0;
+  var gpsWorstAcc = 0;
+  var gpsDegradedStartTs = 0;
+  var gpsLastSignalTs = 0;
+  function gpsSyncDegradedState(nowTs) {
+    var open = gpsDegradedStartTs ? Math.max(0, ((nowTs || Date.now()) - gpsDegradedStartTs) / 1000) : 0;
+    btState.gpsDegradedSec = Math.round(gpsDegradedSecTotal + open);
+    btState.gpsDegradedDistM = Math.round(gpsDegradedDistM);
+    btState.gpsWorstAcc = Math.round(gpsWorstAcc);
+  }
+  function gpsCloseDegradedInterval(nowTs) {
+    if (gpsDegradedStartTs) {
+      gpsDegradedSecTotal += Math.max(0, ((nowTs || Date.now()) - gpsDegradedStartTs) / 1000);
+      gpsDegradedStartTs = 0;
+    }
+    gpsSyncDegradedState(nowTs);
+  }
   var gpsLastRawTs = 0;      // ultimo ponto bruto ao vivo (watchdog)
   var gpsSignalState = "buscando"; // buscando|bom|fraco|sem-sinal
   var gpsWebFilter = null;
@@ -11334,6 +11991,12 @@ setTimeout(window.__apexHideSplash, 6000);
     var anchor = null, lastTs = 0, firstTs = 0, hist = [],
         pending = [], moving = false, jump = null, lastRaw = null,
         reanchorNext = false, lastGoodTs = 0;
+    /* RODADA4-CORRIDA (bug 3): sem penhasco de precisao. 26-50m conta
+       como distancia DEGRADADA rotulada (gate maior, parado continua
+       ~0m); acima de 50m nao inventa: gap marcado. Stats honestos. */
+    var GPS_DEGRADED_MAX_ACC = 50;
+    var degradedSec = 0, gapSecTotal = 0, worstAcc = 0,
+        prevPointTs = 0, prevPointAcc = 0, lastAcceptedAcc = 0;
     function distM(a, b) { return haversineMeters(a.lat, a.lon, b.lat, b.lon); }
     function centroid(pts) {
       var la = 0, lo = 0, w = 0;
@@ -11350,26 +12013,29 @@ setTimeout(window.__apexHideSplash, 6000);
     function reanchor(p, gapSec) {
       anchor = p; lastRaw = p; hist = [p]; pending = [];
       moving = false; jump = null;
-      emit(p, { reanchor: true, gapSec: gapSec || 0 });
+      if (gapSec > 0) gapSecTotal += gapSec; /* RODADA4-CORRIDA */
+      emit(p, { reanchor: true, gapSec: gapSec || 0, degraded: p.acc > 25 });
     }
     function process(p) {
       if (p.ts <= lastTs) return;
       lastTs = p.ts;
       if (!firstTs) firstTs = p.ts;
+      /* RODADA4-CORRIDA: tempo degradado e pior precisao, sempre. */
+      if (p.acc > worstAcc) worstAcc = p.acc;
+      if (prevPointTs && prevPointAcc > 25)
+        degradedSec += Math.min(20, Math.max(0, (p.ts - prevPointTs) / 1000));
+      prevPointTs = p.ts; prevPointAcc = p.acc;
       if (reanchorNext && anchor) {
         // Retomada de pausa/interrupcao: trecho entre pausa e retomada
         // NAO entra como distancia (salto pausa->retomada = 0).
         reanchorNext = false;
-        if (p.acc <= 25) lastGoodTs = p.ts;
+        if (p.acc <= GPS_DEGRADED_MAX_ACC) { lastGoodTs = p.ts; lastAcceptedAcc = p.acc; }
         reanchor(p, 0);
         return;
       }
-      if (p.acc > 25) {
-        if (!anchor && p.acc <= 35 && p.ts - firstTs > 15000) {
-          anchor = p; lastRaw = p; lastGoodTs = p.ts; emit(p, {});
-        }
-        return;
-      }
+      /* RODADA4-CORRIDA: so acima de 50m o ponto e descartado (gap
+         marcado no retorno/resumo); 26-50m segue degradado rotulado. */
+      if (p.acc > GPS_DEGRADED_MAX_ACC) return;
       // Sinal voltou depois de >20s sem ponto bom (tunel/predio):
       // nao inventa o trecho — reancora e rotula o gap.
       if (anchor && lastGoodTs && p.ts - lastGoodTs > 20000) {
@@ -11378,8 +12044,15 @@ setTimeout(window.__apexHideSplash, 6000);
         reanchor(p, gap);
         return;
       }
-      lastGoodTs = p.ts;
-      if (!anchor) { anchor = p; lastRaw = p; hist = [p]; emit(p, {}); return; }
+      /* RODADA4-CORRIDA: precisao voltou (degradado -> bom): reancora
+         sem salto — o deslocamento da ancora degradada nao vira metros. */
+      if (anchor && lastAcceptedAcc > 25 && p.acc <= 25) {
+        lastGoodTs = p.ts; lastAcceptedAcc = p.acc;
+        reanchor(p, 0);
+        return;
+      }
+      lastGoodTs = p.ts; lastAcceptedAcc = p.acc;
+      if (!anchor) { anchor = p; lastRaw = p; hist = [p]; emit(p, { degraded: p.acc > 25 }); return; }
       if (lastRaw) {
         var dRaw = distM(lastRaw, p);
         var dtRaw = Math.max(0.001, (p.ts - lastRaw.ts) / 1000);
@@ -11395,19 +12068,22 @@ setTimeout(window.__apexHideSplash, 6000);
       lastRaw = p;
       hist.push(p);
       while (hist.length > 12) hist.shift();
-      var gate = Math.max(12, Math.min(20, 1.2 * p.acc));
+      /* RODADA4-CORRIDA: gate cresce com a precisao (30m -> 36m). */
+      var gate = Math.max(12, Math.min(45, 1.2 * p.acc));
       var d = distM(anchor, p);
       if (!moving) {
         var recent = hist.slice(-5);
         var cent = centroid(recent);
         var dCent = distM(anchor, cent);
         var sp = avgSpeed(recent);
-        var speedOk = (sp === null) ? dCent >= 11 : sp >= 0.65;
-        if (dCent >= 9 && d >= 8 && speedOk) {
+        var speedOk = (sp === null) ? dCent >= Math.max(11, 0.75 * p.acc) : sp >= 0.65;
+        /* RODADA4-CORRIDA: com precisao ruim, so "anda" com deslocamento
+           sustentado acima do ruido (parado continua ~0m). */
+        if (dCent >= Math.max(9, 0.75 * p.acc) && d >= Math.max(8, 0.6 * p.acc) && speedOk) {
           moving = true;
           var sm = centroid(hist.slice(-5));
           anchor = sm; pending = [];
-          emit(sm, {});
+          emit(sm, { degraded: sm.acc > 25 });
         }
         return;
       }
@@ -11416,9 +12092,9 @@ setTimeout(window.__apexHideSplash, 6000);
         var cent5 = centroid(rec5);
         var centOld = centroid(hist.slice(-10, -5));
         var sp5 = avgSpeed(rec5);
-        if (distM(centOld, cent5) < 4 && (sp5 === null || sp5 < 0.6)) {
+        if (distM(centOld, cent5) < Math.max(4, 0.2 * p.acc) && (sp5 === null || sp5 < 0.6)) {
           moving = false; pending = [];
-          if (distM(anchor, cent5) >= gate) emit(cent5, {});
+          if (distM(anchor, cent5) >= gate) emit(cent5, { degraded: cent5.acc > 25 });
           anchor = cent5;
           return;
         }
@@ -11437,15 +12113,22 @@ setTimeout(window.__apexHideSplash, 6000);
       if (confirmed) {
         var sm2 = centroid(hist.slice(-5));
         anchor = sm2; pending = [];
-        emit(sm2, {});
+        emit(sm2, { degraded: sm2.acc > 25 }); /* RODADA4-CORRIDA */
       }
     }
     return {
       process: process,
+      /* RODADA4-CORRIDA: rotulo honesto do degradado/gap. */
+      stats: function () {
+        return { degradedSec: Math.round(degradedSec), gapSec: Math.round(gapSecTotal),
+                 worstAcc: Math.round(worstAcc) };
+      },
       reset: function () {
         anchor = null; lastTs = 0; firstTs = 0; hist = [];
         pending = []; moving = false; jump = null; lastRaw = null;
         reanchorNext = false; lastGoodTs = 0;
+        degradedSec = 0; gapSecTotal = 0; worstAcc = 0;
+        prevPointTs = 0; prevPointAcc = 0; lastAcceptedAcc = 0;
       },
       reanchorNext: function () { reanchorNext = true; }
     };
@@ -11491,6 +12174,9 @@ setTimeout(window.__apexHideSplash, 6000);
         fmtSec(btState.pausedSec) + " fora do pace";
       if (gpsGapSecTotal >= 1) txt += " \u2022 " + Math.round(gpsGapSecTotal) +
         "s sem sinal n\u00e3o contados";
+      gpsSyncDegradedState(Date.now()); /* RODADA4-CORRIDA */
+      if (btState.gpsDegradedSec >= 1) txt += " \u2022 GPS degradado " +
+        btState.gpsDegradedSec + "s (dist\u00e2ncia aproximada rotulada)";
       line.textContent = txt;
     }
   }
@@ -11506,8 +12192,12 @@ setTimeout(window.__apexHideSplash, 6000);
       if (st) st.textContent = "GPS conectado (" + accTxt + ")";
       if (sig) sig.textContent = "";
     } else if (gpsSignalState === "fraco") {
-      var msg = "GPS fraco \u2014 precis\u00e3o " + accTxt +
-                ", dist\u00e2ncia pode atrasar";
+      /* RODADA4-CORRIDA: aviso honesto durante a corrida. */
+      var msg = (gpsAccuracyM && gpsAccuracyM <= 50)
+        ? "GPS degradado \u2014 precis\u00e3o " + accTxt +
+          ", dist\u00e2ncia aproximada e rotulada no resumo"
+        : "GPS fraco \u2014 precis\u00e3o " + accTxt +
+          ", dist\u00e2ncia pausada nesse trecho (gap marcado, n\u00e3o inventada)";
       if (st) st.textContent = msg + ".";
       if (sig) sig.textContent = msg + "; trecho sem sinal n\u00e3o \u00e9 inventado.";
     } else if (gpsSignalState === "sem-sinal") {
@@ -11534,6 +12224,17 @@ setTimeout(window.__apexHideSplash, 6000);
     }
     gpsLastRawTs = ts || now;
     if (typeof acc === "number" && acc > 0) gpsAccuracyM = acc;
+    /* RODADA4-CORRIDA: conta o tempo degradado uma vez por sinal. */
+    if (typeof acc === "number" && acc > 0 && (ts || now) !== gpsLastSignalTs) {
+      gpsLastSignalTs = ts || now;
+      if (acc > gpsWorstAcc) gpsWorstAcc = acc;
+      if (acc > 25 && !gpsPaused) {
+        if (!gpsDegradedStartTs) gpsDegradedStartTs = ts || now;
+      } else if (gpsDegradedStartTs) {
+        gpsCloseDegradedInterval(ts || now);
+      }
+      gpsSyncDegradedState(ts || now);
+    }
     var valAcc = document.getElementById("btIncline");
     if (valAcc && activeRunSource === "gps" && gpsAccuracyM)
       valAcc.textContent = "\u00b1" + Math.round(gpsAccuracyM) + "m";
@@ -11620,6 +12321,10 @@ setTimeout(window.__apexHideSplash, 6000);
         gpsGapSecTotal += dtSec; gpsGapCount++;
       } else if (dM >= 2 && dtSec > 0 && (dM / dtSec) < 20) {
         btState.distM += dM;
+        /* RODADA4-CORRIDA: metros degradados rotulados a parte. */
+        if (pos.__apexDegraded || (typeof c.accuracy === "number" && c.accuracy > 25)) {
+          gpsDegradedDistM += dM; gpsSyncDegradedState(now);
+        }
         if (!speedKmh && dtSec > 0) speedKmh = (dM / dtSec) * 3.6;
       }
       gpsLastPos = { lat: c.latitude, lon: c.longitude, ts: now };
@@ -11653,6 +12358,7 @@ setTimeout(window.__apexHideSplash, 6000);
                     altitude: p.alt, heading: (p.heading >= 0 ? p.heading : null) },
           timestamp: p.ts,
           __apexReanchor: !!(opts && opts.reanchor),
+          __apexDegraded: !!(opts && opts.degraded), /* RODADA4-CORRIDA */
           __apexGapSec: (opts && opts.gapSec) || 0
         });
       });
@@ -11702,6 +12408,7 @@ setTimeout(window.__apexHideSplash, 6000);
   // Encerra e SALVA (tela ou notificacao do APK): nunca descarta calado.
   function finishGpsRun(reason, toastMsg) {
     if (gpsWatchId === null) return false;
+    gpsCloseDegradedInterval(Date.now()); /* RODADA4-CORRIDA: rotulo fecha no resumo */
     if (gpsPaused) { // fecha a pausa: total inclui, movimento nao
       gpsPausedAccumMs += Math.max(0, Date.now() - gpsPauseStartTs);
       gpsPaused = false;
@@ -11803,6 +12510,12 @@ setTimeout(window.__apexHideSplash, 6000);
     gpsGapSecTotal = window.__apexResumeGapSec || 0;
     window.__apexResumeGapSec = 0;
     gpsGapCount = 0;
+    /* RODADA4-CORRIDA: sessao nova, degradado zerado. */
+    gpsDegradedSecTotal = 0; gpsDegradedDistM = 0; gpsWorstAcc = 0;
+    gpsDegradedStartTs = 0; gpsLastSignalTs = 0;
+    btState.gpsDegradedSec = 0; btState.gpsDegradedDistM = 0; btState.gpsWorstAcc = 0;
+    btState._runSessionId = "gps_" + Date.now();
+    btState._rankingRecordedM = 0; btState._rankingSessionId = null;
     gpsSignalState = "buscando";
     gpsWebFilter = null;
     gpsRunStartedWall = Date.now();
@@ -11921,6 +12634,9 @@ setTimeout(window.__apexHideSplash, 6000);
         pausedSec: Math.round(btState.pausedSec || 0),
         paused: !!gpsPaused,
         gapSec: Math.round(gpsGapSecTotal || 0),
+        gpsDegradedSec: Math.round(btState.gpsDegradedSec || 0), /* RODADA4-CORRIDA */
+        gpsDegradedDistM: Math.round(btState.gpsDegradedDistM || 0),
+        gpsWorstAcc: Math.round(btState.gpsWorstAcc || 0),
         track: (gpsTrackPoints || []).slice(-300)
       }));
     } catch (e) {}
@@ -11990,6 +12706,9 @@ setTimeout(window.__apexHideSplash, 6000);
         distM: local.distM || 0, elapsedSec: local.elapsedSec || 0,
         totalSec: local.totalSec || local.elapsedSec || 0,
         paused: !!local.paused, gapSec: local.gapSec || 0,
+        gpsDegradedSec: local.gpsDegradedSec || 0, /* RODADA4-CORRIDA */
+        gpsDegradedDistM: local.gpsDegradedDistM || 0,
+        gpsWorstAcc: local.gpsWorstAcc || 0,
         track: Array.isArray(local.track) ? local.track : []
       };
     } catch (e) { return null; }
@@ -12113,6 +12832,10 @@ setTimeout(window.__apexHideSplash, 6000);
       btState.totalSec = info.totalSec || info.elapsedSec || 0;
       btState.pausedSec = Math.max(0, btState.totalSec - btState.elapsedSec);
       btState.gapSec = info.gapSec || 0;
+      btState.gpsDegradedSec = info.gpsDegradedSec || 0; /* RODADA4-CORRIDA */
+      btState.gpsDegradedDistM = info.gpsDegradedDistM || 0;
+      btState.gpsWorstAcc = info.gpsWorstAcc || 0;
+      btState._runSessionId = info.sessionId || btState._runSessionId;
       btState.speedKmh = 0;
       gpsTrackPoints = info.track || [];
       saveLastRunSnapshot("Corrida recuperada (app interrompido)");
@@ -12661,6 +13384,12 @@ setTimeout(window.__apexHideSplash, 6000);
   // lista. status: "ok" = corrigido e publicado | "pend" = pendente.
   // ver = versão em que entrou (ok) ou fatia em que entra (pend).
   // how = 1 linha: como foi / como vai ser corrigido.
+  // RODADA4-UI bug 14: itens da rodada 4 entram pendentes (s:"pend",
+  // ver:"rodada 4") e NENHUM item ok pode dizer que falta sair — ao
+  // publicar, o integrador só vira s:"ok" e troca ver pela versão.
+  // Integracao rodada 4 (candidato v14.50): itens das 3 frentes viraram
+  // s:"ok" ver:"v14.50" — a publicacao e que confirma; ressalvas de
+  // aparelho seguem ditas no how de cada item.
   var FIX_MAP = [
     { area: "Entrada / Hoje", items: [
       { s:"ok",   t:"Não nasce mais TAF — nada pré-marcado no onboarding", ver:"v14.36", how:"Objetivo, sexo e nível começam vazios; Continuar sem escolher avisa." },
@@ -12668,10 +13397,12 @@ setTimeout(window.__apexHideSplash, 6000);
       { s:"ok",   t:"Sequência conta corrida e meta usa seus dias", ver:"v14.38", how:"Corrida entra na sequência; quem treina 3x vê 3/3 = 100%, nunca /7." },
       { s:"ok",   t:"Tela inicial “Hoje” fundida ao Treino", ver:"v14.39", how:"Primeira aba virou Hoje: treino do dia com Começar em 1 toque, check-in inline sem modal, semana, progresso, desafio e atalhos — navegação continua com 5 itens." },
       { s:"ok",   t:"Descanso mostra o próximo treino, sem “0/0”", ver:"v14.38", how:"Sábado/descanso mostra próximo treino, semana e convite — nunca tela vazia." },
-      { s:"ok",   t:"Cadastro termina em descanso e cai em tela morta", ver:"v14.43", how:"primeiro treino liberado hoje em qualquer dia, sem bagunçar a semana; novato não vê 0/3 (0%). Falta publicar e confirmar no aparelho." },
-      { s:"ok",   t:"Uma falta zera a sequência inteira", ver:"v14.43", how:"1 graça por semana (congela e retoma) e recorde sempre visível. Falta publicar." },
-      { s:"ok",   t:"Sem lembrete de treino", ver:"v14.43", how:"lembrete opt-in com horário/dias da pessoa. No navegador toca com app aberto; com app fechado só no APK (código nativo pronto, falta gerar/integrar). Falta publicar e testar no Redmi." },
-      { s:"ok",   t:"Iniciar pequeno sobrepondo a tela e fonte grande quebrando", ver:"v14.43", how:"Iniciar ≥44px sem sobrepor, barra inferior e Hoje sem overflow com fonte 130–200%, herói sem card duplicado e corredor visível com 1 corrida. Falta publicar e confirmar com fonte grande/TalkBack no Redmi." }
+      { s:"ok",   t:"Cadastro termina em descanso e cai em tela morta", ver:"v14.43", how:"primeiro treino liberado hoje em qualquer dia, sem bagunçar a semana; novato não vê 0/3 (0%). Publicado na v14.43; uso real no aparelho é a checagem que resta." },
+      { s:"ok",   t:"Uma falta zera a sequência inteira", ver:"v14.43", how:"1 graça por semana (congela e retoma) e recorde sempre visível. Publicado na v14.43; a manhã pós-falta ganhou item próprio na rodada 4, abaixo." },
+      { s:"ok",   t:"Sem lembrete de treino", ver:"v14.43", how:"lembrete opt-in com horário/dias da pessoa. Publicado na v14.43. No navegador toca com app aberto; com app fechado depende do APK instalado — confirmar no Redmi é checagem de aparelho." },
+      { s:"ok",   t:"Iniciar pequeno sobrepondo a tela e fonte grande quebrando", ver:"v14.43", how:"Iniciar ≥44px sem sobrepor, Hoje sem overflow, herói sem card duplicado e corredor visível com 1 corrida. Publicado na v14.43; fonte 2x em 320px ganhou item próprio na rodada 4, abaixo." },
+      { s:"ok",   t:"Graça da sequência zerava na manhã pós-falta e só voltava depois de treinar", ver:"v14.50", how:"Sequência congelada aparece congelada (não zero) antes de treinar, com a copy dizendo que a falta usou a graça da semana; duas faltas ou sumir a semana inteira zera de verdade." },
+      { s:"ok",   t:"Fonte 2x colapsava a navegação em 320px e a pílula sumia atrás da barra", ver:"v14.50", how:"Barra inferior com teto de altura e rótulo em até 2 linhas, pílula de estatísticas acima da barra e grades sem vazamento à direita em 1,3x/2x — provado em render 320px claro/escuro; a fonte real do sistema só o aparelho confirma." }
     ]},
     { area: "Treino", items: [
       { s:"ok",   t:"Motor montava sessao gigante (10 musculacao + 2 TAF, ~38 series, tecnicas empilhadas e shuttle no fim)", ver:"v14.48", how:"Mente de treinador por regras auditaveis: teto de exercicios/series por nivel com o TAF dentro do teto (substitui, nao soma), maximo 2 exercicios por padrao de movimento, no maximo 1 tecnica avancada por sessao (nenhuma no iniciante), explosivo no inicio, check-in dentro do teto, frequencia e volume semanal por grupamento respeitados, descanso por tipo e retorno apos falta com carga reduzida. Nenhuma prova do edital some em 2-4x (1x/semana cada prova, declarado na ficha); teto semanal tambem vale pro iniciante; tecnica do personal conta no orcamento; bi-set/conjugado conta series e padroes dos dois movimentos (definicao declarada); check-in Leve reduz exercicios e series. Corrigido e publicado na v14.48 (Fiscal verde)." },
@@ -12684,7 +13415,14 @@ setTimeout(window.__apexHideSplash, 6000);
       { s:"ok",   t:"Vídeos mal produzidos dos exercícios", ver:"v14.45", how:"Auditoria dos 40 padrões: 17 bons ficaram, 20 trocados por vídeo real licenciado da internet (Pexels, estúdio Your Move e CC0 — fontes em CREDITOS-VIDEOS.md; Fiscal barrou 5 candidatos na 1ª rodada e eles foram refeitos). Elevação pélvica: demonstração é glute bridge no solo com mini-band, variação do padrão — no hip thrust com barra as costas apoiam no banco e a barra vai sobre o quadril. Abdução: demonstração em pé com mini-band, não é máquina." },
       { s:"ok",   t:"Boneco/modelo anatômico nos exercícios (foto do dono: puxada frontal neutra)", ver:"v14.46", how:"Varredura de 310 nomes abríveis: 18 padrões trocados por vídeo de gente real licenciada (supino, inclinado, crucifixo, barra fixa, puxada, agachamento, leg press, extensora, rosca, mergulho, face pull, tríceps x2, abdominal, elevação de pernas, prancha lateral, flexão, posterior de ombro). Boneco SVG apagado do código: carregando/erro mostra foto real ou aviso honesto com tentar de novo, nunca boneco. Poster dos 40 padrões é frame do próprio vídeo. Ressalvas: rosca no cabo com corda, crucifixo é crossover, puxada pegada neutra, inclinado preto-e-branco cintura pra cima, elevação de pernas alternada, posterior sentado cintura pra cima." },
       { s:"ok",   t:"Vídeo repetido em exercício diferente (ex.: remada cavalinho abria remada baixa no triângulo)", ver:"v14.47", how:"Desduplicação: padrões novos com vídeo próprio (cavalinho T-bar separado do triângulo, puxada aberta separada da neutra/fechada, serrote, curvada, martelo, lateral na polia, supino máquina, desenvolvimento barra, goblet, terra, stiff halteres, swing, kickback, woodchop, leg press horizontal, cadeira flexora, passada, afundo reverso, panturrilha no step, infra suspenso x2, caminhada esteira, corrida rua, air bike, salto na caixa com a caixa visível, salto horizontal, alongamento posterior) e farmer walk real no lugar do sintético. Recontagem nos 301 nomes alcançáveis (342 movimentos) pelo texto realmente exibido na tela (rodada 6 pós-Fiscal, método abaixo): vídeo exato limpo 93 nomes (135 movimentos), variação/nota/opções declaradas na tela 149 nomes (187 movimentos, com a diferença de execução escrita — inclui salto horizontal com aproximação declarado para o TAF parado, sprint/tiros/HIIT/intervalado de esteira com corrida moderada declarada, trote leve, panturrilha pesado sem carga visível, rosca direta na polia (vídeo é corda neutra) e caminhada segurando nas barras com nota para caminhar sem se apoiar), conjugados 38 nomes mostrando os dois movimentos + 2 colapsados declarados (peck deck + crossover, mesmo vídeo; desenvolvimento + elevação frontal, frontal ainda sem vídeo declarado na tela), sem vídeo honesto 19 nomes, vídeo errado sem declaração: 0. Remada cavalinho sem a tela vermelha inicial (trim com loop limpo). Nome com “ou”/“/” só afirma “mostra as duas em sequência” (e rotula Movimento 1/2) quando há dois vídeos reais distintos; com um vídeo só + opção sem vídeo, a tela nomeia quem tem vídeo e quem ainda não tem (ex.: elevação lateral ou frontal), sem sequência falsa. Opções do mesmo movimento base mostram o vídeo da base com a declaração das opções, e parte solta herda o tronco do nome, inclusive a inicial (ex.: “Scott ou Rosca concentrada” = rosca Scott). Rodada 3 pós-Fiscal: nome livre de personal que não é exatamente um exercício conhecido/exato e mostra vídeo exibe declaração automática verdadeira (“Vídeo do movimento base: <o que o vídeo mostra>. Se a sua variação muda pegada, equipamento, ângulo ou ritmo, ajuste a execução conforme o nome do exercício.”) mais a instrução específica quando há regra — voador borboleta/máquina não é natação (borboleta só com contexto de piscina/nado), puxada fechada/supinada atrás da nuca declarada conforme a pegada do vídeo, afundo lateral com o texto certo, intensidade de esteira por sinônimo (velocidade máxima, corrida máxima, 400m forte, repetições de velocidade), corrida/caminhada em parque/pista/orla e estacionária declaradas sem fingir esteira, tiros/fartlek de bike/elíptico declarados, prefixo bíceps seguindo as regras de rosca, rosca martelo na polia/cabo, puxada triângulo/unilateral/pegada mista e pulldown unilateral declarados, pistol/unilateral, panturrilha máquina/barra, leg press vertical, stiff unilateral e prancha Copenhagen declarados; remo ergômetro, escada e levantamento olímpico sem vídeo honesto, nunca corrida. Nome exato conhecido continua limpo, sem caixa, e a recontagem dos 301 não muda. Rodada 4 pós-Fiscal: cada uma das 193 regras específicas declara para quais padrões vale (pats) e o texto específico (“Vídeo da variação”/dica/nota/sem-vídeo) só anexa se compatível com o padrão do vídeo realmente exibido — regra incompatível é pulada para uma compatível posterior ou cai na declaração automática verdadeira, sem texto falso contradizendo o vídeo (ex.: bíceps martelo com halteres não diz mais polia/corda, crucifixo inverso com halteres não diz crossover, abdutora com mini-band não traz dica de cadeira, goblet no Smith não diz agachamento livre). Rodada 5 pós-Fiscal: dica específica amarrada ao equipamento/posição do nome, com sinônimos — voador com halteres/halter/cabo/polia/unilateral fora da dica do peck deck (dica do equipamento nomeado), crucifixo inverso com halter/dumbbell/peso livre/cabo/polia/elástico/unilateral fora da dica da máquina, flexão diamante com pés elevados na regra da diamante declinada (mãos juntas); guarda semântica pula qualquer dica que afirme equipamento/posição contrário ao nome e cai em regra compatível ou na declaração automática. Parte solta de nome com “ou”/“/” herda o tronco (Rosca concentrada ou Scott = rosca Scott com vídeo declarado, Supino fechado ou máquina, Supino declinado ou articulado idem, sem “sem vídeo ainda” falso) e separador dentro de parênteses não parte o nome (HIIT Esteira (1 min forte / 1 min leve) é um exercício só, com declaração de ritmo). Recontagem pelo texto exibido confirma: exato limpo 93, declarada 149, sem vídeo honesto 19, conjugados 38 + 2 colapsados declarados — método: nome conjugado é o que tem “+” fora de parênteses; sem vídeo é a caixa exibida dizendo “sem vídeo ainda”; exato limpo é caixa exibida vazia; declarada é qualquer outro texto exibido (automática, específica, nota ou “duas opções” com dois vídeos); movimento é cada parte “+” fora de parênteses, classificada pelo texto exibido para aquela parte. Rodada 6 pós-Fiscal: sufixo de opções e sequência só com vídeos reais (elevação lateral/frontal nos dois sentidos, rosca punho ou martelo, cadeira adutora ou abdutora, remada alta ou baixa e isometria ou barra fixa nomeiam a opção com vídeo e a ainda sem vídeo, sem Movimento 1/2 falso); herança de tronco também para a parte solta inicial (“Scott ou Rosca concentrada” = rosca Scott com vídeo declarado); guarda/regras com “pesos livres/pesos” = peso livre e “de bruços/de barriga” = deitado, plurais e sinônimos em todas as categorias de equipamento/posição (voador/borboleta/crucifixo inverso/abdutora/hip thrust com pesos livres fora da dica de máquina/barra, crucifixo inverso de bruços fora da dica sentado/máquina); tríceps testa unilateral e elevação lateral unilateral na máquina um braço de cada vez. Rodada 7 pós-Fiscal: guarda de posição reconhece verbos das dicas (“você senta/sente/sentado”, “deita/deite/deitado”, “fica/fique em pé” e apoios que implicam posição — costas/peito apoiados, braços na almofada da Scott, joelhos no chão, pendurado/apoiado nos antebraços; “sentir” não é sentado), então borboleta de bruços/em pé, cadeira abdutora de bruços e elevação lateral máquina de bruços ficam fora da dica sentado; parte solta conhecida tem nome próprio e herança só com tronco compatível/conhecido (“Punho ou martelo” = rosca punho sem vídeo x rosca martelo, “Scott ou martelo” = rosca Scott com dica própria x rosca martelo, nunca “mesmo movimento base” falso; duas soltas “Frontal ou lateral” mostra Elevação lateral com frontal sem vídeo e “Adutora ou abdutora” idem, sem nome trocado); contagem dinâmica em caixa, passo e legenda — 3+ opções/movimentos dizem “três opções/movimentos”, nunca “duas/dois”, inclusive misto com opção sem vídeo. Rodada 8 pós-Fiscal: solta “curvada” é remada curvada sempre (nunca herda cavalinho/serrote/puxada) e demais soltas substantivas têm nome próprio (cavalinho, serrote, australiana, militar, Arnold, búlgaro, pistol, donkey, hack, graviton, nórdica, Copenhagen, escalador); guarda de posição com sinônimos e subtipos — de joelhos/de quatro apoios = ajoelhado, natação costas/de costas = deitado de costas (nome sentado/em pé/de bruços não recebe dica de nadar de costas, de bruços ≠ de costas); equipamento “barra guiada” = Smith e TRX/fita suspensa é categoria própria, nunca dica de máquina/barra livre para nome TRX/guiada; apoio implícito inferido (hack/búlgaro/donkey em pé, graviton suspenso/ajoelhado, adutora em pé sem vídeo honesto com dica em pé), dica em pé não anexa a nome sentado/deitado/de bruços; passo a passo também com guarda de posição/equipamento — passo do padrão base não manda posição contrária ao nome (borboleta em pé/de bruços, cadeira abdutora de bruços), vira passo genérico adaptado ao nome com declaração da base; “puxada baixa” é remada baixa horizontal declarada sobre o vídeo da remada baixa, nunca puxada alta aberta, e “puxada alta ou baixa” mostra os dois vídeos em sequência sem “mesmo movimento base” falso. Rodada 9 pós-Fiscal: princípio estrutural fail-closed — dica específica e passo específico só anexam a nome conhecido (built-in) ou quando todo modificador do nome livre (posição, apoio, equipamento, local, pegada, ritmo) está contabilizado pela regra/padrão; modificador extra não reconhecido cai na declaração automática verdadeira + passo genérico adaptado ao nome, na dúvida automática. Classes fechadas: “de joelho” singular = ajoelhado, agachado/de cócoras é posição, apoio no chão/na parede/na bola na guarda da caixa e do passo, argolas/fita de suspensão = TRX (categoria própria), “de lado” vence o estilo costas da natação; built-ins mantêm caixa/passo e a recontagem 93/149/19/38+2, e nome livre limpo (puxada aberta, cavalinho, martelo) mantém a dica. Rodada 10 pós-Fiscal: default invertido — nome livre não-conhecido com qualquer token fora do tronco/regra contabilizada (apoio doméstico sofá/cama/cadeira/mesa/corrimão/bosu, equipamento caseiro garrafa/mochila/galão/vassoura/toalha/extensor/mola — “cabo de vassoura” não é polia —, pegada estreita/larga/por baixo/supinação/mãos juntas, perna única/lado, acocorado/de gatinhas/rosto para baixo, areia, atrás/acima da cabeça, impulso/kipping/roubada/balanço ou qualquer palavra desconhecida) cai na declaração automática verdadeira + passo genérico adaptado; dica/passo específico só com nome conhecido ou com todos os tokens contabilizados (tronco, regra, padrão, conectivos), e o léxico de modificadores vira só apoio de sinônimo/frase. Built-ins e nome livre limpo mantêm caixa/passo e a recontagem 93/149/19/38+2. Rodada 11 pós-Fiscal: token só contabiliza no sentido/frase do nome (inversa/reversa não é “para trás” de cotovelo/calcanhar, tronco ereto não é coluna neutra/peito aberto, calcanhares elevados não é banco/parede, trilha não é trilho, de frente para a polia/em pé no banco/abdutora com band só com a frase afirmada na instrução, número+graus é o ângulo do nome — supino inclinado a 90 graus não recebe a nota/passo de 30-45) e passo específico só quando concorda com a caixa exibida (mesma regra/padrão/posição/equipamento/local/pegada; na dúvida declaração automática + passo adaptado também no passo, inclusive built-in) — puxada inversa/invertida é supinada (nunca “copie a pegada aberta”), flexão nórdica reversa é quadríceps ajoelhado inclinando para trás, rosca direta pegada neutra não recebe dica supinada, mountain climber/abdominal e crucifixo/voador de frente para a polia/caminhada praia e ao ar livre/abdutora com band/supino cotovelos fechados/hack na trilha/mesa flexora em pé no banco com caixa e passo concordantes, e remada alta built-in com passo próprio de puxar até o peito alto com cotovelos acima das mãos, nunca o passo do encolhimento. Built-ins e recontagem 93/149/19/38+2 mantidos. Rodada 12 pós-Fiscal: objeto composto/frase substantiva (“prancha de equilíbrio” em cima de/sobre/com, disco/plataforma de equilíbrio, bola suíça, corda naval, roda abdominal, banco romano, barra paralela, banco inclinado, polia alta/baixa, pés paralelos, mãos juntas, com rotação/pausa/salto e parte do corpo no apoio) só contabiliza se a instrução exibida afirma a frase nesse sentido — palavra solta (“para equilíbrio”, “coxas paralelas”) não conta, senão declaração automática verdadeira + passo adaptado, e o objeto não rouba o padrão do tronco (agachamento sobre prancha de equilíbrio é agachamento); guarda de negação — instrução “sem X/não X” não anexa a nome que pede X (caminhada segurando nas barras, inclinada ou na esteira segurando, não recebe dica/passo que mandam caminhar sem se apoiar, com braços livres/balançando; o segurando do vídeo não é instrução afirmando o apoio) e nome “sem X” não recebe instrução que manda X (salto sem corda, escada/panturrilha sem apoio). Built-ins e recontagem 93/149/19/38+2 mantidos. Rodada 13 pós-Fiscal: guarda de negação completa — nome “sem <equipamento/frase>”/“não <X>” nunca recebe dica/passo que manda o negado, mesmo quando o token negado disparou a regra (sem polia, sem elástico, sem encosto, sem pausa, não apoiado, sem apoio das mãos; sinônimo do negado também barra: band/faixa = elástico, banco/costas apoiadas = encosto, segurando 1 segundo = pausa, cabo = polia), e token/frase negada não contabiliza como afirmada — só contabiliza se a instrução concorda com a negação (“sem corda”, “sem peso”, apoio apenas opcional), senão declaração automática verdadeira + passo adaptado e sem sufixo de equipamento negado; frase substantiva contraditória não mantém dica/passo específico (tríceps testa atrás da nuca, goblet joelhos juntos, goblet cotovelos para fora, leg press com um pé no banco — parte do corpo singular no apoio e joelhos/cotovelos/nuca só contabilizam afirmados na frase). Built-ins e recontagem 93/149/19/38+2 mantidos. Rodada 14 pós-Fiscal: joelhos/pontas para dentro só contabiliza afirmado sem negação/antônimo no passo (agachamento/pistol joelhos ou pontas para dentro não recebem o passo “joelhos/pontas para fora” + “sem deixar os joelhos caírem para dentro”: declaração automática verdadeira + passo adaptado; antônimo afirmado no passo barra o passo específico e a dica, antônimo só negado não barra o nome para fora); concordância de negação exige negação do mesmo objeto/ação — leg press e leg press horizontal sem banco não recebem o passo “sem tirar o quadril do banco”/“quadril não saia do banco” como concordância (negar tirar/sair afirma o banco: passo adaptado), e flexão sem tocar o chão/solo não recebe o passo “mãos no chão, peito quase tocar o chão, empurre o chão” (contato com o chão afirmado: passo adaptado; “sem tocar o peito no chão” nega o peito e não é o mesmo conceito). Built-ins e recontagem 93/149/19/38+2 mantidos. Rodada 15 pós-Fiscal: negação de ação não anexa dica/passo que manda o negado — “sem travar” não recebe “até (quase) travar/trave” (extensora/terra; “sem travar os joelhos”/“não trave” na dica/passo concorda e mantém), “sem ficar em pé” não recebe “até ficar em pé/em pé” e “sem tocar o banco/a barra” não recebe dica/passo de contato com o objeto (búlgaro sem tocar o banco sem “peito do pé apoia no banco”, flexão declinada sem tocar o banco sem “pés elevados num banco”); antônimo/frase em outro sentido só contabiliza afirmado na frase, sem antônimo afirmado — peito fechado ≠ peito aberto (nem pegada fechada), cotovelos altos ≠ cotovelos para baixo, quadril para frente ≠ para trás, tronco para frente/trás ≠ tronco ereto, coluna flexionada ≠ coluna neutra, até o peito ≠ até o umbigo/abdômen, francês até a testa ≠ atrás da cabeça, pés abertos ≠ pés na largura do quadril/ombros (afirmado mantém: face pull cotovelos altos, puxada até o peito, remada até o umbigo, francês atrás da cabeça); isométrico/isométrica só contabiliza se a instrução afirma isometria/sustentação da posição (“segure 1 segundo/segure a barra” não conta: supino/extensora/panturrilha no step isométricos viram declaração automática + passo adaptado); pausa/segure N segundos, o número do nome manda — pausa/segure 5 segundos não recebe o passo “segure 1 segundo”/“pausa curta” (panturrilha no step/extensora), e o número afirmado mantém (pausa 1 segundo/com pausa); “na ponta dos pés” ≠ “joelhos seguindo a ponta dos pés” (goblet na ponta dos pés vira automática + adaptado; panturrilha na ponta dos pés, afirmado no passo, mantém). Built-ins e recontagem 93/149/19/38+2 mantidos. Farmer walk: vídeo de Taco fleur (Wikimedia Commons, CC BY-SA 4.0) editado/recortado para o app — o derivado segue sob a mesma licença CC BY-SA 4.0 (ShareAlike)." },
-      { s:"pend", t:"Sem vídeo ainda (honesto, sem mostrar exercício errado): elevação frontal, encolhimento, rosca punho, isometria/sustentação na barra, cadeira adutora e remada alta", ver:"v14.47", how:"Sem fonte real licenciada do exato (Pexels/YMove/Wikimedia/Coverr/Mixkit tentados). A tela diz “sem vídeo ainda” e traz a instrução de execução; adutora não mostra abdução (movimento oposto), isometria não mostra barra fixa subindo e remada alta não mostra remada para as costas. Farmer walk saiu da lista na v14.47 (vídeo real). Nome livre de personal sem palavra conhecida também mostra “sem vídeo ainda”, nunca boneco. Remo ergômetro, escada e levantamento olímpico (nome livre) idem: sem vídeo honesto com instrução, nunca vídeo de corrida ou de outro levantamento." }
+      { s:"pend", t:"Sem vídeo ainda (honesto, sem mostrar exercício errado): elevação frontal, encolhimento, rosca punho, isometria/sustentação na barra, cadeira adutora e remada alta", ver:"v14.47", how:"Sem fonte real licenciada do exato (Pexels/YMove/Wikimedia/Coverr/Mixkit tentados). A tela diz “sem vídeo ainda” e traz a instrução de execução; adutora não mostra abdução (movimento oposto), isometria não mostra barra fixa subindo e remada alta não mostra remada para as costas. Farmer walk saiu da lista na v14.47 (vídeo real). Nome livre de personal sem palavra conhecida também mostra “sem vídeo ainda”, nunca boneco. Remo ergômetro, escada e levantamento olímpico (nome livre) idem: sem vídeo honesto com instrução, nunca vídeo de corrida ou de outro levantamento." },
+      { s:"ok",   t:"Exercício cortado pelo teto do motor sumia da sessão sem explicação", ver:"v14.50", how:"A ficha nomeia em 1 linha o que ficou fora da sessão de hoje pelo teto do nível e avisa que continua na ficha, nada apagado." },
+      { s:"ok",   t:"Grupamento principal zerado na semana (pernas/ombros/costas sumiam conforme o objetivo)", ver:"v14.50", how:"Piso por grupamento na geração, no pós-sync TAF e na ficha já salva, dentro dos tetos do nível: 4x mantém pernas e ombros (seg–qui), iniciante 2x não fica sem pernas e o corte semanal não apaga o único exercício direto. Ressalva: no TAF 2x/3x intermediário/avançado a elevação lateral direta continua fora da sessão visível (as provas lotam o teto; ombros entram via desenvolvimento/indireto) — 4x/5x têm lateral." },
+      { s:"ok",   t:"Progressão herdava carga de outro exercício (Leg Press 180 virava sugestão no agachamento)", ver:"v14.50", how:"Histórico e progressão só do exercício exato: exercício novo na rotação começa leve e pede anotar a carga, sem número herdado; o exato com histórico segue progredindo." },
+      { s:"ok",   t:"Marcação de saúde não mudava a seleção (joelho/pressão/asma recebiam HIIT e salto máximos)", ver:"v14.50", how:"Joelho/pressão/asma tiram HIIT/tiro/salto máximos (viram técnica leve/ritmo controlado), joelho tira agachamento pesado, lombar tira stiff/cavalinho e ombro tira desenvolvimento — cada item diz que foi adaptado pela marcação, sem diagnóstico. Prescrito pelo personal e troca manual ficam intactos; desmarcar restaura. Dor escrita em texto livre não é interpretada, só as marcações." },
+      { s:"ok",   t:"Chip Leve/Normal/Forte prometia número de exercícios que a sessão não entregava", ver:"v14.50", how:"Chip sem número prometido (menos e mais leve / sessão padrão / teto do nível) na Hoje, na configuração e no modal; o aviso anuncia a contagem real da lista entregue." },
+      { s:"ok",   t:"Semana de deload da jornada não reduzia a sessão de verdade", ver:"v14.50", how:"Deload da jornada ativa aplica no motor (teto de séries reduzido) e o card/subtítulo do dia declaram que está aplicado." },
+      { s:"ok",   t:"Link do personal levava 1 dia e o reenvio não removia nem respeitava a carga prescrita", ver:"v14.50", how:"Link novo leva a ficha completa (todos os dias, na ordem, com carga prescrita; item TAF prescrito vai junto e TAF de sistema fica fora com aviso). Reenvio casa renomeio sem duplicar, remove o que o personal retirou (preview lista o que sai), mantém exercício próprio do aluno e a carga prescrita nunca é sobrescrita por pré-preenchimento nem progressão. Link antigo de 1 dia continua abrindo sem apagar os outros dias." }
     ]},
     { area: "Corrida / GPS", items: [
       { s:"ok",   t:"Esteira: 3min virava 5min no telefone (creep/tela bloqueada)", ver:"v14.49", how:"Tempo vem do relogio da propria esteira (FTMS) ancorado na sessao, com relogio de parede de reserva — nunca soma de pacotes. Parada/creep de 0,1km/h sustentado encerra e salva uma vez; pausa curta retoma com a pausa fora do pace; silencio/tela bloqueada reconcilia ao voltar. Falta confirmar na esteira real com o telefone bloqueado." },
@@ -12692,25 +13430,28 @@ setTimeout(window.__apexHideSplash, 6000);
       { s:"ok",   t:"Parado conta 0m e tela bloqueada registra", ver:"v14.40/APK v10", how:"Filtro anti-jitter no APK e agora também no navegador/PWA: parado ~0m nos dois." },
       { s:"ok",   t:"App morto no meio da corrida não apaga o percurso", ver:"v14.35", how:"Ponto gravado na hora; ao reabrir oferece retomar ou salvar." },
       { s:"ok",   t:"Pausa de corrida sem piorar o pace", ver:"v14.40/APK v10", how:"Pausar/retomar na tela e na notificação; pace usa só o tempo em movimento, retomada sem salto." },
-      { s:"ok",   t:"GPS fraco avisa na tela, sem inventar distância", ver:"v14.40/APK v10", how:"Precisão ruim/túnel mostra “GPS fraco — precisão ±Xm”; trecho sem sinal não é inventado e vem rotulado." }
+      { s:"ok",   t:"GPS fraco avisa na tela, sem inventar distância", ver:"v14.40/APK v10", how:"Precisão ruim/túnel mostra “GPS fraco — precisão ±Xm”; trecho sem sinal não é inventado e vem rotulado." },
+      { s:"ok",   t:"GPS com precisão 26–50m contava 0m (penhasco: ou perfeito ou nada)", ver:"v14.50", how:"Precisão 26–50m conta como distância degradada rotulada (aviso durante, segundos/metros degradados e pior precisão no resumo); acima de 50m não inventa — pausa e marca o gap. Parado com jitter continua 0m e a precisão que volta reancora sem salto. Ressalva: no APK, contar o degradado exige o mesmo limite de 50m na ponte nativa — o rótulo/aviso/resumo já saem pela tela, a contagem lá depende da ponte." },
+      { s:"ok",   t:"Pausar a esteira e retomar duplicava os km no histórico, na semana e no ranking", ver:"v14.50", how:"Identidade de sessão: pausar/retomar atualiza a mesma entrada em vez de somar snapshot + cumulativo, e o delta do ranking é amarrado à sessão (salvar de novo não soma de novo). Pausa longa que encerra e retoma continua ancorada no cumulativo do equipamento, só com o incremento." }
     ]},
     { area: "TAF / Edital", items: [
       { s:"ok",   t:"APTO só com a prova realmente feita", ver:"v14.35", how:"Sem tempo vira INCOMPLETO; projeção aparece rotulada como estimativa." },
       { s:"ok",   t:"Parser de edital não inventa índice", ver:"v14.35", how:"Não achou = campo vazio pra conferir; tabela M/F respeita o sexo." },
       { s:"ok",   t:"Digitação errada ainda pode dar APTO falso", ver:"v14.41", how:"Valor implausível (salto 205, tempo absurdo) pede conferência ao salvar e fica CONFERIR no semáforo — nunca APTO calado." },
       { s:"ok",   t:"Ficha TAF não treina todas as provas do edital (salto, flexão, tiro, natação fora)", ver:"v14.42", how:"Ficha monta treino de todas as provas do edital escolhido e nenhuma fora dele; natação declarada na tela como não treinada aqui, com como preparar na piscina." },
-      { s:"ok",   t:"Parser de edital ignora faixa etária e pode dar APTO com índice de outra faixa", ver:"v14.42", how:"Com faixas no texto, lê só a faixa da sua idade; sem idade/faixa ambígua avisa e não preenche índice de outra faixa." }
+      { s:"ok",   t:"Parser de edital ignora faixa etária e pode dar APTO com índice de outra faixa", ver:"v14.42", how:"Com faixas no texto, lê só a faixa da sua idade; sem idade/faixa ambígua avisa e não preenche índice de outra faixa." },
+      { s:"ok",   t:"TAF de quem treina em casa/pista recebia ficha de academia e simulado na véspera da prova", ver:"v14.50", how:"Local de treino no cadastro (academia ou casa/pista): em casa a ficha TAF troca aparelho/esteira por pista, flexão, remada invertida, peso corporal e garrafas/mochila. Polimento ancorado na data da prova: véspera é ativação leve (sem simulado, tiro forte nem barra máxima) e a semana da prova reduz volume/intensidade, declarado no dia. Ressalva: casa adapta o modelo TAF; outros objetivos em casa seguem ficha de academia por enquanto." }
     ]},
     { area: "Comunidade", items: [
       { s:"ok",   t:"Seguir, curtir e postar liberados", ver:"v14.35", how:"Regras do servidor publicadas e verificadas: tudo respondendo 200." },
       { s:"ok",   t:"Erro não culpa o usuário e post avisa se falhar", ver:"v14.35", how:"“NÃO foi postado” com tentar de novo, sem duplicar." },
       { s:"ok",   t:"Desafio sem progresso, ranking nem prazo", ver:"v14.41", how:"Progresso registrado por participante, ranking do desafio, prazo com conclusão/expiração e prova por foto ou vídeo curto (limite dito antes)." },
-      { s:"ok",   t:"Convite quebrado: compartilhar sem destino e “convide” que só abria o desafio", ver:"v14.44", how:"Link de perfil/desafio com destino (?perfil=/?desafio=), abrir cai direto lá e o convite não se perde no login/opt-in nem em aparelho novo (re-tratado após baixar a nuvem); abertura normal e logout não são sequestrados; convidar compartilha de verdade. Pronto na cópia da etapa C, falta publicar e testar entre contas reais." },
-      { s:"ok",   t:"Sem sino/badge social", ver:"v14.44", how:"Sino com badge só de evento real (desafio perto do prazo/concluído, seguidor novo, curtida/comentário nos seus posts, inclusive a 1ª em post novo); aviso gerado fica guardado no sino — abrir zera o badge, não apaga a lista. Sem push prometido. Pronto na cópia da etapa C, falta publicar e confirmar entre contas reais." }
+      { s:"ok",   t:"Convite quebrado: compartilhar sem destino e “convide” que só abria o desafio", ver:"v14.44", how:"Link de perfil/desafio com destino (?perfil=/?desafio=), abrir cai direto lá e o convite não se perde no login/opt-in nem em aparelho novo (re-tratado após baixar a nuvem); abertura normal e logout não são sequestrados; convidar compartilha de verdade. Publicado na v14.44; confirmação entre contas reais é checagem de uso." },
+      { s:"ok",   t:"Sem sino/badge social", ver:"v14.44", how:"Sino com badge só de evento real (desafio perto do prazo/concluído, seguidor novo, curtida/comentário nos seus posts, inclusive a 1ª em post novo); aviso gerado fica guardado no sino — abrir zera o badge, não apaga a lista. Sem push prometido. Publicado na v14.44; confirmação do sino entre contas reais é checagem de uso." }
     ]},
     { area: "Celular fraco", items: [
-      { s:"ok",   t:"Firebase bloqueava a abertura antes da splash", ver:"v14.44", how:"SDK sai do topo da página e carrega depois da primeira pintura (ou ao tocar em entrar); sem rede o app abre com dado local. Pronto na cópia da etapa C, falta publicar e confirmar em aparelho fraco." },
-      { s:"ok",   t:"Abrir 1 exercício baixava o pacote de imagens inteiro (~2,0 MB)", ver:"v14.44", how:"Agora baixa só a imagem daquele exercício (dezenas de KB, cache de mídia mantido); com economia de dados o vídeo não baixa sozinho. Pronto na cópia da etapa C, falta publicar e medir no aparelho." }
+      { s:"ok",   t:"Firebase bloqueava a abertura antes da splash", ver:"v14.44", how:"SDK sai do topo da página e carrega depois da primeira pintura (ou ao tocar em entrar); sem rede o app abre com dado local. Publicado na v14.44; confirmação em aparelho fraco é checagem de uso real." },
+      { s:"ok",   t:"Abrir 1 exercício baixava o pacote de imagens inteiro (~2,0 MB)", ver:"v14.44", how:"Agora baixa só a imagem daquele exercício (dezenas de KB, cache de mídia mantido); com economia de dados o vídeo não baixa sozinho. Publicado na v14.44; medição no aparelho é checagem de uso real." }
     ]},
     { area: "Conta / Sync", items: [
       { s:"ok",   t:"Login Google nativo e folha que fecha sozinha", ver:"APK v5/v6", how:"Seletor de contas do Android; logou, cai direto no app." },
@@ -12718,7 +13459,9 @@ setTimeout(window.__apexHideSplash, 6000);
       { s:"ok",   t:"Erros em português e login enxuto", ver:"v14.36", how:"Google primeiro, secundários recolhidos, nenhum código cru em inglês." },
       { s:"ok",   t:"Sem peso/altura inventados na Evolução", ver:"v14.38", how:"Sem medida informada é “não informado”; caloria sem peso não chuta 70kg." },
       { s:"ok",   t:"Fonte grande do sistema ignorada e tema claro fraco", ver:"v14.41/APK v11", how:"APK respeita o tamanho de fonte do Android, tema claro com contraste de verdade e alvos de toque de 44px." },
-      { s:"ok",   t:"Termos de uso e LGPD ainda não existem", ver:"v14.41", how:"Termos/privacidade na Conta e no cadastro; excluir conta apaga aparelho + nuvem (posts, perfil, ranking), com limites ditos no texto." }
+      { s:"ok",   t:"Termos de uso e LGPD ainda não existem", ver:"v14.41", how:"Termos/privacidade na Conta e no cadastro; excluir conta apaga aparelho + nuvem (posts, perfil, ranking), com limites ditos no texto." },
+      { s:"ok",   t:"Tema claro não restaurava ao abrir o app", ver:"v14.50", how:"Tema salvo é aplicado antes da primeira pintura (sem flash escuro) e o boot reaplica a preferência, inclusive tema legado gravado no estado." },
+      { s:"ok",   t:"Mapa de correções com texto vencido (item ✓ dizendo que falta sair)", ver:"v14.50", how:"Textos limpos e leitura rápida com rodada 3/4, motor e esteira; nenhum item ✓ diz que falta sair e as ressalvas de aparelho seguem ditas." }
     ]}
   ];
   function renderFixMap() {
@@ -13176,7 +13919,10 @@ setTimeout(window.__apexHideSplash, 6000);
   }
   function exSessions(ex,excludeToday){
     var log=ensureExerciseLog();var today=getTodayDateStr();var seen={};var out=[];
-    exLogKeys(ex).forEach(function(k){
+    /* RODADA4-2: historico SO do exercicio exato. Variante da rotacao
+       nao herda carga de outro exercicio (Leg Press 180 nao vira
+       agachamento 185). */
+    [exLogKey(ex.name)].forEach(function(k){
       (log[k]||[]).forEach(function(e){
         if(!e||!Array.isArray(e.sets)||!e.sets.length)return;
         if(excludeToday&&e.date===today)return;
@@ -13205,10 +13951,31 @@ setTimeout(window.__apexHideSplash, 6000);
     }else if(arr.length){log[key]=arr;}else{delete log[key];}
   }
   // Pré-preenche as séries de hoje com os valores da última sessão.
+  /* RODADA4-CORRIDA-PERSONAL: carga prescrita e intocavel — nem
+     pre-preenchimento nem progressao sobrescrevem. */
+  function prescribedLoadOf(ex){
+    return ex&&ex.prescribed?String(ex.prescribedLoad||ex.load||"").trim():"";
+  }
   function prefillSetsFromLast(ex){
     ensureExSetsData(ex);
     var today=getTodayDateStr();
     if(ex.done||ex.setsDate===today)return false;
+    var pLoad=prescribedLoadOf(ex);
+    if(pLoad){
+      if(ex.setLogs.some(function(x){return x.done;}))return false;
+      var sessP=(ensureExerciseLog()[exLogKey(ex.name)]||[]).filter(function(e){
+        return e&&e.date!==today&&Array.isArray(e.sets)&&e.sets.length;
+      });
+      var wsP=sessP.length?workSetsOf(sessP[sessP.length-1].sets):[];
+      ex.load=pLoad;
+      ex.setLogs.forEach(function(s,i){
+        if(s.type!=="warmup")s.load=pLoad;
+        if(wsP.length&&!s.reps)s.reps=String(wsP[Math.min(i,wsP.length-1)].reps||"");
+      });
+      ex.prefillNote="Carga prescrita pelo personal ("+pLoad+") — pré-preenchimento e progressão não alteram.";
+      ex.setsDate=today;
+      return true;
+    }
     /* RODADA3-A-PERSONAL: carga pré-preenchida só de sessão do MESMO
        exercício (nome exato) — variante da rotação não herda carga. */
     if(ex.setLogs.some(function(x){return x.done;}))return false;
@@ -13265,11 +14032,31 @@ setTimeout(window.__apexHideSplash, 6000);
   // -> estagnação (troca equivalente ou deload).
   function progressionFor(ex){
     if(!ex)return null;
+    /* RODADA4-CORRIDA-PERSONAL: progressao nao manda na ficha do personal. */
+    var pLoadProg=prescribedLoadOf(ex);
+    if(pLoadProg){
+      var pNum=parseNumBR(pLoadProg);
+      return{kind:"prescribed",load:pNum>0?pNum:0,
+        title:"Carga do personal: "+pLoadProg+(pNum>0&&!/kg/i.test(pLoadProg)?" kg":"")+" — manter",
+        why:"Prescrição intocável: a progressão guiada não altera a carga que o personal passou. Só ele muda, reenviando a ficha."};
+    }
     var range=parseRepRange(ex.sets);
     var sess=exSessions(ex,true).filter(function(e){
       var st=sessionStats(e);return st.baseLoad>0||st.reps.length>0;
     });
-    if(!sess.length)return null;
+    if(!sess.length){
+      /* Sem historico do exato: sugestao conservadora declarada,
+         nunca numero vindo de outro exercicio da familia. */
+      var familia=exLogKeys(ex).filter(function(k){return k!==exLogKey(ex.name);});
+      var logFam=ensureExerciseLog();
+      var temFamilia=familia.some(function(k){return (logFam[k]||[]).length;});
+      if(temFamilia||ex.baseName||ex.originalName!==ex.name){
+        return{kind:"newVariant",load:0,
+          title:"Exercício novo nesta rotação: comece leve e anote a carga",
+          why:"Sem histórico deste exercício exato — a carga de outro exercício não vale aqui. Use uma carga confortável (pare 2-3 reps antes da falha) na primeira vez e registre; a progressão nasce do seu registro."};
+      }
+      return null;
+    }
     var last=sess[sess.length-1];var st=sessionStats(last);
     var when=fmtDateBR(last.date);
     /* MOTOR v14.48: retorno apos falta nao volta na carga cheia. */
@@ -13343,6 +14130,15 @@ setTimeout(window.__apexHideSplash, 6000);
   // Aplica a carga sugerida nas séries ainda não marcadas.
   function applyProgressionLoad(ex,load){
     ensureExSetsData(ex);
+    /* RODADA4-CORRIDA-PERSONAL: aplicar sugestao nunca passa por cima
+       da carga prescrita. */
+    var pLoadApply=prescribedLoadOf(ex);
+    if(pLoadApply){
+      ex.setLogs.forEach(function(x){if(!x.done&&x.type!=="warmup")x.load=pLoadApply;});
+      ex.load=pLoadApply;ex.setsDate=getTodayDateStr();
+      saveState();
+      return;
+    }
     ex.setLogs.forEach(function(x){if(!x.done&&x.type!=="warmup")x.load=fmtKg(load);});
     ex.load=fmtKg(load);ex.setsDate=getTodayDateStr();
     saveState();
@@ -16223,7 +17019,7 @@ var ANIM_TARGET = {
       hist.forEach(function(h){if((h.ts||0)>=cut)weekVol+=(h.doneCount||0);});
       title="Resumo • Fortificar";
       boxes=box(st.week+"/"+st.goal,"meta da semana ("+st.pct+"%)","var(--accent)")
-        +box(st.streak+" dia"+(st.streak===1?"":"s"),"sequência treinando")
+        +box(st.streak+" dia"+(st.streak===1?"":"s"),st.frozen?"sequência congelada (graça)":"sequência treinando")
         +box(weekVol,"exercícios feitos (7 dias)","var(--blue)");
       note="Cargas monitoradas: "+((state.fortLoads||[]).length)+" exercício(s) em Meu Objetivo. Suba a carga quando bater o teto de repetições com boa execução.";
     }else{
@@ -16656,21 +17452,36 @@ var ANIM_TARGET = {
     var streak=0;var d=new Date();d.setHours(12,0,0,0);
     // Hoje ainda sem treino não quebra a sequência (o dia não acabou).
     if(!dates[dateStrOf(d)])d.setDate(d.getDate()-1);
-    var restRun=0;var graceUsed={};var graceThisWeek=false;
+    var restRun=0;var graceUsed={};var graceThisWeek=false;var frozen=false;
     var thisWeek=streakWeekKey(new Date());
+    var todayActive=!!dates[dateStrOf(new Date())];
+    /* RODADA4-UI bug 8: a graca vale tambem na cabeca da varredura (manha
+       pos-falta, antes de treinar): a sequencia aparece CONGELADA no valor
+       de antes, nao zerada — a copy ja prometia isso. Semana da falta sem
+       nenhum treino nao congela pra sempre (sumir a semana quebra), exceto
+       a falta de segunda com treino na semana anterior: congela ate o
+       proximo treino/falta, igual ao comportamento depois de treinar. */
+    function graceWeekOk(dd){
+      if(streakWeekHasActive(dates,dd))return true;
+      if(dd.getDay()!==1)return false;
+      var prev=new Date(dd);prev.setDate(prev.getDate()-7);
+      return streakWeekHasActive(dates,prev);
+    }
     for(var guard=0;guard<800;guard++){
       if(dates[dateStrOf(d)]){streak++;restRun=0;}
       else if(plannedAny&&isPlannedRestDate(d)){
         if(++restRun>14)break;
       }
-      else if(streak>0&&!graceUsed[streakWeekKey(d)]&&streakWeekHasActive(dates,d)){
+      else if(!graceUsed[streakWeekKey(d)]&&graceWeekOk(d)){
         /* a falta da semana: graca, nao soma nem zera */
+        if(streak===0&&!todayActive)frozen=true;
         graceUsed[streakWeekKey(d)]=true;restRun=0;
         if(streakWeekKey(d)===thisWeek)graceThisWeek=true;
       }
       else break;
       d.setDate(d.getDate()-1);
     }
+    if(!streak)frozen=false;
     /* Recorde: varre do primeiro dia ativo ate hoje com a mesma regra. */
     var record=streak;
     var keys=Object.keys(dates).sort();
@@ -16688,7 +17499,7 @@ var ANIM_TARGET = {
     var weekCount=0;var monday=new Date();monday.setHours(12,0,0,0);var off=(monday.getDay()+6)%7;monday.setDate(monday.getDate()-off);
     for(var i=0;i<7;i++){var dw=new Date(monday);dw.setDate(monday.getDate()+i);if(dates[dateStrOf(dw)])weekCount++;}
     return{streak:streak,week:weekCount,goal:goal,pct:goal>0?Math.min(100,Math.round(weekCount/goal*100)):0,
-      record:record,graceThisWeek:graceThisWeek,totalActive:keys.length};
+      record:record,graceThisWeek:graceThisWeek,frozen:frozen,totalActive:keys.length};
   }
 
   // ---- Conta / perfil ----
@@ -16898,7 +17709,9 @@ var ANIM_TARGET = {
       if(dist<=0&&speed>0&&mins>0)dist=Math.round(speed*1000*(mins/60));
       if(mins<=0&&dist>0&&speed>0)mins=(dist/1000)/speed*60;
       if(dist<=0||mins<=0){showToast("Informe distância e tempo (ou velocidade + tempo).");return;}
-      btState.distM=dist;btState.elapsedSec=Math.round(mins*60);btState.totalSec=btState.elapsedSec;btState.pausedSec=0;btState.gapSec=0;btState.speedKmh=speed||((dist/1000)/(mins/60));
+      btState.distM=dist;btState.elapsedSec=Math.round(mins*60);btState.totalSec=btState.elapsedSec;btState.pausedSec=0;btState.gapSec=0;
+      btState._runSessionId="manual_"+Date.now();btState._rankingRecordedM=0;btState._rankingSessionId=null; /* RODADA4-CORRIDA */
+      btState.gpsDegradedSec=0;btState.gpsDegradedDistM=0;btState.gpsWorstAcc=0;btState.speedKmh=speed||((dist/1000)/(mins/60));
       updateBtUI();saveLastRunSnapshot("Corrida manual (esteira sem Bluetooth)");
       showToast("Corrida manual salva: "+Math.round(dist)+" m em "+fmtSec(btState.elapsedSec)+".");
     };
@@ -17068,48 +17881,85 @@ var ANIM_TARGET = {
      Link antigo (v1, sem day/load/alts) continua abrindo no dia atual.
      Teto de seguranca alto (80 exercicios) e, se passar, quem compartilha
      e avisado na hora — nunca corte silencioso. */
-  var ROUTINE_LINK_MAX_ITEMS = 80;
-  var ROUTINE_LINK_MAX_HASH = 60000;
+  var ROUTINE_LINK_MAX_ITEMS = 200; /* RODADA4-CORRIDA: ficha completa multi-dia */
+  var ROUTINE_LINK_MAX_HASH = 120000;
   function sanitizeRoutineData(raw){
+    /* RODADA4-CORRIDA-PERSONAL (bug 5): v3 leva a ficha COMPLETA (todos
+       os dias prescritos, TAF prescrito incluso, pid estavel p/ casar
+       renomeio). Link antigo v2/v1 (1 dia) continua abrindo. */
     if(!raw||typeof raw!=="object")return null;
-    var items=Array.isArray(raw.items)?raw.items:[];
-    var clean=[];
     function txt(v,max){return String(v==null?"":v).replace(/[<>"']/g,"").trim().slice(0,max);}
-    items.slice(0,ROUTINE_LINK_MAX_ITEMS).forEach(function(it){
-      if(!it||typeof it!=="object")return;
-      var name=txt(it.name,80);
-      if(!name)return;
-      var alts=(Array.isArray(it.alts)?it.alts:[]).map(function(a){return txt(a,80);})
-        .filter(function(a){return !!a;}).slice(0,6);
-      clean.push({name:name,
-        sets:txt(it.sets,40)||"3x 10-12 reps",
-        note:txt(it.note,300),
-        load:txt(it.load,40),
-        alts:alts,
-        isTaf:it.isTaf===true});
-    });
-    if(!clean.length)return null;
-    return {v:2,title:txt(raw.title,80)||"Treino compartilhado",
+    var DAY_KEYS=["seg","ter","qua","qui","sex","sab","dom"];
+    var budget={left:ROUTINE_LINK_MAX_ITEMS,truncated:0};
+    function cleanItems(items){
+      var clean=[];
+      (Array.isArray(items)?items:[]).forEach(function(it){
+        if(!it||typeof it!=="object")return;
+        var name=txt(it.name,80);
+        if(!name)return;
+        if(budget.left<=0){budget.truncated++;return;}
+        budget.left--;
+        var alts=(Array.isArray(it.alts)?it.alts:[]).map(function(a){return txt(a,80);})
+          .filter(function(a){return !!a;}).slice(0,6);
+        clean.push({pid:txt(it.pid,60),name:name,
+          sets:txt(it.sets,40)||"3x 10-12 reps",
+          note:txt(it.note,300),
+          load:txt(it.load,40),
+          alts:alts,
+          isTaf:it.isTaf===true});
+      });
+      return clean;
+    }
+    var daysIn=(Array.isArray(raw.days)&&raw.days.length)?raw.days:null;
+    var days=[],total=0;
+    if(daysIn){
+      daysIn.slice(0,7).forEach(function(d){
+        if(!d||typeof d!=="object"||DAY_KEYS.indexOf(d.day)===-1)return;
+        var items=cleanItems(d.items);
+        total+=items.length;
+        var existing=null;
+        days.forEach(function(x){if(x.day===d.day)existing=x;});
+        if(existing){existing.items=existing.items.concat(items);}
+        else days.push({day:d.day,title:txt(d.title,80)||"Treino do dia",items:items});
+      });
+    }else{
+      var legacyItems=cleanItems(raw.items);
+      total=legacyItems.length;
+      if(legacyItems.length)days.push({
+        day:DAY_KEYS.indexOf(raw.day)!==-1?raw.day:null,
+        title:txt(raw.title,80)||"Treino compartilhado",items:legacyItems});
+    }
+    if(!days.length||!total)return null;
+    var flat=[];
+    days.forEach(function(d){flat=flat.concat(d.items);});
+    return {v:3,title:txt(raw.title,80)||"Treino compartilhado",
       model:["taf","emagrecer","fortificar","trincar"].indexOf(raw.model)!==-1?raw.model:null,
-      day:["seg","ter","qua","qui","sex","sab","dom"].indexOf(raw.day)!==-1?raw.day:null,
-      items:clean,
-      truncated:items.length>ROUTINE_LINK_MAX_ITEMS?items.length-ROUTINE_LINK_MAX_ITEMS:0};
+      day:days[0].day,items:flat,days:days,complete:!!daysIn,
+      tafExcluded:Math.max(0,parseInt(raw.tafExcluded,10)||0),
+      truncated:budget.truncated};
   }
   function currentRoutineData(){
-    var model=state.activeModel, dayKey=state.activeDay;
-    var dayObj=state.models[model][dayKey]||{title:"Treino do dia",items:[]};
-    /* Ficha inteira do dia, NAO a lista visivel do check-in (que corta em
-       6/8/10 e era o bug do personal). */
-    var items=(dayObj.items||[]).filter(function(ex){return !ex.isTaf;});
-    if(!items.length){ // dia de descanso: compartilha o proximo dia com treino, dizendo qual
-      var order=["seg","ter","qua","qui","sex","sab","dom"];
-      for(var i=0;i<order.length;i++){var d=state.models[model][order[i]];
-        var di=d?(d.items||[]).filter(function(ex){return !ex.isTaf;}):[];
-        if(di.length){dayObj=d;items=di;dayKey=order[i];break;}}
-    }
-    return sanitizeRoutineData({title:dayObj.title||"Treino do dia",model:model,day:dayKey,
-      items:items.map(function(ex){return{name:ex.name,sets:ex.sets,note:ex.note,
-        load:ex.load||"",alts:ex.alts||[],isTaf:!!ex.isTaf};})});
+    /* RODADA4-CORRIDA-PERSONAL (bug 5): ficha completa do modelo ativo —
+       TODOS os dias com treino (nao so o dia aberto), na ordem da ficha.
+       Item TAF prescrito pelo personal vai junto; TAF de sistema (bloco
+       do edital) fica fora COM aviso explicito (tafExcluded). */
+    var model=state.activeModel;
+    var order=["seg","ter","qua","qui","sex","sab","dom"];
+    var days=[],tafExcluded=0;
+    order.forEach(function(dayKey){
+      var dayObj=state.models[model]&&state.models[model][dayKey];
+      if(!dayObj)return;
+      var items=[];
+      (dayObj.items||[]).forEach(function(ex){
+        if(ex.isTaf&&!ex.prescribed){tafExcluded++;return;}
+        items.push({pid:ex.prescribedId||ex.id||"",name:ex.name,sets:ex.sets,note:ex.note,
+          load:ex.prescribedLoad||ex.load||"",alts:ex.alts||[],isTaf:!!ex.isTaf});
+      });
+      if(items.length)days.push({day:dayKey,title:dayObj.title||"Treino do dia",items:items});
+    });
+    if(!days.length)return null;
+    return sanitizeRoutineData({title:"Ficha completa ("+days.length+(days.length===1?" dia":" dias")+")",
+      model:model,complete:true,tafExcluded:tafExcluded,days:days});
   }
   function routineShareLink(){
     var data=currentRoutineData();if(!data)return "";
@@ -17119,15 +17969,19 @@ var ANIM_TARGET = {
     return base+"#rotina="+hash;
   }
   function shareRoutineLink(){
+    /* RODADA4-CORRIDA-PERSONAL: quem compartilha ve dias/exercicios e o
+       aviso do TAF de sistema fora do link — nunca corte silencioso. */
     var link=routineShareLink();
     if(!link){var d0=currentRoutineData();
-      showToast(d0?"Ficha grande demais para caber num link ("+d0.items.length+" exercícios). Encurte as instruções ou divida o dia."
-                  :"Nenhum exercício neste dia para compartilhar.");return;}
+      showToast(d0?"Ficha grande demais para caber num link ("+d0.items.length+" exercícios). Encurte as instruções ou divida a ficha."
+                  :"Nenhum exercício na ficha para compartilhar.");return;}
     var data=currentRoutineData();
     if(data.truncated)showToast("Atenção: o link levou "+data.items.length+" exercícios; "+data.truncated+" ficaram de fora pelo tamanho.");
-    var txt="🏋️ Treino no ApexFit: "+data.title+" ("+data.items.length+" exercícios). Abra o link e toque em “Adicionar à minha ficha”: "+link;
+    if(data.tafExcluded)showToast("Aviso: "+data.tafExcluded+" item(ns) TAF do sistema (bloco do edital) ficaram fora do link; item TAF prescrito vai junto.");
+    var txt="🏋️ Ficha completa no ApexFit: "+data.days.length+(data.days.length===1?" dia":" dias")+
+      ", "+data.items.length+" exercícios. Abra o link e toque em “Adicionar/atualizar minha ficha”: "+link;
     if(navigator.share){navigator.share({title:"Treino ApexFit",text:txt,url:link}).catch(function(){});return;}
-    copyTextToClipboard(txt,"Link do treino copiado! Cole no WhatsApp.");
+    copyTextToClipboard(txt,"Link da ficha copiado! Cole no WhatsApp.");
   }
   var pendingRoutineImport=null;
   function checkRoutineLinkOnLoad(){
@@ -17146,26 +18000,55 @@ var ANIM_TARGET = {
     return {model:model,day:day};
   }
   function renderRoutineImportPreview(){
+    /* RODADA4-CORRIDA-PERSONAL: preview por dia, com aviso de remocao
+       (merge tira o que o personal retirou) e do TAF fora do link. */
     var host=document.getElementById("routineImportHost");if(!host||!pendingRoutineImport)return;
     var d=pendingRoutineImport;
     var tgt=routineImportTarget();
-    var dayLbl=DAY_SHORT[tgt.day]||tgt.day;
     var modelLbl=(MODELS_META[tgt.model]||{}).name||tgt.model;
+    var removidos=[];
+    if(state.models[tgt.model]){
+      var linkPids={},linkNames={};
+      d.days.forEach(function(dd){dd.items.forEach(function(it){
+        if(it.pid)linkPids[dd.day+"|"+it.pid]=1;
+        linkNames[dd.day+"|"+exLogKey(it.name)]=1;
+      });});
+      ["seg","ter","qua","qui","sex","sab","dom"].forEach(function(dk){
+        var dayObj=state.models[tgt.model][dk];
+        if(!dayObj)return;
+        var inLink=d.days.some(function(dd){return dd.day===dk;});
+        if(!inLink&&!d.complete)return;
+        (dayObj.items||[]).forEach(function(ex){
+          if(!(ex.prescribed||ex.imported))return;
+          var casa=(ex.prescribedId&&linkPids[dk+"|"+ex.prescribedId])||
+                   linkNames[dk+"|"+exLogKey(ex.name)]||
+                   (ex.originalName&&linkNames[dk+"|"+exLogKey(ex.originalName)]);
+          if(!casa)removidos.push((DAY_SHORT[dk]||dk)+": "+ex.name);
+        });
+      });
+    }
     host.innerHTML='<div class="card" style="border:2px solid var(--accent);margin-bottom:12px;">'
-      +'<div class="section-label accent">Treino recebido por link</div>'
+      +'<div class="section-label accent">Ficha recebida por link</div>'
       +'<div style="font-size:16px;font-weight:800;margin:6px 0;">'+escHtml(d.title)+'</div>'
-      +'<div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">'+d.items.length+' exercícios para <strong style="color:var(--text);">'+escHtml(dayLbl)+' • '+escHtml(modelLbl)+'</strong>. Confira antes de adicionar — nada é apagado sem você escolher.'
-      +(d.truncated?' <strong style="color:var(--orange);">'+d.truncated+' exercício(s) ficaram de fora pelo tamanho do link.</strong>':'')+'</div>'
-      +d.items.map(function(it){return '<div style="font-size:13px;padding:5px 0;border-bottom:1px solid var(--border);"><strong>'+escHtml(it.name)+'</strong> <span style="color:var(--muted);">'+escHtml(it.sets)
-        +(it.load?" • carga "+escHtml(it.load):"")+(it.note?" • "+escHtml(it.note):"")
-        +(it.alts&&it.alts.length?"<br/>Alternativas: "+escHtml(it.alts.join(", ")):"")+'</span></div>';}).join("")
+      +'<div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">'+d.items.length+' exercícios em '+d.days.length+(d.days.length===1?' dia':' dias')+' • <strong style="color:var(--text);">'+escHtml(modelLbl)+'</strong>. Confira antes de adicionar.'
+      +(d.truncated?' <strong style="color:var(--orange);">'+d.truncated+' exercício(s) ficaram de fora pelo tamanho do link.</strong>':'')
+      +(d.tafExcluded?' <strong style="color:var(--orange);">'+d.tafExcluded+' item(ns) TAF do sistema ficaram fora do link (TAF prescrito vai junto).</strong>':'')
+      +(removidos.length?' <strong style="color:var(--orange);">Ao atualizar, sai da sua ficha o que o personal retirou: '+escHtml(removidos.join("; "))+'.</strong>':'')
+      +'</div>'
+      +d.days.map(function(dd){
+        return '<div style="font-size:13px;font-weight:800;margin:10px 0 2px;">'+escHtml(DAY_SHORT[dd.day]||dd.day)+' • '+escHtml(dd.title)+'</div>'
+          +dd.items.map(function(it){return '<div style="font-size:13px;padding:5px 0;border-bottom:1px solid var(--border);"><strong>'+escHtml(it.name)+'</strong> <span style="color:var(--muted);">'+escHtml(it.sets)
+            +(it.isTaf?" • TAF prescrito":"")
+            +(it.load?" • carga "+escHtml(it.load):"")+(it.note?" • "+escHtml(it.note):"")
+            +(it.alts&&it.alts.length?"<br/>Alternativas: "+escHtml(it.alts.join(", ")):"")+'</span></div>';}).join("");
+      }).join("")
       +'<div class="row-wrap" style="margin-top:12px;gap:8px;">'
-      +'<button class="btn-primary" id="btnRoutineAddMerge" type="button" style="flex:1;padding:12px;">Adicionar/atualizar minha ficha ('+dayLbl+')</button>'
-      +'<button class="btn-secondary" id="btnRoutineReplace" type="button" style="flex:1;padding:12px;">Substituir treino de '+dayLbl+'</button>'
+      +'<button class="btn-primary" id="btnRoutineAddMerge" type="button" style="flex:1;padding:12px;">Adicionar/atualizar minha ficha</button>'
+      +'<button class="btn-secondary" id="btnRoutineReplace" type="button" style="flex:1;padding:12px;">Substituir os dias do link</button>'
       +'<button class="mini-btn" id="btnRoutineDismiss" type="button">Agora não</button></div></div>';
     document.getElementById("btnRoutineAddMerge").onclick=function(){applyRoutineImport(false);};
     document.getElementById("btnRoutineReplace").onclick=function(){
-      if(window.confirm("Substituir o treino de "+dayLbl+" ("+modelLbl+") pelo treino do link? Os exercícios atuais desse dia serão trocados."))
+      if(window.confirm("Substituir os dias do link ("+modelLbl+") pela ficha recebida? Os exercícios atuais desses dias serão trocados."))
         applyRoutineImport(true);
     };
     document.getElementById("btnRoutineDismiss").onclick=function(){dismissRoutineImport();};
@@ -17178,57 +18061,88 @@ var ANIM_TARGET = {
     try{history.replaceState({},document.title,window.location.pathname+window.location.search);}catch(e){}
   }
   function applyRoutineImport(replace){
+    /* RODADA4-CORRIDA-PERSONAL (bug 5): merge de verdade —
+       - casa por pid estavel (renomeio nao duplica), depois nome/original;
+       - remove prescrito que o personal retirou (inclusive dia inteiro
+         em ficha completa); exercicio proprio do aluno fica;
+       - ordem prescrita do link e a ordem final dos prescritos;
+       - carga prescrita gravada em prescribedLoad (intocavel). */
     if(!pendingRoutineImport)return;
     var d=pendingRoutineImport;
-    var tgt=routineImportTarget();
-    var dayObj=state.models[tgt.model][tgt.day];
-    if(!dayObj)return;
+    var model=d.model&&state.models[d.model]?d.model:state.activeModel;
     var stamp=Date.now();
-    function toEx(it,i){
-      var ex=mkEx("imp_"+stamp+"_"+i,it.name,it.sets,it.note,it.alts||[],!!it.isTaf);
+    var added=0,updated=0,removed=0;
+    function toEx(it,dayIdx,i){
+      var ex=mkEx("imp_"+stamp+"_"+dayIdx+"_"+i,it.name,it.sets,it.note,it.alts||[],!!it.isTaf);
       ex.load=it.load||"";
-      /* RODADA3-A-PERSONAL: importado é prescrito — rotação/check-in não
-         renomeiam, escondem nem apagam nota/carga dele. */
       ex.prescribed=true;ex.imported=true;ex.originalName=it.name;
+      ex.prescribedId=it.pid||"";ex.prescribedLoad=it.load||"";
       return ex;
     }
-    var added=0,updated=0;
-    if(replace){dayObj.items=d.items.map(toEx);dayObj.title=d.title;added=d.items.length;}
-    else{
-      /* Reenvio de atualizacao: exercicio que ja existe e ATUALIZADO
-         (series/nota/carga/alternativas), nao duplicado. Casa por nome,
-         nome original ou base (ficha antiga renomeada pela rotação volta
-         ao nome prescrito), com fila para nomes repetidos na ficha. */
-      var byKey={};
-      function fila(key){return byKey[key]||(byKey[key]=[]);}
-      dayObj.items.forEach(function(ex){
-        [ex.name,ex.originalName,ex.baseName].forEach(function(n){
-          if(n&&fila(exLogKey(n)).indexOf(ex)===-1)fila(exLogKey(n)).push(ex);
-        });
+    var linkDays={};
+    d.days.forEach(function(dayData,dayIdx){
+      var dayKey=dayData.day&&state.models[model][dayData.day]?dayData.day:state.activeDay;
+      linkDays[dayKey]=1;
+      var dayObj=state.models[model][dayKey];
+      if(!dayObj)return;
+      if(replace){
+        removed+=(dayObj.items||[]).filter(function(ex){return ex.prescribed||ex.imported;}).length;
+        dayObj.items=dayData.items.map(function(it,i){return toEx(it,dayIdx,i);});
+        if(dayData.title)dayObj.title=dayData.title;
+        added+=dayData.items.length;
+        return;
+      }
+      var used=[];
+      function take(ex){if(ex&&used.indexOf(ex)===-1){used.push(ex);return ex;}return null;}
+      var prescribedOrdered=dayData.items.map(function(it,i){
+        var cur=null;
+        if(it.pid)cur=take((dayObj.items||[]).filter(function(ex){
+          return ex.prescribedId&&ex.prescribedId===it.pid&&used.indexOf(ex)===-1;})[0]);
+        if(!cur){
+          var key=exLogKey(it.name);
+          cur=take((dayObj.items||[]).filter(function(ex){
+            return used.indexOf(ex)===-1&&
+              (exLogKey(ex.name)===key||exLogKey(ex.originalName||"")===key||
+               exLogKey(ex.baseName||"")===key);})[0]);
+        }
+        if(!cur){added++;return toEx(it,dayIdx,i);}
+        var changed=cur.name!==it.name||cur.sets!==it.sets||(cur.note||"")!==(it.note||"")||
+          (cur.prescribedLoad||cur.load||"")!==(it.load||"")||!!cur.isTaf!==!!it.isTaf||
+          JSON.stringify(cur.alts||[])!==JSON.stringify(it.alts||[]);
+        cur.name=it.name;cur.originalName=it.name;cur.prescribed=true;cur.imported=true;
+        cur.isTaf=!!it.isTaf;
+        if(it.pid)cur.prescribedId=it.pid;
+        if(cur._noteBase!==undefined)delete cur._noteBase;
+        if(changed){cur.sets=it.sets;cur.note=it.note;cur.load=it.load||"";
+          cur.prescribedLoad=it.load||"";cur.alts=it.alts||[];updated++;}
+        return cur;
       });
-      d.items.forEach(function(it,i){
-        var q=fila(exLogKey(it.name));
-        var cur=q.length?q.shift():null;
-        if(cur){
-          /* Tira o item das outras filas para não casar duas vezes. */
-          Object.keys(byKey).forEach(function(k){
-            var ix=byKey[k].indexOf(cur);if(ix!==-1)byKey[k].splice(ix,1);
-          });
-          var changed=cur.name!==it.name||cur.sets!==it.sets||(cur.note||"")!==(it.note||"")||
-            (cur.load||"")!==(it.load||"")||JSON.stringify(cur.alts||[])!==JSON.stringify(it.alts||[]);
-          cur.name=it.name;cur.originalName=it.name;cur.prescribed=true;cur.imported=true;
-          if(cur._noteBase!==undefined)delete cur._noteBase;
-          if(changed){cur.sets=it.sets;cur.note=it.note;cur.load=it.load||"";cur.alts=it.alts||[];updated++;}
-        }else{var ex=toEx(it,i);dayObj.items.push(ex);added++;}
+      var retained=(dayObj.items||[]).filter(function(ex){
+        return !(ex.prescribed||ex.imported)&&prescribedOrdered.indexOf(ex)===-1;});
+      removed+=(dayObj.items||[]).filter(function(ex){
+        return (ex.prescribed||ex.imported)&&prescribedOrdered.indexOf(ex)===-1;}).length;
+      dayObj.items=prescribedOrdered.concat(retained);
+      if(dayData.title)dayObj.title=dayData.title;
+    });
+    if(!replace&&d.complete){
+      ["seg","ter","qua","qui","sex","sab","dom"].forEach(function(dk){
+        if(linkDays[dk])return;
+        var dayObj=state.models[model][dk];
+        if(!dayObj)return;
+        removed+=(dayObj.items||[]).filter(function(ex){return ex.prescribed||ex.imported;}).length;
+        dayObj.items=(dayObj.items||[]).filter(function(ex){return !(ex.prescribed||ex.imported);});
       });
-      if(!added&&!updated){showToast("Sua ficha já está igual à do link — nada para atualizar.");dismissRoutineImport();return;}
     }
-    /* Leva a pessoa pro dia/modelo do link, pra ela ver onde entrou. */
-    state.activeModel=tgt.model;state.activeDay=tgt.day;
+    if(!replace&&!added&&!updated&&!removed){
+      showToast("Sua ficha já está igual à do link — nada para atualizar.");
+      dismissRoutineImport();return;
+    }
+    state.activeModel=model;
+    if(d.days.length&&d.days[0].day)state.activeDay=d.days[0].day;
     saveState();dismissRoutineImport();
     try{renderAll();switchPage("treino");}catch(e){}
-    showToast(replace?"Treino substituído pelo do link! 💪"
-      :"Ficha atualizada pelo link: "+added+" novo(s), "+updated+" atualizado(s)! 💪");
+    showToast(replace?"Dias do link substituídos pela ficha recebida! 💪"
+      :"Ficha atualizada pelo link: "+added+" novo(s), "+updated+" atualizado(s), "+removed+" retirado(s)! 💪");
   }
   function initShareRoutine(){
     var tafChk=document.getElementById("shareOptTaf");
@@ -18246,7 +19160,7 @@ var ANIM_TARGET = {
           renderDayTabs();
           renderExercises();
           saveState();
-          showToast("Salvo! Treino ajustado para " + getCheckinTarget() + " exerc\u00edcios hoje.");
+          showToast("Salvo! Hoje são " + getVisibleDayItems().length + " exercícios na sua lista.");
         }
       };
     });
@@ -18276,7 +19190,7 @@ var ANIM_TARGET = {
           renderExercises();
           saveState();
           closeModals();
-          showToast("Salvo! Treino ajustado para " + getCheckinTarget() + " exerc\u00edcios hoje.");
+          showToast("Salvo! Hoje são " + getVisibleDayItems().length + " exercícios na sua lista.");
         }
       };
     });
@@ -18599,6 +19513,13 @@ var ANIM_TARGET = {
         var v = parseInt(b.getAttribute("data-days"), 10);
         obDraft.daysPerWeek = obDraft.daysPerWeek === v ? null : v;
         document.querySelectorAll("[data-days]").forEach(function (x) { x.classList.toggle("selected", parseInt(x.getAttribute("data-days"), 10) === obDraft.daysPerWeek); });
+      };
+    });
+    document.querySelectorAll("[data-local]").forEach(function (b) {
+      b.onclick = function () {
+        var v = b.getAttribute("data-local");
+        obDraft.trainLocation = obDraft.trainLocation === v ? null : v;
+        document.querySelectorAll("[data-local]").forEach(function (x) { x.classList.toggle("selected", x.getAttribute("data-local") === obDraft.trainLocation); });
       };
     });
     var btnSkipLater = document.getElementById("btnObSkipLater");
@@ -19156,6 +20077,29 @@ var ANIM_TARGET = {
   try { bindTafActivityTimers(); } catch (e) { console.warn("bindTafActivityTimers error:", e); }
   try { initSwipeNavigation(); } catch (e) { console.warn("initSwipeNavigation error:", e); }
   try { initV14(); } catch (e) { console.warn("initV14 error:", e); }
+  /* RODADA4-UI bug 11: boot reaplica o tema salvo (a chave rapida manda;
+     sem ela, o theme do estado) antes do primeiro render. */
+  try { applyTheme(window.__apexThemePre || state.theme || "apex"); }
+  catch (e) { console.warn("applyTheme boot", e); }
+  /* RODADA4-UI bug 11: escala da fonte do sistema (textZoom do APK /
+     fonte do navegador). Sonda de 10px: o computed ja vem escalado.
+     forceScale existe pro teste de renderizacao simular 1,3x/2x. */
+  window.__apexFontScale = function (forceScale) {
+    var scale = Number(forceScale) || 0;
+    if (!scale) {
+      var p = document.createElement("span");
+      p.textContent = "Ag";
+      p.style.cssText = "position:absolute;visibility:hidden;font-size:10px;line-height:1;";
+      document.body.appendChild(p);
+      scale = (parseFloat(window.getComputedStyle(p).fontSize) || 10) / 10;
+      p.remove();
+    }
+    document.body.classList.toggle("fonte-grande", scale >= 1.25);
+    document.body.classList.toggle("fonte-muito-grande", scale >= 1.6);
+    document.body.setAttribute("data-font-scale", String(Math.round(scale * 100) / 100));
+    return scale;
+  };
+  try { window.__apexFontScale(); } catch (e) {}
   try { renderAll(); } catch (e) { console.warn("renderAll error:", e); }
   // Verifica a cada 30 segundos se virou meia-noite
   setInterval(function () {
