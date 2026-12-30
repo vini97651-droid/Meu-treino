@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino v14.48</title>
+<title>ApexFit &bull; Treino v14.49</title>
 <style>
 /* FATIA2-A3: splash no primeiro paint (CSS inline, sem depender do JS do app) */
 #apexSplash{position:fixed;inset:0;z-index:1000;background:#0b0f14;color:#f3f6fa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;transition:opacity .35s ease}
@@ -2214,7 +2214,7 @@ setTimeout(window.__apexHideSplash, 6000);
           <button type="button" id="btnCloseDiagModal" aria-label="Fechar" style="position:absolute;top:10px;right:12px;background:transparent;border:none;color:var(--text,#fff);font-size:22px;line-height:1;cursor:pointer;padding:4px 8px;">&times;</button>
           <div class="section-label blue" style="margin-bottom:8px;padding-right:26px;">Como conectar na esteira?</div>
           <div style="font-size:13px;line-height:1.5;color:var(--text,#e5e7eb);margin-bottom:12px;">
-            Ative o Bluetooth no painel da esteira (em muitos modelos basta segurar o bot&atilde;o Bluetooth por 5 segundos) e conecte direto por aqui, sem parear antes nas configura&ccedil;&otilde;es do celular.<br/><br/><strong>iPhone:</strong> o Safari n&atilde;o suporta Bluetooth de esteira. Abra o ApexFit pelo navegador <strong>Bluefy</strong> (gr&aacute;tis na App Store) e conecte por l&aacute; &mdash; funciona normalmente. Nesse caso, para entrar na conta use o link por e-mail (sem senha).<br/><br/><strong>Android:</strong> use o Chrome. Sem Bluetooth, use o <strong>Modo manual</strong> abaixo das m&eacute;tricas.
+            Ative o Bluetooth no painel da esteira (em muitos modelos basta segurar o bot&atilde;o Bluetooth por 5 segundos) e conecte direto por aqui, sem parear antes nas configura&ccedil;&otilde;es do celular.<br/><br/><strong>iPhone:</strong> o Safari n&atilde;o suporta Bluetooth de esteira. Abra o ApexFit pelo navegador <strong>Bluefy</strong> (gr&aacute;tis na App Store) e conecte por l&aacute; &mdash; funciona normalmente. Nesse caso, para entrar na conta use <strong>e-mail e senha dentro do Bluefy</strong> (o link por e-mail abre o Safari e a sess&atilde;o n&atilde;o volta pro Bluefy; o Google pode n&atilde;o abrir l&aacute;).<br/><br/><strong>Android:</strong> use o Chrome. Sem Bluetooth, use o <strong>Modo manual</strong> abaixo das m&eacute;tricas.
           </div>
           <button class="btn-secondary" id="btnBtScanAll" type="button" style="width:100%;padding:10px 12px;font-size:12.5px;">N&atilde;o apareceu? Fazer busca completa</button>
         </div>
@@ -2867,6 +2867,7 @@ setTimeout(window.__apexHideSplash, 6000);
       </p>
       <div class="rank-gate-actions">
         <button class="btn-primary" id="btnRankAuthorize" type="button">Quero participar</button>
+        <p class="rank-gate-sub" style="font-size:12px;">Para enviar ao ranking voc&ecirc; precisa estar <strong>na conta aqui dentro do app</strong> (e-mail e senha). No iPhone pelo Bluefy, o link por e-mail abre o Safari e n&atilde;o volta &mdash; entre com e-mail e senha dentro do Bluefy. Sem login, a corrida fica guardada neste aparelho como pendente, nunca some.</p>
         <button class="btn-secondary" id="btnRankDecline" type="button">N&atilde;o participar agora</button>
       </div>
     </div>
@@ -2894,6 +2895,8 @@ setTimeout(window.__apexHideSplash, 6000);
           <div class="section-label" id="rankBoardTitle">Classifica&ccedil;&atilde;o Di&aacute;ria &bull; Corrida</div>
           <span class="badge apto" id="rankAutoStatus">Automático</span>
         </div>
+        <div id="rankSyncBox" style="display:none;"></div>
+        <button class="btn-primary" id="btnRankSendNow" type="button" style="width:100%;padding:11px;margin-bottom:10px;display:none;">Enviar agora</button>
         <div id="rankBoardList"></div>
       </div>
     </div>
@@ -3123,7 +3126,7 @@ setTimeout(window.__apexHideSplash, 6000);
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.48</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.49</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -3174,7 +3177,7 @@ setTimeout(window.__apexHideSplash, 6000);
       </div>
     </div>
     <div class="fm-phone" aria-label="Esboço das telas do app">
-      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.48</span></div>
+      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.49</span></div>
       <div class="fm-sketch">
         <div class="sk"><b>Entrada / Hoje?</b>primeira tela, sem nascer TAF</div>
         <div class="sk"><b>Treino</b>ficha do dia e anotar série</div>
@@ -8603,17 +8606,40 @@ setTimeout(window.__apexHideSplash, 6000);
       ensureRankingState();
       state.ranking.consent = true;
       state.ranking.updatedAt = Date.now();
+      reconcileRankingTotalsFromHistory();
+      queueRankingOutbox();
       saveState();
-      publishRankingToCloud();
-      fetchRankingEntries();
       renderRankingPage();
-      showToast("Participa\u00e7\u00e3o autorizada! Dados enviados ao ranking.");
+      publishRankingToCloud(true).then(function (res) {
+        fetchRankingEntries();
+        renderRankingPage();
+        if (res && res.ok) showToast("Participação autorizada! Dados enviados ao ranking.");
+        else if (res && res.reason === "sem-login") {
+          showToast("Falta entrar na conta aqui dentro do app (e-mail e senha). No iPhone/Bluefy o link por e-mail abre o Safari e não volta. Sua corrida ficou pendente neste aparelho.");
+          if (typeof openAuthModal === "function") openAuthModal("login");
+        } else if (res && res.reason === "offline")
+          showToast("Sem internet: participação guardada como pendente, envio automático quando voltar.");
+        else showToast("Não consegui enviar agora: ficou pendente neste aparelho e será reenviado sozinho.");
+      });
+    };
+    var btnRankSend = document.getElementById("btnRankSendNow");
+    if (btnRankSend) btnRankSend.onclick = function () {
+      publishRankingToCloud(true).then(function (res) {
+        renderRankingPage();
+        if (res && res.ok) showToast("Enviado ao ranking!");
+        else if (res && res.reason === "sem-login") {
+          showToast("Entre na conta aqui dentro do app (e-mail e senha; no Bluefy o link abre o Safari).");
+          if (typeof openAuthModal === "function") openAuthModal("login");
+        } else if (res && res.reason === "offline") showToast("Sem internet agora: continua pendente, reenvio automático.");
+        else showToast("Não consegui enviar agora: continua pendente, reenvio automático.");
+      });
     };
     var btnRankDecline = document.getElementById("btnRankDecline");
     if (btnRankDecline) btnRankDecline.onclick = function () {
       ensureRankingState();
       state.ranking.consent = false;
       state.ranking.updatedAt = Date.now();
+      ensureRankingOutbox().pending = false;
       saveState();
       if (rankingUnsubscribe) { try { rankingUnsubscribe(); } catch (e) {} rankingUnsubscribe = null; }
       if (isCloudReady() && currentUser) {
@@ -8626,6 +8652,7 @@ setTimeout(window.__apexHideSplash, 6000);
     if (btnRankRevoke) btnRankRevoke.onclick = function () {
       ensureRankingState();
       state.ranking.consent = null;
+      ensureRankingOutbox().pending = false;
       saveState();
       if (rankingUnsubscribe) { try { rankingUnsubscribe(); } catch (e) {} rankingUnsubscribe = null; }
       if (isCloudReady() && currentUser) {
@@ -8733,7 +8760,7 @@ setTimeout(window.__apexHideSplash, 6000);
     document.body.setAttribute("data-model",m);
     var chs=document.getElementById("corridaHeadSub");
     if(chs)chs.textContent=isTaf?"Esteira, GPS e atividades do TAF.":"Esteira, GPS e timer de treino.";
-    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.48":"ApexFit \u2022 Treino v14.48"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.49":"ApexFit \u2022 Treino v14.49"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -8783,6 +8810,102 @@ setTimeout(window.__apexHideSplash, 6000);
     return changed;
   }
 
+  // ===== v14.49: ranking com outbox — nunca some, nunca finge envio =====
+  // Antes: publish retornava mudo sem login, erro era engolido e o toast
+  // dizia "enviado" sempre (iPhone/Bluefy sem sessao nunca enviava).
+  // Agora: pending gravado ANTES de tentar, limpo so apos o ack do
+  // Firestore; sucesso so com ack; reenvio em online/login/abrir a
+  // Classificacao + botao "Enviar agora"; badge honesto na tela.
+  function rankingTotalsSnapshot() {
+    ensureRankingState();
+    var rt = state.rankingTotals;
+    return { runDayM: rt.runDayM || 0, runWeekM: rt.runWeekM || 0,
+             runMonthM: rt.runMonthM || 0, runYearM: rt.runYearM || 0,
+             dayKey: rt.dayKey, weekKey: rt.weekKey, monthKey: rt.monthKey, yearKey: rt.yearKey };
+  }
+  function rankingTotalsEqual(a, b) {
+    if (!a || !b) return false;
+    return a.runDayM === b.runDayM && a.runWeekM === b.runWeekM &&
+           a.runMonthM === b.runMonthM && a.runYearM === b.runYearM &&
+           a.dayKey === b.dayKey && a.weekKey === b.weekKey &&
+           a.monthKey === b.monthKey && a.yearKey === b.yearKey;
+  }
+  function ensureRankingOutbox() {
+    if (!state.rankingOutbox || typeof state.rankingOutbox !== "object")
+      state.rankingOutbox = { pending: false, queuedAt: 0, lastAttemptAt: 0, lastError: "", lastAckAt: 0, lastAckTotals: null };
+    return state.rankingOutbox;
+  }
+  function queueRankingOutbox() {
+    var ob = ensureRankingOutbox();
+    ob.pending = true;
+    ob.queuedAt = Date.now();
+    ob.totals = rankingTotalsSnapshot();
+    return ob;
+  }
+  function rankingHistoryTotals() {
+    var today = getTodayDateStr(), weekKey = getRankingWeekKey();
+    var out = { runDayM: 0, runWeekM: 0, runMonthM: 0, runYearM: 0 };
+    var seen = {};
+    (state.runHistory || []).forEach(function (r) {
+      if (!r || !(r.distM > 0)) return;
+      var key = r.runId || ((r.ts || 0) + "|" + Math.round(r.distM) + "|" + Math.round(r.elapsedSec || 0));
+      if (seen[key]) return; // idempotencia: mesma corrida nao soma 2x
+      seen[key] = true;
+      var date = r.date || "";
+      if (!date && r.ts) { var d = new Date(r.ts); var pad = function (n) { return (n < 10 ? "0" : "") + n; }; date = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+      var m = Math.round(r.distM);
+      if (date === today) out.runDayM += m;
+      if (date >= weekKey && date <= today) out.runWeekM += m;
+      if (date.slice(0, 7) === today.slice(0, 7)) out.runMonthM += m;
+      if (date.slice(0, 4) === today.slice(0, 4)) out.runYearM += m;
+    });
+    return out;
+  }
+  // Recuperacao: se o total guardado ficou menor que o historico do
+  // periodo (ex.: app fechou antes de somar), recomputa pelo historico.
+  // Totais absolutos + max(): reenviar nunca duplica.
+  function reconcileRankingTotalsFromHistory() {
+    ensureRankingState();
+    var rt = state.rankingTotals, h = rankingHistoryTotals(), changed = false;
+    ["runDayM", "runWeekM", "runMonthM", "runYearM"].forEach(function (k) {
+      if (h[k] > (rt[k] || 0)) { rt[k] = h[k]; changed = true; }
+    });
+    return changed;
+  }
+  function rankingSyncStatus() {
+    ensureRankingState();
+    var ob = ensureRankingOutbox();
+    if (state.ranking.consent !== true) return { kind: "sem-consent", label: "Não participa" };
+    if (!currentUser) return { kind: "sem-login", label: "Entre na conta para enviar" };
+    if (ob.pending) return { kind: "pendente", label: "Pendente de envio" };
+    if (ob.lastAckAt) {
+      var d = new Date(ob.lastAckAt), pad = function (n) { return (n < 10 ? "0" : "") + n; };
+      return { kind: "enviado", label: "Enviado às " + pad(d.getHours()) + ":" + pad(d.getMinutes()) };
+    }
+    return { kind: "pendente", label: "Pendente de envio" };
+  }
+  function updateRankingSyncUI() {
+    var st = rankingSyncStatus();
+    var badge = document.getElementById("rankAutoStatus");
+    if (badge) {
+      badge.textContent = st.label;
+      badge.className = "badge " + (st.kind === "enviado" ? "apto" : st.kind === "sem-login" ? "falta" : "warn");
+    }
+    var box = document.getElementById("rankSyncBox");
+    if (box) {
+      var msg = "";
+      if (st.kind === "sem-login")
+        msg = "Sua corrida está guardada neste aparelho, <strong>ainda não enviada</strong> ao ranking. Entre na conta <strong>aqui dentro do app</strong> com e-mail e senha. No iPhone pelo Bluefy, o link por e-mail abre o Safari e a sessão não volta pro Bluefy, e o Google pode não abrir — e-mail e senha dentro do Bluefy é o caminho que funciona.";
+      else if (st.kind === "pendente")
+        msg = "Envio <strong>pendente</strong>: os dados estão guardados neste aparelho e serão reenviados sozinhos quando der (internet/login). Toque em Enviar agora para tentar já.";
+      else if (st.kind === "enviado")
+        msg = "Ranking atualizado: " + st.label.toLowerCase() + ".";
+      box.innerHTML = msg ? ('<div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">' + msg + '</div>') : "";
+      box.style.display = msg ? "block" : "none";
+    }
+    var btn = document.getElementById("btnRankSendNow");
+    if (btn) btn.style.display = (st.kind === "pendente" || st.kind === "sem-login") ? "" : "none";
+  }
   function recordRankingRunDistance(distM) {
     ensureRankingState();
     var m = Math.max(0, Math.round(distM || 0));
@@ -8792,11 +8915,10 @@ setTimeout(window.__apexHideSplash, 6000);
     rt.runWeekM = (rt.runWeekM || 0) + m;
     rt.runMonthM = (rt.runMonthM || 0) + m;
     rt.runYearM = (rt.runYearM || 0) + m;
-    if (state.ranking.consent === true) {
-      publishRankingToCloud();
-    }
+    if (state.ranking.consent === true) queueRankingOutbox();
+    saveState(); // soma -> grava -> so depois tenta enviar (nunca o inverso)
+    if (state.ranking.consent === true) publishRankingToCloud();
   }
-
   function getMyGymDoneCount() {
     var total = 0;
     if (!state.models) return 0;
@@ -8812,32 +8934,62 @@ setTimeout(window.__apexHideSplash, 6000);
     });
     return total;
   }
-
-  function publishRankingToCloud() {
+  var rankingPublishInFlight = null;
+  // Retorna Promise<{ok, reason}>: sem-consent | sem-login | offline |
+  // erro | enviado. Sucesso SOMENTE apos o ack do Firestore.
+  function publishRankingToCloud(explicit) {
     ensureRankingState();
-    if (state.ranking.consent !== true) return;
-    if (!isCloudReady() || !currentUser) return;
+    if (state.ranking.consent !== true) return Promise.resolve({ ok: false, reason: "sem-consent" });
+    if (reconcileRankingTotalsFromHistory()) queueRankingOutbox();
+    var ob = ensureRankingOutbox();
+    var snap = rankingTotalsSnapshot();
+    if (!ob.pending && ob.lastAckAt && rankingTotalsEqual(snap, ob.lastAckTotals))
+      return Promise.resolve({ ok: true, reason: "enviado", at: ob.lastAckAt }); // ja confirmado, sem reenviar
+    queueRankingOutbox(); // pending persistido ANTES da tentativa
+    saveState();
+    updateRankingSyncUI();
+    if (!isCloudReady() || !currentUser) {
+      ob.lastError = "sem-login"; saveState(); updateRankingSyncUI();
+      return Promise.resolve({ ok: false, reason: "sem-login" });
+    }
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      ob.lastError = "offline"; saveState(); updateRankingSyncUI();
+      return Promise.resolve({ ok: false, reason: "offline" });
+    }
+    if (rankingPublishInFlight) return rankingPublishInFlight;
+    if (!explicit && ob.lastError === "erro" && Date.now() - (ob.lastAttemptAt || 0) < 60000)
+      return Promise.resolve({ ok: false, reason: "erro" }); // freio: sem retry em loop
+    ob.lastAttemptAt = Date.now();
+    saveState();
     var rt = state.rankingTotals;
-    var runDay = rt.runDayM || 0;
-    var runWeek = rt.runWeekM || 0;
-    var runMonth = rt.runMonthM || 0;
-    var runYear = rt.runYearM || 0;
-    var gymDone = getMyGymDoneCount();
-
-    fbDb.collection("ranking").doc(currentUser.uid).set({
+    rankingPublishInFlight = fbDb.collection("ranking").doc(currentUser.uid).set({
       uid: currentUser.uid,
       name: (state.profile && state.profile.name) || currentUser.displayName || "Atleta",
       consent: true,
-      runDayM: runDay,
-      runWeekM: runWeek,
-      runMonthM: runMonth,
-      runYearM: runYear,
-      gymDone: gymDone,
+      runDayM: snap.runDayM, runWeekM: snap.runWeekM,
+      runMonthM: snap.runMonthM, runYearM: snap.runYearM,
+      gymDone: getMyGymDoneCount(),
       dayKey: rt.dayKey, weekKey: rt.weekKey, monthKey: rt.monthKey, yearKey: rt.yearKey,
       updatedAt: Date.now()
     }, { merge: true }).then(function () {
+      rankingPublishInFlight = null;
+      ob.lastAckAt = Date.now();
+      ob.lastAckTotals = snap;
+      ob.lastError = "";
+      if (rankingTotalsEqual(rankingTotalsSnapshot(), snap)) ob.pending = false;
+      saveState();
+      updateRankingSyncUI();
       fetchRankingEntries();
-    }).catch(function () {});
+      if (ob.pending) return publishRankingToCloud(); // mudou durante o envio: manda o novo
+      return { ok: true, reason: "enviado", at: ob.lastAckAt };
+    }).catch(function (err) {
+      rankingPublishInFlight = null;
+      ob.lastError = "erro";
+      saveState(); // pending continua: reenvio automatico depois
+      updateRankingSyncUI();
+      return { ok: false, reason: "erro", error: err };
+    });
+    return rankingPublishInFlight;
   }
 
   var RANK_CACHE_KEY = "apexfit_ranking_cache_v1";
@@ -8859,6 +9011,14 @@ setTimeout(window.__apexHideSplash, 6000);
   function scheduleAutoRankingPublish() {
     ensureRankingState();
     if (state.ranking.consent !== true) return;
+    var ob = ensureRankingOutbox();
+    var precisa = ob.pending || !ob.lastAckAt ||
+      !rankingTotalsEqual(rankingTotalsSnapshot(), ob.lastAckTotals);
+    if (!precisa) return;
+    if (!currentUser || (typeof navigator !== "undefined" && navigator.onLine === false)) {
+      if (!ob.pending) { queueRankingOutbox(); }
+      return; // pendente visivel; reenvio em login/online/abrir Classificacao
+    }
     clearTimeout(rankingSyncTimer);
     rankingSyncTimer = setTimeout(function () {
       publishRankingToCloud();
@@ -8906,6 +9066,7 @@ setTimeout(window.__apexHideSplash, 6000);
   function fetchRankingEntries() {
     ensureRankingState();
     if (state.ranking.consent !== true) return;
+    if (ensureRankingOutbox().pending) publishRankingToCloud(); // reenvio ao abrir
     loadCachedRankingEntries();
     renderRankingPage();
     startRankingRealtimeListener();
@@ -8951,6 +9112,9 @@ setTimeout(window.__apexHideSplash, 6000);
 
   function renderRankingPage() {
     var totalsRolledOver = ensureRankingState();
+    if (state.ranking.consent === true && reconcileRankingTotalsFromHistory()) {
+      queueRankingOutbox(); saveState();
+    }
     if (totalsRolledOver && state.ranking.consent === true) {
       saveState();
       publishRankingToCloud();
@@ -8978,9 +9142,11 @@ setTimeout(window.__apexHideSplash, 6000);
 
     var rt = state.rankingTotals;
     var myUid = currentUser ? currentUser.uid : "local_me";
+    var syncSt = rankingSyncStatus();
     var meEntry = {
       uid: myUid,
-      name: ((state.profile && state.profile.name) || "Você") + " (Você)",
+      name: ((state.profile && state.profile.name) || "Você") + " (Você)" +
+        (syncSt.kind === "enviado" ? "" : " — ainda não enviado"),
       consent: true,
       runDayM: rt.runDayM || 0,
       runWeekM: rt.runWeekM || 0,
@@ -9024,6 +9190,7 @@ setTimeout(window.__apexHideSplash, 6000);
         '</table>' +
       '</div>' +
       (rankingStatusMsg ? '<div style="margin-top:8px;font-size:11.5px;color:var(--yellow);text-align:center;">' + rankingStatusMsg + '</div>' : '');
+    updateRankingSyncUI();
   }
 
 
@@ -10681,15 +10848,17 @@ setTimeout(window.__apexHideSplash, 6000);
     ensureV14();
     var lastHist = state.runHistory[state.runHistory.length - 1];
     if (!lastHist || Math.abs((lastHist.ts || 0) - Date.now()) > 120000 || lastHist.distM !== distM) {
-      state.runHistory.push({ ts: Date.now() - totalSec * 1000, totalSec: totalSec > elapsedSec ? totalSec : undefined, pausedSec: pausedSec > 0 ? pausedSec : undefined, gapSec: gapSec > 0 ? gapSec : undefined, date: getTodayDateStr(), distM: distM, elapsedSec: elapsedSec, avgKmh: Math.round(avgKmh * 10) / 10, avgPace: calcPaceStr(avgKmh), reason: reason || "", track: trackPts.length >= 2 ? trackPts : undefined, hrAvg: hrSnap ? hrSnap.hrAvg : undefined, hrMax: hrSnap ? hrSnap.hrMax : undefined, hrZones: hrSnap ? hrSnap.hrZones : undefined });
+      state.runHistory.push({ runId: "run_" + Date.now() + "_" + distM + "_" + Math.floor(Math.random() * 1e6), ts: Date.now() - totalSec * 1000, totalSec: totalSec > elapsedSec ? totalSec : undefined, pausedSec: pausedSec > 0 ? pausedSec : undefined, gapSec: gapSec > 0 ? gapSec : undefined, date: getTodayDateStr(), distM: distM, elapsedSec: elapsedSec, avgKmh: Math.round(avgKmh * 10) / 10, avgPace: calcPaceStr(avgKmh), reason: reason || "", track: trackPts.length >= 2 ? trackPts : undefined, hrAvg: hrSnap ? hrSnap.hrAvg : undefined, hrMax: hrSnap ? hrSnap.hrMax : undefined, hrZones: hrSnap ? hrSnap.hrZones : undefined });
       if (state.runHistory.length > 500) state.runHistory = state.runHistory.slice(-500);
       try { communityPostRun(state.runHistory[state.runHistory.length - 1]); } catch (e) { console.warn("communityPostRun", e); }
     }
     runSplits = [];
-    saveState();
+    // v14.49: soma do ranking + outbox ANTES de gravar (antes gravava e
+    // somava depois: fechar o app no meio perdia o total do ranking).
     var alreadyRecorded = btState._rankingRecordedM || 0;
     var deltaM = distM - alreadyRecorded;
     if (deltaM > 0) { btState._rankingRecordedM = distM; recordRankingRunDistance(deltaM); }
+    saveState();
     renderLastRunCard();
     renderRunChart();
     try{renderRunShareList();}catch(e){}
@@ -10770,17 +10939,248 @@ setTimeout(window.__apexHideSplash, 6000);
     showToast("Print salvo como imagem!");
   }
 
-  function syncTimerWithTreadmill(speedKmh) {
-    if (speedKmh > 0.2) {
-      if (!btAutoStarted) {
-        btAutoStarted = true;
-        showToast("Esteira em movimento!");
+  /*APEX-TM-ENGINE-START*/
+  // ===== v14.49: relogio da esteira (FTMS/RSC) — motor puro testavel =====
+  // Tempo NAO e soma de dt entre pacotes (tela bloqueada/creep inflavam
+  // 3min -> 5min). Fonte primaria: elapsed do equipamento (FTMS bit10),
+  // ancorado na sessao (base no 1o movimento; offset inicial = 0).
+  // Fallback: relogio de parede por timestamps (inicio/pausas), nunca
+  // soma de ticks. Histerese: inicia >0,5 km/h, para <0,2 sustentado
+  // 20s (creep 0,1 nao conta pra sempre); pausa <20s retoma a mesma
+  // sessao com pausedSec fora do pace; silencio >20s encerra no ultimo
+  // pacote (watchdog). Salva uma vez; movimento seguinte = sessao nova.
+  function parseFtmsTreadmillData(dv) {
+    if (!dv || dv.byteLength < 2) return null;
+    var flags = dv.getUint16(0, true), o = 2, out = { speedKmh: null, distM: null, incline: null, elapsedSec: null, remainingSec: null, heartRate: null };
+    function need(n) { return o + n <= dv.byteLength; }
+    if ((flags & 0x0001) === 0) { if (!need(2)) return out; out.speedKmh = dv.getUint16(o, true) / 100.0; o += 2; }
+    if (flags & 0x0002) { if (!need(2)) return out; o += 2; }              // velocidade media
+    if (flags & 0x0004) { if (!need(3)) return out; out.distM = dv.getUint8(o) | (dv.getUint8(o + 1) << 8) | (dv.getUint8(o + 2) << 16); o += 3; }
+    if (flags & 0x0008) { if (!need(4)) return out; out.incline = dv.getInt16(o, true) / 10.0; o += 4; } // inclinacao + rampa
+    if (flags & 0x0010) { if (!need(4)) return out; o += 4; }              // ganho de elevacao +/-
+    if (flags & 0x0020) { if (!need(1)) return out; o += 1; }              // pace instantaneo
+    if (flags & 0x0040) { if (!need(1)) return out; o += 1; }              // pace medio
+    if (flags & 0x0080) { if (!need(5)) return out; o += 5; }              // energia (total/hora/min)
+    if (flags & 0x0100) { if (!need(1)) return out; out.heartRate = dv.getUint8(o); o += 1; }
+    if (flags & 0x0200) { if (!need(1)) return out; o += 1; }              // MET
+    if (flags & 0x0400) { if (!need(2)) return out; out.elapsedSec = dv.getUint16(o, true); o += 2; }
+    if (flags & 0x0800) { if (!need(2)) return out; out.remainingSec = dv.getUint16(o, true); o += 2; }
+    if (flags & 0x1000) { if (!need(4)) return out; o += 4; }              // forca na esteira + potencia
+    return out;
+  }
+  function parseRscData(dv) {
+    if (!dv || dv.byteLength < 4) return null;
+    var flags = dv.getUint8(0), o = 1, out = { speedKmh: null, distM: null, incline: null, elapsedSec: null };
+    out.speedKmh = (dv.getUint16(o, true) / 256.0) * 3.6; o += 2;          // m/s -> km/h
+    o += 1;                                                                // cadencia
+    if (flags & 0x01) { if (o + 2 > dv.byteLength) return out; o += 2; }   // stride length
+    if (flags & 0x02) { if (o + 4 > dv.byteLength) return out; out.distM = dv.getUint32(o, true) / 10.0; o += 4; }
+    return out;
+  }
+  var TM_START_KMH = 0.5, TM_STOP_KMH = 0.2, TM_STOP_SUSTAIN_MS = 20000, TM_SILENCE_MS = 20000;
+  function makeTreadmillClock(onEvent) {
+    var phase = "idle"; // idle | moving | stopped
+    var sessionId = 0, saved = true;
+    var startWall = 0, pauseStartWall = 0, pausedAccumMs = 0;
+    var equipBase = null, equipPausedSec = 0, equipAtStop = null, lastEquip = null, lastEquipWall = 0, equipBad = false;
+    var distBase = null, lastEquipDist = null, distIntegrated = 0;
+    var lastPacketWall = 0, lastSpeed = 0, elapsedSec = 0, distM = 0, incline = 0, finishReason = "";
+    function snap(now) {
+      var dispElapsed = elapsedSec;
+      if (phase === "moving" && now && lastPacketWall) {
+        // Entre pacotes a tela avanca pelo relogio (teto: silencio).
+        dispElapsed = elapsedSec + Math.min(TM_SILENCE_MS, Math.max(0, now - lastPacketWall)) / 1000;
       }
-    } else if (speedKmh === 0 && btAutoStarted) {
-      btAutoStarted = false;
-      saveLastRunSnapshot("Esteira parada");
-      showToast("Resumo da corrida salvo!");
+      var paused = pausedAccumMs / 1000 + (phase === "stopped" && now ? Math.max(0, now - pauseStartWall) / 1000 : 0);
+      return { phase: phase, sessionId: sessionId, speedKmh: lastSpeed, distM: distM,
+               elapsedSec: dispElapsed, totalSec: dispElapsed + paused, pausedSec: paused,
+               incline: incline, reason: finishReason, saved: saved };
     }
+    function emit(type, now) { if (onEvent) { try { onEvent(type, snap(now)); } catch (e) {} } }
+    function wallElapsed(now) { return Math.max(0, (now - startWall - pausedAccumMs) / 1000); }
+    function start(p, now) {
+      sessionId++; saved = false; phase = "moving"; finishReason = "";
+      startWall = now; pauseStartWall = 0; pausedAccumMs = 0;
+      equipBase = (p.elapsedSec != null) ? p.elapsedSec : null;
+      equipPausedSec = 0; equipAtStop = null; equipBad = false;
+      lastEquip = (p.elapsedSec != null) ? p.elapsedSec : null; lastEquipWall = now;
+      distBase = (p.distM != null) ? p.distM : null;
+      lastEquipDist = (p.distM != null) ? p.distM : null;
+      distIntegrated = 0; distM = 0; elapsedSec = 0;
+      lastPacketWall = now; lastSpeed = p.speedKmh || 0;
+      if (p.incline != null) incline = p.incline;
+      emit("start", now);
+    }
+    function update(p, now) {
+      if (p.incline != null) incline = p.incline;
+      // Distancia: absoluta do equipamento ancorada; sem campo, integra
+      // velocidade x intervalo entre timestamps (nao e o relogio).
+      if (p.distM != null) {
+        if (distBase == null) distBase = p.distM - distIntegrated;
+        distM = Math.max(distM, p.distM - distBase);
+        lastEquipDist = p.distM;
+      } else if (phase === "moving" && lastPacketWall) {
+        var dt = (now - lastPacketWall) / 1000;
+        if (dt > 0 && dt <= 600) {
+          distIntegrated += (((lastSpeed + (p.speedKmh || 0)) / 2) / 3.6) * dt;
+          distM = Math.max(distM, distIntegrated);
+        }
+      }
+      // Tempo: elapsed do equipamento ancorado, com plausibilidade.
+      var usedEquip = false;
+      if (p.elapsedSec != null && equipBase != null && !equipBad) {
+        if (lastEquip != null) {
+          var eDelta = p.elapsedSec - lastEquip;
+          var wDelta = (now - lastEquipWall) / 1000;
+          if (eDelta > wDelta + 10 && eDelta > 15) equipBad = true; // salto impossivel: cai pro relogio
+        }
+        if (!equipBad) {
+          var cand = p.elapsedSec - equipBase - equipPausedSec;
+          if (cand >= 0 && cand <= wallElapsed(now) + 120) {
+            elapsedSec = Math.max(elapsedSec, cand);
+            usedEquip = true;
+          }
+        }
+        lastEquip = p.elapsedSec; lastEquipWall = now;
+      }
+      if (!usedEquip) elapsedSec = Math.max(elapsedSec, wallElapsed(now));
+      lastPacketWall = now;
+      lastSpeed = (p.speedKmh != null) ? p.speedKmh : lastSpeed;
+    }
+    function finish(reason, now, atLastPacket) {
+      if (phase === "idle" || saved) return null;
+      if (phase === "moving" && now && !atLastPacket)
+        elapsedSec = Math.max(elapsedSec, Math.min(wallElapsed(now), elapsedSec + TM_SILENCE_MS / 1000));
+      // Final nao inclui a parada final: pausa so entre movimentos.
+      var finalSnap = { phase: "idle", sessionId: sessionId, speedKmh: 0, distM: distM,
+        elapsedSec: elapsedSec, totalSec: elapsedSec + pausedAccumMs / 1000,
+        pausedSec: pausedAccumMs / 1000, incline: incline, reason: reason || "Esteira parada", saved: true };
+      phase = "idle"; saved = true; finishReason = finalSnap.reason; lastSpeed = 0;
+      if (onEvent) { try { onEvent("finish", finalSnap); } catch (e) {} }
+      return finalSnap;
+    }
+    function packet(p, now) {
+      if (!p) return snap(now);
+      var speed = (p.speedKmh != null) ? p.speedKmh : lastSpeed;
+      p = { speedKmh: speed, distM: (p.distM != null ? p.distM : null),
+            elapsedSec: (p.elapsedSec != null ? p.elapsedSec : null),
+            incline: (p.incline != null ? p.incline : null) };
+      if (phase !== "idle") {
+        var equipReset = p.elapsedSec != null && lastEquip != null && p.elapsedSec < lastEquip - 2;
+        var distReset = p.distM != null && lastEquipDist != null && p.distM < lastEquipDist - 20;
+        if ((equipReset || distReset) && (elapsedSec > 5 || distM > 10)) {
+          finish("Esteira reiniciou (salvo automático)", now, true); // sessao anterior salva uma vez
+        }
+      }
+      if (phase === "idle") {
+        lastSpeed = speed; lastPacketWall = now;
+        if (p.incline != null) incline = p.incline;
+        if (speed > TM_START_KMH) start(p, now);
+        return snap(now);
+      }
+      if (phase === "moving") {
+        if (speed < TM_STOP_KMH) {
+          update(p, now); // congela no valor do equipamento/parede agora
+          phase = "stopped"; pauseStartWall = now; equipAtStop = p.elapsedSec;
+          lastSpeed = speed;
+          emit("pause", now);
+        } else update(p, now);
+        return snap(now);
+      }
+      // stopped: retomada dentro da janela = mesma sessao, pausa fora do pace
+      if (speed > TM_START_KMH) {
+        pausedAccumMs += Math.max(0, now - pauseStartWall);
+        if (p.elapsedSec != null && equipAtStop != null && p.elapsedSec > equipAtStop)
+          equipPausedSec += p.elapsedSec - equipAtStop; // timer da maquina correu na pausa: desconta
+        phase = "moving"; pauseStartWall = 0; equipAtStop = null;
+        lastPacketWall = now;
+        update(p, now);
+        emit("resume", now);
+      } else {
+        lastPacketWall = now; lastSpeed = speed;
+        if (now - pauseStartWall >= TM_STOP_SUSTAIN_MS) finish("Esteira parada", now);
+      }
+      return snap(now);
+    }
+    function tick(now) {
+      if (phase === "moving" && lastPacketWall && now - lastPacketWall >= TM_SILENCE_MS)
+        return finish("Esteira sem sinal (salvo automático)", now, true);
+      if (phase === "stopped" && now - pauseStartWall >= TM_STOP_SUSTAIN_MS)
+        return finish("Esteira parada", now);
+      return snap(now);
+    }
+    function reset() {
+      phase = "idle"; saved = true; startWall = 0; pauseStartWall = 0; pausedAccumMs = 0;
+      equipBase = null; equipPausedSec = 0; equipAtStop = null; lastEquip = null; lastEquipWall = 0; equipBad = false;
+      distBase = null; lastEquipDist = null; distIntegrated = 0;
+      lastPacketWall = 0; lastSpeed = 0; elapsedSec = 0; distM = 0; finishReason = "";
+    }
+    return { packet: packet, tick: tick, finish: finish, reset: reset, snapshot: snap,
+             phase: function () { return phase; } };
+  }
+  /*APEX-TM-ENGINE-END*/
+
+  // Cola do motor com a tela/historico/ranking.
+  var tmWatchdogTimer = null;
+  function tmApplySnap(snap) {
+    btState.speedKmh = snap.speedKmh || 0;
+    btState.distM = snap.distM || 0;
+    btState.elapsedSec = snap.elapsedSec || 0;
+    btState.totalSec = snap.totalSec || snap.elapsedSec || 0;
+    btState.pausedSec = snap.pausedSec || 0;
+    if (snap.incline != null) btState.incline = snap.incline;
+    btState.lastTs = Date.now();
+  }
+  var tmClock = makeTreadmillClock(function (type, snap) {
+    if (type === "start") {
+      btState._rankingRecordedM = 0;
+      btState.gapSec = 0;
+      runSplits = [];
+      btAutoStarted = true;
+      tmApplySnap(snap);
+      showToast("Esteira em movimento!");
+    } else if (type === "finish") {
+      btAutoStarted = false;
+      tmApplySnap(snap);
+      btState.speedKmh = 0;
+      if (saveLastRunSnapshot(snap.reason || "Esteira parada"))
+        showToast("Resumo da corrida salvo!");
+    } else {
+      tmApplySnap(snap); // pause/resume
+    }
+    updateBtUI();
+  });
+  function tmEnsureWatchdog() {
+    if (tmWatchdogTimer) return;
+    tmWatchdogTimer = setInterval(function () {
+      if (activeRunSource !== "esteira") return;
+      var before = tmClock.phase();
+      var snap = tmClock.tick(Date.now());
+      if (before !== "idle" && tmClock.phase() === "moving") { tmApplySnap(snap); updateBtUI(); }
+    }, 1000);
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden || activeRunSource !== "esteira") return;
+      // Voltou da tela bloqueada: reconcilia ja (silencio encerra e salva;
+      // movimento vivo mostra o tempo do equipamento/relogio, sem soma).
+      var before = tmClock.phase();
+      var snap = tmClock.tick(Date.now());
+      if (before !== "idle" && tmClock.phase() !== "idle") { tmApplySnap(snap); updateBtUI(); }
+    });
+  }
+  function tmOnPacket(p) {
+    if (!p) return;
+    tmEnsureWatchdog();
+    var snap = tmClock.packet(p, Date.now());
+    if (tmClock.phase() !== "idle" || btAutoStarted) tmApplySnap(snap);
+    else { btState.speedKmh = snap.speedKmh || 0; if (snap.incline != null) btState.incline = snap.incline; }
+    updateBtUI();
+  }
+  function tmResetAll() {
+    tmClock.reset();
+    btAutoStarted = false;
+    btState.speedKmh = 0; btState.distM = 0; btState.elapsedSec = 0;
+    btState.totalSec = 0; btState.pausedSec = 0; btState.gapSec = 0;
+    btState.lastTs = 0; btState._rankingRecordedM = 0;
   }
 
   function updateBtUI() {
@@ -10800,42 +11200,9 @@ setTimeout(window.__apexHideSplash, 6000);
     try { updateRunLiveInfo(); } catch (e) {}
   }
 
-  function parseFtmsTreadmill(dv) {
-    if (dv.byteLength < 4) return;
-    var flags = dv.getUint16(0, true), offset = 2, speedKmh = 0, hasDist = false;
-    if ((flags & 0x0001) === 0 && offset + 2 <= dv.byteLength) { speedKmh = dv.getUint16(offset, true) / 100.0; offset += 2; }
-    if ((flags & 0x0002) && offset + 2 <= dv.byteLength) offset += 2;
-    if ((flags & 0x0004) && offset + 3 <= dv.byteLength) { btState.distM = dv.getUint8(offset) | (dv.getUint8(offset + 1) << 8) | (dv.getUint8(offset + 2) << 16); hasDist = true; offset += 3; }
-    if ((flags & 0x0008) && offset + 4 <= dv.byteLength) { btState.incline = dv.getInt16(offset, true) / 10.0; offset += 4; }
-    var now = Date.now();
-    if (btState.lastTs > 0 && speedKmh > 0) {
-      var dt = (now - btState.lastTs) / 1000.0;
-      if (dt > 0 && dt < 10) {
-        btState.elapsedSec += dt;
-        if (!hasDist) btState.distM += (speedKmh / 3.6) * dt;
-      }
-    }
-    btState.lastTs = now;
-    btState.speedKmh = speedKmh;
-    updateBtUI();
-    syncTimerWithTreadmill(speedKmh);
-  }
+  function parseFtmsTreadmill(dv) { tmOnPacket(parseFtmsTreadmillData(dv)); }
 
-  function parseRsc(dv) {
-    if (dv.byteLength < 4) return;
-    var speedMs = dv.getUint16(1, true) / 256.0, now = Date.now();
-    if (btState.lastTs > 0 && speedMs > 0) {
-      var dt = (now - btState.lastTs) / 1000.0;
-      if (dt > 0 && dt < 10) {
-        btState.elapsedSec += dt;
-        btState.distM += speedMs * dt;
-      }
-    }
-    btState.lastTs = now;
-    btState.speedKmh = speedMs * 3.6;
-    updateBtUI();
-    syncTimerWithTreadmill(btState.speedKmh);
-  }
+  function parseRsc(dv) { tmOnPacket(parseRscData(dv)); }
 
   function bytesToHex(dv) {
     var out = [];
@@ -10879,11 +11246,8 @@ setTimeout(window.__apexHideSplash, 6000);
     if (!navigator.bluetooth) { showToast("Bluetooth indisponível aqui. No iPhone, abra pelo Bluefy; no Android, use o Chrome."); btLog("ERRO: navigator.bluetooth indispon\u00edvel."); return; }
     stopBtSim();
     setRunMetricsMode("esteira");
-    btAutoStarted = false;
-    if (!btState._rankingRecordedM || btState._rankingRecordedM >= (btState.distM || 0)) {
-      btState.distM = 0; btState.elapsedSec = 0; btState._rankingRecordedM = 0;
-    }
-    btState.totalSec = 0; btState.pausedSec = 0; btState.gapSec = 0;
+    if (tmClock.phase() !== "idle") tmClock.finish("Salvo antes de reconectar", Date.now());
+    tmResetAll(); // bases e lastTs zerados: offset inicial zero
     btLog(acceptAll ? "Scanner Amplo..." : "Buscando FTMS / RSC...");
     var optServices = ["00001826-0000-1000-8000-00805f9b34fb", "00001814-0000-1000-8000-00805f9b34fb", "0000180d-0000-1000-8000-00805f9b34fb", "0000180a-0000-1000-8000-00805f9b34fb"];
     var opts = { acceptAllDevices: true, optionalServices: optServices };
@@ -10893,25 +11257,28 @@ setTimeout(window.__apexHideSplash, 6000);
       var recBtn = document.getElementById("btnBtReconnect");
       if (recBtn && device.name) { recBtn.style.display = ""; recBtn.textContent = "Reconectar: " + device.name; }
       document.getElementById("btStatusText").textContent = "Conectando a " + (device.name || "Esteira") + "...";
-      device.addEventListener("gattserverdisconnected", function () {
-        if (btAutoStarted || (btState.distM || 0) >= 10) { try { saveLastRunSnapshot("Esteira desconectada (salvo automático)"); } catch (e) {} }
+      if (!device.__apexTmDisconnectBound) {
+        device.__apexTmDisconnectBound = true;
+        device.addEventListener("gattserverdisconnected", function () {
+        if (tmClock.phase() !== "idle") { try { tmClock.finish("Esteira desconectada (salvo automático)", Date.now()); } catch (e) {} }
         btAutoStarted = false;
         document.getElementById("btStatusText").textContent = "Desconectada";
         setBtBadgeState(false, "Offline");
-      });
+        });
+      }
       return device.gatt.connect();
     }).then(function (server) {
       setBtBadgeState(true, "Conectado");
       document.getElementById("btStatusText").textContent = "Conectado: " + (btDevice.name || "Esteira");
       return server.getPrimaryService(0x1826).then(function (svc) {
         return svc.getCharacteristic(0x2ACD).then(function (ch) {
-          ch.addEventListener("characteristicvaluechanged", function (ev) { btLog("FTMS: " + bytesToHex(ev.target.value)); parseFtmsTreadmill(ev.target.value); });
+          if (!ch.__apexTmBound) { ch.__apexTmBound = true; ch.addEventListener("characteristicvaluechanged", function (ev) { parseFtmsTreadmill(ev.target.value); }); }
           return ch.startNotifications();
         });
       }).catch(function () {
         return server.getPrimaryService(0x1814).then(function (svc) {
           return svc.getCharacteristic(0x2A53).then(function (ch) {
-            ch.addEventListener("characteristicvaluechanged", function (ev) { btLog("RSC: " + bytesToHex(ev.target.value)); parseRsc(ev.target.value); });
+            if (!ch.__apexTmBound) { ch.__apexTmBound = true; ch.addEventListener("characteristicvaluechanged", function (ev) { parseRsc(ev.target.value); }); }
             return ch.startNotifications();
           });
         });
@@ -11415,6 +11782,8 @@ setTimeout(window.__apexHideSplash, 6000);
       return;
     }
     setRunMetricsMode("gps");
+    if (typeof tmClock !== "undefined" && tmClock.phase() !== "idle") tmClock.finish("Esteira parada (salvo antes do GPS)", Date.now());
+    if (typeof tmResetAll === "function") tmResetAll();
     gpsAccuracyM = null;
     // Zera para iniciar nova corrida de rua limpa
     btState.speedKmh = 0;
@@ -12318,6 +12687,8 @@ setTimeout(window.__apexHideSplash, 6000);
       { s:"pend", t:"Sem vídeo ainda (honesto, sem mostrar exercício errado): elevação frontal, encolhimento, rosca punho, isometria/sustentação na barra, cadeira adutora e remada alta", ver:"v14.47", how:"Sem fonte real licenciada do exato (Pexels/YMove/Wikimedia/Coverr/Mixkit tentados). A tela diz “sem vídeo ainda” e traz a instrução de execução; adutora não mostra abdução (movimento oposto), isometria não mostra barra fixa subindo e remada alta não mostra remada para as costas. Farmer walk saiu da lista na v14.47 (vídeo real). Nome livre de personal sem palavra conhecida também mostra “sem vídeo ainda”, nunca boneco. Remo ergômetro, escada e levantamento olímpico (nome livre) idem: sem vídeo honesto com instrução, nunca vídeo de corrida ou de outro levantamento." }
     ]},
     { area: "Corrida / GPS", items: [
+      { s:"ok",   t:"Esteira: 3min virava 5min no telefone (creep/tela bloqueada)", ver:"v14.49", how:"Tempo vem do relogio da propria esteira (FTMS) ancorado na sessao, com relogio de parede de reserva — nunca soma de pacotes. Parada/creep de 0,1km/h sustentado encerra e salva uma vez; pausa curta retoma com a pausa fora do pace; silencio/tela bloqueada reconcilia ao voltar. Falta confirmar na esteira real com o telefone bloqueado." },
+      { s:"ok",   t:"Ranking nao enviava no iPhone/Bluefy e fingia que enviou", ver:"v14.49", how:"Envio com fila guardada no aparelho: pendente visivel, sucesso so apos confirmacao do servidor, reenvio automatico (internet/login/abrir Classificacao) e botao Enviar agora. No Bluefy, entrar com e-mail e senha dentro do app (link abre o Safari e nao volta). Corrida nunca some: total recuperado do historico sem duplicar. Falta confirmar no iPhone do colega." },
       { s:"ok",   t:"Parado conta 0m e tela bloqueada registra", ver:"v14.40/APK v10", how:"Filtro anti-jitter no APK e agora também no navegador/PWA: parado ~0m nos dois." },
       { s:"ok",   t:"App morto no meio da corrida não apaga o percurso", ver:"v14.35", how:"Ponto gravado na hora; ao reabrir oferece retomar ou salvar." },
       { s:"ok",   t:"Pausa de corrida sem piorar o pace", ver:"v14.40/APK v10", how:"Pausar/retomar na tela e na notificação; pace usa só o tempo em movimento, retomada sem salto." },
@@ -18521,7 +18892,9 @@ var ANIM_TARGET = {
         if (!window.confirm("Zerar distância e tempo? A corrida atual será salva antes de zerar.")) return;
         try { saveLastRunSnapshot("Salvo antes de zerar"); } catch (e) {}
       }
-      btState.distM = 0; btState.elapsedSec = 0; btState.totalSec = 0; btState.pausedSec = 0; btState.gapSec = 0; runSplits = []; updateBtUI(); showToast("Distância e tempo zerados.");
+      if (typeof tmClock !== "undefined" && tmClock.phase() !== "idle") tmClock.finish("Salvo antes de zerar", Date.now());
+      if (typeof tmResetAll === "function") tmResetAll(); else { btState.distM = 0; btState.elapsedSec = 0; btState.totalSec = 0; btState.pausedSec = 0; btState.gapSec = 0; btState.lastTs = 0; }
+      runSplits = []; updateBtUI(); showToast("Distância e tempo zerados.");
     };
     document.getElementById("btnDownloadRunImg").onclick = downloadLastRunImage;
     document.getElementById("btnClearLastRun").onclick = function () {
@@ -18810,9 +19183,11 @@ var ANIM_TARGET = {
       if (!isCloudReady()) ensureFirebase(); /* RODADA3-C: retry do SDK */
       if (typeof currentUser !== "undefined" && currentUser) pushStateToCloud(true);
       if (state.ranking && state.ranking.consent === true) {
-        publishRankingToCloud();
-        fetchRankingEntries();
-        showToast("Conex\u00e3o restaurada! Ranking atualizado.");
+        publishRankingToCloud().then(function (res) {
+          fetchRankingEntries();
+          showToast(res && res.ok ? "Conex\u00e3o restaurada! Ranking atualizado."
+            : "Conex\u00e3o restaurada. Ranking continua pendente neste aparelho.");
+        });
       }
     } catch (e) {}
   });
@@ -19317,7 +19692,7 @@ var ANIM_TARGET = {
       if (feedHost && pane && feedHost.parentNode !== pane) pane.appendChild(feedHost);
       if (commNav === "feed" && commTab === "meus") { commTab = "todos"; loadCommunityFeed(true); }
       if (commNav === "buscar") { loadCommPeople(); }
-      if (commNav === "desafios") { commLoadClubs(); renderCommChallengeCard(); try { fetchRankingEntries(); renderRankingPage(); } catch (e) {} }
+      if (commNav === "desafios") { commLoadClubs(); renderCommChallengeCard(); try { if (state.ranking && state.ranking.consent === true) publishRankingToCloud(); fetchRankingEntries(); renderRankingPage(); } catch (e) {} }
       if (commNav === "avisos") { renderCommAvisos(); commRefreshAvisos(true); }
     }
     document.querySelectorAll("#commTabs .chip").forEach(function (c) {
