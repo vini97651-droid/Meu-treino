@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino v14.54</title>
+<title>ApexFit &bull; Treino v14.55</title>
 <script>
 /* RODADA4-UI bug 11: tema salvo aplicado ANTES da primeira pintura.
    applyTheme grava a chave rapida apexfit_theme_v1; aparelho antigo sem
@@ -1720,6 +1720,45 @@ button.hoje-bloco{width:100%;text-align:left;cursor:pointer;color:var(--text);fo
 .hoje-amanha{font-size:13px;font-weight:800;color:var(--muted);text-align:center;margin:4px 0 14px}
 @media (max-width:340px){.hoje-title{font-size:19px}.hoje-prog-big{font-size:23px}.hoje-chip{font-size:12.5px}}
 body.focus-mode #hojeHome,body.focus-mode #hojeRest{display:none!important} /* foco = so exercicio */
+/* ===== v14.55 lista confirmada ===== */
+/* 5 ficha escondida: so via Ver ficha completa (foco antigo ve a ficha) */
+#fichaCompleta[hidden]{display:none!important}
+body.focus-mode #fichaCompleta{display:block!important}
+body.focus-mode #btnVerFichaCompleta{display:none!important}
+.ficha-toggle-row{display:flex;justify-content:center;margin:2px 0 12px}
+#fichaCompleta .ex-card.recem-adicionado{outline:2px solid var(--accent);outline-offset:2px}
+/* 1 catalogo: ja na lista */
+.cat-item .pill-btn.adicionado{background:var(--card-2);color:var(--accent);border:1px solid var(--accent)}
+/* 2 postar/ranking por corrida */
+.run-share-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.run-share-actions .mini-btn{flex:1 1 auto;min-height:44px;border-radius:999px;font-size:12.5px;font-weight:800}
+.run-share-actions .mini-btn:disabled{opacity:.85;color:var(--accent);border-color:var(--accent)}
+.card-run-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.card-run-actions .mini-btn{flex:1 1 auto;min-height:48px;border-radius:999px;font-weight:800}
+.card-run-actions .mini-btn:disabled{opacity:.85;color:var(--accent);border-color:var(--accent)}
+/* 3 GPS x esteira: esteira recolhe, pausada sempre alcancavel */
+.esteira-recolhida{display:none}
+body.gps-corrida-ativa .esteira-recolhida{display:block}
+body.gps-corrida-ativa .esteira-so{display:none!important}
+body.gps-corrida-ativa.esteira-expandida .esteira-so{display:block!important}
+body.gps-corrida-ativa.esteira-expandida #runConnectRow{display:grid!important}
+body.gps-pausada .floating-stats-pill{display:none!important}
+body.gps-corrida-ativa.esteira-expandida .esteira-recolhida{display:none}
+.gps-paused-bar{position:fixed;left:12px;right:12px;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:450;display:none;align-items:center;gap:8px;background:var(--card-2);border:1px solid var(--accent);border-radius:16px;padding:10px 12px;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.gps-paused-bar.show{display:flex}
+.gps-paused-bar .gps-paused-txt{flex:1;min-width:0;font-size:12.5px;font-weight:800;overflow-wrap:anywhere}
+.gps-paused-bar .mini-btn{min-height:44px;border-radius:999px;flex:none;padding:8px 12px}
+/* 4 feed rede social: cabeca em cima, resultado no centro, botoezinhos */
+.comm-avatar-wrap{position:relative;flex:0 0 auto;width:48px;height:48px}
+.comm-avatar-plus{position:absolute;right:-15px;bottom:-15px;width:44px;height:44px;border-radius:50%;border:none;background:transparent;color:#0b0f14;font-size:15px;font-weight:900;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
+.comm-avatar-plus>span{width:22px;height:22px;border-radius:50%;border:2px solid var(--card);background:var(--accent);display:grid;place-items:center}
+.comm-post .comm-actions-main{gap:4px;margin:8px 10px 10px;padding-top:8px}
+.comm-post .comm-actions-main .comm-act{flex:1;min-height:44px;border:none;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:800;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 4px;overflow-wrap:anywhere}
+.comm-post .comm-actions-main .comm-act.comm-kudos-on{color:#f43f5e}
+.comm-post .comm-result{padding:4px 16px 2px}
+.comm-post .comm-post-photo{margin:8px 0 4px}
+.comm-post .comm-post-video{margin:8px 0 4px;border-radius:0}
+.comm-ch-badge-wrap{padding:8px 16px 0}
 /* ===== v14.54 botao Treino + resumo rapido + modo foco (uma superficie) ===== */
 #treinoFocoOverlay{z-index:115}
 #treinoFocoOverlay .detail-body{padding-bottom:176px}
@@ -2253,6 +2292,9 @@ setTimeout(window.__apexHideSplash, 6000);
 
     <!-- ETAPA B v14.39: tela inicial Hoje fundida a esta aba (renderHoje) -->
     <div id="hojeHome"></div>
+    <!-- v14.55: ficha de musculacao escondida; so abre em Ver ficha completa -->
+    <div class="ficha-toggle-row"><button class="hoje-link" id="btnVerFichaCompleta" type="button" aria-expanded="false">Ver ficha completa</button></div>
+    <div id="fichaCompleta" hidden>
     <div class="row" id="todayRowDup" style="margin-bottom:12px;align-items:center;"><div style="font-size:13px;color:var(--muted);font-weight:700;" id="todayLineLabel">Treino de hoje</div><button class="today-btn" id="btnTodayCal" type="button">Hoje</button></div>
     <div id="routineImportHost"></div>
 
@@ -2276,6 +2318,7 @@ setTimeout(window.__apexHideSplash, 6000);
     <div id="exerciseList"></div>
 
     <button class="add-ex-btn" id="btnOpenCatalog" type="button">+ Adicionar exerc&iacute;cio</button>
+    </div><!-- /fichaCompleta -->
 
     <!-- ETAPA B: blocos 2-5 da Hoje depois da lista; banner/aquecimento/jornada fora da frente -->
     <div id="hojeRest" style="margin-top:14px;"></div>
@@ -2302,21 +2345,22 @@ setTimeout(window.__apexHideSplash, 6000);
       <div class="card bt-box">
       <div class="row" style="margin-bottom:8px;">
         <div>
-          <div class="section-label">Esteira Bluetooth</div>
+          <div class="section-label" id="btCardTitle">Esteira Bluetooth</div>
           <div style="font-size:12px;color:var(--muted);" id="btStatusText">Desconectada &bull; Pronta para parear</div>
         </div>
         <span class="badge info" id="btBadge">Offline</span>
       </div>
 
 
-      <div class="grid-2" id="runConnectRow" style="margin-bottom:10px;">
+      <div class="esteira-recolhida" style="margin-bottom:10px;"><button class="mini-btn" id="btnExpandirEsteira" type="button" style="width:100%;min-height:44px;">Esteira recolhida durante a Corrida GPS — toque para ver</button></div>
+      <div class="grid-2 esteira-so" id="runConnectRow" style="margin-bottom:10px;">
         <button class="btn-blue big-run-btn" id="btnBtConnect" type="button">Conectar Esteira</button>
         <button class="btn-orange big-run-btn" id="btnGpsToggle" type="button">Corrida GPS (Rua)</button>
       </div>
       <div id="gpsRunControls" style="display:none;margin-bottom:10px;">
         <div class="gps-hero" id="gpsHero">
           <div class="gps-hero-top">
-            <div class="gps-hero-brand">Corrida <span>ApexFit</span></div>
+            <div class="gps-hero-brand" id="gpsHeroBrand">Corrida GPS</div>
             <div class="gps-pill" id="gpsPill"><span class="gps-dot" aria-hidden="true"></span><span id="gpsPillText" aria-hidden="true">Buscando GPS&hellip;</span><span class="gps-sr-only" id="gpsPillLive" role="status">Estado do GPS: buscando sinal</span></div>
           </div>
           <div class="gps-hero-dur" id="gpsHeroDur" aria-label="Dura&ccedil;&atilde;o em movimento">00:00:00</div>
@@ -2345,7 +2389,7 @@ setTimeout(window.__apexHideSplash, 6000);
         <button class="mini-btn" id="btnHrConnectTimer" type="button" style="padding:10px 12px;">Conectar rel&oacute;gio/pulseira</button>
       </div>
 
-      <div id="runMetricsTable" data-mode="esteira">
+      <div id="runMetricsTable" class="esteira-so" data-mode="esteira">
         <div class="grid-2" style="margin-bottom:8px;">
           <div class="metric-box">
             <div class="metric-val" id="btSpeed" style="color:var(--blue);">0.0</div>
@@ -3053,7 +3097,7 @@ setTimeout(window.__apexHideSplash, 6000);
         Participe do ranqueamento de <strong>corrida</strong> (di&aacute;ria, semanal, mensal e anual). Para exibir o placar, autorize o envio dos seus dados.
       </p>
       <div class="rank-gate-actions">
-        <button class="btn-primary" id="btnRankAuthorize" type="button">Quero participar</button>
+        <button class="btn-primary" id="btnRankAuthorize" type="button">Ative a participa&ccedil;&atilde;o</button>
         <p class="rank-gate-sub" style="font-size:12px;">Para enviar ao ranking voc&ecirc; precisa estar <strong>na conta aqui dentro do app</strong> (e-mail e senha). No iPhone pelo Bluefy, o link por e-mail abre o Safari e n&atilde;o volta &mdash; entre com e-mail e senha dentro do Bluefy. Sem login, a corrida fica guardada neste aparelho como pendente, nunca some.</p>
         <button class="btn-secondary" id="btnRankDecline" type="button">N&atilde;o participar agora</button>
       </div>
@@ -3313,7 +3357,7 @@ setTimeout(window.__apexHideSplash, 6000);
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.54</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.55</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -3364,7 +3408,7 @@ setTimeout(window.__apexHideSplash, 6000);
       </div>
     </div>
     <div class="fm-phone" aria-label="Esboço das telas do app">
-      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.54</span></div>
+      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.55</span></div>
       <div class="fm-sketch">
         <div class="sk"><b>Entrada / Hoje?</b>primeira tela, sem nascer TAF</div>
         <div class="sk"><b>Treino</b>ficha do dia e anotar série</div>
@@ -3377,7 +3421,7 @@ setTimeout(window.__apexHideSplash, 6000);
     </div>
     <div class="fm-legend"><span><span class="fm-ok">&#10003;</span> corrigido e publicado</span><span><span class="fm-pend">&#9679;</span> pendente</span><span>Toque num cartão pra abrir/fechar.</span></div>
     <div id="fixMapAreas"></div>
-    <div class="fm-note"><b style="color:var(--text);">Leitura rápida:</b> as fatias 1–3 estão fechadas e publicadas — <b style="color:var(--text);">confiança</b> (fatia 1), <b style="color:var(--text);">primeira impressão</b> (fatia 2) e <b style="color:var(--text);">ficar/pagar</b> (fatia 3). A <b style="color:var(--text);">rodada 3</b> de testes entrou nas v14.42–v14.44 (personal intocável, Hoje/sequência/lembrete, convite/sino e abertura leve). Na <b style="color:var(--text);">v14.48</b> o motor/mente de treinador passou a limitar a sessão por tetos auditáveis; na <b style="color:var(--text);">v14.49</b>, o tempo da esteira (relógio do equipamento, tela bloqueada) e o envio ao ranking no iPhone — as confirmações na esteira e no iPhone reais seguem ditas nos itens. A <b style="color:var(--text);">rodada 4</b> de testes (10 agentes) entrou na <b style="color:var(--text);">v14.50</b>: piso por grupamento e progressão só do exercício exato no motor, TAF em casa/pista com polimento antes da prova, saúde adaptando a seleção, GPS degradado rotulado sem penhasco de precisão, esteira sem duplicar km ao pausar, ficha do personal completa e intocável, graça da sequência visível na manhã pós-falta, tema que restaura ao abrir e fonte grande sem colapsar a navegação — ressalvas de aparelho ditas em cada item. Na <b style="color:var(--text);">v14.51</b> a corrida GPS ganhou tela própria de corrida: duração gigante em movimento, distância em km, calorias estimadas rotuladas (sem peso, sem número), ritmo médio, GPS no topo com degradado/fraco rotulados e PAUSA/cadeado/CONCLUIR grandes — cadeado trava contra toque acidental e destrava segurando 1s. Na <b style="color:var(--text);">v14.52</b> a própria linha da Classificação voltou a mostrar a distância gravada (GPS e esteira) nos 4 períodos — antes aparecia zerada na tela do próprio atleta, embora o valor enviado estivesse certo e os outros vissem o número. Na <b style="color:var(--text);">v14.54</b> a Hoje ganha o botão grande <b style="color:var(--text);">Treino</b>: resumo rápido da ficha do dia e Começar no modo foco, um exercício por vez anotando nos mesmos dados da ficha, sem perder nada ao sair/pausar. Na <b style="color:var(--text);">v14.53</b> entrar pelo aplicativo e pelo link parou de perguntar toda vez como juntar os dados: sendo a mesma conta/atleta, o app junta os dois lados sozinho com cópia de segurança dos dois antes, sem duplicar treino/corrida e com os totais do ranking juntados; pessoa diferente no mesmo aparelho continua sendo perguntada. O que só o aparelho confirma está dito em cada entrega.<br><br>Créditos de vídeo: Exercise video by <a href="https://ymove.app" target="_blank" rel="noopener" style="color:var(--accent);font-weight:800;">Your Move</a> (remada baixa, stiff/terra, mesa flexora, elevação lateral e lateral na polia, supino e supino máquina, crucifixo, puxada neutra, agachamento e goblet, leg press, extensora, rosca e martelo, serrote, swing, kickback, woodchop, face pull e tríceps). Wikimedia Commons CC BY 3.0: FitnessScape (remada cavalinho T-bar, remada curvada, desenvolvimento barra, infra suspenso) e DeltaBolic (puxada aberta); CC BY-SA 4.0: Taco fleur (farmer walk — vídeo editado/recortado para o app; o derivado é licenciado sob a mesma CC BY-SA 4.0, ShareAlike); domínio público: CDC (cadeira flexora). Demais vídeos: Pexels e Mixkit. Fontes completas em CREDITOS-VIDEOS.md.</div>
+    <div class="fm-note"><b style="color:var(--text);">Leitura rápida:</b> as fatias 1–3 estão fechadas e publicadas — <b style="color:var(--text);">confiança</b> (fatia 1), <b style="color:var(--text);">primeira impressão</b> (fatia 2) e <b style="color:var(--text);">ficar/pagar</b> (fatia 3). A <b style="color:var(--text);">rodada 3</b> de testes entrou nas v14.42–v14.44 (personal intocável, Hoje/sequência/lembrete, convite/sino e abertura leve). Na <b style="color:var(--text);">v14.48</b> o motor/mente de treinador passou a limitar a sessão por tetos auditáveis; na <b style="color:var(--text);">v14.49</b>, o tempo da esteira (relógio do equipamento, tela bloqueada) e o envio ao ranking no iPhone — as confirmações na esteira e no iPhone reais seguem ditas nos itens. A <b style="color:var(--text);">rodada 4</b> de testes (10 agentes) entrou na <b style="color:var(--text);">v14.50</b>: piso por grupamento e progressão só do exercício exato no motor, TAF em casa/pista com polimento antes da prova, saúde adaptando a seleção, GPS degradado rotulado sem penhasco de precisão, esteira sem duplicar km ao pausar, ficha do personal completa e intocável, graça da sequência visível na manhã pós-falta, tema que restaura ao abrir e fonte grande sem colapsar a navegação — ressalvas de aparelho ditas em cada item. Na <b style="color:var(--text);">v14.51</b> a corrida GPS ganhou tela própria de corrida: duração gigante em movimento, distância em km, calorias estimadas rotuladas (sem peso, sem número), ritmo médio, GPS no topo com degradado/fraco rotulados e PAUSA/cadeado/CONCLUIR grandes — cadeado trava contra toque acidental e destrava segurando 1s. Na <b style="color:var(--text);">v14.52</b> a própria linha da Classificação voltou a mostrar a distância gravada (GPS e esteira) nos 4 períodos — antes aparecia zerada na tela do próprio atleta, embora o valor enviado estivesse certo e os outros vissem o número. Na <b style="color:var(--text);">v14.55</b> entram a lista confirmada e o trecho estimado honesto: adicionar exercício aparecendo na hora sem duplicar, corrida postando uma vez só por runId com ranking honesto, gap/degradado/recuperada rotulados sem inventar distância, GPS recolhendo a esteira com pausada visível, feed no padrão de rede social e ficha escondida atrás de Ver ficha completa. Na <b style="color:var(--text);">v14.54</b> a Hoje ganha o botão grande <b style="color:var(--text);">Treino</b>: resumo rápido da ficha do dia e Começar no modo foco, um exercício por vez anotando nos mesmos dados da ficha, sem perder nada ao sair/pausar. Na <b style="color:var(--text);">v14.53</b> entrar pelo aplicativo e pelo link parou de perguntar toda vez como juntar os dados: sendo a mesma conta/atleta, o app junta os dois lados sozinho com cópia de segurança dos dois antes, sem duplicar treino/corrida e com os totais do ranking juntados; pessoa diferente no mesmo aparelho continua sendo perguntada. O que só o aparelho confirma está dito em cada entrega.<br><br>Créditos de vídeo: Exercise video by <a href="https://ymove.app" target="_blank" rel="noopener" style="color:var(--accent);font-weight:800;">Your Move</a> (remada baixa, stiff/terra, mesa flexora, elevação lateral e lateral na polia, supino e supino máquina, crucifixo, puxada neutra, agachamento e goblet, leg press, extensora, rosca e martelo, serrote, swing, kickback, woodchop, face pull e tríceps). Wikimedia Commons CC BY 3.0: FitnessScape (remada cavalinho T-bar, remada curvada, desenvolvimento barra, infra suspenso) e DeltaBolic (puxada aberta); CC BY-SA 4.0: Taco fleur (farmer walk — vídeo editado/recortado para o app; o derivado é licenciado sob a mesma CC BY-SA 4.0, ShareAlike); domínio público: CDC (cadeira flexora). Demais vídeos: Pexels e Mixkit. Fontes completas em CREDITOS-VIDEOS.md.</div>
   </section>
 
   <!-- ==================== MODO ADM (abas trocam no login do administrador) ==================== -->
@@ -3827,6 +3871,7 @@ setTimeout(window.__apexHideSplash, 6000);
     <div class="row-wrap" id="cardEditorToggles" style="gap:10px;font-size:13.5px;"></div>
     <div class="card-editor-label">Legenda do post</div>
     <textarea class="input" id="cardCaption" rows="4" style="width:100%;resize:vertical;"></textarea>
+    <div class="card-run-actions" id="cardRunActions" style="display:none;"></div>
     <div class="row-wrap" style="gap:8px;margin-top:14px;">
       <button class="btn-primary" id="btnCardShare" type="button" style="flex:1;padding:14px;font-size:15px;">Compartilhar</button>
       <button class="btn-secondary" id="btnCardDownload" type="button" style="padding:14px;">Baixar PNG</button>
@@ -3878,6 +3923,11 @@ setTimeout(window.__apexHideSplash, 6000);
 
 <div class="quick-rest-box" id="quickRestBox"><div><div style="font-size:11px;color:var(--muted);font-weight:800;">DESCANSO</div><div class="quick-rest-clock" id="quickRestClock">01:00</div></div><div style="flex:1;font-size:12px;color:var(--muted);">Respire. Apita e vibra no fim.</div><button class="mini-btn" id="btnMoreQuickRest" type="button">+15s</button><button class="mini-btn" id="btnStopQuickRest" type="button">Pular</button></div>
 <div class="undo-bar" id="undoBar"><span id="undoTxt">Feito</span><button id="btnUndo" type="button">Desfazer</button></div>
+<div class="gps-paused-bar" id="gpsPausedBar" role="status">
+  <span class="gps-paused-txt" id="gpsPausedTxt">&#9208; Corrida GPS pausada</span>
+  <button class="mini-btn swap" id="btnGpsPausedResume" type="button">Retomar</button>
+  <button class="mini-btn" id="btnGpsPausedView" type="button">Ver</button>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -4655,8 +4705,13 @@ setTimeout(window.__apexHideSplash, 6000);
     }
     if (kind === "run") {
       var ta = Array.isArray(a.track) ? a.track.length : 0, tb = Array.isArray(b.track) ? b.track.length : 0;
-      if (tb !== ta) return tb > ta ? b : a;
-      return (b.distM || 0) > (a.distM || 0) ? b : a;
+      var baseRun = tb !== ta ? (tb > ta ? b : a) : ((b.distM || 0) > (a.distM || 0) ? b : a);
+      var outroRun = baseRun === a ? b : a;
+      /* v14.55: runId/estado do post nao somem na juncao (postar 1x). */
+      var copiaRun = syncClone(baseRun);
+      if (!copiaRun.runId && outroRun.runId) copiaRun.runId = outroRun.runId;
+      if (!copiaRun.community && outroRun.community) copiaRun.community = syncClone(outroRun.community);
+      return copiaRun;
     }
     if (kind === "exercise") return syncArr(b, "sets").length > syncArr(a, "sets").length ? b : a;
     if (kind === "modelItem") {
@@ -4727,6 +4782,17 @@ setTimeout(window.__apexHideSplash, 6000);
     var out = syncClone(newer) || {};
     out.workoutHistory = syncUnion(syncArr(local, "workoutHistory"), syncArr(cloud, "workoutHistory"), "workout", stats).slice(-365);
     out.runHistory = syncUnion(syncArr(local, "runHistory"), syncArr(cloud, "runHistory"), "run", stats).slice(-500);
+    /* v14.55: estado "postado" por runId em uniao (mais recente vence). */
+    out.runPostState = {};
+    [local.runPostState, cloud.runPostState].forEach(function (m) {
+      if (!m || typeof m !== "object") return;
+      Object.keys(m).forEach(function (k) {
+        var cur = out.runPostState[k], novo = m[k];
+        var atCur = cur && cur.community ? (Number(cur.community.at) || 0) : 0;
+        var atNovo = novo && novo.community ? (Number(novo.community.at) || 0) : 0;
+        if (!cur || atNovo >= atCur) out.runPostState[k] = syncClone(novo);
+      });
+    });
     out.weights = syncUnion(syncArr(local, "weights"), syncArr(cloud, "weights"), "weight", stats).slice(-365);
     out.tafSimulados = syncUnion(syncArr(local, "tafSimulados"), syncArr(cloud, "tafSimulados"), "simulado", stats).slice(-30);
     out.workoutFeedback = syncUnion(syncArr(local, "workoutFeedback"), syncArr(cloud, "workoutFeedback"), "feedback", stats).slice(-90);
@@ -4826,7 +4892,7 @@ setTimeout(window.__apexHideSplash, 6000);
     var rtL = local.rankingTotals || {}, rtC = cloud.rankingTotals || {};
     /* weekKey legado "2026-12-W3" nao pode vencer "2026-12-28" na
        comparacao de texto: normaliza pra segunda-feira daquela semana. */
-    function normWeekKey(k) {
+    function normWeekKey(k, updMs) {
       var raw = String(k || "");
       var pad = function (n) { return (n < 10 ? "0" : "") + n; };
       var today = new Date(); today.setHours(0, 0, 0, 0);
@@ -4841,16 +4907,22 @@ setTimeout(window.__apexHideSplash, 6000);
         firstMonday.setDate(firstMonday.getDate() - ((firstMonday.getDay() + 6) % 7));
         var weekIndex = ((Math.round((monday - firstMonday) / (7 * 86400000)) % 4) + 4) % 4;
         var legacyToday = today.getFullYear() + "-" + pad(today.getMonth() + 1) + "-W" + (weekIndex + 1);
-        return raw === legacyToday ? mondayKey : "0" + raw;
+        /* Fiscal F1: mesma trava da leitura — legado %4 so vira semana
+           atual com updatedAt do lado dentro dela; vencido nao ressuscita. */
+        var updNaSemana = (Number(updMs) || 0) >= monday.getTime() &&
+          (Number(updMs) || 0) < monday.getTime() + 7 * 86400000;
+        return raw === legacyToday && updNaSemana ? mondayKey : "0" + raw;
       }
       if (/^\d{4}-\d{2}-\d{2}$/.test(raw) && raw > mondayKey) return mondayKey; // relogio adiantado nao vence
       return raw;
     }
-    function rtKey(rt, k) { return k === "weekKey" ? normWeekKey(rt[k]) : String(rt[k] || ""); }
+    function rtKey(rt, k, updMs) { return k === "weekKey" ? normWeekKey(rt[k], updMs) : String(rt[k] || ""); }
     var rtOut = syncClone((String(rtC.dayKey || "") > String(rtL.dayKey || "")) ? rtC : rtL) || {};
+    var updL = Math.max(Number(localTs) || 0, Number(local._updatedAt) || 0, Number(rtL.updatedAt) || 0);
+    var updC = Math.max(Number(cloudTs) || 0, Number(cloud._updatedAt) || 0, Number(rtC.updatedAt) || 0);
     [["runDayM", "dayKey"], ["gymDayDone", "dayKey"], ["runWeekM", "weekKey"], ["gymWeekDone", "weekKey"],
      ["runMonthM", "monthKey"], ["gymMonthDone", "monthKey"], ["runYearM", "yearKey"], ["gymYearDone", "yearKey"]].forEach(function (pair) {
-      var f = pair[0], k = pair[1], kL = rtKey(rtL, k), kC = rtKey(rtC, k);
+      var f = pair[0], k = pair[1], kL = rtKey(rtL, k, updL), kC = rtKey(rtC, k, updC);
       if (kL && kL === kC) { rtOut[f] = Math.max(Number(rtL[f]) || 0, Number(rtC[f]) || 0); rtOut[k] = kL; }
       else if (!kL || !kC) { rtOut[f] = Math.max(Number(rtL[f]) || 0, Number(rtC[f]) || 0); rtOut[k] = kL || kC; }
       else if (kC > kL) { rtOut[f] = Number(rtC[f]) || 0; rtOut[k] = kC; }
@@ -5947,7 +6019,7 @@ setTimeout(window.__apexHideSplash, 6000);
        ordem original para "primeiro do padrao" ser o principal. */
     var seenOrd = {};
     var scored = common.map(function (x, i) {
-      var t = motorTier(x, seenOrd);
+      var t = motorTier(x, seenOrd) - (x.userAdded ? 10 : 0); /* v14.55: adicionado pela pessoa entra na sessao dentro dos tetos */
       motorPatterns(x).forEach(function (p) { seenOrd[p] = 1; });
       return { x: x, i: i, t: t };
     }).sort(function (a, b) { return a.t - b.t || a.i - b.i; });
@@ -7497,6 +7569,7 @@ setTimeout(window.__apexHideSplash, 6000);
       if (!out.exerciseLog[k].length) delete out.exerciseLog[k];
     });
     if (!Array.isArray(out.runHistory)) out.runHistory = [];
+    if (!out.runPostState || typeof out.runPostState !== "object" || Array.isArray(out.runPostState)) out.runPostState = {};
     if (!out.reminder || typeof out.reminder !== "object") out.reminder = { enabled: false, time: "18:00", days: [], lastNotified: "" };
     out.reminder.enabled = !!out.reminder.enabled;
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(out.reminder.time || ""))) out.reminder.time = "18:00";
@@ -9373,6 +9446,13 @@ setTimeout(window.__apexHideSplash, 6000);
     };
     var btnRankSend = document.getElementById("btnRankSendNow");
     if (btnRankSend) btnRankSend.onclick = function () {
+      /* v14.55: sem login o botao e "Entre na conta" (abre o login);
+         com login, retry e SO do ranking, nunca reposta a Comunidade. */
+      if (!currentUser) {
+        showToast("Entre na conta aqui dentro do app (e-mail e senha; no Bluefy o link abre o Safari).");
+        if (typeof openAuthModal === "function") openAuthModal("login");
+        return;
+      }
       publishRankingToCloud(true).then(function (res) {
         renderRankingPage();
         if (res && res.ok) showToast("Enviado ao ranking!");
@@ -9509,7 +9589,7 @@ setTimeout(window.__apexHideSplash, 6000);
     document.body.setAttribute("data-model",m);
     var chs=document.getElementById("corridaHeadSub");
     if(chs)chs.textContent=isTaf?"Esteira, GPS e atividades do TAF.":"Esteira, GPS e timer de treino.";
-    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.54":"ApexFit \u2022 Treino v14.54"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.55":"ApexFit \u2022 Treino v14.55"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -9551,7 +9631,14 @@ setTimeout(window.__apexHideSplash, 6000);
     var changed = false;
     if (rt.dayKey !== today) { rt.dayKey = today; rt.runDayM = 0; rt.gymDayDone = 0; changed = true; }
     if (rt.weekKey !== weekKey) {
-      if (rt.weekKey !== legacyWeekKey) { rt.runWeekM = 0; rt.gymWeekDone = 0; }
+      /* Fiscal F1: legado %4 igual ao de hoje so preserva com
+         _updatedAt dentro da semana atual; vencido zera (o reconcile
+         pelo historico restaura o km real da semana, se houver). */
+      var updMs = Number(state._updatedAt) || 0;
+      var mondayMs = new Date(weekKey + "T00:00:00").getTime();
+      var legadoDaSemana = rt.weekKey === legacyWeekKey &&
+        updMs >= mondayMs && updMs < mondayMs + 7 * 86400000;
+      if (!legadoDaSemana) { rt.runWeekM = 0; rt.gymWeekDone = 0; }
       rt.weekKey = weekKey; changed = true;
     }
     if (rt.monthKey !== monthKey) { rt.monthKey = monthKey; rt.runMonthM = 0; rt.gymMonthDone = 0; changed = true; }
@@ -9653,7 +9740,11 @@ setTimeout(window.__apexHideSplash, 6000);
       box.style.display = msg ? "block" : "none";
     }
     var btn = document.getElementById("btnRankSendNow");
-    if (btn) btn.style.display = (st.kind === "pendente" || st.kind === "sem-login") ? "" : "none";
+    if (btn) {
+      btn.style.display = (st.kind === "pendente" || st.kind === "sem-login") ? "" : "none";
+      /* v14.55: rotulo honesto por causa; "Tentar novamente" so rede. */
+      btn.textContent = st.kind === "sem-login" ? "Entre na conta" : "Tentar novamente";
+    }
   }
   function recordRankingRunDistance(distM) {
     ensureRankingState();
@@ -9848,13 +9939,61 @@ setTimeout(window.__apexHideSplash, 6000);
   function getRankingMetricValue(entry, period) {
     ensureRankingState();
     var rt = state.rankingTotals || {};
-    // Entradas antigas sem chave de período: só valem se atualizadas hoje.
-    var legacyToday = entry.updatedAt && (new Date(entry.updatedAt).toDateString() === new Date().toDateString());
+    /* v14.55: outros apareciam zerados com km gravado. Causa real no
+       codigo: documento antigo com weekKey legado "2026-12-W1" (ciclo
+       %4, formato pre-segunda-feira) ou sem chaves de periodo nunca
+       casava com as chaves atuais, mesmo atualizado hoje/nesta semana.
+       Normaliza o formato e, sem chave, deriva o periodo da data real
+       do updatedAt. Nao inventa km: so le o total que ja estava la;
+       periodo vencido continua zerado. Conta de totais intacta. */
+    function pad2(n) { return (n < 10 ? "0" : "") + n; }
+    function normDayKey(k) {
+      var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(k || ""));
+      return m ? m[1] + "-" + pad2(+m[2]) + "-" + pad2(+m[3]) : String(k || "");
+    }
+    function normMonthKey(k) {
+      var m = /^(\d{4})-(\d{1,2})$/.exec(String(k || ""));
+      return m ? m[1] + "-" + pad2(+m[2]) : String(k || "");
+    }
+    function normWeekKey(k) {
+      var raw = String(k || "");
+      var m = /^(\d{4})-(\d{2})-W(\d)$/.exec(raw);
+      if (!m) return normDayKey(raw);
+      var today = new Date(); today.setHours(0, 0, 0, 0);
+      var monday = new Date(today.getTime() - ((today.getDay() + 6) % 7) * 86400000);
+      var mondayKey = monday.getFullYear() + "-" + pad2(monday.getMonth() + 1) + "-" + pad2(monday.getDate());
+      var jan1 = new Date(monday.getFullYear(), 0, 1);
+      var firstMonday = new Date(jan1.getFullYear(), 0, 1);
+      firstMonday.setDate(firstMonday.getDate() - ((firstMonday.getDay() + 6) % 7));
+      var weekIndex = ((Math.round((monday - firstMonday) / (7 * 86400000)) % 4) + 4) % 4;
+      var legacyToday = today.getFullYear() + "-" + pad2(today.getMonth() + 1) + "-W" + (weekIndex + 1);
+      /* Fiscal F1: legado e ciclo %4 (mesma chave 4 semanas depois);
+         normalizar so vale com updatedAt dentro da semana atual.
+         Vencido/sem prova = nao casa, zero sem inventar km. */
+      var updMs = Number(entry.updatedAt) || 0;
+      var updNaSemana = updMs >= monday.getTime() && updMs < monday.getTime() + 7 * 86400000;
+      return raw === legacyToday && updNaSemana ? mondayKey : "0" + raw;
+    }
+    var upd = Number(entry.updatedAt) || 0;
+    var updDate = upd > 0 ? new Date(upd) : null;
+    function keyFromUpd(kind) {
+      if (!updDate || isNaN(updDate.getTime())) return "";
+      if (kind === "day") return updDate.getFullYear() + "-" + pad2(updDate.getMonth() + 1) + "-" + pad2(updDate.getDate());
+      if (kind === "month") return updDate.getFullYear() + "-" + pad2(updDate.getMonth() + 1);
+      if (kind === "year") return String(updDate.getFullYear());
+      var d = new Date(updDate); d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+      return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+    }
+    var dayKey = entry.dayKey ? normDayKey(entry.dayKey) : keyFromUpd("day");
+    var weekKey = entry.weekKey ? normWeekKey(entry.weekKey) : keyFromUpd("week");
+    var monthKey = entry.monthKey ? normMonthKey(entry.monthKey) : keyFromUpd("month");
+    var yearKey = entry.yearKey ? String(entry.yearKey) : keyFromUpd("year");
     var runMap = {
-      diaria: (entry.dayKey ? entry.dayKey === rt.dayKey : legacyToday) ? (entry.runDayM || 0) : 0,
-      semanal: (entry.weekKey ? entry.weekKey === rt.weekKey : legacyToday) ? (entry.runWeekM || 0) : 0,
-      mensal: (entry.monthKey ? entry.monthKey === rt.monthKey : legacyToday) ? (entry.runMonthM || 0) : 0,
-      anual: (entry.yearKey ? entry.yearKey === rt.yearKey : legacyToday) ? (entry.runYearM || 0) : 0
+      diaria: dayKey && dayKey === rt.dayKey ? (entry.runDayM || 0) : 0,
+      semanal: weekKey && weekKey === rt.weekKey ? (entry.runWeekM || 0) : 0,
+      mensal: monthKey && monthKey === rt.monthKey ? (entry.runMonthM || 0) : 0,
+      anual: yearKey && yearKey === rt.yearKey ? (entry.runYearM || 0) : 0
     };
     return runMap[period] || 0;
   }
@@ -10589,6 +10728,7 @@ setTimeout(window.__apexHideSplash, 6000);
         ensureExSetsData(ex);
         var card = document.createElement("div");
         card.className = "ex-card ex-row" + (ex.isTaf ? " taf-item" : "") + (ex.done ? " checked" : "") + (ex.skippedReason ? " ex-skipped" : "");
+        card.setAttribute("data-ex-id", ex.id);
         var chk = document.createElement("button");
         chk.type = "button"; chk.className = "check-btn"; chk.innerHTML = ex.done ? "&#10003;" : "";
         chk.setAttribute("aria-label", ex.done ? "Desmarcar " + ex.name : "Marcar " + ex.name + " como feito");
@@ -10736,9 +10876,50 @@ setTimeout(window.__apexHideSplash, 6000);
   function hojeHasAnyActive() {
     try { return Object.keys(activeDatesMap()).length > 0; } catch (e) { return false; }
   }
+  /* v14.55: ficha escondida por padrao; so abre via Ver ficha completa
+     (botao na Hoje, no resumo, ou atalho "ver treino"). Iniciar treino
+     abre o resumo direto, nunca a ficha. */
+  var _fichaAberta = false;
+  function setFichaAberta(aberta) {
+    _fichaAberta = !!aberta;
+    var box = document.getElementById("fichaCompleta");
+    if (box) box.hidden = !_fichaAberta;
+    var b = document.getElementById("btnVerFichaCompleta");
+    if (b) {
+      b.textContent = _fichaAberta ? "Ocultar ficha completa" : "Ver ficha completa";
+      b.setAttribute("aria-expanded", _fichaAberta ? "true" : "false");
+    }
+    return _fichaAberta;
+  }
   function hojeScrollToList() {
+    setFichaAberta(true);
     var el = document.getElementById("exerciseList");
     if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  /* v14.55 item 1: exercicio adicionado aparece NA TELA na hora: fecha o
+     modal, abre a ficha, rola e destaca o card. Se o teto do motor o
+     deixou fora da sessao, rola pra nota do corte (nome visivel, honesto).
+     Dentro do foco/resumo, re-renderiza a superficie (total muda na hora). */
+  function revelarExercicioNaTela(exId) {
+    renderDayTabs(); renderExercises();
+    if (typeof _tf !== "undefined" && _tf.open) {
+      if (_tf.phase === "resumo") renderTfResumo(); else renderTfFoco();
+      return "foco";
+    }
+    setFichaAberta(true);
+    var card = null;
+    document.querySelectorAll("#exerciseList .ex-card").forEach(function (c) {
+      c.classList.remove("recem-adicionado");
+      if (c.getAttribute("data-ex-id") === String(exId)) card = c;
+    });
+    if (card) {
+      card.classList.add("recem-adicionado");
+      if (card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "center" });
+      return "ficha";
+    }
+    var nota = document.querySelector("#exerciseList [data-motor-corte]");
+    if (nota && nota.scrollIntoView) nota.scrollIntoView({ behavior: "smooth", block: "center" });
+    return "corte";
   }
   function hojeGoToday() {
     var todayId = getTodayDayId();
@@ -11516,11 +11697,13 @@ setTimeout(window.__apexHideSplash, 6000);
         : (data.done || sessionData.status !== "idle"
         ? "▶ Começar — continuar de onde parei" : "▶ Começar"))) + '</button>'
       + '<div class="tf-link-row" style="justify-content:center;">'
+      + '<button class="hoje-link" id="btnTfAdd" type="button">+ Adicionar exercício</button>'
       + '<button class="hoje-link" id="btnTfFicha" type="button">Ver ficha completa</button></div>';
     document.getElementById("btnTfStart").onclick = function () { tfStart(); };
     document.getElementById("btnTfFicha").onclick = function () {
       tfExit(true); hojeScrollToList();
     };
+    document.getElementById("btnTfAdd").onclick = function () { openCatalogModal(); };
     document.querySelectorAll("[data-tf-item]").forEach(function (b) {
       b.onclick = function () {
         _tf.idx = parseInt(b.getAttribute("data-tf-item"), 10) || 0;
@@ -11625,6 +11808,9 @@ setTimeout(window.__apexHideSplash, 6000);
       + '<button class="mini-btn" id="btnTfRestSkip" type="button">Pular</button></div>'
       + '<div class="tf-link-row">'
       + '<button class="hoje-link" id="btnTfHow" type="button">Como fazer / vídeo</button>'
+      + '<button class="hoje-link" id="btnTfSwap" type="button">Trocar exercício</button>'
+      + '<button class="hoje-link" id="btnTfAddEx" type="button">+ Adicionar exercício</button>'
+      + '<button class="hoje-link" id="btnTfFicha2" type="button">Ver ficha completa</button>'
       + (_tf.review ? '' : '<button class="hoje-link" id="btnTfFinishEarly" type="button">Concluir treino agora</button>')
       + '</div>';
     document.getElementById("tfBody").innerHTML = html;
@@ -11641,6 +11827,9 @@ setTimeout(window.__apexHideSplash, 6000);
       else tfGo(_tf.idx + 1);
     };
     document.getElementById("btnTfHow").onclick = function () { openExDetail(ex.id); };
+    document.getElementById("btnTfSwap").onclick = function () { openExerciseModal(ex.id, "swap"); };
+    document.getElementById("btnTfAddEx").onclick = function () { openCatalogModal(); };
+    document.getElementById("btnTfFicha2").onclick = function () { tfExit(true); hojeScrollToList(); };
     var finishEarly = document.getElementById("btnTfFinishEarly");
     if (finishEarly) finishEarly.onclick = function () { tfFinish(); };
     var more = document.getElementById("btnTfRestMore");
@@ -11836,7 +12025,7 @@ setTimeout(window.__apexHideSplash, 6000);
     CAT_PRESETS.forEach(function (p) {
       var b = document.createElement("button"); b.type = "button";
       b.className = "chip blue-chip" + (catPreset === p ? " active" : ""); b.textContent = p;
-      b.onclick = function () { catPreset = p; renderCatPresets(); }; cont.appendChild(b);
+      b.onclick = function () { catPreset = p; renderCatPresets(); renderCatItems(); }; cont.appendChild(b);
     });
   }
   function catGroupLabel(g){ return (g==="TAF & Cardio" && state.activeModel!=="taf") ? "Cardio" : g; }
@@ -11852,16 +12041,119 @@ setTimeout(window.__apexHideSplash, 6000);
       b.onclick = function () { catGroup = g; renderCatGroups(); renderCatItems(); }; cont.appendChild(b);
     });
   }
+  function catNormName(n) {
+    return String(n || "").toLowerCase().normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+  }
+  function catExistingEntry(name) {
+    var items = state.models[state.activeModel][state.activeDay].items || [];
+    for (var i = 0; i < items.length; i++)
+      if (catNormName(items[i].name) === catNormName(name)) return items[i];
+    return null;
+  }
+  function setLogAnotado(sl) {
+    return !!(sl && (sl.done || String(sl.load || "").trim() ||
+      String(sl.reps || "").trim() || Number(sl.rpe) > 0));
+  }
+  function seriesAnotadasAlem(ex, want) {
+    if (!ex || !Array.isArray(ex.setLogs)) return 0;
+    var n = 0;
+    for (var i = want; i < ex.setLogs.length; i++)
+      if (setLogAnotado(ex.setLogs[i])) n++;
+    return n;
+  }
+  /* Fiscal F5: reduzir series nao apaga anotacao/feito calado —
+     sem force, preserva tudo e devolve ok=false pra UI confirmar. */
+  function catApplySets(ex, setsVal, force) {
+    var m = String(setsVal).match(/^(\d+)\s*[x\u00d7]/i);
+    var want = null, pedido = null;
+    if (m && Array.isArray(ex.setLogs)) {
+      pedido = parseInt(m[1], 10);
+      want = Math.max(1, Math.min(6, pedido));
+      var alem = seriesAnotadasAlem(ex, want);
+      if (alem && !force)
+        return { ok: false, anotadasAlem: alem, want: want, pedido: pedido };
+      while (ex.setLogs.length < want)
+        ex.setLogs.push({ load: "", reps: "", isDrop: false, done: false });
+      if (ex.setLogs.length > want) ex.setLogs.length = want;
+    }
+    ex.sets = setsVal;
+    return { ok: true, want: want, pedido: pedido };
+  }
+  /* Menor reauditoria: preset/edicao "8x" com clamp de 6 — o confirm
+     diz o teto de 6 anotadas, nao "alem das 6 do preset 8x" aumentando. */
+  function textoConfirmSeriesAnotadas(alem, want, pedido, rotulo, acao) {
+    if (pedido > want)
+      return "Você já anotou/fez " + alem + " série(s) além das " + want +
+        " que o app guarda no máximo por exercício (o pedido \"" + pedido +
+        "x\" passa desse teto). " + acao + " " + rotulo + " mantém só " +
+        want + " séries anotadas e apaga as demais. Continuar?";
+    return "Você já anotou/fez " + alem + " série(s) além das " + want +
+      " de " + rotulo + ". " + acao + " apaga essas anotações. Continuar?";
+  }
+  /* v14.55 item 1: adicionar mostra na tela na hora (fecha o modal e
+     revela); ja na lista = "Adicionado \u2713" sem duplicar; tocar de novo
+     remove o que foi adicionado pelo catalogo, aplica outro preset se o
+     padrao escolhido mudou, e exercicio da ficha/personal nunca some
+     calado (revela na ficha, onde editar/remover e explicito). */
   function renderCatItems() {
     var cont = document.getElementById("catItemsList"); cont.innerHTML = "";
     (CATALOG[catGroup] || []).filter(catItemVisible).forEach(function (item) {
       var row = document.createElement("div"); row.className = "cat-item";
       var setsVal = catPreset === "Padr\u00e3o" ? item.s : catPreset;
-      row.innerHTML = '<div><div style="font-size:14px;font-weight:700;">' + item.n + '</div><div style="font-size:11px;color:var(--muted);">' + setsVal + '</div></div>';
-      var btn = document.createElement("button"); btn.type = "button"; btn.className = "pill-btn accent"; btn.textContent = "+ Selecionar";
+      var existing = catExistingEntry(item.n);
+      row.innerHTML = '<div><div style="font-size:14px;font-weight:700;">' + item.n + '</div><div style="font-size:11px;color:var(--muted);">' + setsVal + (existing ? ' \u2022 j\u00e1 na lista (' + escHtml(existing.sets || "") + ')' : '') + '</div></div>';
+      var btn = document.createElement("button"); btn.type = "button";
+      btn.className = "pill-btn " + (existing ? "adicionado" : "accent");
+      btn.textContent = existing ? "Adicionado \u2713" : "+ Selecionar";
+      btn.setAttribute("aria-pressed", existing ? "true" : "false");
       btn.onclick = function () {
-        state.models[state.activeModel][state.activeDay].items.push(mkEx("u_" + Date.now() + "_" + Math.floor(Math.random() * 999), item.n, setsVal, "", item.a.slice(), false));
-        renderDayTabs(); renderExercises(); saveState(); showToast("Adicionado: " + item.n);
+        var items = state.models[state.activeModel][state.activeDay].items;
+        var ex = catExistingEntry(item.n);
+        if (!ex) {
+          ex = mkEx("u_" + Date.now() + "_" + Math.floor(Math.random() * 999), item.n, setsVal, "", item.a.slice(), false);
+          ex.userAdded = true; ex.addedViaCatalog = true;
+          items.push(ex);
+          saveState(); closeModals();
+          var onde = revelarExercicioNaTela(ex.id);
+          showToast(onde === "corte"
+            ? "Adicionado \u00e0 ficha: " + item.n + " (fora da sess\u00e3o de hoje pelo teto do n\u00edvel)"
+            : "Adicionado: " + item.n);
+          return;
+        }
+        if (ex.prescribed) {
+          closeModals(); revelarExercicioNaTela(ex.id);
+          showToast(item.n + " j\u00e1 est\u00e1 na ficha do personal (intoc\u00e1vel).");
+          return;
+        }
+        if (catPreset !== "Padr\u00e3o" && setsVal !== ex.sets) {
+          var rPreset = catApplySets(ex, setsVal);
+          if (!rPreset.ok) {
+            if (!window.confirm(textoConfirmSeriesAnotadas(
+                rPreset.anotadasAlem, rPreset.want, rPreset.pedido,
+                'o preset "' + setsVal + '"', "Aplicar"))) {
+              showToast("Preset não aplicado: suas anotações ficaram.");
+              return;
+            }
+            catApplySets(ex, setsVal, true);
+          }
+          ex.userAdded = true;
+          saveState(); closeModals(); revelarExercicioNaTela(ex.id);
+          showToast("Preset atualizado: " + item.n + " \u2022 " + setsVal);
+          return;
+        }
+        if (ex.addedViaCatalog || /^(u_|c_)/.test(String(ex.id || ""))) {
+          items.splice(items.indexOf(ex), 1);
+          saveState(); closeModals();
+          renderDayTabs(); renderExercises();
+          if (typeof _tf !== "undefined" && _tf.open) {
+            if (_tf.phase === "resumo") renderTfResumo(); else renderTfFoco();
+          } else setFichaAberta(true);
+          showToast("Removido: " + item.n);
+          return;
+        }
+        closeModals(); revelarExercicioNaTela(ex.id);
+        showToast(item.n + " j\u00e1 est\u00e1 na sua ficha \u2014 toque nele para editar ou remover.");
       };
       row.appendChild(btn); cont.appendChild(row);
     });
@@ -11882,6 +12174,10 @@ setTimeout(window.__apexHideSplash, 6000);
 
   function closeModals() {
     document.querySelectorAll(".modal-backdrop").forEach(function (m) { m.classList.remove("open"); });
+    /* v14.55: trocar/adicionar por cima do foco reflete na hora. */
+    if (typeof _tf !== "undefined" && _tf.open) {
+      if (_tf.phase === "resumo") renderTfResumo(); else renderTfFoco();
+    }
     var vw = document.getElementById("exVideoPlayerWrap");
     if (vw) vw.innerHTML = "";
   }
@@ -12072,6 +12368,29 @@ setTimeout(window.__apexHideSplash, 6000);
     }
   }
 
+  /* D3 (trecho estimado): gap/degradado/recuperado nunca vira medicao
+     exata fingida. Gap continua NAO contado (distancia nao inventada);
+     degradado conta metros aproximados ja rotulados; recuperado vem do
+     registro guardado. O aviso so rotula — nao muda distancia, pace,
+     ranking nem post. Sem gap/degradado/recuperado, sem aviso. */
+  function apexTrechoEstimadoTxt(r) {
+    if (!r) return "";
+    var gap = Math.max(0, Math.round(Number(r.gapSec) || 0));
+    var degSec = Math.max(0, Math.round(Number(r.gpsDegradedSec) || 0));
+    var degM = Math.max(0, Math.round(Number(r.gpsDegradedDistM) || 0));
+    var rec = !!(r.recovered || /recuperada/i.test(String(r.reason || "")));
+    if (!gap && !degSec && !degM && !rec && !r.trechoEstimado) return "";
+    var partes = [];
+    if (gap) partes.push(gap + "s sem sinal não contados");
+    if (degM) partes.push(degM + "m aproximados (GPS degradado)");
+    else if (degSec) partes.push("GPS degradado por " + degSec +
+      "s sem distância registrada");
+    if (rec) partes.push("corrida recuperada do registro guardado");
+    if (!partes.length) partes.push("distância aproximada");
+    return "trecho estimado — " + partes.join("; ") +
+      "; não é medição exata";
+  }
+
   function saveLastRunSnapshot(reason) {
     var distM = Math.round(btState.distM || 0);
     // elapsedSec = tempo EM MOVIMENTO (pace/splits). Total e pausa vao
@@ -12086,6 +12405,11 @@ setTimeout(window.__apexHideSplash, 6000);
     var gpsDegradedSec = Math.max(0, Math.round(btState.gpsDegradedSec || 0));
     var gpsDegradedDistM = Math.max(0, Math.round(btState.gpsDegradedDistM || 0));
     var gpsWorstAcc = Math.max(0, Math.round(btState.gpsWorstAcc || 0));
+    /* D3: marca do aviso persiste no resumo/historico. */
+    var runRecovered = !!(btState.runRecovered ||
+      /recuperada/i.test(String(reason || "")));
+    var trechoEstimado = !!(runRecovered || gapSec > 0 ||
+      gpsDegradedSec > 0 || gpsDegradedDistM > 0);
     var runSessionId = btState._runSessionId || null;
     if (distM < 10 && elapsedSec < 3) return false;
     var avgKmh = elapsedSec > 0 ? ((distM / 1000) / (elapsedSec / 3600)) : (btState.speedKmh || 0);
@@ -12109,6 +12433,8 @@ setTimeout(window.__apexHideSplash, 6000);
     };
     if (totalSec > elapsedSec) { state.lastRunSummary.totalSec = totalSec; state.lastRunSummary.pausedSec = pausedSec; }
     if (gapSec > 0) state.lastRunSummary.gapSec = gapSec;
+    if (trechoEstimado) state.lastRunSummary.trechoEstimado = true;
+    if (runRecovered) state.lastRunSummary.recovered = true;
     if (gpsDegradedSec > 0) state.lastRunSummary.gpsDegradedSec = gpsDegradedSec;
     if (gpsDegradedDistM > 0) state.lastRunSummary.gpsDegradedDistM = gpsDegradedDistM;
     if (gpsWorstAcc > 25) state.lastRunSummary.gpsWorstAcc = gpsWorstAcc;
@@ -12125,6 +12451,8 @@ setTimeout(window.__apexHideSplash, 6000);
     };
     if (gpsDegradedSec > 0) state.weeklyRuns[dayKey].gpsDegradedSec = gpsDegradedSec;
     if (gpsWorstAcc > 25) state.weeklyRuns[dayKey].gpsWorstAcc = gpsWorstAcc;
+    if (trechoEstimado) state.weeklyRuns[dayKey].trechoEstimado = true;
+    if (runRecovered) state.weeklyRuns[dayKey].recovered = true;
     ensureV14();
     /* RODADA4-CORRIDA (bug 4): mesma sessao atualiza a entrada que ja
        existe em vez de somar snapshot+cumulativo (3km na pausa + 5km no
@@ -12137,12 +12465,18 @@ setTimeout(window.__apexHideSplash, 6000);
         }
       }
     }
+    /* Fiscal F2: sessao legada sem runId ganha o id deterministico
+       ANTES de montar entry/resumo — auto, card e lista casam no
+       mesmo runId (antes resumo undefined gerava outro id e duplicava). */
+    if (existingRun) ensureRunId(existingRun);
     var runEntry = { runId: existingRun ? existingRun.runId : "run_" + Date.now() + "_" + distM + "_" + Math.floor(Math.random() * 1e6),
       sessionId: runSessionId || undefined,
       ts: existingRun ? existingRun.ts : Date.now() - totalSec * 1000,
       totalSec: totalSec > elapsedSec ? totalSec : undefined,
       pausedSec: pausedSec > 0 ? pausedSec : undefined,
       gapSec: gapSec > 0 ? gapSec : undefined,
+      trechoEstimado: trechoEstimado ? true : undefined,
+      recovered: runRecovered ? true : undefined,
       gpsDegradedSec: gpsDegradedSec > 0 ? gpsDegradedSec : undefined,
       gpsDegradedDistM: gpsDegradedDistM > 0 ? gpsDegradedDistM : undefined,
       gpsWorstAcc: gpsWorstAcc > 25 ? gpsWorstAcc : undefined,
@@ -12154,11 +12488,16 @@ setTimeout(window.__apexHideSplash, 6000);
       hrAvg: hrSnap ? hrSnap.hrAvg : (existingRun ? existingRun.hrAvg : undefined),
       hrMax: hrSnap ? hrSnap.hrMax : (existingRun ? existingRun.hrMax : undefined),
       hrZones: hrSnap ? hrSnap.hrZones : (existingRun ? existingRun.hrZones : undefined) };
+    /* v14.55: resumo e historico compartilham o MESMO runId estavel. */
+    if (state.lastRunSummary) state.lastRunSummary.runId = runEntry.runId;
+    if (runSessionId) state.lastRunSummary.sessionId = runSessionId;
     if (existingRun) {
       for (var _rk in runEntry) existingRun[_rk] = runEntry[_rk];
       try { communityPostRun(existingRun); } catch (e) { console.warn("communityPostRun", e); }
     } else {
       var lastHist = state.runHistory[state.runHistory.length - 1];
+      if (lastHist && Math.abs((lastHist.ts || 0) - Date.now()) <= 120000 && lastHist.distM === distM &&
+          state.lastRunSummary) state.lastRunSummary.runId = ensureRunId(lastHist);
       if (!lastHist || Math.abs((lastHist.ts || 0) - Date.now()) > 120000 || lastHist.distM !== distM) {
         state.runHistory.push(runEntry);
         if (state.runHistory.length > 500) state.runHistory = state.runHistory.slice(-500);
@@ -12197,12 +12536,14 @@ setTimeout(window.__apexHideSplash, 6000);
     var extraRun = "";
     if (r.totalSec && r.totalSec > r.elapsedSec)
       extraRun += " \u2022 total " + fmtSec(r.totalSec) + " (pausa de " + fmtSec(r.pausedSec || (r.totalSec - r.elapsedSec)) + " fora do pace)";
-    if (r.gapSec) extraRun += " \u2022 " + r.gapSec + "s sem sinal n\u00e3o contados";
+    /* D3: resumo avisa trecho estimado, sem fingir medicao exata. */
+    var trechoEstTxt = apexTrechoEstimadoTxt(r);
+    if (trechoEstTxt) extraRun += " \u2022 " + trechoEstTxt;
     /* RODADA4-CORRIDA: resumo rotula o trecho degradado, nunca 0m calado. */
     if (r.gpsDegradedSec) extraRun += " \u2022 GPS degradado" +
-      (r.gpsWorstAcc ? " (\u00b1" + r.gpsWorstAcc + "m)" : "") + " por " + r.gpsDegradedSec + "s: " +
-      (r.gpsDegradedDistM ? Math.round(r.gpsDegradedDistM) + "m aproximados rotulados"
-                          : "dist\u00e2ncia desse trecho n\u00e3o registrada (n\u00e3o inventada)");
+      (r.gpsWorstAcc ? " (\u00b1" + r.gpsWorstAcc + "m)" : "") + " por " + r.gpsDegradedSec + "s" +
+      (r.gpsDegradedDistM ? ": " + Math.round(r.gpsDegradedDistM) + "m aproximados rotulados"
+                          : ": dist\u00e2ncia desse trecho n\u00e3o registrada (n\u00e3o inventada)");
     document.getElementById("lastRunDate").textContent = r.dateStr + (r.reason ? " \u2022 " + r.reason : "") + extraRun;
     document.getElementById("lastRunDist").textContent = r.distM + " m";
     document.getElementById("lastRunTime").textContent = fmtSec(r.elapsedSec);
@@ -12464,7 +12805,7 @@ setTimeout(window.__apexHideSplash, 6000);
          da mesma sessao atualiza o mesmo registro). */
       btState._runSessionId = "tm_" + snap.sessionId + "_" + Date.now();
       btState.gpsDegradedSec = 0; btState.gpsDegradedDistM = 0; btState.gpsWorstAcc = 0;
-      btState.gapSec = 0;
+      btState.gapSec = 0; btState.runRecovered = false; /* D3 */
       runSplits = [];
       btAutoStarted = true;
       tmApplySnap(snap);
@@ -12513,6 +12854,7 @@ setTimeout(window.__apexHideSplash, 6000);
     btState.lastTs = 0; btState._rankingRecordedM = 0;
     btState._runSessionId = null; btState._rankingSessionId = null; /* RODADA4-CORRIDA */
     btState.gpsDegradedSec = 0; btState.gpsDegradedDistM = 0; btState.gpsWorstAcc = 0;
+    btState.runRecovered = false; /* D3 */
   }
 
   function updateBtUI() {
@@ -13013,12 +13355,62 @@ setTimeout(window.__apexHideSplash, 6000);
   // Render do heroi a partir do estado real (btState/gpsPaused/sinal).
   // Nao mexe em distancia/tempo: so le. Aviso de GPS fraco continua na
   // linha gpsSignalText (intacta) e resumido na pilula do topo.
+  /* v14.55 item 3: GPS ativo/pausado manda na tela — titulo/estado
+     "Corrida GPS", bloco da esteira recolhe (expansivel num toque, sem
+     aba nova) e a sessao pausada fica visivel/alcancavel em qualquer
+     aba pela barra fixa (Retomar respeita o cadeado; Ver volta ao heroi). */
+  function gpsCorridaUI() {
+    var ativa = gpsWatchId !== null;
+    document.body.classList.toggle("gps-corrida-ativa", ativa);
+    document.body.classList.toggle("gps-pausada", ativa && !!gpsPaused);
+    if (!ativa) document.body.classList.remove("esteira-expandida");
+    var titulo = document.getElementById("btCardTitle");
+    if (titulo) titulo.textContent = ativa
+      ? (gpsPaused ? "Corrida GPS \u2014 pausada" : "Corrida GPS")
+      : "Esteira Bluetooth";
+    var sub = document.getElementById("corridaHeadSub");
+    if (sub) sub.textContent = ativa
+      ? (gpsPaused ? "Corrida GPS pausada \u2014 retome quando quiser."
+                   : "Corrida GPS em andamento.")
+      : "Esteira, GPS e timer de treino.";
+    var expandBtn = document.getElementById("btnExpandirEsteira");
+    if (expandBtn && !expandBtn.__apexBound) {
+      expandBtn.__apexBound = true;
+      expandBtn.onclick = function () {
+        document.body.classList.toggle("esteira-expandida");
+      };
+    }
+    var bar = document.getElementById("gpsPausedBar");
+    if (bar) {
+      bar.classList.toggle("show", ativa && !!gpsPaused);
+      var txt = document.getElementById("gpsPausedTxt");
+      if (txt && ativa && gpsPaused)
+        txt.textContent = "\u23F8 Corrida GPS pausada \u2022 " +
+          apexFmtDuracaoHMS(btState.elapsedSec || 0) + " \u2022 " +
+          apexFmtKmBR(btState.distM || 0) + " km";
+      var resume = document.getElementById("btnGpsPausedResume");
+      if (resume && !resume.__apexBound) {
+        resume.__apexBound = true;
+        resume.onclick = function () { toggleGpsPause(); };
+      }
+      var view = document.getElementById("btnGpsPausedView");
+      if (view && !view.__apexBound) {
+        view.__apexBound = true;
+        view.onclick = function () {
+          switchPage("timer");
+          var hero = document.getElementById("gpsHero");
+          if (hero && hero.scrollIntoView) hero.scrollIntoView({ behavior: "smooth", block: "center" });
+        };
+      }
+    }
+  }
   function renderGpsHero() {
     var hero = document.getElementById("gpsHero");
     if (!hero) return;
     gpsHeroBindLock();
+    gpsCorridaUI();
     var row = document.getElementById("runConnectRow");
-    if (row) row.style.display = gpsWatchId !== null ? "none" : "";
+    if (row) row.style.display = "";
     hero.classList.toggle("paused", !!gpsPaused);
     var dur = document.getElementById("gpsHeroDur");
     if (dur) dur.textContent = apexFmtDuracaoHMS(btState.elapsedSec || 0);
@@ -13084,9 +13476,14 @@ setTimeout(window.__apexHideSplash, 6000);
         fmtSec(Math.floor((Date.now() - gpsPauseStartTs) / 1000));
       else if (btState.pausedSec > 0) txt += " \u2022 Pausa de " +
         fmtSec(btState.pausedSec) + " fora do pace";
-      if (gpsGapSecTotal >= 1) txt += " \u2022 " + Math.round(gpsGapSecTotal) +
-        "s sem sinal n\u00e3o contados";
       gpsSyncDegradedState(Date.now()); /* RODADA4-CORRIDA */
+      /* D3: tela ao vivo avisa trecho estimado (gap/degradado/recuperado). */
+      var trechoEstLive = apexTrechoEstimadoTxt({
+        gapSec: Math.round(gpsGapSecTotal),
+        gpsDegradedSec: btState.gpsDegradedSec,
+        gpsDegradedDistM: btState.gpsDegradedDistM,
+        recovered: !!btState.runRecovered });
+      if (trechoEstLive) txt += " \u2022 " + trechoEstLive;
       if (btState.gpsDegradedSec >= 1) txt += " \u2022 GPS degradado " +
         btState.gpsDegradedSec + "s (dist\u00e2ncia aproximada rotulada)";
       line.textContent = txt;
@@ -13225,8 +13622,9 @@ setTimeout(window.__apexHideSplash, 6000);
       if (pos.__apexGapSec > 0) {
         gpsGapSecTotal += pos.__apexGapSec;
         gpsGapCount++;
-        if (live) showToast("GPS voltou. Trecho sem sinal (" +
-          Math.round(pos.__apexGapSec) + "s) n\u00e3o foi inventado.");
+        if (live) showToast("GPS voltou. Trecho estimado: " +
+          Math.round(pos.__apexGapSec) +
+          "s sem sinal n\u00e3o contados (dist\u00e2ncia n\u00e3o inventada).");
       }
       gpsLastPos = { lat: c.latitude, lon: c.longitude, ts: now };
     } else if (gpsLastPos) {
@@ -13417,6 +13815,7 @@ setTimeout(window.__apexHideSplash, 6000);
     btState.totalSec = 0;
     btState.pausedSec = 0;
     btState.gapSec = 0;
+    btState.runRecovered = false; /* D3: retomar marca depois do start */
     btState.incline = 0;
     btState.lastTs = Date.now();
     gpsLastPos = null;
@@ -13553,6 +13952,9 @@ setTimeout(window.__apexHideSplash, 6000);
         pausedSec: Math.round(btState.pausedSec || 0),
         paused: !!gpsPaused,
         gapSec: Math.round(gpsGapSecTotal || 0),
+        trechoEstimado: !!(btState.runRecovered || gpsGapSecTotal >= 1 ||
+          (btState.gpsDegradedDistM || 0) > 0), /* D3 */
+        recovered: !!btState.runRecovered, /* D3 */
         gpsDegradedSec: Math.round(btState.gpsDegradedSec || 0), /* RODADA4-CORRIDA */
         gpsDegradedDistM: Math.round(btState.gpsDegradedDistM || 0),
         gpsWorstAcc: Math.round(btState.gpsWorstAcc || 0),
@@ -13600,6 +14002,11 @@ setTimeout(window.__apexHideSplash, 6000);
                 : Math.max(0, Math.round(((s.lastTs || 0) - (s.firstTs || 0)) / 1000)),
               totalSec: (typeof s.totalSec === "number") ? s.totalSec : undefined,
               paused: !!s.paused, state: s.state || "",
+              gapSec: Math.max(0, Math.round(Number(s.gapSec) || 0)), /* D3 */
+              gpsDegradedSec: Math.max(0, Math.round(Number(s.gpsDegradedSec) || 0)),
+              gpsDegradedDistM: Math.max(0, Math.round(Number(s.gpsDegradedDistM) || 0)),
+              gpsWorstAcc: Math.max(0, Math.round(Number(s.gpsWorstAcc) || 0)),
+              trechoEstimado: true, recovered: true, /* D3: approxDistM */
               running: !!s.running
             };
           }
@@ -13628,6 +14035,8 @@ setTimeout(window.__apexHideSplash, 6000);
         gpsDegradedSec: local.gpsDegradedSec || 0, /* RODADA4-CORRIDA */
         gpsDegradedDistM: local.gpsDegradedDistM || 0,
         gpsWorstAcc: local.gpsWorstAcc || 0,
+        trechoEstimado: !!local.trechoEstimado, /* D3 */
+        recovered: !!local.recovered, /* D3 */
         track: Array.isArray(local.track) ? local.track : []
       };
     } catch (e) { return null; }
@@ -13669,7 +14078,11 @@ setTimeout(window.__apexHideSplash, 6000);
       "Guardamos aproximadamente " + apexRunFmtKm(info.distM) + " em " +
       fmtSec(info.elapsedSec || 0) + " em movimento" + totalTxt + "." + when +
       " " + estadoTxt +
-      "O percurso não foi apagado. O tempo fora do app não entra na conta.";
+      "O percurso não foi apagado. O tempo fora do app não entra na conta. " +
+      "Aviso: " + apexTrechoEstimadoTxt({
+        gapSec: info.gapSec, gpsDegradedSec: info.gpsDegradedSec,
+        gpsDegradedDistM: info.gpsDegradedDistM,
+        trechoEstimado: true, recovered: true }) + ".";
     box.appendChild(title);
     box.appendChild(txt);
     function addBtn(label, primary, fn) {
@@ -13736,6 +14149,12 @@ setTimeout(window.__apexHideSplash, 6000);
       btState.totalSec = (typeof data.totalSec === "number") ? data.totalSec : btState.elapsedSec;
       btState.pausedSec = Math.max(0, btState.totalSec - btState.elapsedSec);
       btState.gapSec = Math.round(gapRec);
+      btState.runRecovered = true; /* D3 */
+      /* D3: degradado do registro (ou zero) — nunca o resíduo da
+         corrida anterior na mesma sessão rotulando esta. */
+      btState.gpsDegradedSec = info.gpsDegradedSec || 0;
+      btState.gpsDegradedDistM = info.gpsDegradedDistM || 0;
+      btState.gpsWorstAcc = info.gpsWorstAcc || 0;
       btState.speedKmh = 0;
       gpsTrackPoints = emitted.map(function (p) {
         return [Math.round(p.lat * 1e5) / 1e5, Math.round(p.lon * 1e5) / 1e5];
@@ -13751,6 +14170,7 @@ setTimeout(window.__apexHideSplash, 6000);
       btState.totalSec = info.totalSec || info.elapsedSec || 0;
       btState.pausedSec = Math.max(0, btState.totalSec - btState.elapsedSec);
       btState.gapSec = info.gapSec || 0;
+      btState.runRecovered = true; /* D3 */
       btState.gpsDegradedSec = info.gpsDegradedSec || 0; /* RODADA4-CORRIDA */
       btState.gpsDegradedDistM = info.gpsDegradedDistM || 0;
       btState.gpsWorstAcc = info.gpsWorstAcc || 0;
@@ -13789,6 +14209,7 @@ setTimeout(window.__apexHideSplash, 6000);
         showToast("Não consegui retomar agora. A corrida continua guardada no aparelho.");
         return;
       }
+      btState.runRecovered = true; /* D3 */
       // Repete o percurso guardado pelo mesmo filtro ao vivo: distancia e
       // trajeto voltam pra tela, e a gravacao continua na mesma sessao.
       // Cruzou uma pausa gravada: reancora antes do 1o ponto pos-pausa
@@ -13823,6 +14244,7 @@ setTimeout(window.__apexHideSplash, 6000);
         return;
       }
       btState.distM = info.distM || 0;
+      btState.runRecovered = true; /* D3 */
       gpsTrackPoints = info.track || [];
       gpsLastPos = null;
       if (gpsWebFilter) gpsWebFilter.reanchorNext();
@@ -14324,6 +14746,7 @@ setTimeout(window.__apexHideSplash, 6000);
       { s:"ok",   t:"Fonte 2x colapsava a navegação em 320px e a pílula sumia atrás da barra", ver:"v14.50", how:"Barra inferior com teto de altura e rótulo em até 2 linhas, pílula de estatísticas acima da barra e grades sem vazamento à direita em 1,3x/2x — provado em render 320px claro/escuro; a fonte real do sistema só o aparelho confirma." }
     ]},
     { area: "Treino", items: [
+      { s:"ok",   t:"Adicionar exercício entrava atrás do modal e duplicava; ficha de musculação sempre aberta", ver:"v14.55", how:"Publicado na v14.55: adicionar fecha o modal e mostra o exercício na tela na hora (destaque na ficha; fora da sessão pelo teto vem rotulado), já na lista vira Adicionado ✓ sem duplicar (tocar de novo remove o adicionado ou aplica outro preset — preset/edição que reduziria séries anotadas/feitas pede confirmação antes de apagar anotação; ficha do personal intocável). Ficha escondida: só abre em Ver ficha completa, iniciar treino abre o resumo direto, e anotar/trocar/adicionar seguem alcançáveis no foco/resumo/ficha. Uso real no aparelho é a checagem que resta." },
       { s:"ok",   t:"Botão grande Treino na Hoje com resumo rápido e modo foco", ver:"v14.54", how:"Botão Treino abre resumo da ficha do dia (exercícios, grupamento, séries, tempo estimado) e Começar entra no modo foco: um exercício por vez, anotar série/carga nos mesmos dados da ficha, descanso por timestamp (pulado/encerrado não ressuscita ao voltar, concluir para o timer), próximo exercício, sair/pausar sem perder o anotado, posição guardada por modelo/conta, rever treino feito sem iniciar sessão nova e concluir pelo fluxo normal (salva 1x, sequência/Hoje). Descanso não inventa treino; TAF/corrida da ficha aparecem rotulados. Publicado na v14.54; uso real no aparelho é a checagem que resta." },
       { s:"ok",   t:"Motor montava sessao gigante (10 musculacao + 2 TAF, ~38 series, tecnicas empilhadas e shuttle no fim)", ver:"v14.48", how:"Mente de treinador por regras auditaveis: teto de exercicios/series por nivel com o TAF dentro do teto (substitui, nao soma), maximo 2 exercicios por padrao de movimento, no maximo 1 tecnica avancada por sessao (nenhuma no iniciante), explosivo no inicio, check-in dentro do teto, frequencia e volume semanal por grupamento respeitados, descanso por tipo e retorno apos falta com carga reduzida. Nenhuma prova do edital some em 2-4x (1x/semana cada prova, declarado na ficha); teto semanal tambem vale pro iniciante; tecnica do personal conta no orcamento; bi-set/conjugado conta series e padroes dos dois movimentos (definicao declarada); check-in Leve reduz exercicios e series. Corrigido e publicado na v14.48 (Fiscal verde)." },
       { s:"ok",   t:"Iniciante leve de verdade", ver:"v14.36", how:"Máx. 5 exercícios/dia, 2–3 séries, sem HIIT nem “até a falha”." },
@@ -14345,6 +14768,8 @@ setTimeout(window.__apexHideSplash, 6000);
       { s:"ok",   t:"Link do personal levava 1 dia e o reenvio não removia nem respeitava a carga prescrita", ver:"v14.50", how:"Link novo leva a ficha completa (todos os dias, na ordem, com carga prescrita; item TAF prescrito vai junto e TAF de sistema fica fora com aviso). Reenvio casa renomeio sem duplicar, remove o que o personal retirou (preview lista o que sai), mantém exercício próprio do aluno e a carga prescrita nunca é sobrescrita por pré-preenchimento nem progressão. Link antigo de 1 dia continua abrindo sem apagar os outros dias." }
     ]},
     { area: "Corrida / GPS", items: [
+      { s:"ok",   t:"Corrida postava duplicado/sem estado e outros atletas apareciam zerados no ranking", ver:"v14.55", how:"Publicado na v14.55: post da corrida uma vez só, amarrado ao runId estável no automático, no card e no manual/importado, com Postado ✓ conferível no servidor (apagado em outro aparelho/ADM reposta num toque, sem duplicar) e enviando travado virando Tentar novamente após 60s (relógio adiantado não trava) e conferir Postado legado com distância atualizada não duplica — o doc do estado casa por identidade; botão do ranking honesto por causa (Entre na conta / Ative a participação / Tentar novamente só rede) e retry só do ranking. Outros zerados: chave de semana legada ou documento sem chaves de período não casava com o período atual — legado de ciclo só vale com updatedAt dentro da semana atual (vencido zera, sem inventar km) e sem mexer na conta de totais. GPS ativo/pausado com título Corrida GPS, esteira recolhida expansível e sessão pausada visível/alcançável em qualquer aba, acima de foco/modal/card. Aparelho real é a checagem que resta." },
+      { s:"ok",   t:"Corrida recuperada/degradada parecia medição exata", ver:"v14.55", how:"Publicado na v14.55: gap de GPS, trecho degradado ou corrida recuperada do registro guardado mostram “trecho estimado — …; não é medição exata” na tela ao vivo, no resumo, na lista Postar corrida, na legenda do card e no cartão de recuperação, com a marca guardada no resumo/histórico. Distância, pace, ranking e post não mudam: gap continua não contado, nenhuma distância é inventada. Post na Comunidade e imagem do card ainda sem o aviso. Aparelho real (GPS/APK, iPhone) é a checagem que resta." },
       { s:"ok",   t:"Esteira: 3min virava 5min no telefone (creep/tela bloqueada)", ver:"v14.49", how:"Tempo vem do relogio da propria esteira (FTMS) ancorado na sessao, com relogio de parede de reserva — nunca soma de pacotes. Parada/creep de 0,1km/h sustentado encerra e salva uma vez; pausa curta retoma com a pausa fora do pace; silencio/tela bloqueada reconcilia ao voltar. Falta confirmar na esteira real com o telefone bloqueado." },
       { s:"ok",   t:"Ranking nao enviava no iPhone/Bluefy e fingia que enviou", ver:"v14.49", how:"Envio com fila guardada no aparelho: pendente visivel, sucesso so apos confirmacao do servidor, reenvio automatico (internet/login/abrir Classificacao) e botao Enviar agora. No Bluefy, entrar com e-mail e senha dentro do app (link abre o Safari e nao volta). Corrida nunca some: total recuperado do historico sem duplicar. Falta confirmar no iPhone do colega." },
       { s:"ok",   t:"Parado conta 0m e tela bloqueada registra", ver:"v14.40/APK v10", how:"Filtro anti-jitter no APK e agora também no navegador/PWA: parado ~0m nos dois." },
@@ -14365,6 +14790,7 @@ setTimeout(window.__apexHideSplash, 6000);
       { s:"ok",   t:"TAF de quem treina em casa/pista recebia ficha de academia e simulado na véspera da prova", ver:"v14.50", how:"Local de treino no cadastro (academia ou casa/pista): em casa a ficha TAF troca aparelho/esteira por pista, flexão, remada invertida, peso corporal e garrafas/mochila. Polimento ancorado na data da prova: véspera é ativação leve (sem simulado, tiro forte nem barra máxima) e a semana da prova reduz volume/intensidade, declarado no dia. Ressalva: casa adapta o modelo TAF; outros objetivos em casa seguem ficha de academia por enquanto." }
     ]},
     { area: "Comunidade", items: [
+      { s:"ok",   t:"Feed fora do padrão de rede social (resultado em cima, botões grandes, seguir solto)", ver:"v14.55", how:"Publicado na v14.55: nome/hora em cima, avatar com bolinha + pra seguir (alvo de toque 44px; sem login/participação avisa em vez de botão morto; já segue = sem +), ⋯ no canto com seguir/deixar, apagar só dono/ADM, denunciar e bloquear, resultado no centro e botoezinhos curtir/comentar/compartilhar embaixo. Envio do post não mudou." },
       { s:"ok",   t:"Seguir, curtir e postar liberados", ver:"v14.35", how:"Regras do servidor publicadas e verificadas: tudo respondendo 200." },
       { s:"ok",   t:"Erro não culpa o usuário e post avisa se falhar", ver:"v14.35", how:"“NÃO foi postado” com tentar de novo, sem duplicar." },
       { s:"ok",   t:"Desafio sem progresso, ranking nem prazo", ver:"v14.41", how:"Progresso registrado por participante, ranking do desafio, prazo com conclusão/expiração e prova por foto ou vídeo curto (limite dito antes)." },
@@ -18633,7 +19059,7 @@ var ANIM_TARGET = {
       if(dist<=0||mins<=0){showToast("Informe distância e tempo (ou velocidade + tempo).");return;}
       btState.distM=dist;btState.elapsedSec=Math.round(mins*60);btState.totalSec=btState.elapsedSec;btState.pausedSec=0;btState.gapSec=0;
       btState._runSessionId="manual_"+Date.now();btState._rankingRecordedM=0;btState._rankingSessionId=null; /* RODADA4-CORRIDA */
-      btState.gpsDegradedSec=0;btState.gpsDegradedDistM=0;btState.gpsWorstAcc=0;btState.speedKmh=speed||((dist/1000)/(mins/60));
+      btState.gpsDegradedSec=0;btState.gpsDegradedDistM=0;btState.gpsWorstAcc=0;btState.runRecovered=false;btState.speedKmh=speed||((dist/1000)/(mins/60));
       updateBtUI();saveLastRunSnapshot("Corrida manual (esteira sem Bluetooth)");
       showToast("Corrida manual salva: "+Math.round(dist)+" m em "+fmtSec(btState.elapsedSec)+".");
     };
@@ -19262,10 +19688,11 @@ var ANIM_TARGET = {
     }else{
       var exists=state.runHistory.some(function(r){return r.date===d.date&&Math.abs((r.distM||0)-d.distM)<50;});
       if(exists){pendingImport=null;renderImportPreview();showToast("Essa corrida já está no seu histórico.");return;}
-      state.runHistory.push({ts:d.ts,date:d.date,distM:d.distM,elapsedSec:d.elapsedSec,avgKmh:d.avgKmh,avgPace:d.avgPace,reason:(d.source||"GPX")+" importado do relógio",track:(d.track&&d.track.length>=2)?d.track:undefined,eleGainM:d.eleGainM||0,hrAvg:d.hrAvg||undefined,hrMax:d.hrMax||undefined,calories:d.calories||undefined});
+      var impEntry={runId:"run_"+(Number(d.ts)||Date.now())+"_"+Math.round(d.distM||0)+"_"+Math.round(d.elapsedSec||0),ts:d.ts,date:d.date,distM:d.distM,elapsedSec:d.elapsedSec,avgKmh:d.avgKmh,avgPace:d.avgPace,reason:(d.source||"GPX")+" importado do relógio",track:(d.track&&d.track.length>=2)?d.track:undefined,eleGainM:d.eleGainM||0,hrAvg:d.hrAvg||undefined,hrMax:d.hrMax||undefined,calories:d.calories||undefined};
+      state.runHistory.push(impEntry);
       state.runHistory.sort(function(a,b){return (a.ts||0)-(b.ts||0);});
       if(state.runHistory.length>500)state.runHistory=state.runHistory.slice(-500);
-      try { communityPostRun({ts:d.ts,distM:d.distM,elapsedSec:d.elapsedSec,avgPace:d.avgPace,hrAvg:d.hrAvg}); } catch (e) { console.warn("communityPostRun", e); }
+      try { communityPostRun(impEntry); } catch (e) { console.warn("communityPostRun", e); }
       // Ranking: soma só nos períodos atuais que contêm a data, e só publica com consentimento.
       ensureRankingState();
       var rt=state.rankingTotals,today=getTodayDateStr();
@@ -19280,7 +19707,7 @@ var ANIM_TARGET = {
       pendingImport=null;renderImportPreview();
       try{renderRunChart();}catch(e){}
       showToast("Corrida importada: "+(d.distM/1000).toFixed(2).replace(".",",")+" km! 🏃");
-      try{renderRunShareList();openRunCardEditor(state.runHistory[state.runHistory.length-1]);}catch(e){}
+      try{renderRunShareList();openRunCardEditor(impEntry);}catch(e){}
     }
   }
   function exportHistoryCsv(){
@@ -19375,6 +19802,7 @@ var ANIM_TARGET = {
     if(cal>0)stats.push({key:"calorias",label:run.calories>0?"CALORIAS":"CALORIAS (EST.)",value:String(cal),unit:"kcal"});
     if(run.eleGainM>0)stats.push({key:"elevacao",label:"ELEVAÇÃO",value:String(Math.round(run.eleGainM)),unit:"m"});
     return {kind:"corrida",model:state.activeModel,distKm:fmtKmBR(run.distM),when:fmtRunWhen(run),
+      trechoEstimado:(typeof apexTrechoEstimadoTxt==="function"?apexTrechoEstimadoTxt(run):""),
       reason:run.reason||"",stats:stats,
       track:Array.isArray(run.track)?run.track:[],
       name:(state.profile&&state.profile.name)||""};
@@ -19528,6 +19956,7 @@ var ANIM_TARGET = {
       return "🏃 "+data.distKm+" km pra conta!"
         +(pace?" Pace "+pace.value+"/km":"")+(tempo?" • "+tempo.value:"")+(fc?" • FC "+fc.value+" bpm":"")
         +(data.when?"\n"+data.when:"")
+        +(data.trechoEstimado?"\n⚠ "+data.trechoEstimado:"")
         +"\nTreinando com o ApexFit ⚡\n#corrida #corridaderua #running #treino "+shareHashtags(data.model,false);
     }
     var out=["💪 Meu progresso no ApexFit"+(data.modelName?" • "+data.modelName:"")+" ("+data.date+")"];
@@ -19559,6 +19988,7 @@ var ANIM_TARGET = {
     document.querySelectorAll("[data-card-theme]").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-card-theme")===cardEditor.theme);});
     var cap=document.getElementById("cardCaption");
     if(cap&&!cap.dataset.touched)cap.value=cardCaption(cardEditor.kind,data);
+    try{renderCardRunActions();}catch(e){}
   }
   function renderCardToggles(){
     var host=document.getElementById("cardEditorToggles");if(!host)return;
@@ -19587,7 +20017,10 @@ var ANIM_TARGET = {
   }
   function openRunCardEditor(run){
     if(!run||!(run.distM>0)){showToast("Nenhuma corrida registrada ainda para montar o card.");return;}
+    /* Fiscal F2: sem ensure aqui — findRunForCard adota o runId do
+       historico se o resumo legado veio sem id. */
     openCardEditor("corrida",run);
+    renderCardRunActions();
   }
   function closeCardEditor(){
     var ov=document.getElementById("cardEditorOverlay");if(ov)ov.classList.remove("open");
@@ -19632,15 +20065,73 @@ var ANIM_TARGET = {
       host.innerHTML='<div style="font-size:13px;color:var(--muted);">Nenhuma corrida registrada ainda. Corra no GPS, na esteira ou importe um GPX e o card aparece aqui.</div>';
       return;
     }
+    /* v14.55: Card, Comunidade (Postado \u2713 trava) e Ranking (botao
+       honesto por causa) na mesma corrida, amarrados ao runId. */
     host.innerHTML=runs.map(function(r,i){
-      return '<div class="run-share-row">'
+      ensureRunId(r);
+      var cb=runCommunityBtnState(r), rb=runRankingBtnState();
+      return '<div class="run-share-row" data-run-id="'+escHtml(r.runId)+'">'
         +'<div class="run-share-info"><div class="run-share-main"><strong>'+fmtKmBR(r.distM)+' km</strong> <span style="color:var(--muted);font-size:12.5px;">pace '+fmtPaceCard(r)+'/km • '+fmtDurationCard(r.elapsedSec)+'</span></div>'
-        +'<div class="run-share-when">'+escHtml(fmtRunWhen(r))+'</div></div>'
-        +'<button class="btn-primary run-share-btn" data-share-run="'+i+'" type="button">📸 Postar</button></div>';
+        +'<div class="run-share-when">'+escHtml(fmtRunWhen(r))+'</div>'
+        +(apexTrechoEstimadoTxt(r)?'<div class="run-share-when">⚠ '+escHtml(apexTrechoEstimadoTxt(r))+'</div>':'')
+        +'<div class="run-share-actions">'
+        +'<button class="mini-btn" data-share-run="'+i+'" type="button">\uD83D\uDCF8 Card</button>'
+        +'<button class="mini-btn" data-run-community="'+i+'" type="button"'+(cb.disabled?' disabled':'')+' title="'+escHtml(cb.title||"")+'">'+cb.label+'</button>'
+        +'<button class="mini-btn" data-run-ranking="'+i+'" type="button"'+(rb.disabled?' disabled':'')+'>'+rb.label+'</button>'
+        +'</div></div></div>';
     }).join("");
     host.querySelectorAll("[data-share-run]").forEach(function(b){
       b.onclick=function(){openRunCardEditor(runs[Number(b.getAttribute("data-share-run"))]);};
     });
+    host.querySelectorAll("[data-run-community]").forEach(function(b){
+      b.onclick=function(){handleRunPostAction(runs[Number(b.getAttribute("data-run-community"))],"community",renderRunShareList);};
+    });
+    host.querySelectorAll("[data-run-ranking]").forEach(function(b){
+      b.onclick=function(){handleRunPostAction(runs[Number(b.getAttribute("data-run-ranking"))],"ranking",renderRunShareList);};
+    });
+  }
+  function findRunForCard(){
+    var run=cardEditor.run;if(!run)return null;
+    var tinhaId=!!run.runId;
+    ensureRunId(run);ensureV14();
+    for(var i=state.runHistory.length-1;i>=0;i--)
+      if(state.runHistory[i]&&state.runHistory[i].runId===run.runId)return state.runHistory[i];
+    if(!tinhaId){
+      /* Fiscal F2 + menor reauditoria: resumo legado sem runId so adota
+         o id do historico com identidade (sessionId/trilha) ou conteudo
+         igual E ts colado (<=5min: resumo e historico da mesma corrida
+         nascem do mesmo inicio). A janela total+5min adotava corrida
+         distinta identica — card mostrava Postado de outra corrida. */
+      for(var j=state.runHistory.length-1;j>=0;j--){
+        var h=state.runHistory[j];if(!h)continue;
+        var mesmaSessao=!!(run.sessionId&&h.sessionId===run.sessionId);
+        var mesmaTrilha=!!(Array.isArray(run.track)&&Array.isArray(h.track)&&
+          run.track.length>=2&&h.track.length>=2&&
+          JSON.stringify(run.track[0])===JSON.stringify(h.track[0])&&
+          JSON.stringify(run.track[run.track.length-1])===
+            JSON.stringify(h.track[h.track.length-1]));
+        var conteudoIgual=h.distM===run.distM&&
+          Number(h.elapsedSec||0)===Number(run.elapsedSec||0)&&
+          Math.abs((Number(h.ts)||0)-(Number(run.ts)||0))<=300000;
+        if(mesmaSessao||mesmaTrilha||conteudoIgual){
+          run.runId=ensureRunId(h);return h;
+        }
+      }
+    }
+    return run;
+  }
+  function renderCardRunActions(){
+    var host=document.getElementById("cardRunActions");if(!host)return;
+    if(cardEditor.kind!=="corrida"||!cardEditor.run){host.style.display="none";host.innerHTML="";return;}
+    var run=findRunForCard();
+    var cb=runCommunityBtnState(run),rb=runRankingBtnState();
+    host.style.display="flex";
+    host.innerHTML='<button class="mini-btn" id="btnCardCommunity" type="button"'+(cb.disabled?' disabled':'')+' title="'+escHtml(cb.title||"")+'">'+cb.label+'</button>'
+      +'<button class="mini-btn" id="btnCardRanking" type="button"'+(rb.disabled?' disabled':'')+'>'+rb.label+'</button>';
+    var bc=document.getElementById("btnCardCommunity");
+    if(bc)bc.onclick=function(){handleRunPostAction(run,"community",renderCardRunActions);};
+    var br=document.getElementById("btnCardRanking");
+    if(br)br.onclick=function(){handleRunPostAction(run,"ranking",renderCardRunActions);};
   }
   function initCardEditor(){
     var close=document.getElementById("btnCardEditorClose");if(close)close.onclick=closeCardEditor;
@@ -19993,7 +20484,7 @@ var ANIM_TARGET = {
     var date=dateStrOf(when);
     var exists=state.runHistory.some(function(r){return r.date===date&&Math.abs((r.distM||0)-distM)<50&&Math.abs((r.elapsedSec||0)-elapsedSec)<60;});
     if(exists){showToast("Essa corrida já está no seu histórico.");return;}
-    var entry={ts:when.getTime(),date:date,distM:distM,elapsedSec:elapsedSec,
+    var entry={runId:"run_"+when.getTime()+"_"+distM+"_"+elapsedSec,ts:when.getTime(),date:date,distM:distM,elapsedSec:elapsedSec,
       avgKmh:Math.round(avgKmh*10)/10,avgPace:calcPaceStr(avgKmh),
       reason:"Relógio (manual)",hrAvg:hrAvg||undefined,hrMax:hrMax||undefined,
       calories:calories||undefined};
@@ -20125,7 +20616,14 @@ var ANIM_TARGET = {
     document.getElementById("btnFocusGoTimer").onclick = function () { switchPage("timer"); };
 
     // Session timer events
-    document.getElementById("btnSessionStart").onclick = startWorkoutSession;
+    /* v14.55: Iniciar/Continuar abre o RESUMO direto (sessao comeca no
+       Comecar do resumo); ficha so via Ver ficha completa. */
+    document.getElementById("btnSessionStart").onclick = function () { openTreinoResumo(); };
+    var _btnFicha = document.getElementById("btnVerFichaCompleta");
+    if (_btnFicha) _btnFicha.onclick = function () {
+      setFichaAberta(!_fichaAberta);
+      if (_fichaAberta) hojeScrollToList();
+    };
     document.getElementById("btnSessionPause").onclick = pauseWorkoutSession;
     document.getElementById("btnSessionFinish").onclick = function () {
       finishWorkoutSession();
@@ -20691,6 +21189,18 @@ var ANIM_TARGET = {
     document.getElementById("btnSaveExEdit").onclick = function () {
       var found = findExById(editingExId); if (!found) return;
       var n = document.getElementById("editExName").value.trim(), s = document.getElementById("editExSets").value.trim(), nt = document.getElementById("editExNote").value.trim(), na = document.getElementById("editExNewAlt").value.trim();
+      /* Fiscal F5: editar series pra menos nao apaga anotacao calado. */
+      var mSetsPre = s.match(/^(\d+)\s*[x×]/i);
+      if (mSetsPre && found.ex.setLogs) {
+        var pedidoPre = parseInt(mSetsPre[1], 10);
+        var wantPre = Math.max(1, Math.min(6, pedidoPre));
+        var alemPre = seriesAnotadasAlem(found.ex, wantPre);
+        if (alemPre && !window.confirm(textoConfirmSeriesAnotadas(
+            alemPre, wantPre, pedidoPre, '"' + s + '"', "Salvar"))) {
+          showToast("Não salvei: suas anotações ficaram.");
+          return;
+        }
+      }
       if (n) found.ex.name = n; if (s) found.ex.sets = s; found.ex.note = nt;
       found.ex.alts = found.ex.alts || [];
       if (na && found.ex.alts.indexOf(na) === -1) found.ex.alts.push(na);
@@ -20715,9 +21225,21 @@ var ANIM_TARGET = {
     document.getElementById("btnAddCustomEx").onclick = function () {
       var n = document.getElementById("custName").value.trim(), s = document.getElementById("custSets").value.trim() || "3x 12 reps", nt = document.getElementById("custNote").value.trim();
       if (!n) { showToast("Digite o nome."); return; }
-      state.models[state.activeModel][state.activeDay].items.push(mkEx("c_" + Date.now(), n, s, nt, [], false));
+      var jaTem = catExistingEntry(n);
+      if (jaTem) {
+        closeModals(); revelarExercicioNaTela(jaTem.id);
+        showToast(n + " j\u00e1 est\u00e1 na lista \u2014 sem duplicar.");
+        return;
+      }
+      var novoEx = mkEx("c_" + Date.now(), n, s, nt, [], false);
+      novoEx.userAdded = true; novoEx.addedViaCatalog = true;
+      state.models[state.activeModel][state.activeDay].items.push(novoEx);
       document.getElementById("custName").value = ""; document.getElementById("custNote").value = "";
-      closeModals(); renderDayTabs(); renderExercises(); saveState(); showToast("Adicionado!");
+      saveState(); closeModals();
+      var ondeC = revelarExercicioNaTela(novoEx.id);
+      showToast(ondeC === "corte"
+        ? "Adicionado \u00e0 ficha: " + n + " (fora da sess\u00e3o de hoje pelo teto do n\u00edvel)"
+        : "Adicionado: " + n);
     };
 
     document.getElementById("btnCloseModelsModal").onclick = closeModals;
@@ -21384,6 +21906,7 @@ var ANIM_TARGET = {
       uid: uid,
       displayName: commCleanText(displayName, 40) || "Atleta",
       kind: "corrida",
+      runId: run.runId ? String(run.runId).slice(0, 80) : "",
       model: "corrida",
       title: "Corrida de " + km + " km",
       summary: parts.join(" • ").slice(0, 1200),
@@ -21396,44 +21919,280 @@ var ANIM_TARGET = {
   }
   // Post automatico que falha NUNCA some em silencio: avisa que nao postou
   // e oferece tentar de novo com o mesmo docId (retry nao duplica).
-  function commShowAutoPostFailed(post, docId, err) {
+  function commShowAutoPostFailed(post, docId, err, retryFn) {
     var oQue = post && post.kind === "corrida" ? "Sua corrida" : "Seu treino";
     var msg = oQue + " foi salvo neste aparelho, mas NÃO foi postado na Comunidade. " +
       commErrMsg(err);
     if (typeof showUndo === "function") {
-      showUndo(msg, function () { communityPublishPost(post, docId); }, "Tentar de novo", 15000);
+      showUndo(msg, retryFn || function () { communityPublishPost(post, docId); }, "Tentar de novo", 15000);
     } else {
       showToast(msg);
     }
   }
-  function communityPublishPost(post, docId) {
+  function communityPublishPost(post, docId, opts) {
+    opts = opts || {};
     if (!post || !commIsOptIn()) return Promise.resolve(false);
     if (!currentUser || !fbDb || post.uid !== currentUser.uid) {
-      commShowAutoPostFailed(post, docId, { code: "unavailable" });
+      if (!opts.silent) commShowAutoPostFailed(post, docId, { code: "unavailable" }, opts.retryFn);
+      if (opts.onFail) opts.onFail({ code: "unavailable" });
       return Promise.resolve(false);
     }
     return commEnsureServerOptIn().then(function () { return fbDb.collection("posts").doc(docId).set(post); }).then(function () {
       showToast(post.kind === "corrida" ? "Corrida postada na Comunidade! 👥" : "Treino postado na Comunidade! 👥");
       commLoadedOnce = false;
+      if (opts.onOk) opts.onOk();
       return true;
     }).catch(function (err) {
       console.warn("communityPublishPost", err && err.code);
-      commShowAutoPostFailed(post, docId, err);
+      if (opts.onFail) opts.onFail(err);
+      if (!opts.silent) commShowAutoPostFailed(post, docId, err, opts.retryFn);
       return false;
     });
+  }
+  /* ===== v14.55: corrida alimenta a Comunidade UMA vez, por runId =====
+     Estado amarrado ao runId estavel em todos os caminhos (automatico
+     GPS/esteira, card compartilhar, manual/importado): docId =
+     uid_r_<runId>, estado persistido na corrida + mapa runPostState.
+     Re-salvar a mesma sessao nao reposta nem sobrescreve (set em doc
+     existente seria update negado pelas regras e parecia "nao postou").
+     Post antigo (docId uid_r_<ts>) e reconhecido antes de criar outro.
+     Repostar so se o post foi apagado (conferido no servidor). */
+  var _runPostInFlight = {};
+  function ensureRunId(run) {
+    if (!run) return "";
+    if (!run.runId)
+      run.runId = "run_" + (Number(run.ts) || Date.now()) + "_" +
+        Math.round(Number(run.distM) || 0) + "_" + Math.round(Number(run.elapsedSec) || 0);
+    return String(run.runId);
+  }
+  function runCommunityState(run) {
+    if (!run) return null;
+    var id = ensureRunId(run);
+    var map = (state.runPostState && typeof state.runPostState === "object") ? state.runPostState : {};
+    if (map[id] && map[id].community) return map[id].community;
+    return run.community || null;
+  }
+  function setRunCommunityState(run, st) {
+    var id = ensureRunId(run);
+    run.community = st;
+    if (!state.runPostState || typeof state.runPostState !== "object") state.runPostState = {};
+    state.runPostState[id] = { community: st };
+    saveState();
+    try { renderRunShareList(); } catch (e) {}
+    try { renderCardRunActions(); } catch (e) {}
+  }
+  function runCommunityDocId(run, uid) {
+    var st = runCommunityState(run);
+    if (st && st.docId && st.uid === uid) return st.docId;
+    return uid + "_r_" + ensureRunId(run).replace(/[^A-Za-z0-9_-]/g, "_");
+  }
+  function legacyPostMatchesRun(data, run) {
+    if (!data || !run) return false;
+    if (data.runId) return data.runId === run.runId;
+    if (data.kind && data.kind !== "corrida") return false;
+    var txt = String(data.title || "") + " " + String(data.summary || "");
+    var km = /(\d+)[.,](\d{2})\s*km/.exec(txt);
+    var tempo = /\u2022\s*(\d+):(\d{2})(?!\s*\/)/.exec(String(data.summary || ""));
+    if (!km && !tempo) return false;
+    if (km && Math.abs((Number(km[1]) + Number(km[2]) / 100) * 1000 -
+        (Number(run.distM) || 0)) > 10) return false;
+    if (tempo && Number(run.elapsedSec) > 0 &&
+        Math.abs(Number(tempo[1]) * 60 + Number(tempo[2]) - Number(run.elapsedSec)) > 1)
+      return false;
+    return true;
+  }
+  function communityPostRun(run, opts) {
+    opts = opts || {};
+    if (!run || !(Number(run.distM) > 0))
+      return Promise.resolve({ ok: false, reason: "sem-distancia" });
+    ensureRunId(run);
+    // Automatico so corrida recente; toque explicito posta a escolhida.
+    if (!opts.explicit && Math.abs(Date.now() - (Number(run.ts) || 0)) > 86400000)
+      return Promise.resolve({ ok: false, reason: "antiga" });
+    if (!currentUser || !fbDb)
+      return Promise.resolve({ ok: false, reason: "sem-login" });
+    if (!commIsOptIn())
+      return Promise.resolve({ ok: false, reason: "sem-optin" });
+    var uid = currentUser.uid;
+    var docId = runCommunityDocId(run, uid);
+    var legacyDocId = uid + "_r_" + (Number(run.ts) || 0);
+    var st = runCommunityState(run);
+    /* Fiscal F6: candidato que e o docId do estado persistido
+       (posted/enviando/falhou) casa por IDENTIDADE se existir — conferir
+       Postado legado com distancia atualizada (snapshot 3km -> conclusao
+       5km) nao pode criar segundo post. Match por conteudo so p/ legado
+       sem estado apontando para ele. */
+    var estadoDocId = (st && st.docId && st.uid === uid &&
+      (st.status === "posted" || st.status === "enviando" ||
+       st.status === "falhou")) ? st.docId : null;
+    var flightKey = ensureRunId(run);
+    if (_runPostInFlight[flightKey]) return _runPostInFlight[flightKey];
+    var jaPostado = function (id) {
+      setRunCommunityState(run, { status: "posted", docId: id, uid: uid, at: Date.now() });
+      return { ok: true, reason: "ja-postado", docId: id };
+    };
+    if (st && st.status === "posted" && st.uid === uid && !opts.explicit)
+      return Promise.resolve({ ok: true, reason: "ja-postado", docId: docId });
+    var targetDocId = docId;
+    var promise = (function () {
+      /* Fiscal F3/F4 + colisao legado: confere TODOS os candidatos no
+         servidor antes de criar — existe e e a mesma corrida = trava;
+         apagado = reposta; ocupado por outra corrida (legado mesmo ts)
+         = nao reconhece nem sobrescreve, posta no docId do runId. */
+      var novoDocId = uid + "_r_" + ensureRunId(run).replace(/[^A-Za-z0-9_-]/g, "_");
+      var checks = [docId];
+      if (legacyDocId !== docId) checks.push(legacyDocId);
+      if (checks.indexOf(novoDocId) === -1) checks.push(novoDocId);
+      var livre = null;
+      var chain = Promise.resolve(null);
+      checks.forEach(function (id) {
+        chain = chain.then(function (found) {
+          if (found) return found;
+          return fbDb.collection("posts").doc(id).get().then(function (d) {
+            if (!d || !d.exists) { if (!livre) livre = id; return null; }
+            var data = null;
+            try { data = d.data ? d.data() : null; } catch (e) {}
+            var casa;
+            if (id === estadoDocId)
+              casa = !data || !data.runId || data.runId === run.runId;
+            else if (id === legacyDocId && id !== novoDocId)
+              /* Sem estado: explicito casa por conteudo (corrida distinta
+                 mesmo ts posta a dela); automatico da conclusao reconhece
+                 o post legado da pausa pelo ts, mesmo com a distancia
+                 atualizada — auto nunca cria o segundo post. */
+              casa = legacyPostMatchesRun(data, run) ||
+                (!opts.explicit && (!data ||
+                  ((!data.kind || data.kind === "corrida") &&
+                   (!data.runId || data.runId === run.runId))));
+            else
+              casa = !data || !data.runId || data.runId === run.runId;
+            return casa ? id : null;
+          });
+        });
+      });
+      return chain.then(function (foundId) {
+        if (foundId) return jaPostado(foundId);
+        targetDocId = livre || (novoDocId + "_" + Math.round(Number(run.distM) || 0) +
+          "_" + Math.round(Number(run.elapsedSec) || 0));
+        var post = buildRunPost(run, uid, commDisplayName());
+        if (!post) return { ok: false, reason: "sem-distancia" };
+        setRunCommunityState(run, { status: "enviando", docId: targetDocId, uid: uid, at: Date.now() });
+        return communityPublishPost(post, targetDocId, {
+          retryFn: function () { communityPostRun(run, { explicit: true }); },
+          onOk: function () {
+            setRunCommunityState(run, { status: "posted", docId: targetDocId, uid: uid, at: Date.now() });
+          },
+          onFail: function (err) {
+            setRunCommunityState(run, { status: "falhou", docId: targetDocId, uid: uid,
+              at: Date.now(), error: String((err && err.code) || "erro") });
+          }
+        }).then(function (okPub) {
+          return okPub ? { ok: true, reason: "postado", docId: targetDocId }
+                       : { ok: false, reason: "erro", docId: targetDocId };
+        });
+      }).catch(function (err) {
+        /* Sem confirmar se ja existe, nao cria outro: fica "falhou"
+           (Tentar novamente confere de novo antes de postar). */
+        console.warn("communityPostRun check", err && err.code);
+        setRunCommunityState(run, { status: "falhou", docId: targetDocId, uid: uid,
+          at: Date.now(), error: String((err && err.code) || "erro") });
+        if (opts.explicit) showToast("Não consegui confirmar o post agora. Toque em Tentar novamente.");
+        return { ok: false, reason: "erro", docId: targetDocId };
+      });
+    })();
+    _runPostInFlight[flightKey] = promise;
+    promise.then(function () { delete _runPostInFlight[flightKey]; },
+                 function () { delete _runPostInFlight[flightKey]; });
+    return promise;
+  }
+  /* Botoes honestos por causa (Comunidade e Ranking, mesma corrida). */
+  function runCommunityBtnState(run) {
+    var st = runCommunityState(run);
+    /* Fiscal F4: Postado nao e beco — toque confere o servidor
+       (existe = trava; apagado em outro aparelho/ADM = reposta). */
+    if (st && st.status === "posted" && (!currentUser || st.uid === currentUser.uid))
+      return { kind: "postado", label: "\uD83D\uDC65 Postado \u2713",
+        title: "Toque para conferir no servidor: se o post foi apagado, reposta" };
+    /* Fiscal F3: enviando com prazo — app morto no meio nao trava
+       para sempre; velho (>60s) vira Tentar novamente (confere
+       o servidor antes de criar, sem duplicar). Menor reauditoria:
+       at no futuro alem da tolerancia de relogio (60s) tambem vira
+       Tentar novamente, nao Postando ate o futuro + 60s. */
+    var idadeEnvio = (st && st.status === "enviando")
+      ? Date.now() - (Number(st.at) || 0) : 0;
+    if (st && st.status === "enviando" && idadeEnvio >= -60000 && idadeEnvio <= 60000)
+      return { kind: "enviando", label: "\uD83D\uDC65 Postando\u2026", disabled: true };
+    if (!currentUser) return { kind: "login", label: "\uD83D\uDC65 Entre na conta" };
+    if (!commIsOptIn()) return { kind: "optin", label: "\uD83D\uDC65 Ative a participação" };
+    if (st && (st.status === "falhou" || st.status === "enviando"))
+      return { kind: "retry", label: "\uD83D\uDC65 Tentar novamente" };
+    return { kind: "post", label: "\uD83D\uDC65 Postar na Comunidade" };
+  }
+  function runRankingBtnState() {
+    ensureRankingState();
+    if (!state.ranking || state.ranking.consent !== true)
+      return { kind: "optin", label: "\uD83C\uDFC6 Ative a participação" };
+    if (!currentUser) return { kind: "login", label: "\uD83C\uDFC6 Entre na conta" };
+    var st = rankingSyncStatus();
+    if (st.kind === "enviado")
+      return { kind: "enviado", label: "\uD83C\uDFC6 Ranking \u2713", disabled: true };
+    var ob = ensureRankingOutbox();
+    if (ob.lastError === "offline" || ob.lastError === "erro" ||
+        (ob.pending && Date.now() - (ob.lastAttemptAt || ob.queuedAt || 0) > 60000))
+      return { kind: "retry", label: "\uD83C\uDFC6 Tentar novamente" };
+    return { kind: "enviando", label: "\uD83C\uDFC6 Enviando ao ranking\u2026", disabled: true };
+  }
+  function handleRunPostAction(run, which, rerender) {
+    var bs = which === "ranking" ? runRankingBtnState() : runCommunityBtnState(run);
+    if (bs.disabled) return;
+    if (bs.kind === "login") {
+      try { closeCardEditor(); } catch (e) {}
+      showToast("Entre na conta aqui dentro do app (e-mail e senha).");
+      if (typeof openAuthModal === "function") openAuthModal("login");
+      return;
+    }
+    if (bs.kind === "optin") {
+      try { closeCardEditor(); } catch (e) {}
+      if (which === "ranking") switchPage("classificacao");
+      else { commNav = "feed"; switchPage("comunidade"); }
+      return;
+    }
+    if (which === "ranking") {
+      /* Retry SO do ranking: nunca reposta a Comunidade. */
+      publishRankingToCloud(true).then(function (res) {
+        if (res && res.ok) showToast("Enviado ao ranking!");
+        else if (res && res.reason === "offline") showToast("Sem internet agora: continua pendente, reenvio automático.");
+        else showToast("Não consegui enviar ao ranking agora: continua pendente.");
+        if (rerender) rerender();
+      });
+      return;
+    }
+    if (bs.kind === "postado") {
+      if (!currentUser) {
+        try { closeCardEditor(); } catch (e) {}
+        showToast("Entre na conta aqui dentro do app (e-mail e senha).");
+        if (typeof openAuthModal === "function") openAuthModal("login");
+        return;
+      }
+      if (!commIsOptIn()) {
+        try { closeCardEditor(); } catch (e) {}
+        commNav = "feed"; switchPage("comunidade");
+        return;
+      }
+      showToast("Conferindo o post no servidor\u2026");
+    }
+    communityPostRun(run, { explicit: true }).then(function (res) {
+      if (bs.kind === "postado" && res && res.reason === "ja-postado")
+        showToast("Post conferido: continua postado \u2713");
+      if (rerender) rerender();
+    });
+    if (rerender) rerender();
   }
   function communityPostWorkout(entry) {
     if (!commIsOptIn() || !currentUser || !entry) return;
     if (!(entry.doneCount > 0)) return;
     var post = buildWorkoutPost(entry, currentUser.uid, commDisplayName());
     if (post) communityPublishPost(post, currentUser.uid + "_w_" + (Number(entry.ts) || Date.now()));
-  }
-  function communityPostRun(run) {
-    if (!commIsOptIn() || !currentUser || !run) return;
-    // Só corrida recente: importar histórico antigo não inunda o feed.
-    if (Math.abs(Date.now() - (Number(run.ts) || 0)) > 86400000) return;
-    var post = buildRunPost(run, currentUser.uid, commDisplayName());
-    if (post) communityPublishPost(post, currentUser.uid + "_r_" + (Number(run.ts) || Date.now()));
   }
 
 
@@ -23440,43 +24199,52 @@ var ANIM_TARGET = {
         '<button class="btn-primary" type="button" data-comm-empty-action="' + (commTab === "seguindo" ? "people" : "post") + '">' + escHtml(emptyBtn) + '</button></div>';
       return;
     }
+    /* v14.55 item 4: feed padrao Instagram/Facebook/Threads — nome/hora
+       em cima, avatar com bolinha + pra seguir (ja segue = sem +), \u22ef
+       no canto com secundarios (seguir/deixar, apagar so dono/ADM,
+       denunciar, bloquear, foto do dono), resultado no centro e
+       botoezinhos curtir/comentar/compartilhar embaixo, sem botao
+       grande. Envio do post nao muda. */
     host.innerHTML = posts.map(function (p) {
       var mine = currentUser && p.uid === currentUser.uid;
       var liked = !!commLiked[p._id];
       var following = !!commFollowing[p.uid];
-      var sub = "";
-      var actions = '<button class="mini-btn' + (liked ? " comm-kudos-on" : "") + '" type="button" data-comm-kudos="' + escHtml(p._id) + '">' + (liked ? "❤️ Curtido" : "🤍 Curtir") + (p.likeCount ? " (" + p.likeCount + ")" : "") + '</button>' +
-        '<button class="mini-btn" type="button" data-comm-comments="' + escHtml(p._id) + '">💬 Comentários' + (p.commentCount ? " (" + p.commentCount + ")" : "") + '</button>';
-      var menu = "";
+      var actions = '<button class="comm-act' + (liked ? " comm-kudos-on" : "") + '" type="button" data-comm-kudos="' + escHtml(p._id) + '" aria-label="' + (liked ? "Descurtir" : "Curtir") + '">' + (liked ? "\u2764\uFE0F" : "\uD83E\uDD0D") + ' Curtir' + (p.likeCount ? " " + p.likeCount : "") + '</button>' +
+        '<button class="comm-act" type="button" data-comm-comments="' + escHtml(p._id) + '" aria-label="Comentários">\uD83D\uDCAC Comentar' + (p.commentCount ? " " + p.commentCount : "") + '</button>' +
+        '<button class="comm-act" type="button" data-comm-share-post="' + escHtml(p._id) + '" aria-label="Compartilhar">\u21AA Compartilhar</button>';
+      var menuItems = "";
       if (!mine) {
-        sub += '<button class="mini-btn' + (following ? "" : " swap") + '" type="button" data-comm-follow="' + escHtml(p.uid) + '">' + (following ? "Seguindo ✓" : "Seguir") + '</button>';
-        menu = '<details class="comm-menu"><summary aria-label="Mais opções do post">⋯</summary><div class="comm-menu-box">' +
+        menuItems += '<button class="mini-btn" type="button" data-comm-follow="' + escHtml(p.uid) + '">' + (following ? "Deixar de seguir" : "Seguir") + '</button>' +
           '<button class="mini-btn" type="button" data-comm-report="' + escHtml(p._id) + '" data-comm-author="' + escHtml(p.uid) + '">Denunciar post</button>' +
-          '<button class="mini-btn danger" type="button" data-comm-block="' + escHtml(p.uid) + '" data-comm-author-name="' + escHtml(p.displayName || "este atleta") + '">Bloquear atleta</button>' +
-          '</div></details>';
+          '<button class="mini-btn danger" type="button" data-comm-block="' + escHtml(p.uid) + '" data-comm-author-name="' + escHtml(p.displayName || "este atleta") + '">Bloquear atleta</button>';
       }
       if (mine) {
-        sub += '<button class="mini-btn swap" type="button" data-comm-post-photo="' + escHtml(p._id) + '">📷 ' + (commValidPhoto(p.photoDataUrl, COMM_POST_PHOTO_MAX) ? "Trocar foto" : "Foto") + '</button>';
-        if (commValidPhoto(p.photoDataUrl, COMM_POST_PHOTO_MAX)) {
-          sub += '<button class="mini-btn danger" type="button" data-comm-post-photo-remove="' + escHtml(p._id) + '">Remover foto</button>';
-        }
+        menuItems += '<button class="mini-btn" type="button" data-comm-post-photo="' + escHtml(p._id) + '">\uD83D\uDCF7 ' + (commValidPhoto(p.photoDataUrl, COMM_POST_PHOTO_MAX) ? "Trocar foto" : "Adicionar foto") + '</button>';
+        if (commValidPhoto(p.photoDataUrl, COMM_POST_PHOTO_MAX))
+          menuItems += '<button class="mini-btn danger" type="button" data-comm-post-photo-remove="' + escHtml(p._id) + '">Remover foto</button>';
       }
-      if (mine || isVerifiedAdmin()) {
-        sub += '<button class="mini-btn danger" type="button" data-comm-delete="' + escHtml(p._id) + '">Apagar post</button>';
-      }
-      return '<article class="card comm-post">' +
-        (commValidPhoto(p.photoDataUrl, COMM_POST_PHOTO_MAX) ? '<img class="comm-post-photo" src="' + p.photoDataUrl + '" alt="Foto do post de ' + escHtml(p.displayName || "atleta") + '" />' : "") +
-        (commValidVideo(p.videoDataUrl) ? '<video class="comm-post-video" src="' + p.videoDataUrl + '" controls playsinline preload="metadata"></video>' : "") +
-        (p.challengeTitle ? '<div><span class="comm-ch-badge">🏆 Prova do desafio: ' + escHtml(String(p.challengeTitle).slice(0, 60)) + '</span></div>' : "") +
-        '<div class="comm-result"><div class="comm-title">' + escHtml(p.title || "Treino concluído") + '</div>' +
-        '<div class="comm-summary">' + escHtml(p.summary || "") + '</div></div>' +
-        '<div class="comm-post-head"><button class="comm-author-btn" type="button" data-comm-open-profile="' + escHtml(p.uid) + '">' +
+      if (mine || isVerifiedAdmin())
+        menuItems += '<button class="mini-btn danger" type="button" data-comm-delete="' + escHtml(p._id) + '">Apagar post</button>';
+      var menu = menuItems
+        ? '<details class="comm-menu"><summary aria-label="Mais opções do post">\u22EF</summary><div class="comm-menu-box">' + menuItems + '</div></details>'
+        : "";
+      var avatar = '<span class="comm-avatar-wrap">' +
         commAvatarHtml(p.displayName, mine ? ensureCommunityState().photoDataUrl : p.authorPhotoDataUrl) +
+        (!mine && !following
+          ? '<button class="comm-avatar-plus" type="button" data-comm-follow="' + escHtml(p.uid) + '" aria-label="Seguir ' + escHtml(p.displayName || "atleta") + '"><span aria-hidden="true">+</span></button>'
+          : "") + '</span>';
+      return '<article class="card comm-post">' +
+        '<div class="comm-post-head">' + avatar +
+        '<button class="comm-author-btn" type="button" data-comm-open-profile="' + escHtml(p.uid) + '">' +
         '<span style="flex:1;min-width:0;"><span class="comm-name" style="display:block;">' + escHtml(p.displayName || "Atleta") + '</span>' +
         '<span class="comm-when">' + escHtml(commFmtWhen(p.createdAtMs)) + '<span class="comm-badge">' + escHtml(commModelLabel(p.model, p.kind)) + '</span></span></span></button>' + menu + '</div>' +
+        (commValidPhoto(p.photoDataUrl, COMM_POST_PHOTO_MAX) ? '<img class="comm-post-photo" src="' + p.photoDataUrl + '" alt="Foto do post de ' + escHtml(p.displayName || "atleta") + '" />' : "") +
+        (commValidVideo(p.videoDataUrl) ? '<video class="comm-post-video" src="' + p.videoDataUrl + '" controls playsinline preload="metadata"></video>' : "") +
+        (p.challengeTitle ? '<div class="comm-ch-badge-wrap"><span class="comm-ch-badge">🏆 Prova do desafio: ' + escHtml(String(p.challengeTitle).slice(0, 60)) + '</span></div>' : "") +
+        '<div class="comm-result"><div class="comm-title">' + escHtml(p.title || "Treino concluído") + '</div>' +
+        '<div class="comm-summary">' + escHtml(p.summary || "") + '</div></div>' +
         '<div class="comm-photo-wrap">' + commPhotoPreviewHtml("post", p._id) + '</div>' +
         '<div class="comm-actions-main">' + actions + '</div>' +
-        (sub ? '<div class="comm-actions-sub">' + sub + '</div>' : "") +
         '<div class="comm-comments" id="commComments-' + escHtml(p._id) + '" style="display:none;"></div>' +
         '</article>';
     }).join("");
@@ -23487,6 +24255,15 @@ var ANIM_TARGET = {
     for (var i = 0; i < commPosts.length; i++) if (commPosts[i]._id === id) return commPosts[i];
     for (var j = 0; j < commProfilePosts.length; j++) if (commProfilePosts[j]._id === id) return commProfilePosts[j];
     return null;
+  }
+  function commSharePost(postId) {
+    var post = commFindPost(postId);
+    if (!post) return;
+    var text = (post.displayName || "Atleta") + " no ApexFit: " +
+      (post.title || "Treino concluído") +
+      (post.summary ? " \u2014 " + String(post.summary).split("\n")[0] : "");
+    commDoShare({ title: "ApexFit", text: text,
+      url: commDestinoUrl(commShareBase(), "perfil", post.uid) });
   }
   function commToggleKudos(postId) {
     if (!currentUser || !fbDb) return;
@@ -23514,7 +24291,16 @@ var ANIM_TARGET = {
     }).catch(function (err) { showToast(commErrMsg(err)); });
   }
   function commToggleFollow(uid) {
-    if (!currentUser || !fbDb || uid === currentUser.uid) return;
+    if (currentUser && uid === currentUser.uid) return;
+    if (!currentUser || !fbDb) {
+      showToast("Entre na conta para seguir atletas.");
+      if (typeof openAuthModal === "function") openAuthModal("login");
+      return;
+    }
+    if (!commFollowing[uid] && !commIsOptIn()) {
+      showToast("Ative a participação na Comunidade para seguir atletas.");
+      return;
+    }
     var ref = fbDb.collection("follows").doc(currentUser.uid + "_" + uid);
     var following = !!commFollowing[uid];
     // Sem get-first: ler follows inexistente da permission-denied (resource
@@ -23620,11 +24406,22 @@ var ANIM_TARGET = {
   }
   function commDeletePost(postId) {
     if (!window.confirm("Apagar este post da comunidade?")) return;
+    var postApagado = commFindPost(postId);
     fbDb.collection("posts").doc(postId).delete().then(function () {
       commPosts = commPosts.filter(function (p) { return p._id !== postId; });
       commBuffer = commBuffer.filter(function (p) { return p._id !== postId; });
+      /* v14.55: post apagado libera repostar AQUELA corrida (runId);
+         as outras continuam Postado \u2713 travadas. */
+      ensureV14();
+      (state.runHistory || []).forEach(function (r) {
+        var st = r && runCommunityState(r);
+        if (st && (st.docId === postId ||
+            (postApagado && postApagado.runId && r.runId === postApagado.runId)))
+          setRunCommunityState(r, { status: "removido", docId: postId, uid: st.uid, at: Date.now() });
+      });
       showToast("Post apagado.");
       renderCommPosts();
+      try { renderRunShareList(); } catch (e) {}
     }).catch(function (err) { showToast(commErrMsg(err)); });
   }
 
@@ -23750,6 +24547,7 @@ var ANIM_TARGET = {
       else if ((b = t.closest("[data-comm-photo-cancel]"))) { commPendingPhoto = null; renderCommunity(); }
       else if ((b = t.closest("[data-comm-post-photo-remove]"))) commRemovePhoto("post", b.getAttribute("data-comm-post-photo-remove"));
       else if ((b = t.closest("[data-comm-post-photo]"))) commPickPhoto("post", b.getAttribute("data-comm-post-photo"));
+      else if ((b = t.closest("[data-comm-share-post]"))) commSharePost(b.getAttribute("data-comm-share-post"));
       else if ((b = t.closest("[data-comm-kudos]"))) commToggleKudos(b.getAttribute("data-comm-kudos"));
       else if ((b = t.closest("[data-comm-comments]"))) commToggleComments(b.getAttribute("data-comm-comments"));
       else if ((b = t.closest("[data-comm-send-comment]"))) commSendComment(b.getAttribute("data-comm-send-comment"));
