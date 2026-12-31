@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino v14.53</title>
+<title>ApexFit &bull; Treino v14.54</title>
 <script>
 /* RODADA4-UI bug 11: tema salvo aplicado ANTES da primeira pintura.
    applyTheme grava a chave rapida apexfit_theme_v1; aparelho antigo sem
@@ -1720,6 +1720,53 @@ button.hoje-bloco{width:100%;text-align:left;cursor:pointer;color:var(--text);fo
 .hoje-amanha{font-size:13px;font-weight:800;color:var(--muted);text-align:center;margin:4px 0 14px}
 @media (max-width:340px){.hoje-title{font-size:19px}.hoje-prog-big{font-size:23px}.hoje-chip{font-size:12.5px}}
 body.focus-mode #hojeHome,body.focus-mode #hojeRest{display:none!important} /* foco = so exercicio */
+/* ===== v14.54 botao Treino + resumo rapido + modo foco (uma superficie) ===== */
+#treinoFocoOverlay{z-index:115}
+#treinoFocoOverlay .detail-body{padding-bottom:176px}
+#treinoFocoOverlay .detail-foot{background:var(--bg);border-top:1px solid var(--border)}
+#treinoFocoOverlay .detail-foot button{width:auto} /* Anterior+Proximo lado a lado */
+/* no foco o descanso e o tf-rest (mesmo timer); a caixa global duplicava */
+body.tf-open .quick-rest-box{display:none!important}
+.tf-clock{font-size:13px;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tf-title{font-size:23px;font-weight:900;line-height:1.18;overflow-wrap:anywhere}
+.tf-sub{font-size:13.5px;color:var(--muted);line-height:1.5;margin-top:5px;overflow-wrap:anywhere}
+.tf-sub strong{color:var(--text)}
+.tf-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.tf-stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px 6px;text-align:center;min-width:0}
+.tf-stat b{display:block;font-size:19px;font-weight:900;color:var(--accent);overflow-wrap:anywhere}
+.tf-stat span{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.tf-groups{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 12px}
+.tf-group{font-size:12px;font-weight:800;border:1px solid var(--border-hi);border-radius:999px;padding:5px 10px;color:var(--text);background:var(--card)}
+.tf-list{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.tf-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;color:var(--text);cursor:pointer;min-height:56px}
+.tf-item .tf-n{flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:var(--card-2);border:1px solid var(--border-hi);display:grid;place-items:center;font-size:12.5px;font-weight:900}
+.tf-item.done .tf-n{background:var(--accent);color:#0b0f14;border-color:var(--accent)}
+.tf-item .tf-main{flex:1;min-width:0}
+.tf-item .tf-name{font-size:15px;font-weight:900;overflow-wrap:anywhere}
+.tf-item .tf-meta{font-size:12.5px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.tf-note{font-size:13px;color:var(--muted);line-height:1.55;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:14px;overflow-wrap:anywhere}
+.tf-note strong{color:var(--text)}
+.tf-prog{height:8px;border-radius:999px;background:var(--card-2);overflow:hidden;margin:10px 0 4px}
+.tf-prog i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.tf-ex-name{font-size:26px;font-weight:900;line-height:1.15;margin-top:2px;overflow-wrap:anywhere}
+.tf-set{display:grid;grid-template-columns:48px 38px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}
+.tf-set:last-of-type{border-bottom:none}
+.tf-set .set-check{width:48px;height:48px;flex:none}
+.tf-set .set-badge{width:38px;height:30px;display:grid;place-items:center}
+.tf-field{display:flex;flex-direction:column;gap:3px;min-width:0}
+.tf-field label{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.tf-field input{width:100%;min-width:0;min-height:52px;text-align:center;font-size:17px;font-weight:800}
+.tf-set.set-done input{border-color:rgba(163,230,53,.55)}
+.tf-rest{display:none;align-items:center;gap:10px;background:var(--card-2);border:1px solid var(--accent);border-radius:16px;padding:12px 14px;margin:14px 0;position:sticky;bottom:104px;z-index:3;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.tf-rest .mini-btn{white-space:nowrap;flex:none;min-height:44px}
+@media (max-width:340px){.tf-rest .tf-rest-txt{display:none}}
+.tf-rest.show{display:flex}
+.tf-rest-clock{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--accent)}
+.tf-foot{display:flex;gap:8px}
+.tf-foot .tf-prev{flex:0 0 auto;min-height:56px;padding:14px 16px}
+.tf-foot .tf-next{flex:1;min-height:56px;padding:14px 12px;font-size:16.5px}
+.tf-link-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@media (max-width:340px){.tf-ex-name{font-size:23px}.tf-title{font-size:20px}.tf-set{grid-template-columns:44px 34px minmax(0,1fr) minmax(0,1fr);gap:6px}.tf-set .set-check{width:44px;height:44px}}
 /* ===== C2 acessibilidade: alvo de toque >=44px nos controles principais.
    Com a fonte grande do sistema (textZoom do APK / zoom do navegador) o
    texto cresce dentro do botao; min-height + wrap evitam corte em 320px. */
@@ -2215,7 +2262,7 @@ setTimeout(window.__apexHideSplash, 6000);
           <div style="font-size:16px;font-weight:800;" id="dayTitle">Treino do dia</div>
           <div style="font-size:12px;color:var(--muted);" id="daySubtitle">Foco do dia</div>
         </div>
-        <div class="row" style="gap:6px;"><button class="pill-btn accent" id="btnEnterFocus" type="button">&#127919; Focar</button><button class="mini-btn" id="btnResetDay" type="button">Limpar</button></div>
+        <div class="row" style="gap:6px;"><button class="pill-btn accent" id="btnEnterFocus" type="button">&#9654; Treino</button><button class="mini-btn" id="btnResetDay" type="button">Limpar</button></div>
       </div>
       <div class="row" style="margin-top:10px;font-size:12px;">
         <span style="color:var(--muted);font-weight:700;">Progresso do dia</span>
@@ -3266,7 +3313,7 @@ setTimeout(window.__apexHideSplash, 6000);
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.53</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.54</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -3317,7 +3364,7 @@ setTimeout(window.__apexHideSplash, 6000);
       </div>
     </div>
     <div class="fm-phone" aria-label="Esboço das telas do app">
-      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.53</span></div>
+      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.54</span></div>
       <div class="fm-sketch">
         <div class="sk"><b>Entrada / Hoje?</b>primeira tela, sem nascer TAF</div>
         <div class="sk"><b>Treino</b>ficha do dia e anotar série</div>
@@ -3330,7 +3377,7 @@ setTimeout(window.__apexHideSplash, 6000);
     </div>
     <div class="fm-legend"><span><span class="fm-ok">&#10003;</span> corrigido e publicado</span><span><span class="fm-pend">&#9679;</span> pendente</span><span>Toque num cartão pra abrir/fechar.</span></div>
     <div id="fixMapAreas"></div>
-    <div class="fm-note"><b style="color:var(--text);">Leitura rápida:</b> as fatias 1–3 estão fechadas e publicadas — <b style="color:var(--text);">confiança</b> (fatia 1), <b style="color:var(--text);">primeira impressão</b> (fatia 2) e <b style="color:var(--text);">ficar/pagar</b> (fatia 3). A <b style="color:var(--text);">rodada 3</b> de testes entrou nas v14.42–v14.44 (personal intocável, Hoje/sequência/lembrete, convite/sino e abertura leve). Na <b style="color:var(--text);">v14.48</b> o motor/mente de treinador passou a limitar a sessão por tetos auditáveis; na <b style="color:var(--text);">v14.49</b>, o tempo da esteira (relógio do equipamento, tela bloqueada) e o envio ao ranking no iPhone — as confirmações na esteira e no iPhone reais seguem ditas nos itens. A <b style="color:var(--text);">rodada 4</b> de testes (10 agentes) entrou na <b style="color:var(--text);">v14.50</b>: piso por grupamento e progressão só do exercício exato no motor, TAF em casa/pista com polimento antes da prova, saúde adaptando a seleção, GPS degradado rotulado sem penhasco de precisão, esteira sem duplicar km ao pausar, ficha do personal completa e intocável, graça da sequência visível na manhã pós-falta, tema que restaura ao abrir e fonte grande sem colapsar a navegação — ressalvas de aparelho ditas em cada item. Na <b style="color:var(--text);">v14.51</b> a corrida GPS ganhou tela própria de corrida: duração gigante em movimento, distância em km, calorias estimadas rotuladas (sem peso, sem número), ritmo médio, GPS no topo com degradado/fraco rotulados e PAUSA/cadeado/CONCLUIR grandes — cadeado trava contra toque acidental e destrava segurando 1s. Na <b style="color:var(--text);">v14.52</b> a própria linha da Classificação voltou a mostrar a distância gravada (GPS e esteira) nos 4 períodos — antes aparecia zerada na tela do próprio atleta, embora o valor enviado estivesse certo e os outros vissem o número. Na <b style="color:var(--text);">v14.53</b> entrar pelo aplicativo e pelo link parou de perguntar toda vez como juntar os dados: sendo a mesma conta/atleta, o app junta os dois lados sozinho com cópia de segurança dos dois antes, sem duplicar treino/corrida e com os totais do ranking juntados; pessoa diferente no mesmo aparelho continua sendo perguntada. O que só o aparelho confirma está dito em cada entrega.<br><br>Créditos de vídeo: Exercise video by <a href="https://ymove.app" target="_blank" rel="noopener" style="color:var(--accent);font-weight:800;">Your Move</a> (remada baixa, stiff/terra, mesa flexora, elevação lateral e lateral na polia, supino e supino máquina, crucifixo, puxada neutra, agachamento e goblet, leg press, extensora, rosca e martelo, serrote, swing, kickback, woodchop, face pull e tríceps). Wikimedia Commons CC BY 3.0: FitnessScape (remada cavalinho T-bar, remada curvada, desenvolvimento barra, infra suspenso) e DeltaBolic (puxada aberta); CC BY-SA 4.0: Taco fleur (farmer walk — vídeo editado/recortado para o app; o derivado é licenciado sob a mesma CC BY-SA 4.0, ShareAlike); domínio público: CDC (cadeira flexora). Demais vídeos: Pexels e Mixkit. Fontes completas em CREDITOS-VIDEOS.md.</div>
+    <div class="fm-note"><b style="color:var(--text);">Leitura rápida:</b> as fatias 1–3 estão fechadas e publicadas — <b style="color:var(--text);">confiança</b> (fatia 1), <b style="color:var(--text);">primeira impressão</b> (fatia 2) e <b style="color:var(--text);">ficar/pagar</b> (fatia 3). A <b style="color:var(--text);">rodada 3</b> de testes entrou nas v14.42–v14.44 (personal intocável, Hoje/sequência/lembrete, convite/sino e abertura leve). Na <b style="color:var(--text);">v14.48</b> o motor/mente de treinador passou a limitar a sessão por tetos auditáveis; na <b style="color:var(--text);">v14.49</b>, o tempo da esteira (relógio do equipamento, tela bloqueada) e o envio ao ranking no iPhone — as confirmações na esteira e no iPhone reais seguem ditas nos itens. A <b style="color:var(--text);">rodada 4</b> de testes (10 agentes) entrou na <b style="color:var(--text);">v14.50</b>: piso por grupamento e progressão só do exercício exato no motor, TAF em casa/pista com polimento antes da prova, saúde adaptando a seleção, GPS degradado rotulado sem penhasco de precisão, esteira sem duplicar km ao pausar, ficha do personal completa e intocável, graça da sequência visível na manhã pós-falta, tema que restaura ao abrir e fonte grande sem colapsar a navegação — ressalvas de aparelho ditas em cada item. Na <b style="color:var(--text);">v14.51</b> a corrida GPS ganhou tela própria de corrida: duração gigante em movimento, distância em km, calorias estimadas rotuladas (sem peso, sem número), ritmo médio, GPS no topo com degradado/fraco rotulados e PAUSA/cadeado/CONCLUIR grandes — cadeado trava contra toque acidental e destrava segurando 1s. Na <b style="color:var(--text);">v14.52</b> a própria linha da Classificação voltou a mostrar a distância gravada (GPS e esteira) nos 4 períodos — antes aparecia zerada na tela do próprio atleta, embora o valor enviado estivesse certo e os outros vissem o número. Na <b style="color:var(--text);">v14.54</b> a Hoje ganha o botão grande <b style="color:var(--text);">Treino</b>: resumo rápido da ficha do dia e Começar no modo foco, um exercício por vez anotando nos mesmos dados da ficha, sem perder nada ao sair/pausar. Na <b style="color:var(--text);">v14.53</b> entrar pelo aplicativo e pelo link parou de perguntar toda vez como juntar os dados: sendo a mesma conta/atleta, o app junta os dois lados sozinho com cópia de segurança dos dois antes, sem duplicar treino/corrida e com os totais do ranking juntados; pessoa diferente no mesmo aparelho continua sendo perguntada. O que só o aparelho confirma está dito em cada entrega.<br><br>Créditos de vídeo: Exercise video by <a href="https://ymove.app" target="_blank" rel="noopener" style="color:var(--accent);font-weight:800;">Your Move</a> (remada baixa, stiff/terra, mesa flexora, elevação lateral e lateral na polia, supino e supino máquina, crucifixo, puxada neutra, agachamento e goblet, leg press, extensora, rosca e martelo, serrote, swing, kickback, woodchop, face pull e tríceps). Wikimedia Commons CC BY 3.0: FitnessScape (remada cavalinho T-bar, remada curvada, desenvolvimento barra, infra suspenso) e DeltaBolic (puxada aberta); CC BY-SA 4.0: Taco fleur (farmer walk — vídeo editado/recortado para o app; o derivado é licenciado sob a mesma CC BY-SA 4.0, ShareAlike); domínio público: CDC (cadeira flexora). Demais vídeos: Pexels e Mixkit. Fontes completas em CREDITOS-VIDEOS.md.</div>
   </section>
 
   <!-- ==================== MODO ADM (abas trocam no login do administrador) ==================== -->
@@ -3814,6 +3861,21 @@ setTimeout(window.__apexHideSplash, 6000);
   </div>
 </div>
 
+<!-- v14.54: botao Treino -> resumo rapido -> modo foco (mesma superficie,
+     mesmos dados da ficha; sair/pausar nao perde o anotado) -->
+<div class="detail-overlay" id="treinoFocoOverlay" role="dialog" aria-modal="true" aria-label="Treino de hoje">
+  <div class="detail-head">
+    <button class="mini-btn" id="btnTfExit" type="button">&larr; Sair</button>
+    <div style="flex:1;min-width:0;">
+      <div style="font-size:16px;font-weight:900;" id="tfHeadTitle">Treino</div>
+      <div class="tf-clock" id="tfHeadClock"></div>
+    </div>
+    <button class="mini-btn" id="btnTfPause" type="button" style="display:none;">Pausar</button>
+  </div>
+  <div class="detail-body" id="tfBody"></div>
+  <div class="detail-foot" id="tfFoot"></div>
+</div>
+
 <div class="quick-rest-box" id="quickRestBox"><div><div style="font-size:11px;color:var(--muted);font-weight:800;">DESCANSO</div><div class="quick-rest-clock" id="quickRestClock">01:00</div></div><div style="flex:1;font-size:12px;color:var(--muted);">Respire. Apita e vibra no fim.</div><button class="mini-btn" id="btnMoreQuickRest" type="button">+15s</button><button class="mini-btn" id="btnStopQuickRest" type="button">Pular</button></div>
 <div class="undo-bar" id="undoBar"><span id="undoTxt">Feito</span><button id="btnUndo" type="button">Desfazer</button></div>
 <div class="toast" id="toast"></div>
@@ -3945,7 +4007,9 @@ setTimeout(window.__apexHideSplash, 6000);
     var dayData = state.models[state.activeModel][state.activeDay] || { title: "Treino", items: [] };
     var visible = getVisibleDayItems();
     var total = visible.length;
-    var done = visible.filter(function (x) { return x.done; }).length;
+    /* v14.54: feito = mesmo criterio do historico/Hoje (exIsDoneToday):
+       serie anotada no foco conta, nao so o check da ficha. */
+    var done = visible.filter(function (x) { return exIsDoneToday(x); }).length;
     var pct = total > 0 ? Math.round((done / total) * 100) : 0;
 
     document.getElementById("wsTitle").textContent = dayData.title || "Resumo do Treino";
@@ -3959,7 +4023,7 @@ setTimeout(window.__apexHideSplash, 6000);
     } else {
       listEl.innerHTML = visible.map(function (ex) {
         var loadTxt = formatExSetsSummary(ex);
-        var statusBadge = ex.done
+        var statusBadge = exIsDoneToday(ex) /* v14.54: serie anotada conta */
           ? '<span class="badge apto">Feito &#10003;</span>'
           : '<span class="badge warn">Pendente</span>';
         return '<div class="alt-item" style="margin-bottom:7px;">' +
@@ -3975,6 +4039,8 @@ setTimeout(window.__apexHideSplash, 6000);
   }
 
   function finishWorkoutSession() {
+    /* v14.54 Fiscal: concluir encerra o descanso global e limpa o salvo. */
+    try { stopQuickRest(); } catch (e) {}
     var totalSec = getSessionElapsedSec();
     var anyDone = getVisibleDayItems().some(function (x) { return exIsDoneToday(x); });
     if (totalSec >= 10 || anyDone) {
@@ -9443,7 +9509,7 @@ setTimeout(window.__apexHideSplash, 6000);
     document.body.setAttribute("data-model",m);
     var chs=document.getElementById("corridaHeadSub");
     if(chs)chs.textContent=isTaf?"Esteira, GPS e atividades do TAF.":"Esteira, GPS e timer de treino.";
-    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.53":"ApexFit \u2022 Treino v14.53"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.54":"ApexFit \u2022 Treino v14.54"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -10662,9 +10728,10 @@ setTimeout(window.__apexHideSplash, 6000);
     state.bonusWorkout = { date: getTodayDateStr(), dk: nx.dk };
     state.activeDay = nx.dk;
     saveState(); renderDayTabs(); renderExercises();
-    try { startWorkoutSession(); } catch (e) {}
-    renderHoje(); hojeScrollToList();
+    renderHoje();
+    /* v14.54: resumo primeiro; a sessao comeca no Começar do resumo. */
     showToast("Treino liberado pra hoje — sua semana continua igual.");
+    openTreinoResumo(nx.dk);
   }
   function hojeHasAnyActive() {
     try { return Object.keys(activeDatesMap()).length > 0; } catch (e) { return false; }
@@ -10959,14 +11026,16 @@ setTimeout(window.__apexHideSplash, 6000);
               return '<button class="hoje-chip' + (on ? ' active' : '') + '" data-hoje-checkin="' + v + '" type="button" aria-pressed="' + (on ? 'true' : 'false') + '">' + lblMap[v] + '<span>' + spanMap[v] + '</span></button>';
             }).join("")
           + '</div>';
+        /* v14.54: botao grande Treino abre o resumo rapido (e de la o
+           modo foco). O estado continua dito no rotulo, sem inventar. */
         var ctaLabel = sessionActive
-          ? (sessionData.status === "paused" ? "▶ Continuar treino" : "▶ Treino em andamento — ver exercícios")
-          : (done >= total ? "✓ Treino de hoje feito — ver ficha" : (done > 0 ? "▶ Continuar treino" : "▶ Começar treino"));
+          ? (sessionData.status === "paused" ? "▶ Treino — continuar (pausado)" : "▶ Treino — em andamento")
+          : (done >= total ? "✓ Treino feito — rever resumo" : (done > 0 ? "▶ Treino — continuar" : "▶ Treino"));
         html += '<button class="hoje-cta" id="btnHojeStart" type="button">' + ctaLabel + '</button>';
         if (runner && !isTaf) html += '<button class="hoje-cta hoje-cta-run" id="btnHojeRun" type="button">▶ Correr GPS</button>';
       }
+      /* v14.54: o antigo Focar solto saiu — foco agora e pelo botao Treino. */
       html += '<div class="hoje-row2 hoje-hero-tools">'
-        + '<button class="hoje-cta2" id="btnHojeFocus" type="button">🎯 Focar</button>'
         + '<button class="hoje-cta2" id="btnHojeCal" type="button">📅 Calendário</button>'
         + '<button class="hoje-link" id="btnHojeReset" type="button">Limpar marcas</button></div>';
       html += '</div>';
@@ -11128,8 +11197,6 @@ setTimeout(window.__apexHideSplash, 6000);
       };
       var bBonus = document.getElementById("btnHojeBonus");
       if (bBonus) bBonus.onclick = hojeStartBonus;
-      var bFocus = document.getElementById("btnHojeFocus");
-      if (bFocus) bFocus.onclick = function () { var t = document.getElementById("btnEnterFocus"); if (t) t.click(); };
       var bCal = document.getElementById("btnHojeCal");
       if (bCal) bCal.onclick = function () { var t = document.getElementById("btnTodayCal"); if (t) t.click(); };
       var bReset = document.getElementById("btnHojeReset");
@@ -11148,12 +11215,7 @@ setTimeout(window.__apexHideSplash, 6000);
         if (nx2) { state.activeDay = nx2.dk; saveState(); renderDayTabs(); renderExercises(); hojeScrollToList(); }
       };
       var bStart = document.getElementById("btnHojeStart");
-      if (bStart) bStart.onclick = function () {
-        hojeGoToday();
-        if (!sessionActive && done < total) startWorkoutSession();
-        renderHoje();
-        hojeScrollToList();
-      };
+      if (bStart) bStart.onclick = function () { openTreinoResumo(); };
       var bRun = document.getElementById("btnHojeRun");
       if (bRun) bRun.onclick = function () {
         switchPage("timer");
@@ -11206,6 +11268,475 @@ setTimeout(window.__apexHideSplash, 6000);
       _hojeRendering = false;
     }
   }
+
+  /* ==================== v14.54 BOTAO TREINO + MODO FOCO ====================
+     Uma vista sobre os MESMOS dados da ficha: exercicios visiveis do dia
+     (visibleDayItemsFor/motor, tetos intactos), series em ex.setLogs,
+     sessao em sessionData e conclusao em finishWorkoutSession/
+     saveWorkoutHistory (auto-history idempotente, sem duplicar).
+     Anotado aqui aparece na ficha e vice-versa porque e o mesmo objeto.
+     Descanso/TAF/corrida: nada inventado — sem item visivel nao abre
+     foco; TAF/cardio da ficha aparecem rotulados como sao. */
+  var TF_POS_KEY = "apexfit_treino_foco_v1";
+  var _tf = { open: false, phase: "resumo", dk: "", idx: 0, finishing: false, review: false };
+  var _tfTick = null;
+  var TF_GROUP_LABEL = { peito: "Peito", costas: "Costas", ombros: "Ombros",
+    biceps: "Bíceps", triceps: "Tríceps", pernas: "Pernas", core: "Core",
+    antebraco: "Antebraço", cardio: "Cardio", taf: "TAF", outro: "" };
+  function tfGroupLabel(ex) {
+    if (ex && ex.isTaf) return "TAF";
+    var seen = {}, out = [];
+    motorPatterns(ex || {}).forEach(function (p) {
+      var g = MOTOR_GROUP[p] || "outro";
+      var lbl = TF_GROUP_LABEL[g] || "";
+      if (lbl && !seen[lbl]) { seen[lbl] = 1; out.push(lbl); }
+    });
+    return out.join(" + ");
+  }
+  /* Mesma ordem visual da ficha: explosivo, musculacao, bloco TAF. */
+  function tfOrderItems(items) {
+    return items.filter(function (x) { return motorIsExplosive(x); })
+      .concat(items.filter(function (x) { return !x.isTaf && !motorIsExplosive(x); }))
+      .concat(items.filter(function (x) { return x.isTaf && !motorIsExplosive(x); }));
+  }
+  function tfEffectiveDay() {
+    var todayId = getTodayDayId();
+    if (hojeVisibleItems(todayId).length) return todayId;
+    var bonus = hojeBonusToday();
+    return bonus ? bonus.dk : null;
+  }
+  function tfResumoData(dk) {
+    var dayData = (state.models && state.models[state.activeModel] &&
+      state.models[state.activeModel][dk]) || { title: "Treino", sub: "", items: [] };
+    var items = tfOrderItems(visibleDayItemsFor(dayData.items || [], dk));
+    var setsTotal = items.reduce(function (a, ex) {
+      return a + ((ex.setLogs && ex.setLogs.length) || parseSetCount(ex.sets)); }, 0);
+    var groups = [], seen = {};
+    items.forEach(function (ex) {
+      tfGroupLabel(ex).split(" + ").forEach(function (g) {
+        if (g && !seen[g]) { seen[g] = 1; groups.push(g); }
+      });
+    });
+    return { dk: dk, title: dayData.title || "Treino de hoje", sub: dayData.sub || "",
+      items: items, total: items.length,
+      done: items.filter(function (x) { return exIsDoneToday(x); }).length,
+      setsTotal: setsTotal,
+      estMin: setsTotal ? Math.max(10, Math.round(setsTotal * 2.5 / 5) * 5) : 0,
+      groups: groups,
+      tafCount: items.filter(function (x) { return x.isTaf; }).length,
+      cardioOnly: items.length > 0 && items.every(function (x) {
+        return x.isTaf || motorPatterns(x).indexOf("cardio") !== -1; }),
+      gymCount: items.filter(function (x) { return !x.isTaf; }).length };
+  }
+  /* Identidade da posicao (furo 3 do Fiscal): modelo + conta. Sem login
+     a conta e "" (local); posicao antiga sem identidade nao prova dono
+     e e ignorada. */
+  function tfOwnerId() {
+    return (typeof currentUser !== "undefined" && currentUser && currentUser.uid)
+      ? String(currentUser.uid) : "";
+  }
+  function tfSavePos() {
+    try {
+      localStorage.setItem(TF_POS_KEY, JSON.stringify({
+        date: getTodayDateStr(), dk: _tf.dk, idx: _tf.idx,
+        model: state.activeModel || "", uid: tfOwnerId(),
+        /* so descanso RODANDO (caixa visivel): Pular nao ressuscita */
+        restEndTs: (typeof quickRestEndTs === "number" && quickRestEndTs > Date.now() &&
+          document.getElementById("quickRestBox") &&
+          document.getElementById("quickRestBox").classList.contains("show"))
+          ? quickRestEndTs : 0 }));
+    } catch (e) {}
+  }
+  function tfLoadPos(dk) {
+    try {
+      var p = JSON.parse(localStorage.getItem(TF_POS_KEY) || "null");
+      if (p && p.date === getTodayDateStr() && p.dk === dk &&
+          p.model === state.activeModel &&
+          String(p.uid || "") === tfOwnerId()) return p;
+      /* Outro modelo/conta (ou posicao antiga sem identidade): ignora,
+         nao entra no exercicio/descanso de outro dono. */
+    } catch (e) {}
+    return null;
+  }
+  /* Descanso pulado/encerrado/concluido: limpa o fim salvo (a posicao do
+     exercicio fica) pra tfStart nao ressuscitar timer morto. Vale pra
+     qualquer dono: descanso parado nao volta pra ninguem. */
+  function tfClearSavedRest() {
+    try {
+      var p = JSON.parse(localStorage.getItem(TF_POS_KEY) || "null");
+      if (p && p.restEndTs) {
+        p.restEndTs = 0;
+        localStorage.setItem(TF_POS_KEY, JSON.stringify(p));
+      }
+    } catch (e) {}
+  }
+  /* Descanso (re)iniciado/+15s fora do foco atualiza o fim salvo da
+     posicao valida, pra retomada por timestamp nao voltar no tempo. */
+  function tfSyncSavedRest() {
+    try {
+      if (!_tf.dk || typeof quickRestEndTs !== "number" ||
+          !(quickRestEndTs > Date.now())) return;
+      var p = tfLoadPos(_tf.dk);
+      if (p) {
+        p.restEndTs = quickRestEndTs;
+        localStorage.setItem(TF_POS_KEY, JSON.stringify(p));
+      }
+    } catch (e) {}
+  }
+  function tfClearPos() { try { localStorage.removeItem(TF_POS_KEY); } catch (e) {} }
+  function tfFirstPending(items) {
+    for (var i = 0; i < items.length; i++) if (!exIsDoneToday(items[i])) return i;
+    return 0;
+  }
+  function tfHead() {
+    var t = document.getElementById("tfHeadTitle");
+    var c = document.getElementById("tfHeadClock");
+    var bp = document.getElementById("btnTfPause");
+    if (t) t.textContent = _tf.phase === "foco"
+      ? (_tf.review ? "Rever treino" : "Modo foco") : "Treino de hoje";
+    if (c) {
+      c.textContent = _tf.phase === "foco"
+        ? (_tf.review ? "Treino feito — só revisão, sem relógio"
+          : (sessionData.status === "paused" ? "Pausado • " : "") +
+            fmtShortClock(getSessionElapsedSec()))
+        : "";
+    }
+    if (bp) {
+      bp.style.display = (_tf.phase === "foco" && !_tf.review) ? "" : "none";
+      bp.textContent = sessionData.status === "paused" ? "Continuar" : "Pausar";
+    }
+  }
+  function tfTickStart() {
+    if (_tfTick) return;
+    _tfTick = setInterval(function () {
+      if (!_tf.open) { clearInterval(_tfTick); _tfTick = null; return; }
+      tfHead();
+      var box = document.getElementById("tfRest");
+      if (box) {
+        var left = (typeof quickRestEndTs === "number")
+          ? Math.ceil((quickRestEndTs - Date.now()) / 1000) : 0;
+        box.classList.toggle("show", left > 0);
+        var clk = document.getElementById("tfRestClock");
+        if (clk && left > 0) clk.textContent = fmtSec(left);
+      }
+    }, 250);
+  }
+  function openTreinoResumo(dkOpt) {
+    var dk = dkOpt || tfEffectiveDay();
+    if (!dk) {
+      var nx = hojeNextWorkout(getTodayDayId());
+      showToast(nx
+        ? "Hoje é descanso — próximo treino " + (nx.emDias === 1 ? "amanhã" : "na " + nx.nome) +
+          ". Sem treino inventado por aqui."
+        : "Hoje é descanso — sem treino na ficha pra abrir.");
+      return false;
+    }
+    if (state.activeDay !== dk) {
+      state.activeDay = dk;
+      saveState(); renderDayTabs(); renderExercises();
+    } else {
+      applyCheckinToDay(dk);
+    }
+    var data = tfResumoData(dk);
+    if (!data.total) {
+      showToast("Sem exercício visível nesse dia — nada pra focar sem inventar treino.");
+      return false;
+    }
+    _tf = { open: true, phase: "resumo", dk: dk, idx: 0, finishing: false, review: false };
+    var pos = tfLoadPos(dk);
+    _tf.idx = pos && pos.idx >= 0 && pos.idx < data.total
+      ? pos.idx : tfFirstPending(data.items);
+    document.getElementById("treinoFocoOverlay").classList.add("open");
+    document.body.classList.add("tf-open");
+    renderTfResumo();
+    tfTickStart();
+    window.scrollTo(0, 0);
+    return true;
+  }
+  function renderTfResumo() {
+    var data = tfResumoData(_tf.dk);
+    if (!data.total) { tfExit(true); return; }
+    _tf.phase = "resumo";
+    tfHead();
+    var bonus = hojeBonusToday();
+    var html = '<div class="tf-title">' + escHtml(data.title) + '</div>'
+      + '<div class="tf-sub">'
+      + (bonus && bonus.dk === _tf.dk && _tf.dk !== getTodayDayId()
+          ? "Treino adiantado pra hoje — sua semana continua igual. " : "")
+      + (data.sub ? escHtml(data.sub) + " • " : "")
+      + "Resumo rápido da ficha de hoje: confira e toque em Começar.</div>"
+      + '<div class="tf-stats">'
+      + '<div class="tf-stat"><b>' + data.total + '</b><span>exercícios</span></div>'
+      + '<div class="tf-stat"><b>' + data.setsTotal + '</b><span>séries</span></div>'
+      + '<div class="tf-stat"><b>≈' + data.estMin + ' min</b><span>estimativa</span></div>'
+      + '</div>';
+    if (data.groups.length) {
+      html += '<div class="tf-groups">' + data.groups.map(function (g) {
+        return '<span class="tf-group">' + escHtml(g) + '</span>';
+      }).join("") + '</div>';
+    }
+    if (data.done) {
+      html += '<div class="tf-sub"><strong>' + data.done + '/' + data.total +
+        ' feitos</strong> — ' + (data.done >= data.total &&
+          sessionData.status === "idle"
+          ? "treino feito; Rever abre o foco só pra olhar, sem iniciar sessão nova."
+          : "o que você já anotou fica, Começar continua de onde parou.") + '</div>'
+        + '<div class="tf-prog"><i style="width:' +
+        Math.round(data.done / data.total * 100) + '%"></i></div>';
+    }
+    if (data.cardioOnly) {
+      html += '<div class="tf-note"><strong>Hoje a ficha é ' +
+        (data.tafCount ? "bloco TAF/corrida" : "cardio/corrida") +
+        ', sem musculação inventada.</strong> Dá pra anotar a marca aqui no foco, ' +
+        'ou correr com GPS pelo botão Correr GPS na Hoje.</div>';
+    } else if (data.tafCount) {
+      html += '<div class="tf-note">Inclui <strong>' + data.tafCount +
+        (data.tafCount === 1 ? " item do bloco TAF" : " itens do bloco TAF") +
+        '</strong>, dentro do teto da sessão — anotar a marca é no mesmo lugar da carga.</div>';
+    }
+    html += '<div class="tf-list">' + data.items.map(function (ex, i) {
+      var feito = exIsDoneToday(ex);
+      var meta = [tfGroupLabel(ex), ex.sets || ""].filter(Boolean).join(" • ");
+      var carga = formatExSetsSummary(ex);
+      if (carga && carga !== "Sem carga") meta += " • " + carga;
+      return '<button class="tf-item' + (feito ? " done" : "") +
+        '" type="button" data-tf-item="' + i + '">'
+        + '<span class="tf-n">' + (feito ? "✓" : (i + 1)) + '</span>'
+        + '<span class="tf-main"><span class="tf-name">' + escHtml(ex.name) + '</span>'
+        + '<span class="tf-meta" style="display:block;">' + escHtml(meta) + '</span></span>'
+        + '<span aria-hidden="true">›</span></button>';
+    }).join("") + '</div>';
+    document.getElementById("tfBody").innerHTML = html;
+    var allDone = data.done >= data.total;
+    var foot = document.getElementById("tfFoot");
+    foot.innerHTML = '<button class="btn-primary tf-next" id="btnTfStart" type="button" ' +
+      'style="width:100%;">' +
+      (allDone && sessionData.status === "idle" ? "Rever no modo foco"
+        : (allDone ? "▶ Voltar ao foco — concluir"
+        : (data.done || sessionData.status !== "idle"
+        ? "▶ Começar — continuar de onde parei" : "▶ Começar"))) + '</button>'
+      + '<div class="tf-link-row" style="justify-content:center;">'
+      + '<button class="hoje-link" id="btnTfFicha" type="button">Ver ficha completa</button></div>';
+    document.getElementById("btnTfStart").onclick = function () { tfStart(); };
+    document.getElementById("btnTfFicha").onclick = function () {
+      tfExit(true); hojeScrollToList();
+    };
+    document.querySelectorAll("[data-tf-item]").forEach(function (b) {
+      b.onclick = function () {
+        _tf.idx = parseInt(b.getAttribute("data-tf-item"), 10) || 0;
+        tfStart();
+      };
+    });
+  }
+  function tfStart() {
+    var data = tfResumoData(_tf.dk);
+    if (!data.total) { tfExit(true); return; }
+    if (_tf.idx < 0 || _tf.idx >= data.total) _tf.idx = tfFirstPending(data.items);
+    /* Furo 2 do Fiscal: tudo feito + sessao encerrada = REVER (leitura).
+       Nao inicia sessao nem relogio; sair volta pra Hoje "feito". Tudo
+       feito com sessao rodando/pausada ainda nao foi concluido: segue o
+       fluxo normal pra poder concluir. */
+    _tf.review = data.total > 0 && data.done >= data.total &&
+      sessionData.status === "idle";
+    /* Começar em 1 toque: sessao existente (rodando/pausada) continua,
+       nunca zera o relogio nem o anotado. */
+    if (!_tf.review && sessionData.status !== "running") startWorkoutSession();
+    _tf.phase = "foco";
+    /* Descanso por timestamp: sair e voltar (ou fechar e reabrir) retoma
+       o que falta pelo relogio, nao recomeca do zero. */
+    var pos = tfLoadPos(_tf.dk);
+    var _restRodando = typeof quickRestEndTs === "number" &&
+      quickRestEndTs > Date.now() && document.getElementById("quickRestBox") &&
+      document.getElementById("quickRestBox").classList.contains("show");
+    /* So retoma descanso salvo valido (mesmo modelo/conta) e ainda vivo:
+       pulado/encerrado teve o salvo limpo e nao ressuscita; na revisao
+       nenhum timer (re)comeca. */
+    if (!_tf.review && pos && pos.restEndTs > Date.now() && !_restRodando) {
+      startQuickRest(Math.max(1, Math.ceil((pos.restEndTs - Date.now()) / 1000)));
+    }
+    tfSavePos();
+    renderTfFoco();
+    tfTickStart();
+  }
+  function tfGo(idx) {
+    var data = tfResumoData(_tf.dk);
+    if (!data.total) return;
+    _tf.idx = Math.max(0, Math.min(data.total - 1, idx));
+    tfSavePos();
+    renderTfFoco();
+  }
+  function renderTfFoco() {
+    var data = tfResumoData(_tf.dk);
+    if (!data.total) { tfExit(true); return; }
+    if (_tf.idx >= data.total) _tf.idx = data.total - 1;
+    var ex = data.items[_tf.idx];
+    ensureExSetsData(ex); prefillSetsFromLast(ex);
+    tfHead();
+    var doneSets = ex.setLogs.filter(function (x) { return x.done; }).length;
+    var grupo = tfGroupLabel(ex);
+    var html = '<div class="tf-sub" style="margin-top:0;">Exercício ' +
+      (_tf.idx + 1) + ' de ' + data.total + ' • ' + data.done + '/' + data.total +
+      ' feitos</div>'
+      + '<div class="tf-prog"><i style="width:' +
+      Math.round(data.done / data.total * 100) + '%"></i></div>'
+      + '<div class="tf-ex-name">' + escHtml(ex.name) + '</div>'
+      + '<div class="tf-sub">' + escHtml([grupo, ex.sets || ""].filter(Boolean).join(" • "))
+      + ' • descanso ' + restSecForEx(ex) + 's'
+      + (ex.prescribed ? ' • ficha do personal, intocável' : '') + '</div>';
+    if (ex.note) html += '<div class="tf-sub">' + escHtml(ex.note) + '</div>';
+    if (ex.prefillNote) html += '<div class="tf-sub">' + escHtml(ex.prefillNote) + '</div>';
+    if (ex.skippedReason) {
+      html += '<div class="tf-note">Pulado hoje: <strong>' +
+        escHtml(ex.skippedReason) + '</strong> — anotar uma série aqui desfaz o pulo.</div>';
+    }
+    html += '<div class="card" style="margin-top:12px;">'
+      + '<div class="row" style="margin-bottom:4px;"><div class="section-label accent">' +
+      'Séries, carga e reps</div><span class="badge ' +
+      (doneSets === ex.setLogs.length ? "apto" : "info") + '">' +
+      doneSets + '/' + ex.setLogs.length + ' séries</span></div>'
+      + '<div style="font-size:12px;color:var(--muted);">Marque ✓ ao concluir cada ' +
+      'série — o descanso começa sozinho e fica anotado na ficha.</div>';
+    ex.setLogs.forEach(function (sLog, sIdx) {
+      var badge = sLog.type === "warmup" ? "AQ" : (sLog.type === "failure" ? "F"
+        : (sLog.type === "drop" ? "DS" : (sIdx + 1) + "ª"));
+      html += '<div class="tf-set' + (sLog.done ? " set-done" : "") + '">'
+        + '<button class="set-check' + (sLog.done ? " on" : "") +
+        '" type="button" data-tf-check="' + sIdx + '" aria-label="' +
+        (sLog.done ? "Desmarcar" : "Marcar") + ' série ' + (sIdx + 1) + '">' +
+        (sLog.done ? "✓" : "○") + '</button>'
+        + '<span class="set-badge' + (sLog.type === "drop" ? " drop" : "") + '">' +
+        badge + '</span>'
+        + '<span class="tf-field"><label for="tfLoad' + sIdx + '">' +
+        (ex.isTaf ? "Marca" : "Carga (kg)") + '</label>'
+        + '<input class="input" id="tfLoad' + sIdx + '" type="text" inputmode="decimal" ' +
+        'data-tf-load="' + sIdx + '" placeholder="' + (ex.isTaf ? "marca" : "kg") +
+        '" value="' + escHtml(sLog.load || "") + '"></span>'
+        + '<span class="tf-field"><label for="tfReps' + sIdx + '">Reps</label>'
+        + '<input class="input" id="tfReps' + sIdx + '" type="text" inputmode="numeric" ' +
+        'data-tf-reps="' + sIdx + '" placeholder="reps" value="' +
+        escHtml(sLog.reps || "") + '"></span></div>';
+    });
+    html += '</div>'
+      + '<div class="tf-rest" id="tfRest" role="status">'
+      + '<div><div style="font-size:11px;color:var(--muted);font-weight:800;">DESCANSO</div>'
+      + '<div class="tf-rest-clock" id="tfRestClock">--:--</div></div>'
+      + '<div class="tf-rest-txt" style="flex:1;font-size:12.5px;color:var(--muted);">Respire. Apita e vibra no fim.</div>'
+      + '<button class="mini-btn" id="btnTfRestMore" type="button">+15s</button>'
+      + '<button class="mini-btn" id="btnTfRestSkip" type="button">Pular</button></div>'
+      + '<div class="tf-link-row">'
+      + '<button class="hoje-link" id="btnTfHow" type="button">Como fazer / vídeo</button>'
+      + (_tf.review ? '' : '<button class="hoje-link" id="btnTfFinishEarly" type="button">Concluir treino agora</button>')
+      + '</div>';
+    document.getElementById("tfBody").innerHTML = html;
+    var last = _tf.idx >= data.total - 1;
+    document.getElementById("tfFoot").innerHTML = '<div class="tf-foot">'
+      + '<button class="btn-secondary tf-prev" id="btnTfPrev" type="button"' +
+      (_tf.idx === 0 ? ' disabled style="opacity:.45;"' : '') + '>← Anterior</button>'
+      + '<button class="btn-primary tf-next" id="btnTfNext" type="button">' +
+      (last ? (_tf.review ? "✓ Fechar revisão" : "✓ Concluir treino")
+        : "Próximo exercício →") + '</button></div>';
+    document.getElementById("btnTfPrev").onclick = function () { tfGo(_tf.idx - 1); };
+    document.getElementById("btnTfNext").onclick = function () {
+      if (last) { if (_tf.review) tfExit(false); else tfFinish(); }
+      else tfGo(_tf.idx + 1);
+    };
+    document.getElementById("btnTfHow").onclick = function () { openExDetail(ex.id); };
+    var finishEarly = document.getElementById("btnTfFinishEarly");
+    if (finishEarly) finishEarly.onclick = function () { tfFinish(); };
+    var more = document.getElementById("btnTfRestMore");
+    if (more) more.onclick = function () {
+      var b = document.getElementById("btnMoreQuickRest"); if (b) b.click(); tfSavePos();
+    };
+    var skip = document.getElementById("btnTfRestSkip");
+    if (skip) skip.onclick = function () {
+      var b = document.getElementById("btnStopQuickRest"); if (b) b.click(); tfSavePos();
+    };
+    document.querySelectorAll("[data-tf-check]").forEach(function (btn) {
+      btn.onclick = function () {
+        var sLog = ex.setLogs[parseInt(btn.getAttribute("data-tf-check"), 10)];
+        if (!sLog) return;
+        var wasAll = ex.setLogs.every(function (x) { return x.done; });
+        sLog.done = !sLog.done;
+        ex.setsDate = getTodayDateStr();
+        if (sLog.done) ex.skippedReason = "";
+        var all = ex.setLogs.every(function (x) { return x.done; });
+        if (all) ex.done = true;
+        else if (wasAll) ex.done = false;
+        recordExerciseSession(ex);
+        saveState();
+        tfSavePos();
+        renderTfFoco();
+        if (sLog.done && !all && !_tf.review) { startQuickRest(restSecForEx(ex)); tfSavePos(); }
+        else if (sLog.done && all) {
+          showToast(_tf.review ? "Exercício feito — revisão não inicia sessão."
+            : (last ? "Último exercício feito! Toque em Concluir treino."
+            : "Exercício feito! Próximo quando estiver pronto."));
+        }
+      };
+    });
+    document.querySelectorAll("[data-tf-load]").forEach(function (inp) {
+      inp.oninput = function () {
+        var sLog = ex.setLogs[parseInt(inp.getAttribute("data-tf-load"), 10)];
+        if (!sLog) return;
+        sLog.load = inp.value; ex.load = inp.value;
+        ex.setsDate = getTodayDateStr();
+        if (sLog.done) recordExerciseSession(ex);
+        saveState();
+      };
+    });
+    document.querySelectorAll("[data-tf-reps]").forEach(function (inp) {
+      inp.oninput = function () {
+        var sLog = ex.setLogs[parseInt(inp.getAttribute("data-tf-reps"), 10)];
+        if (!sLog) return;
+        sLog.reps = inp.value;
+        ex.setsDate = getTodayDateStr();
+        if (sLog.done) recordExerciseSession(ex);
+        saveState();
+      };
+    });
+    var ov = document.getElementById("treinoFocoOverlay");
+    if (ov) ov.scrollTop = 0;
+  }
+  function tfTogglePause() {
+    if (_tf.review) return; /* revisao nao tem sessao pra pausar/retomar */
+    if (sessionData.status === "running") pauseWorkoutSession();
+    else if (sessionData.status === "paused") startWorkoutSession();
+    tfSavePos();
+    if (_tf.phase === "foco") renderTfFoco(); else tfHead();
+  }
+  function tfExit(silent) {
+    var wasFoco = _tf.phase === "foco";
+    tfSavePos();
+    _tf.open = false;
+    document.getElementById("treinoFocoOverlay").classList.remove("open");
+    document.body.classList.remove("tf-open");
+    /* Ficha/Hoje releem os mesmos dados: anotado no foco ja esta la. */
+    renderDayTabs(); renderExercises();
+    if (wasFoco && !silent) {
+      showToast(_tf.review ? "Revisão fechada — treino continua feito."
+        : (sessionData.status === "paused"
+        ? "Treino pausado — o anotado fica salvo, Treino continua de onde parou."
+        : "Você saiu do foco — o anotado fica salvo na ficha."));
+    }
+  }
+  function tfFinish() {
+    if (_tf.review && sessionData.status === "idle") { tfExit(false); return; }
+    if (_tf.finishing) return;
+    _tf.finishing = true;
+    tfClearPos();
+    _tf.open = false;
+    document.getElementById("treinoFocoOverlay").classList.remove("open");
+    document.body.classList.remove("tf-open");
+    /* Fluxo normal de concluir: salva 1x (auto-history), resumo do
+       treino, sequencia/Hoje atualizados pela ficha. */
+    finishWorkoutSession();
+    renderDayTabs(); renderExercises();
+  }
+  window.__apexTreinoFoco = { openResumo: openTreinoResumo,
+    resumoData: tfResumoData, start: tfStart, go: tfGo, exit: tfExit,
+    finish: tfFinish, togglePause: tfTogglePause,
+    groupLabel: tfGroupLabel, orderItems: tfOrderItems,
+    effectiveDay: tfEffectiveDay, state: function () { return _tf; } };
 
   // ==================== MODALS: SWAP / CATALOG / MODELS ====================
 
@@ -11385,13 +11916,27 @@ setTimeout(window.__apexHideSplash, 6000);
     var box = document.getElementById("quickRestBox"), clk = document.getElementById("quickRestClock");
     if (!box || !clk) { showToast("Descanso de " + seconds + "s iniciado!"); return; }
     box.classList.add("show"); clk.textContent = fmtSec(quickRestSec);
+    tfSyncSavedRest(); /* v14.54: fim salvo acompanha o timer vivo */
     var lastBeep = { v: 0 };
     quickRestInterval = setInterval(function () {
       quickRestSec = Math.max(0, Math.ceil((quickRestEndTs - Date.now()) / 1000));
       clk.textContent = fmtSec(quickRestSec);
       countdownBeepCheck(quickRestSec, lastBeep);
-      if (quickRestSec <= 0) { clearInterval(quickRestInterval); box.classList.remove("show"); releaseTimerWakeLock(); timerDoneAlert(3); showToast("Descanso encerrado!"); }
+      if (quickRestSec <= 0) { clearInterval(quickRestInterval); quickRestInterval = null; quickRestEndTs = 0; box.classList.remove("show"); tfClearSavedRest(); releaseTimerWakeLock(); timerDoneAlert(3); showToast("Descanso encerrado!"); }
     }, 200);
+  }
+  /* v14.54 Fiscal: parar o descanso (Pular na ficha ou no foco, concluir)
+     limpa tambem o fim SALVO da posicao do foco — pulado/encerrado nao
+     ressuscita ao reentrar. A posicao do exercicio fica. */
+  function stopQuickRest() {
+    clearInterval(quickRestInterval);
+    quickRestInterval = null;
+    quickRestSec = 0;
+    quickRestEndTs = 0;
+    releaseTimerWakeLock();
+    var box = document.getElementById("quickRestBox");
+    if (box) box.classList.remove("show");
+    tfClearSavedRest();
   }
 
   var timerMode = "tiros", timerRunning = false, timerHandle = null, timerSec = 120, timerEndTs = 0, tiroRound = 1, tiroPhase = "run", restPresetSec = 60;
@@ -13779,6 +14324,7 @@ setTimeout(window.__apexHideSplash, 6000);
       { s:"ok",   t:"Fonte 2x colapsava a navegação em 320px e a pílula sumia atrás da barra", ver:"v14.50", how:"Barra inferior com teto de altura e rótulo em até 2 linhas, pílula de estatísticas acima da barra e grades sem vazamento à direita em 1,3x/2x — provado em render 320px claro/escuro; a fonte real do sistema só o aparelho confirma." }
     ]},
     { area: "Treino", items: [
+      { s:"ok",   t:"Botão grande Treino na Hoje com resumo rápido e modo foco", ver:"v14.54", how:"Botão Treino abre resumo da ficha do dia (exercícios, grupamento, séries, tempo estimado) e Começar entra no modo foco: um exercício por vez, anotar série/carga nos mesmos dados da ficha, descanso por timestamp (pulado/encerrado não ressuscita ao voltar, concluir para o timer), próximo exercício, sair/pausar sem perder o anotado, posição guardada por modelo/conta, rever treino feito sem iniciar sessão nova e concluir pelo fluxo normal (salva 1x, sequência/Hoje). Descanso não inventa treino; TAF/corrida da ficha aparecem rotulados. Publicado na v14.54; uso real no aparelho é a checagem que resta." },
       { s:"ok",   t:"Motor montava sessao gigante (10 musculacao + 2 TAF, ~38 series, tecnicas empilhadas e shuttle no fim)", ver:"v14.48", how:"Mente de treinador por regras auditaveis: teto de exercicios/series por nivel com o TAF dentro do teto (substitui, nao soma), maximo 2 exercicios por padrao de movimento, no maximo 1 tecnica avancada por sessao (nenhuma no iniciante), explosivo no inicio, check-in dentro do teto, frequencia e volume semanal por grupamento respeitados, descanso por tipo e retorno apos falta com carga reduzida. Nenhuma prova do edital some em 2-4x (1x/semana cada prova, declarado na ficha); teto semanal tambem vale pro iniciante; tecnica do personal conta no orcamento; bi-set/conjugado conta series e padroes dos dois movimentos (definicao declarada); check-in Leve reduz exercicios e series. Corrigido e publicado na v14.48 (Fiscal verde)." },
       { s:"ok",   t:"Iniciante leve de verdade", ver:"v14.36", how:"Máx. 5 exercícios/dia, 2–3 séries, sem HIIT nem “até a falha”." },
       { s:"ok",   t:"Anotar série cabe em tela de 320px", ver:"v14.36", how:"Linha de série refeita e provada em 320px e 360px." },
@@ -17416,7 +17962,7 @@ var ANIM_TARGET = {
     var found=findExById(exId);if(!found)return;detailExId=exId;renderExDetail();
     document.getElementById("exDetailOverlay").classList.add("open");window.scrollTo(0,0);
   }
-  function closeExDetail(){stopExAnim();document.getElementById("exDetailOverlay").classList.remove("open");detailExId=null;renderDayTabs();renderExercises();}
+  function closeExDetail(){stopExAnim();document.getElementById("exDetailOverlay").classList.remove("open");detailExId=null;renderDayTabs();renderExercises();if(typeof _tf!=="undefined"&&_tf.open&&_tf.phase==="foco")renderTfFoco();}
   function renderExDetail(){
     var found=findExById(detailExId);if(!found){closeExDetail();return;}
     var ex=found.ex;ensureExSetsData(ex);prefillSetsFromLast(ex);
@@ -19572,8 +20118,10 @@ var ANIM_TARGET = {
     });
 
     // Focus mode events (independent of session timer)
-    document.getElementById("btnEnterFocus").onclick = function () { setFocusMode(true); };
+    document.getElementById("btnEnterFocus").onclick = function () { openTreinoResumo(state.activeDay); };
     document.getElementById("btnExitFocus").onclick = function () { setFocusMode(false); };
+    document.getElementById("btnTfExit").onclick = function () { tfExit(false); };
+    document.getElementById("btnTfPause").onclick = function () { tfTogglePause(); };
     document.getElementById("btnFocusGoTimer").onclick = function () { switchPage("timer"); };
 
     // Session timer events
@@ -20134,8 +20682,8 @@ var ANIM_TARGET = {
       saveState(); renderDayTabs(); renderExercises(); showToast("Dia limpo!"); /* FISCAL1443 B1 */
     };
     document.querySelectorAll("[data-rest]").forEach(function (b) { b.onclick = function () { startQuickRest(parseInt(b.getAttribute("data-rest"), 10)); }; });
-    var stopQrBtn = document.getElementById("btnStopQuickRest"); if (stopQrBtn) stopQrBtn.onclick = function () { clearInterval(quickRestInterval); releaseTimerWakeLock(); var qrBox = document.getElementById("quickRestBox"); if (qrBox) qrBox.classList.remove("show"); };
-    var moreQrBtn = document.getElementById("btnMoreQuickRest"); if (moreQrBtn) moreQrBtn.onclick = function () { if (quickRestInterval) { quickRestEndTs += 15000; quickRestSec = Math.max(0, Math.ceil((quickRestEndTs - Date.now()) / 1000)); var qrClk = document.getElementById("quickRestClock"); if (qrClk) qrClk.textContent = fmtSec(quickRestSec); } };
+    var stopQrBtn = document.getElementById("btnStopQuickRest"); if (stopQrBtn) stopQrBtn.onclick = function () { stopQuickRest(); };
+    var moreQrBtn = document.getElementById("btnMoreQuickRest"); if (moreQrBtn) moreQrBtn.onclick = function () { if (quickRestInterval) { quickRestEndTs += 15000; quickRestSec = Math.max(0, Math.ceil((quickRestEndTs - Date.now()) / 1000)); var qrClk = document.getElementById("quickRestClock"); if (qrClk) qrClk.textContent = fmtSec(quickRestSec); tfSyncSavedRest(); } };
 
     document.getElementById("btnCloseExModal").onclick = closeModals;
     document.getElementById("tabExSwap").onclick = function () { setExModalTab("swap"); };
