@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino v14.56</title>
+<title>ApexFit &bull; Treino v14.57</title>
 <script>
 /* RODADA4-UI bug 11: tema salvo aplicado ANTES da primeira pintura.
    applyTheme grava a chave rapida apexfit_theme_v1; aparelho antigo sem
@@ -1729,8 +1729,14 @@ body[data-model="taf"] #timerSubTabs{grid-template-columns:repeat(3,minmax(0,1fr
 #page-timer[data-corrida-aba="rua"] #runMetricsTable{display:none!important}
 #runConnectRow{display:block}
 #runConnectRow .big-run-btn{width:100%}
-#btnVerCorridaRua{display:none;width:100%;min-height:48px;margin-bottom:10px}
-body.gps-corrida-ativa #page-timer[data-corrida-aba="esteira"] #btnVerCorridaRua{display:block}
+/* v14.57: pontinho no chip da aba com sessao ativa/pausada (2 lados).
+   Branco/amarelo com borda escura no canto: visivel no chip ativo
+   (fundo accent/azul), no inativo e no tema claro, sem empurrar o
+   texto do chip (320px/TAF quebrava "Corrida de rua"). */
+#timerSubTabs .chip{position:relative}
+#timerSubTabs .corrida-dot{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #0b0f14;box-sizing:border-box}
+#timerSubTabs .chip.sessao-pausada .corrida-dot{background:#facc15}
+#timerSubTabs .corrida-dot[hidden]{display:none!important}
 #gpsCountdown{position:fixed;inset:0;z-index:460;background:rgba(3,6,10,.88);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;box-sizing:border-box;text-align:center}
 #gpsCountdown.show{display:flex}
 #gpsCountdownNum{font-size:clamp(110px,38vw,190px);font-weight:900;line-height:1;color:var(--accent)}
@@ -1778,14 +1784,11 @@ body.focus-mode #btnVerFichaCompleta{display:none!important}
 .card-run-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .card-run-actions .mini-btn{flex:1 1 auto;min-height:48px;border-radius:999px;font-weight:800}
 .card-run-actions .mini-btn:disabled{opacity:.85;color:var(--accent);border-color:var(--accent)}
-/* 3 GPS x esteira: esteira recolhe, pausada sempre alcancavel */
-.esteira-recolhida{display:none}
-body.gps-corrida-ativa .esteira-recolhida{display:block}
+/* 3 GPS x esteira: esteira recolhe, pausada sempre alcancavel.
+   v14.57: botoes recolhida/GPS-em-andamento e o CSS deles sairam;
+   quem avisa sessao do outro lado e o pontinho no chip da aba. */
 body.gps-corrida-ativa .esteira-so{display:none!important}
-body.gps-corrida-ativa.esteira-expandida .esteira-so{display:block!important}
-body.gps-corrida-ativa.esteira-expandida #runConnectRow{display:grid!important}
 body.gps-pausada .floating-stats-pill{display:none!important}
-body.gps-corrida-ativa.esteira-expandida .esteira-recolhida{display:none}
 .gps-paused-bar{position:fixed;left:12px;right:12px;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:450;display:none;align-items:center;gap:8px;background:var(--card-2);border:1px solid var(--accent);border-radius:16px;padding:10px 12px;box-shadow:0 14px 34px rgba(0,0,0,.45)}
 .gps-paused-bar.show{display:flex}
 .gps-paused-bar .gps-paused-txt{flex:1;min-width:0;font-size:12.5px;font-weight:800;overflow-wrap:anywhere}
@@ -2378,8 +2381,8 @@ setTimeout(window.__apexHideSplash, 6000);
   <section class="page" id="page-timer" data-corrida-aba="esteira">
     <div class="page-head"><h2>Corrida</h2><p id="corridaHeadSub">Esteira ou corrida de rua — escolha a aba.</p></div>
     <div class="h-scroll" id="timerSubTabs" style="margin-bottom:12px;" role="tablist" aria-label="Tipo de corrida">
-      <button class="chip blue-chip active" data-tsub="esteira" type="button" role="tab" aria-selected="true">Esteira</button>
-      <button class="chip" data-tsub="rua" type="button" role="tab" aria-selected="false">Corrida de rua</button>
+      <button class="chip blue-chip active" data-tsub="esteira" type="button" role="tab" aria-selected="true" aria-label="Esteira">Esteira<span class="corrida-dot" aria-hidden="true" hidden></span></button>
+      <button class="chip" data-tsub="rua" type="button" role="tab" aria-selected="false" aria-label="Corrida de rua">Corrida de rua<span class="corrida-dot" aria-hidden="true" hidden></span></button>
       <button class="chip taf-chip" data-tsub="taf" data-taf-only type="button" role="tab" aria-selected="false">TAF</button>
     </div>
 
@@ -2399,8 +2402,6 @@ setTimeout(window.__apexHideSplash, 6000);
       </div>
 
 
-      <div class="esteira-recolhida rua-aba-so" style="margin-bottom:10px;"><button class="mini-btn" id="btnExpandirEsteira" type="button" style="width:100%;min-height:48px;">Esteira recolhida durante a Corrida GPS — toque para ver</button></div>
-      <button class="mini-btn esteira-aba-so" id="btnVerCorridaRua" type="button">Corrida GPS em andamento — toque para ver</button>
       <div class="esteira-so" id="runConnectRow" style="margin-bottom:10px;">
         <button class="btn-blue big-run-btn esteira-aba-so" id="btnBtConnect" type="button">Conectar Esteira</button>
         <button class="btn-orange big-run-btn rua-aba-so" id="btnGpsToggle" type="button">▶ Iniciar corrida (GPS)</button>
@@ -3406,7 +3407,7 @@ setTimeout(window.__apexHideSplash, 6000);
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.56</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.57</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -3457,7 +3458,7 @@ setTimeout(window.__apexHideSplash, 6000);
       </div>
     </div>
     <div class="fm-phone" aria-label="Esboço das telas do app">
-      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.56</span></div>
+      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.57</span></div>
       <div class="fm-sketch">
         <div class="sk"><b>Entrada / Hoje?</b>primeira tela, sem nascer TAF</div>
         <div class="sk"><b>Treino</b>ficha do dia e anotar série</div>
@@ -3470,7 +3471,7 @@ setTimeout(window.__apexHideSplash, 6000);
     </div>
     <div class="fm-legend"><span><span class="fm-ok">&#10003;</span> corrigido e publicado</span><span><span class="fm-pend">&#9679;</span> pendente</span><span>Toque num cartão pra abrir/fechar.</span></div>
     <div id="fixMapAreas"></div>
-    <div class="fm-note"><b style="color:var(--text);">Leitura rápida:</b> as fatias 1–3 estão fechadas e publicadas — <b style="color:var(--text);">confiança</b> (fatia 1), <b style="color:var(--text);">primeira impressão</b> (fatia 2) e <b style="color:var(--text);">ficar/pagar</b> (fatia 3). A <b style="color:var(--text);">rodada 3</b> de testes entrou nas v14.42–v14.44 (personal intocável, Hoje/sequência/lembrete, convite/sino e abertura leve). Na <b style="color:var(--text);">v14.48</b> o motor/mente de treinador passou a limitar a sessão por tetos auditáveis; na <b style="color:var(--text);">v14.49</b>, o tempo da esteira (relógio do equipamento, tela bloqueada) e o envio ao ranking no iPhone — as confirmações na esteira e no iPhone reais seguem ditas nos itens. A <b style="color:var(--text);">rodada 4</b> de testes (10 agentes) entrou na <b style="color:var(--text);">v14.50</b>: piso por grupamento e progressão só do exercício exato no motor, TAF em casa/pista com polimento antes da prova, saúde adaptando a seleção, GPS degradado rotulado sem penhasco de precisão, esteira sem duplicar km ao pausar, ficha do personal completa e intocável, graça da sequência visível na manhã pós-falta, tema que restaura ao abrir e fonte grande sem colapsar a navegação — ressalvas de aparelho ditas em cada item. Na <b style="color:var(--text);">v14.51</b> a corrida GPS ganhou tela própria de corrida: duração gigante em movimento, distância em km, calorias estimadas rotuladas (sem peso, sem número), ritmo médio, GPS no topo com degradado/fraco rotulados e PAUSA/cadeado/CONCLUIR grandes — cadeado trava contra toque acidental e destrava segurando 1s. Na <b style="color:var(--text);">v14.52</b> a própria linha da Classificação voltou a mostrar a distância gravada (GPS e esteira) nos 4 períodos — antes aparecia zerada na tela do próprio atleta, embora o valor enviado estivesse certo e os outros vissem o número. Na <b style="color:var(--text);">v14.55</b> entram a lista confirmada e o trecho estimado honesto: adicionar exercício aparecendo na hora sem duplicar, corrida postando uma vez só por runId com ranking honesto, gap/degradado/recuperada rotulados sem inventar distância, GPS recolhendo a esteira com pausada visível, feed no padrão de rede social e ficha escondida atrás de Ver ficha completa. Na <b style="color:var(--text);">v14.56</b> entra a lista 2: corrida em abas Esteira | Corrida de rua com contagem 3-2-1 no GPS e HIIT &amp; Queima fora da tela (TAF rotulado e alcançável), ficha completa como balão por cima, calendário no canto da Hoje (verde se treinou), card de convite de desafio desativado com Convidar amigos dentro do Criar desafio, sincronizar como rotina com restaurar só em emergência escondida, Mapa só do ADM verificado, botão Checklist lateral e modo foco sem pedágio (pular sem dados confirma, adicionar só na ficha, concluir só no último e voltar pergunta desistir com o anotado salvo); o aviso de trecho estimado também entra no post, na imagem do card e no print. Na <b style="color:var(--text);">v14.54</b> a Hoje ganha o botão grande <b style="color:var(--text);">Treino</b>: resumo rápido da ficha do dia e Começar no modo foco, um exercício por vez anotando nos mesmos dados da ficha, sem perder nada ao sair/pausar. Na <b style="color:var(--text);">v14.53</b> entrar pelo aplicativo e pelo link parou de perguntar toda vez como juntar os dados: sendo a mesma conta/atleta, o app junta os dois lados sozinho com cópia de segurança dos dois antes, sem duplicar treino/corrida e com os totais do ranking juntados; na v14.56 sincronizar vira rotina e junta sozinho, com cópias dos dois lados. O que só o aparelho confirma está dito em cada entrega.<br><br>Créditos de vídeo: Exercise video by <a href="https://ymove.app" target="_blank" rel="noopener" style="color:var(--accent);font-weight:800;">Your Move</a> (remada baixa, stiff/terra, mesa flexora, elevação lateral e lateral na polia, supino e supino máquina, crucifixo, puxada neutra, agachamento e goblet, leg press, extensora, rosca e martelo, serrote, swing, kickback, woodchop, face pull e tríceps). Wikimedia Commons CC BY 3.0: FitnessScape (remada cavalinho T-bar, remada curvada, desenvolvimento barra, infra suspenso) e DeltaBolic (puxada aberta); CC BY-SA 4.0: Taco fleur (farmer walk — vídeo editado/recortado para o app; o derivado é licenciado sob a mesma CC BY-SA 4.0, ShareAlike); domínio público: CDC (cadeira flexora). Demais vídeos: Pexels e Mixkit. Fontes completas em CREDITOS-VIDEOS.md.</div>
+    <div class="fm-note"><b style="color:var(--text);">Leitura rápida:</b> as fatias 1–3 estão fechadas e publicadas — <b style="color:var(--text);">confiança</b> (fatia 1), <b style="color:var(--text);">primeira impressão</b> (fatia 2) e <b style="color:var(--text);">ficar/pagar</b> (fatia 3). A <b style="color:var(--text);">rodada 3</b> de testes entrou nas v14.42–v14.44 (personal intocável, Hoje/sequência/lembrete, convite/sino e abertura leve). Na <b style="color:var(--text);">v14.48</b> o motor/mente de treinador passou a limitar a sessão por tetos auditáveis; na <b style="color:var(--text);">v14.49</b>, o tempo da esteira (relógio do equipamento, tela bloqueada) e o envio ao ranking no iPhone — as confirmações na esteira e no iPhone reais seguem ditas nos itens. A <b style="color:var(--text);">rodada 4</b> de testes (10 agentes) entrou na <b style="color:var(--text);">v14.50</b>: piso por grupamento e progressão só do exercício exato no motor, TAF em casa/pista com polimento antes da prova, saúde adaptando a seleção, GPS degradado rotulado sem penhasco de precisão, esteira sem duplicar km ao pausar, ficha do personal completa e intocável, graça da sequência visível na manhã pós-falta, tema que restaura ao abrir e fonte grande sem colapsar a navegação — ressalvas de aparelho ditas em cada item. Na <b style="color:var(--text);">v14.51</b> a corrida GPS ganhou tela própria de corrida: duração gigante em movimento, distância em km, calorias estimadas rotuladas (sem peso, sem número), ritmo médio, GPS no topo com degradado/fraco rotulados e PAUSA/cadeado/CONCLUIR grandes — cadeado trava contra toque acidental e destrava segurando 1s. Na <b style="color:var(--text);">v14.52</b> a própria linha da Classificação voltou a mostrar a distância gravada (GPS e esteira) nos 4 períodos — antes aparecia zerada na tela do próprio atleta, embora o valor enviado estivesse certo e os outros vissem o número. Na <b style="color:var(--text);">v14.55</b> entram a lista confirmada e o trecho estimado honesto: adicionar exercício aparecendo na hora sem duplicar, corrida postando uma vez só por runId com ranking honesto, gap/degradado/recuperada rotulados sem inventar distância, GPS recolhendo a esteira com pausada visível, feed no padrão de rede social e ficha escondida atrás de Ver ficha completa. Na <b style="color:var(--text);">v14.56</b> entra a lista 2: corrida em abas Esteira | Corrida de rua com contagem 3-2-1 no GPS e HIIT &amp; Queima fora da tela (TAF rotulado e alcançável), ficha completa como balão por cima, calendário no canto da Hoje (verde se treinou), card de convite de desafio desativado com Convidar amigos dentro do Criar desafio, sincronizar como rotina com restaurar só em emergência escondida, Mapa só do ADM verificado, botão Checklist lateral e modo foco sem pedágio (pular sem dados confirma, adicionar só na ficha, concluir só no último e voltar pergunta desistir com o anotado salvo); o aviso de trecho estimado também entra no post, na imagem do card e no print. Na <b style="color:var(--text);">v14.57</b> os botões “Esteira recolhida” e “Corrida GPS em andamento” saem da tela da corrida (só repetiam o toque na aba) e o chip da aba com sessão ativa/pausada ganha um pontinho, dos dois lados, com o estado dito no rótulo acessível. Na <b style="color:var(--text);">v14.54</b> a Hoje ganha o botão grande <b style="color:var(--text);">Treino</b>: resumo rápido da ficha do dia e Começar no modo foco, um exercício por vez anotando nos mesmos dados da ficha, sem perder nada ao sair/pausar. Na <b style="color:var(--text);">v14.53</b> entrar pelo aplicativo e pelo link parou de perguntar toda vez como juntar os dados: sendo a mesma conta/atleta, o app junta os dois lados sozinho com cópia de segurança dos dois antes, sem duplicar treino/corrida e com os totais do ranking juntados; na v14.56 sincronizar vira rotina e junta sozinho, com cópias dos dois lados. O que só o aparelho confirma está dito em cada entrega.<br><br>Créditos de vídeo: Exercise video by <a href="https://ymove.app" target="_blank" rel="noopener" style="color:var(--accent);font-weight:800;">Your Move</a> (remada baixa, stiff/terra, mesa flexora, elevação lateral e lateral na polia, supino e supino máquina, crucifixo, puxada neutra, agachamento e goblet, leg press, extensora, rosca e martelo, serrote, swing, kickback, woodchop, face pull e tríceps). Wikimedia Commons CC BY 3.0: FitnessScape (remada cavalinho T-bar, remada curvada, desenvolvimento barra, infra suspenso) e DeltaBolic (puxada aberta); CC BY-SA 4.0: Taco fleur (farmer walk — vídeo editado/recortado para o app; o derivado é licenciado sob a mesma CC BY-SA 4.0, ShareAlike); domínio público: CDC (cadeira flexora). Demais vídeos: Pexels e Mixkit. Fontes completas em CREDITOS-VIDEOS.md.</div>
   </section>
 
   <!-- ==================== MODO ADM (abas trocam no login do administrador) ==================== -->
@@ -9658,7 +9659,7 @@ setTimeout(window.__apexHideSplash, 6000);
     document.body.setAttribute("data-model",m);
     var chs=document.getElementById("corridaHeadSub");
     if(chs)chs.textContent=isTaf?"Esteira, corrida de rua e atividades do TAF.":"Esteira ou corrida de rua — escolha a aba.";
-    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.56":"ApexFit \u2022 Treino v14.56"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.57":"ApexFit \u2022 Treino v14.57"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -12493,10 +12494,10 @@ setTimeout(window.__apexHideSplash, 6000);
     if (btnConnect) {
       if (connected && activeRunSource === "esteira") {
         btnConnect.textContent = "Conectado Esteira \u2713";
-        btnConnect.className = "btn-primary";
+        btnConnect.className = "btn-primary big-run-btn esteira-aba-so";
       } else {
         btnConnect.textContent = "Conectar Esteira";
-        btnConnect.className = "btn-blue";
+        btnConnect.className = "btn-blue big-run-btn esteira-aba-so";
       }
     }
   }
@@ -13004,6 +13005,7 @@ setTimeout(window.__apexHideSplash, 6000);
     btState._runSessionId = null; btState._rankingSessionId = null; /* RODADA4-CORRIDA */
     btState.gpsDegradedSec = 0; btState.gpsDegradedDistM = 0; btState.gpsWorstAcc = 0;
     btState.runRecovered = false; /* D3 */
+    atualizarPontinhosCorrida(); /* v14.57 */
   }
 
   function updateBtUI() {
@@ -13020,6 +13022,7 @@ setTimeout(window.__apexHideSplash, 6000);
         : (btState.incline.toFixed(1) + "%");
     }
     renderMainTimer();
+    atualizarPontinhosCorrida(); /* v14.57: sessao esteira/GPS no chip */
     try { updateRunLiveInfo(); } catch (e) {}
   }
 
@@ -13504,15 +13507,49 @@ setTimeout(window.__apexHideSplash, 6000);
   // Render do heroi a partir do estado real (btState/gpsPaused/sinal).
   // Nao mexe em distancia/tempo: so le. Aviso de GPS fraco continua na
   // linha gpsSignalText (intacta) e resumido na pilula do topo.
-  /* v14.55 item 3: GPS ativo/pausado manda na tela — titulo/estado
-     "Corrida GPS", bloco da esteira recolhe (expansivel num toque, sem
-     aba nova) e a sessao pausada fica visivel/alcancavel em qualquer
-     aba pela barra fixa (Retomar respeita o cadeado; Ver volta ao heroi). */
+  /* v14.57: pontinho no chip da aba com sessao ativa/pausada, dos dois
+     lados: GPS avisa no chip Corrida de rua mesmo na aba Esteira;
+     esteira (tmClock moving/stopped) avisa no chip Esteira mesmo na
+     aba de rua. Aria-label diz o estado; sem sessao, volta ao rotulo
+     limpo. Idempotente; guards p/ chamadas antes das vars nascerem. */
+  function atualizarPontinhosCorrida() {
+    var gpsEstado = (typeof gpsWatchId !== "undefined" && gpsWatchId !== null)
+      ? ((typeof gpsPaused !== "undefined" && gpsPaused) ? "pausada" : "ativa") : "";
+    var tmFase = (typeof tmClock !== "undefined" && tmClock && tmClock.phase)
+      ? tmClock.phase() : "idle";
+    var tmEstado = tmFase === "moving" ? "ativa" : (tmFase === "stopped" ? "pausada" : "");
+    [["esteira", "Esteira", tmEstado], ["rua", "Corrida de rua", gpsEstado]]
+      .forEach(function (cfg) {
+        var chip = document.querySelector('#timerSubTabs .chip[data-tsub="' + cfg[0] + '"]');
+        if (!chip) return;
+        chip.classList.toggle("sessao-ativa", cfg[2] === "ativa");
+        chip.classList.toggle("sessao-pausada", cfg[2] === "pausada");
+        var dot = chip.querySelector(".corrida-dot");
+        if (dot) dot.hidden = !cfg[2];
+        chip.setAttribute("aria-label",
+          cfg[2] ? cfg[1] + ", sess\u00e3o " + cfg[2] : cfg[1]);
+      });
+  }
+  /* v14.57 ARMADILHA desfeita: o clique do botao TAF estava amarrado
+     dentro do bloco que procurava o botao "Esteira recolhida" (e so
+     ligava depois que o heroi GPS renderizava uma vez). Agora liga
+     sozinho, idempotente, chamado na abertura (bindEvents) e aqui. */
+  function bindRuaTafBtn() {
+    var ruaTaf = document.getElementById("btnRuaTaf");
+    if (ruaTaf && !ruaTaf.__apexBound) {
+      ruaTaf.__apexBound = true;
+      ruaTaf.onclick = function () { setTimerSubTab("taf"); };
+    }
+  }
+  /* v14.55 item 3 + v14.57: GPS ativo/pausado manda na tela — titulo/
+     estado "Corrida GPS", bloco da esteira recolhe e a sessao pausada
+     fica visivel/alcancavel em qualquer aba pela barra fixa (Retomar
+     respeita o cadeado; Ver volta ao heroi). Sem botao recolhida: o
+     pontinho no chip da aba avisa a sessao do outro lado. */
   function gpsCorridaUI() {
     var ativa = gpsWatchId !== null;
     document.body.classList.toggle("gps-corrida-ativa", ativa);
     document.body.classList.toggle("gps-pausada", ativa && !!gpsPaused);
-    if (!ativa) document.body.classList.remove("esteira-expandida");
     var titulo = document.getElementById("btCardTitle");
     if (titulo) titulo.textContent = ativa
       ? (gpsPaused ? "Corrida GPS \u2014 pausada" : "Corrida GPS")
@@ -13522,21 +13559,8 @@ setTimeout(window.__apexHideSplash, 6000);
       ? (gpsPaused ? "Corrida GPS pausada \u2014 retome quando quiser."
                    : "Corrida GPS em andamento.")
       : "Esteira ou corrida de rua \u2014 escolha a aba.";
-    var expandBtn = document.getElementById("btnExpandirEsteira");
-    if (expandBtn && !expandBtn.__apexBound) {
-      expandBtn.__apexBound = true;
-      expandBtn.onclick = function () { setTimerSubTab("esteira"); };
-      var verRua = document.getElementById("btnVerCorridaRua");
-      if (verRua && !verRua.__apexBound) {
-        verRua.__apexBound = true;
-        verRua.onclick = function () { setTimerSubTab("rua"); };
-      }
-      var ruaTaf = document.getElementById("btnRuaTaf");
-      if (ruaTaf && !ruaTaf.__apexBound) {
-        ruaTaf.__apexBound = true;
-        ruaTaf.onclick = function () { setTimerSubTab("taf"); };
-      }
-    }
+    bindRuaTafBtn(); /* v14.57: desaninhado do botao removido */
+    atualizarPontinhosCorrida();
     var bar = document.getElementById("gpsPausedBar");
     if (bar) {
       bar.classList.toggle("show", ativa && !!gpsPaused);
@@ -14983,6 +15007,7 @@ setTimeout(window.__apexHideSplash, 6000);
       { s:"ok",   t:"Link do personal levava 1 dia e o reenvio não removia nem respeitava a carga prescrita", ver:"v14.50", how:"Link novo leva a ficha completa (todos os dias, na ordem, com carga prescrita; item TAF prescrito vai junto e TAF de sistema fica fora com aviso). Reenvio casa renomeio sem duplicar, remove o que o personal retirou (preview lista o que sai), mantém exercício próprio do aluno e a carga prescrita nunca é sobrescrita por pré-preenchimento nem progressão. Link antigo de 1 dia continua abrindo sem apagar os outros dias." }
     ]},
     { area: "Corrida / GPS", items: [
+      { s:"ok",   t:"Botões “Esteira recolhida”/“Corrida GPS em andamento” repetindo o toque na aba", ver:"v14.57", how:"Na v14.57: os dois botões saem (só chamavam a troca de aba, igual ao chip) e o CSS morto deles sai junto. No lugar, o chip da aba com sessão ativa/pausada ganha um pontinho dos dois lados — GPS ativa/pausada avisa no chip Corrida de rua mesmo na aba Esteira, e esteira ativa/pausada avisa no chip Esteira mesmo na aba de rua — com o estado no rótulo acessível (“Corrida de rua, sessão ativa/pausada”). O clique do botão TAF (timer de tiros), que estava amarrado dentro do bloco do botão removido, passa a ser ligado sozinho na abertura, sem depender de o GPS ter rodado. Esteira/GPS reais são a checagem que resta." },
       { s:"ok",   t:"Corrida misturada: Esteira duplicada, HIIT & Queima e GPS sem contagem", ver:"v14.56", how:"Publicado na v14.56: abas Esteira | Corrida de rua com um Esteira só, Conectar Esteira só na aba dela e Iniciar (GPS) só na de rua, com contagem 3-2-1 grande e cancelável e GPS aquecendo durante (tempo/distância só do zero; retomada de corrida guardada não espera contagem). HIIT & Queima sai da tela (código/dados ficam), relógio/frequência cardíaca dentro de Mais opções, botão Corrida da principal só entra na aba sem iniciar, e o TAF (timer de tiros) segue alcançável e rotulado no modo TAF (aba TAF e botão na Corrida de rua). Esteira/GPS reais são a checagem que resta." },
       { s:"ok",   t:"Corrida postava duplicado/sem estado e outros atletas apareciam zerados no ranking", ver:"v14.55", how:"Publicado na v14.55: post da corrida uma vez só, amarrado ao runId estável no automático, no card e no manual/importado, com Postado ✓ conferível no servidor (apagado em outro aparelho/ADM reposta num toque, sem duplicar) e enviando travado virando Tentar novamente após 60s (relógio adiantado não trava) e conferir Postado legado com distância atualizada não duplica — o doc do estado casa por identidade; botão do ranking honesto por causa (Entre na conta / Ative a participação / Tentar novamente só rede) e retry só do ranking. Outros zerados: chave de semana legada ou documento sem chaves de período não casava com o período atual — legado de ciclo só vale com updatedAt dentro da semana atual (vencido zera, sem inventar km) e sem mexer na conta de totais. GPS ativo/pausado com título Corrida GPS, esteira recolhida expansível e sessão pausada visível/alcançável em qualquer aba, acima de foco/modal/card. Aparelho real é a checagem que resta." },
       { s:"ok",   t:"Corrida recuperada/degradada parecia medição exata", ver:"v14.55+v14.56", how:"Publicado: gap de GPS, trecho degradado ou corrida recuperada mostram “trecho estimado — …; não é medição exata” na tela ao vivo, no resumo, na lista Postar corrida, na legenda do card e no cartão de recuperação (v14.55), e também no post da Comunidade, na imagem do card e no print do resumo (v14.56). Distância, pace, ranking e post não mudam: gap continua não contado, nenhuma distância é inventada. Aparelho real (GPS/APK, iPhone) é a checagem que resta." },
@@ -15104,6 +15129,7 @@ setTimeout(window.__apexHideSplash, 6000);
       (state.activeModel === "taf")
         ? "Esteira, corrida de rua e atividades do TAF."
         : "Esteira ou corrida de rua — escolha a aba.";
+    atualizarPontinhosCorrida(); /* v14.57 */
   }
 
 
@@ -20832,6 +20858,8 @@ var ANIM_TARGET = {
     document.querySelectorAll("#timerSubTabs .chip").forEach(function (btn) {
       btn.onclick = function () { setTimerSubTab(btn.getAttribute("data-tsub")); };
     });
+    bindRuaTafBtn(); /* v14.57: TAF alcancavel sem GPS ter rodado */
+    atualizarPontinhosCorrida();
     document.querySelectorAll("#evoSubTabs .chip").forEach(function (btn) {
       btn.onclick = function () { setEvoSubTab(btn.getAttribute("data-esub")); };
     });
