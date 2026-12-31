@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino v14.55</title>
+<title>ApexFit &bull; Treino v14.56</title>
 <script>
 /* RODADA4-UI bug 11: tema salvo aplicado ANTES da primeira pintura.
    applyTheme grava a chave rapida apexfit_theme_v1; aparelho antigo sem
@@ -1720,10 +1720,52 @@ button.hoje-bloco{width:100%;text-align:left;cursor:pointer;color:var(--text);fo
 .hoje-amanha{font-size:13px;font-weight:800;color:var(--muted);text-align:center;margin:4px 0 14px}
 @media (max-width:340px){.hoje-title{font-size:19px}.hoje-prog-big{font-size:23px}.hoje-chip{font-size:12.5px}}
 body.focus-mode #hojeHome,body.focus-mode #hojeRest{display:none!important} /* foco = so exercicio */
+/* ===== v14.56 lista2 (Processa 2026-12-31) ===== */
+/* 1 corrida: abas Esteira | Corrida de rua (| TAF so no modo TAF) */
+#timerSubTabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body[data-model="taf"] #timerSubTabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#page-timer[data-corrida-aba="esteira"] .rua-aba-so{display:none!important}
+#page-timer[data-corrida-aba="rua"] .esteira-aba-so{display:none!important}
+#page-timer[data-corrida-aba="rua"] #runMetricsTable{display:none!important}
+#runConnectRow{display:block}
+#runConnectRow .big-run-btn{width:100%}
+#btnVerCorridaRua{display:none;width:100%;min-height:48px;margin-bottom:10px}
+body.gps-corrida-ativa #page-timer[data-corrida-aba="esteira"] #btnVerCorridaRua{display:block}
+#gpsCountdown{position:fixed;inset:0;z-index:460;background:rgba(3,6,10,.88);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;box-sizing:border-box;text-align:center}
+#gpsCountdown.show{display:flex}
+#gpsCountdownNum{font-size:clamp(110px,38vw,190px);font-weight:900;line-height:1;color:var(--accent)}
+#gpsCountdownTxt{font-size:16px;font-weight:800;color:var(--text);max-width:320px;line-height:1.45}
+#btnGpsCountdownCancel{min-height:56px;padding:14px 30px;border-radius:999px;border:2px solid var(--border-hi);background:var(--card-2);color:var(--text);font-size:16px;font-weight:900;cursor:pointer}
+/* 2 ficha completa como balao por cima (foco 115 < ficha 130 < catalogo 150) */
+#fichaCompleta{position:fixed;inset:0;z-index:130;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center;box-sizing:border-box}
+#fichaCompleta[hidden]{display:none!important}
+.ficha-sheet{background:var(--bg);border:1px solid var(--border-hi);border-bottom:none;border-radius:22px 22px 0 0;width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px calc(18px + env(safe-area-inset-bottom,0px));box-sizing:border-box;min-width:0}
+.ficha-sheet-head{position:sticky;top:-12px;background:var(--bg);display:flex;align-items:center;gap:10px;padding:10px 0 8px;z-index:2}
+.ficha-sheet-head b{flex:1;min-width:0;font-size:16px;font-weight:900;overflow-wrap:anywhere}
+body:has(#fichaCompleta:not([hidden])){overflow:hidden}
+.detail-overlay{z-index:140} /* detalhe/calendario acima do balao da ficha; foco segue 115 */
+/* 3 calendario no canto superior direito da Hoje */
+.hoje-hero-top{display:flex;align-items:flex-start;gap:10px}
+.hoje-hero-top .hoje-greet{flex:1;min-width:0;padding-top:8px}
+#btnHojeCal{flex:none;width:48px;height:48px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:21px;cursor:pointer;display:grid;place-items:center;padding:0}
+#btnHojeCal.treinou-hoje{background:var(--accent);border-color:var(--accent);color:#0b0f14}
+/* 7 checklist lateral acima do Iniciar */
+.fsd-btn.checklist{background:var(--card-2);color:var(--text);min-height:48px}
+/* 8 foco: menu ... e baloes de certeza */
+.tf-menu{position:relative;display:inline-block}
+.tf-menu summary{list-style:none;cursor:pointer;min-width:48px;min-height:48px;display:grid;place-items:center;font-size:20px;font-weight:900;color:var(--accent);border-radius:999px}
+.tf-menu summary::-webkit-details-marker{display:none}
+.tf-menu-box{position:absolute;right:0;bottom:54px;z-index:20;min-width:230px;background:var(--card-2);border:1px solid var(--border-hi);border-radius:14px;padding:7px;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.tf-menu-box button{width:100%;text-align:left;background:none;border:none;color:var(--text);font:inherit;font-size:13.5px;font-weight:800;padding:12px 10px;border-radius:10px;cursor:pointer;min-height:48px}
+.tf-confirm{position:fixed;inset:0;z-index:470;background:rgba(0,0,0,.66);display:flex;align-items:flex-end;justify-content:center;padding:16px;box-sizing:border-box}
+.tf-confirm-card{background:var(--card);color:var(--text);border:1px solid var(--border-hi);border-radius:20px;padding:20px;width:100%;max-width:440px;box-sizing:border-box}
+.tf-confirm-card h3{margin:0 0 8px;font-size:18px;font-weight:900}
+.tf-confirm-card p{margin:0 0 16px;font-size:14px;line-height:1.55;color:var(--muted)}
+.tf-confirm-btns{display:grid;gap:8px}
+.tf-confirm-btns button{min-height:54px;border-radius:14px;font-size:15px;font-weight:900;cursor:pointer;padding:12px}
 /* ===== v14.55 lista confirmada ===== */
 /* 5 ficha escondida: so via Ver ficha completa (foco antigo ve a ficha) */
 #fichaCompleta[hidden]{display:none!important}
-body.focus-mode #fichaCompleta{display:block!important}
 body.focus-mode #btnVerFichaCompleta{display:none!important}
 .ficha-toggle-row{display:flex;justify-content:center;margin:2px 0 12px}
 #fichaCompleta .ex-card.recem-adicionado{outline:2px solid var(--accent);outline-offset:2px}
@@ -2278,6 +2320,7 @@ setTimeout(window.__apexHideSplash, 6000);
 
     <!-- FLOATING SESSION CONTROLS (STACKED ABOVE STATS PILL) -->
     <div class="floating-session-dock" id="floatingSessionDock">
+      <button class="fsd-btn checklist" id="btnChecklistLateral" type="button">Checklist</button>
       <button class="fsd-btn finish" id="btnSessionFinish" type="button" style="display:none;">&#9209; Encerrar</button>
       <button class="fsd-btn play" id="btnSessionStart" type="button">&#9654; Iniciar</button>
       <button class="fsd-btn pause" id="btnSessionPause" type="button" style="display:none;">&#9208; Pausar</button>
@@ -2294,7 +2337,9 @@ setTimeout(window.__apexHideSplash, 6000);
     <div id="hojeHome"></div>
     <!-- v14.55: ficha de musculacao escondida; so abre em Ver ficha completa -->
     <div class="ficha-toggle-row"><button class="hoje-link" id="btnVerFichaCompleta" type="button" aria-expanded="false">Ver ficha completa</button></div>
-    <div id="fichaCompleta" hidden>
+    <div id="fichaCompleta" hidden role="dialog" aria-modal="true" aria-label="Ficha completa">
+    <div class="ficha-sheet" id="fichaSheet">
+    <div class="ficha-sheet-head"><b>Ficha completa</b><button class="mini-btn" id="btnFichaFechar" type="button" style="min-height:48px;">Fechar</button></div>
     <div class="row" id="todayRowDup" style="margin-bottom:12px;align-items:center;"><div style="font-size:13px;color:var(--muted);font-weight:700;" id="todayLineLabel">Treino de hoje</div><button class="today-btn" id="btnTodayCal" type="button">Hoje</button></div>
     <div id="routineImportHost"></div>
 
@@ -2318,6 +2363,7 @@ setTimeout(window.__apexHideSplash, 6000);
     <div id="exerciseList"></div>
 
     <button class="add-ex-btn" id="btnOpenCatalog" type="button">+ Adicionar exerc&iacute;cio</button>
+    </div><!-- /fichaSheet -->
     </div><!-- /fichaCompleta -->
 
     <!-- ETAPA B: blocos 2-5 da Hoje depois da lista; banner/aquecimento/jornada fora da frente -->
@@ -2329,11 +2375,12 @@ setTimeout(window.__apexHideSplash, 6000);
   </section>
 
   <!-- PAGE 2: ESTEIRA & TIMER -->
-  <section class="page" id="page-timer">
-    <div class="page-head"><h2>Corrida e timer</h2><p id="corridaHeadSub">Esteira, GPS e timer de treino.</p></div>
-    <div class="h-scroll" id="timerSubTabs" style="margin-bottom:12px;">
-      <button class="chip blue-chip active" data-tsub="esteira" type="button">Esteira</button>
-      <button class="chip taf-chip" data-tsub="taf" data-taf-only type="button">TAF</button>
+  <section class="page" id="page-timer" data-corrida-aba="esteira">
+    <div class="page-head"><h2>Corrida</h2><p id="corridaHeadSub">Esteira ou corrida de rua — escolha a aba.</p></div>
+    <div class="h-scroll" id="timerSubTabs" style="margin-bottom:12px;" role="tablist" aria-label="Tipo de corrida">
+      <button class="chip blue-chip active" data-tsub="esteira" type="button" role="tab" aria-selected="true">Esteira</button>
+      <button class="chip" data-tsub="rua" type="button" role="tab" aria-selected="false">Corrida de rua</button>
+      <button class="chip taf-chip" data-tsub="taf" data-taf-only type="button" role="tab" aria-selected="false">TAF</button>
     </div>
 
     <div class="timer-subpane active" id="tsub-esteira">
@@ -2352,12 +2399,14 @@ setTimeout(window.__apexHideSplash, 6000);
       </div>
 
 
-      <div class="esteira-recolhida" style="margin-bottom:10px;"><button class="mini-btn" id="btnExpandirEsteira" type="button" style="width:100%;min-height:44px;">Esteira recolhida durante a Corrida GPS — toque para ver</button></div>
-      <div class="grid-2 esteira-so" id="runConnectRow" style="margin-bottom:10px;">
-        <button class="btn-blue big-run-btn" id="btnBtConnect" type="button">Conectar Esteira</button>
-        <button class="btn-orange big-run-btn" id="btnGpsToggle" type="button">Corrida GPS (Rua)</button>
+      <div class="esteira-recolhida rua-aba-so" style="margin-bottom:10px;"><button class="mini-btn" id="btnExpandirEsteira" type="button" style="width:100%;min-height:48px;">Esteira recolhida durante a Corrida GPS — toque para ver</button></div>
+      <button class="mini-btn esteira-aba-so" id="btnVerCorridaRua" type="button">Corrida GPS em andamento — toque para ver</button>
+      <div class="esteira-so" id="runConnectRow" style="margin-bottom:10px;">
+        <button class="btn-blue big-run-btn esteira-aba-so" id="btnBtConnect" type="button">Conectar Esteira</button>
+        <button class="btn-orange big-run-btn rua-aba-so" id="btnGpsToggle" type="button">▶ Iniciar corrida (GPS)</button>
       </div>
-      <div id="gpsRunControls" style="display:none;margin-bottom:10px;">
+      <button class="mini-btn swap rua-aba-so" id="btnRuaTaf" data-taf-only type="button" style="width:100%;min-height:48px;margin-bottom:10px;display:none;">🎯 TAF — timer de tiros</button>
+      <div id="gpsRunControls" class="rua-aba-so" style="display:none;margin-bottom:10px;">
         <div class="gps-hero" id="gpsHero">
           <div class="gps-hero-top">
             <div class="gps-hero-brand" id="gpsHeroBrand">Corrida GPS</div>
@@ -3177,7 +3226,7 @@ setTimeout(window.__apexHideSplash, 6000);
         <div id="commChallengeCard"></div>
         <div class="section-label" style="margin:16px 2px 10px;">Desafios da comunidade</div>
         <div id="commChallengeList"><div class="hint">Carregando desafios...</div></div>
-        <div class="comm-invite">
+        <div class="comm-invite" hidden aria-hidden="true" style="display:none;">
           <b>Entre no desafio da semana e convide seus amigos!</b>
           <button id="btnCommInviteChallenge" type="button">⇪ Convide seus amigos</button>
           <button id="btnCommInviteView" type="button" style="background:#111;color:#facc15;margin-top:10px;">Ver o desafio da semana</button>
@@ -3203,7 +3252,7 @@ setTimeout(window.__apexHideSplash, 6000);
   <section class="page" id="page-rotina">
     <div class="page-head"><h2>Conta</h2><p>Perfil, objetivo e configurações.</p></div>
     <div id="cfgAdminSlot"></div>
-    <button id="btnOpenFixMap" type="button" aria-label="Abrir o mapa de correções do app">
+    <button id="btnOpenFixMap" type="button" aria-label="Abrir o mapa de correções do app" style="display:none;">
       <span class="fm-ico">&#10003;</span>
       <span><span class="fm-t">Mapa de correções</span><span class="fm-s" style="display:block;">Onde cada erro mora e o que já foi corrigido. Toque pra ver o esboço.</span></span>
       <span class="fm-arr">&#8250;</span>
@@ -3249,7 +3298,7 @@ setTimeout(window.__apexHideSplash, 6000);
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="checklistCard">
         <div class="row" style="margin-bottom:10px;">
           <div>
             <div class="section-label">Checklist diário</div>
@@ -3357,7 +3406,7 @@ setTimeout(window.__apexHideSplash, 6000);
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.55</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.56</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -3408,7 +3457,7 @@ setTimeout(window.__apexHideSplash, 6000);
       </div>
     </div>
     <div class="fm-phone" aria-label="Esboço das telas do app">
-      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.55</span></div>
+      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.56</span></div>
       <div class="fm-sketch">
         <div class="sk"><b>Entrada / Hoje?</b>primeira tela, sem nascer TAF</div>
         <div class="sk"><b>Treino</b>ficha do dia e anotar série</div>
@@ -3421,7 +3470,7 @@ setTimeout(window.__apexHideSplash, 6000);
     </div>
     <div class="fm-legend"><span><span class="fm-ok">&#10003;</span> corrigido e publicado</span><span><span class="fm-pend">&#9679;</span> pendente</span><span>Toque num cartão pra abrir/fechar.</span></div>
     <div id="fixMapAreas"></div>
-    <div class="fm-note"><b style="color:var(--text);">Leitura rápida:</b> as fatias 1–3 estão fechadas e publicadas — <b style="color:var(--text);">confiança</b> (fatia 1), <b style="color:var(--text);">primeira impressão</b> (fatia 2) e <b style="color:var(--text);">ficar/pagar</b> (fatia 3). A <b style="color:var(--text);">rodada 3</b> de testes entrou nas v14.42–v14.44 (personal intocável, Hoje/sequência/lembrete, convite/sino e abertura leve). Na <b style="color:var(--text);">v14.48</b> o motor/mente de treinador passou a limitar a sessão por tetos auditáveis; na <b style="color:var(--text);">v14.49</b>, o tempo da esteira (relógio do equipamento, tela bloqueada) e o envio ao ranking no iPhone — as confirmações na esteira e no iPhone reais seguem ditas nos itens. A <b style="color:var(--text);">rodada 4</b> de testes (10 agentes) entrou na <b style="color:var(--text);">v14.50</b>: piso por grupamento e progressão só do exercício exato no motor, TAF em casa/pista com polimento antes da prova, saúde adaptando a seleção, GPS degradado rotulado sem penhasco de precisão, esteira sem duplicar km ao pausar, ficha do personal completa e intocável, graça da sequência visível na manhã pós-falta, tema que restaura ao abrir e fonte grande sem colapsar a navegação — ressalvas de aparelho ditas em cada item. Na <b style="color:var(--text);">v14.51</b> a corrida GPS ganhou tela própria de corrida: duração gigante em movimento, distância em km, calorias estimadas rotuladas (sem peso, sem número), ritmo médio, GPS no topo com degradado/fraco rotulados e PAUSA/cadeado/CONCLUIR grandes — cadeado trava contra toque acidental e destrava segurando 1s. Na <b style="color:var(--text);">v14.52</b> a própria linha da Classificação voltou a mostrar a distância gravada (GPS e esteira) nos 4 períodos — antes aparecia zerada na tela do próprio atleta, embora o valor enviado estivesse certo e os outros vissem o número. Na <b style="color:var(--text);">v14.55</b> entram a lista confirmada e o trecho estimado honesto: adicionar exercício aparecendo na hora sem duplicar, corrida postando uma vez só por runId com ranking honesto, gap/degradado/recuperada rotulados sem inventar distância, GPS recolhendo a esteira com pausada visível, feed no padrão de rede social e ficha escondida atrás de Ver ficha completa. Na <b style="color:var(--text);">v14.54</b> a Hoje ganha o botão grande <b style="color:var(--text);">Treino</b>: resumo rápido da ficha do dia e Começar no modo foco, um exercício por vez anotando nos mesmos dados da ficha, sem perder nada ao sair/pausar. Na <b style="color:var(--text);">v14.53</b> entrar pelo aplicativo e pelo link parou de perguntar toda vez como juntar os dados: sendo a mesma conta/atleta, o app junta os dois lados sozinho com cópia de segurança dos dois antes, sem duplicar treino/corrida e com os totais do ranking juntados; pessoa diferente no mesmo aparelho continua sendo perguntada. O que só o aparelho confirma está dito em cada entrega.<br><br>Créditos de vídeo: Exercise video by <a href="https://ymove.app" target="_blank" rel="noopener" style="color:var(--accent);font-weight:800;">Your Move</a> (remada baixa, stiff/terra, mesa flexora, elevação lateral e lateral na polia, supino e supino máquina, crucifixo, puxada neutra, agachamento e goblet, leg press, extensora, rosca e martelo, serrote, swing, kickback, woodchop, face pull e tríceps). Wikimedia Commons CC BY 3.0: FitnessScape (remada cavalinho T-bar, remada curvada, desenvolvimento barra, infra suspenso) e DeltaBolic (puxada aberta); CC BY-SA 4.0: Taco fleur (farmer walk — vídeo editado/recortado para o app; o derivado é licenciado sob a mesma CC BY-SA 4.0, ShareAlike); domínio público: CDC (cadeira flexora). Demais vídeos: Pexels e Mixkit. Fontes completas em CREDITOS-VIDEOS.md.</div>
+    <div class="fm-note"><b style="color:var(--text);">Leitura rápida:</b> as fatias 1–3 estão fechadas e publicadas — <b style="color:var(--text);">confiança</b> (fatia 1), <b style="color:var(--text);">primeira impressão</b> (fatia 2) e <b style="color:var(--text);">ficar/pagar</b> (fatia 3). A <b style="color:var(--text);">rodada 3</b> de testes entrou nas v14.42–v14.44 (personal intocável, Hoje/sequência/lembrete, convite/sino e abertura leve). Na <b style="color:var(--text);">v14.48</b> o motor/mente de treinador passou a limitar a sessão por tetos auditáveis; na <b style="color:var(--text);">v14.49</b>, o tempo da esteira (relógio do equipamento, tela bloqueada) e o envio ao ranking no iPhone — as confirmações na esteira e no iPhone reais seguem ditas nos itens. A <b style="color:var(--text);">rodada 4</b> de testes (10 agentes) entrou na <b style="color:var(--text);">v14.50</b>: piso por grupamento e progressão só do exercício exato no motor, TAF em casa/pista com polimento antes da prova, saúde adaptando a seleção, GPS degradado rotulado sem penhasco de precisão, esteira sem duplicar km ao pausar, ficha do personal completa e intocável, graça da sequência visível na manhã pós-falta, tema que restaura ao abrir e fonte grande sem colapsar a navegação — ressalvas de aparelho ditas em cada item. Na <b style="color:var(--text);">v14.51</b> a corrida GPS ganhou tela própria de corrida: duração gigante em movimento, distância em km, calorias estimadas rotuladas (sem peso, sem número), ritmo médio, GPS no topo com degradado/fraco rotulados e PAUSA/cadeado/CONCLUIR grandes — cadeado trava contra toque acidental e destrava segurando 1s. Na <b style="color:var(--text);">v14.52</b> a própria linha da Classificação voltou a mostrar a distância gravada (GPS e esteira) nos 4 períodos — antes aparecia zerada na tela do próprio atleta, embora o valor enviado estivesse certo e os outros vissem o número. Na <b style="color:var(--text);">v14.55</b> entram a lista confirmada e o trecho estimado honesto: adicionar exercício aparecendo na hora sem duplicar, corrida postando uma vez só por runId com ranking honesto, gap/degradado/recuperada rotulados sem inventar distância, GPS recolhendo a esteira com pausada visível, feed no padrão de rede social e ficha escondida atrás de Ver ficha completa. Na <b style="color:var(--text);">v14.56</b> (candidata, aguardando Fiscal/publicação) entra a lista 2: corrida em abas Esteira | Corrida de rua com contagem 3-2-1 no GPS e HIIT &amp; Queima fora da tela (TAF rotulado e alcançável), ficha completa como balão por cima, calendário no canto da Hoje (verde se treinou), card de convite de desafio desativado com Convidar amigos dentro do Criar desafio, sincronizar como rotina com restaurar só em emergência escondida, Mapa só do ADM verificado, botão Checklist lateral e modo foco sem pedágio (pular sem dados confirma, adicionar só na ficha, concluir só no último e voltar pergunta desistir com o anotado salvo); o aviso de trecho estimado também entra no post, na imagem do card e no print. Na <b style="color:var(--text);">v14.54</b> a Hoje ganha o botão grande <b style="color:var(--text);">Treino</b>: resumo rápido da ficha do dia e Começar no modo foco, um exercício por vez anotando nos mesmos dados da ficha, sem perder nada ao sair/pausar. Na <b style="color:var(--text);">v14.53</b> entrar pelo aplicativo e pelo link parou de perguntar toda vez como juntar os dados: sendo a mesma conta/atleta, o app junta os dois lados sozinho com cópia de segurança dos dois antes, sem duplicar treino/corrida e com os totais do ranking juntados; na v14.56 sincronizar vira rotina e junta sozinho, com cópias dos dois lados. O que só o aparelho confirma está dito em cada entrega.<br><br>Créditos de vídeo: Exercise video by <a href="https://ymove.app" target="_blank" rel="noopener" style="color:var(--accent);font-weight:800;">Your Move</a> (remada baixa, stiff/terra, mesa flexora, elevação lateral e lateral na polia, supino e supino máquina, crucifixo, puxada neutra, agachamento e goblet, leg press, extensora, rosca e martelo, serrote, swing, kickback, woodchop, face pull e tríceps). Wikimedia Commons CC BY 3.0: FitnessScape (remada cavalinho T-bar, remada curvada, desenvolvimento barra, infra suspenso) e DeltaBolic (puxada aberta); CC BY-SA 4.0: Taco fleur (farmer walk — vídeo editado/recortado para o app; o derivado é licenciado sob a mesma CC BY-SA 4.0, ShareAlike); domínio público: CDC (cadeira flexora). Demais vídeos: Pexels e Mixkit. Fontes completas em CREDITOS-VIDEOS.md.</div>
   </section>
 
   <!-- ==================== MODO ADM (abas trocam no login do administrador) ==================== -->
@@ -3923,6 +3972,11 @@ setTimeout(window.__apexHideSplash, 6000);
 
 <div class="quick-rest-box" id="quickRestBox"><div><div style="font-size:11px;color:var(--muted);font-weight:800;">DESCANSO</div><div class="quick-rest-clock" id="quickRestClock">01:00</div></div><div style="flex:1;font-size:12px;color:var(--muted);">Respire. Apita e vibra no fim.</div><button class="mini-btn" id="btnMoreQuickRest" type="button">+15s</button><button class="mini-btn" id="btnStopQuickRest" type="button">Pular</button></div>
 <div class="undo-bar" id="undoBar"><span id="undoTxt">Feito</span><button id="btnUndo" type="button">Desfazer</button></div>
+<div id="gpsCountdown" role="dialog" aria-modal="true" aria-label="Contagem para iniciar a corrida">
+  <div id="gpsCountdownNum" aria-live="assertive">3</div>
+  <div id="gpsCountdownTxt">Preparando o GPS… a corrida começa no zero.</div>
+  <button id="btnGpsCountdownCancel" type="button">Cancelar</button>
+</div>
 <div class="gps-paused-bar" id="gpsPausedBar" role="status">
   <span class="gps-paused-txt" id="gpsPausedTxt">&#9208; Corrida GPS pausada</span>
   <button class="mini-btn swap" id="btnGpsPausedResume" type="button">Retomar</button>
@@ -4196,6 +4250,9 @@ setTimeout(window.__apexHideSplash, 6000);
   function updateAdminVisibility() {
     var card = document.getElementById("adminEntryCard");
     if (card) card.style.display = isAdminUser() ? "block" : "none";
+    /* v14.56: Mapa de correcoes so ADM verificado ve/abre. */
+    var mapaBtn = document.getElementById("btnOpenFixMap");
+    if (mapaBtn) mapaBtn.style.display = isVerifiedAdmin() ? "flex" : "none";
     var line = document.getElementById("adminEmailLine");
     if (line && isAdminUser()) line.textContent = "Logado como " + currentUser.email + (currentUser.emailVerified ? " • e-mail verificado ✓" : " • e-mail NÃO verificado — confirme o e-mail para liberar a Administração.");
     var vb = document.getElementById("btnAdmVerifyEmail");
@@ -4962,21 +5019,21 @@ setTimeout(window.__apexHideSplash, 6000);
     if (Number(o.baseCloudTs) > 0) {
       var cloudChanged = Number(o.cloudTs) !== Number(o.baseCloudTs);
       var localChanged = !!o.dirty || Number(o.localTs) > Number(o.syncedLocalTs);
-      /* CONTA-DUPLICADA v14.53 (decisao do dono: manter/juntar): mesma
-         conta ou mesmo atleta dos dois lados = junta sozinho, sem modal
-         toda vez que alterna aplicativo x link. Pessoa diferente no
-         mesmo aparelho continua perguntando. */
-      if (cloudChanged && localChanged) return o.autoMergeOk
-        ? { action: "auto-merge", reason: "ambos-mudaram-mesma-pessoa" }
-        : { action: "ask", reason: "ambos-mudaram" };
+      /* v14.56 (decisao do dono): sincronizar e ROTINA — os dois lados
+         mudaram, junta sozinho (uniao, sem duplicar) com copia de
+         seguranca dos dois lados antes. Nada de modal perguntando;
+         restaurar nao e caminho normal (emergencia escondida). */
+      if (cloudChanged && localChanged)
+        return { action: "auto-merge", reason: "ambos-mudaram-rotina" };
       if (cloudChanged) return { action: "apply-cloud", reason: "so-nuvem-mudou" };
       if (localChanged) return { action: "keep-local-push", reason: "so-local-mudou" };
       return { action: "noop", reason: "sem-mudanca-desde-base" };
     }
     var localOnly = Number(o.localOnly) || 0, cloudOnly = Number(o.cloudOnly) || 0;
-    if (localOnly > 0 && cloudOnly > 0) return o.autoMergeOk ? { action: "auto-merge", reason: "sem-base-mesma-pessoa" } : { action: "ask", reason: "sem-base-ambos-tem-itens" };
-    if (localOnly > 0 && Number(o.cloudTs) >= Number(o.localTs)) return o.autoMergeOk ? { action: "auto-merge", reason: "local-offline-mesma-pessoa" } : { action: "ask", reason: "local-offline-nuvem-mais-nova" };
-    if (cloudOnly > 0 && Number(o.localTs) > Number(o.cloudTs)) return o.autoMergeOk ? { action: "auto-merge", reason: "nuvem-itens-mesma-pessoa" } : { action: "ask", reason: "nuvem-tem-itens-local-mais-novo" };
+    /* v14.56: sem base tambem junta sozinho (uniao + copias dos dois). */
+    if (localOnly > 0 && cloudOnly > 0) return { action: "auto-merge", reason: "sem-base-rotina" };
+    if (localOnly > 0 && Number(o.cloudTs) >= Number(o.localTs)) return { action: "auto-merge", reason: "local-offline-rotina" };
+    if (cloudOnly > 0 && Number(o.localTs) > Number(o.cloudTs)) return { action: "auto-merge", reason: "nuvem-itens-rotina" };
     if (localOnly > 0) return { action: "keep-local-push", reason: "local-mais-novo" };
     if (Number(o.cloudTs) >= Number(o.localTs)) return { action: "apply-cloud", reason: "nuvem-mais-nova-sem-item-local-exclusivo" };
     return { action: "keep-local-push", reason: "local-mais-novo" };
@@ -5034,14 +5091,26 @@ setTimeout(window.__apexHideSplash, 6000);
     try {
       var card = document.getElementById("cloudAccountCard");
       if (!card) return;
+      /* v14.56: sincronizar e rotina; restaurar NAO e caminho normal.
+         A copia e a funcao ficam (protecao), escondidas numa
+         emergencia recolhida dentro de Conta e nuvem. */
+      var box = document.getElementById("syncEmergencyBox");
       var btn = document.getElementById("btnSyncRestoreBackup");
-      if (!syncReadBackup()) { if (btn) btn.style.display = "none"; return; }
+      if (!syncReadBackup()) { if (box) box.style.display = "none"; return; }
+      if (!box) {
+        box = document.createElement("details");
+        box.id = "syncEmergencyBox";
+        box.style.cssText = "margin-top:12px;border:1px solid var(--border);border-radius:14px;padding:10px 12px;";
+        box.innerHTML = '<summary style="cursor:pointer;font-size:12.5px;font-weight:800;color:var(--muted);min-height:32px;">Emergência: cópia guardada deste aparelho</summary>' +
+          '<div style="font-size:12px;color:var(--muted);line-height:1.5;margin:6px 0;">Só para emergência — o normal é sincronizar. A cópia guardada continua aqui, sem ser apagada.</div>';
+        card.appendChild(box);
+      }
       if (!btn) {
         btn = document.createElement("button");
         btn.id = "btnSyncRestoreBackup";
         btn.type = "button";
         btn.className = "btn-secondary";
-        btn.style.cssText = "width:100%;margin-top:10px;padding:12px;";
+        btn.style.cssText = "width:100%;margin-top:6px;padding:12px;";
         btn.textContent = "Restaurar cópia guardada deste aparelho";
         btn.onclick = function () {
           var b = syncReadBackup();
@@ -5054,8 +5123,9 @@ setTimeout(window.__apexHideSplash, 6000);
           });
           if (!ok) showToast("Não foi possível restaurar agora. Nada foi apagado.");
         };
-        card.appendChild(btn);
+        box.appendChild(btn);
       }
+      box.style.display = "block";
       btn.style.display = "block";
     } catch (e) {}
   }
@@ -5170,7 +5240,7 @@ setTimeout(window.__apexHideSplash, 6000);
     syncShowChoice("Seus dados estão em dois lugares", body, [
       { id: "mesclar", kind: "primary", label: "Mesclar os dois (recomendado)", desc: "Junta treinos, corridas e históricos dos dois lados, sem duplicar. Configurações ficam as do lado mais recente. Guardo uma cópia do que está neste aparelho antes." },
       { id: "local", label: "Manter só este aparelho", desc: "Envia o que está aqui para a nuvem, substituindo a versão de lá." },
-      { id: "nuvem", label: "Usar só a nuvem", desc: "Substitui o que está aqui pela versão da nuvem. Guardo uma cópia do que está neste aparelho antes, dá para restaurar em Conta e nuvem." },
+      { id: "nuvem", label: "Usar só a nuvem", desc: "Substitui o que está aqui pela versão da nuvem. Guardo uma cópia do que está neste aparelho antes, a cópia fica guardada na emergência de Conta e nuvem." },
       { id: "depois", label: "Decidir depois", desc: "Nada muda agora e nada é enviado para a nuvem até você decidir. Toque no selo da nuvem para voltar aqui." }
     ], function (choice) {
       if (!choice || choice === "depois") {
@@ -5212,7 +5282,7 @@ setTimeout(window.__apexHideSplash, 6000);
         syncConflictPending = null;
         var okN = syncApplyState(pend.cloudState, {
           uid: pend.uid, cloudTs: pend.cloudTs, requireBackup: false, pushAfter: false, reason: "antes-de-usar-nuvem",
-          toast: "Versão da nuvem aplicada. A cópia do que estava neste aparelho ficou guardada em Conta e nuvem."
+          toast: "Versão da nuvem aplicada. A cópia do que estava neste aparelho ficou guardada."
         });
         if (!okN) { syncConflictPending = pend; updateCloudStatusUI("conflict"); showToast("Não foi possível aplicar a nuvem agora. Nada foi apagado."); }
         else { try { if (typeof commDestinoAfterPull === "function") commDestinoAfterPull(); } catch (e) {} /* FISCAL-v1444 */ }
@@ -5323,7 +5393,7 @@ setTimeout(window.__apexHideSplash, 6000);
           var hadLocal = syncHasLocalData(state);
           var okApply = syncApplyState(cloudState, {
             uid: user.uid, cloudTs: cloudTs, requireBackup: hadLocal, pushAfter: false, reason: "antes-de-aplicar-nuvem",
-            toast: hadLocal ? "Dados da nuvem aplicados. Guardei uma cópia do que estava neste aparelho em Conta e nuvem." : "Dados carregados da nuvem."
+            toast: hadLocal ? "Dados da nuvem aplicados. Guardei uma cópia de segurança do que estava neste aparelho." : "Dados carregados da nuvem."
           });
           if (!okApply) {
             syncConflictPending = { uid: user.uid, cloudState: cloudState, cloudTs: cloudTs, diff: diff };
@@ -5344,7 +5414,7 @@ setTimeout(window.__apexHideSplash, 6000);
           var mergedAuto = syncMergeStates(state, cloudState, localTs, cloudTs);
           var okAuto = backupNuvemOk && syncApplyState(mergedAuto.state, {
             uid: user.uid, cloudTs: cloudTs, requireBackup: true, pushAfter: true, reason: "antes-de-juntar-auto",
-            toast: "Dados juntados automaticamente (aplicativo e link são a mesma conta). Nada foi apagado."
+            toast: "Sincronizado: dados dos dois lados juntados automaticamente. Nada foi apagado."
           });
           if (!okAuto) {
             syncConflictPending = { uid: user.uid, cloudState: cloudState, cloudTs: cloudTs, diff: diff };
@@ -9538,21 +9608,20 @@ setTimeout(window.__apexHideSplash, 6000);
     var btnSaveRunTaf = document.getElementById("btnSaveRunFromBt");
     if (btnSaveRunTaf) btnSaveRunTaf.style.display = isTaf ? "" : "none";
 
-    // 5. Abas personalizadas de cada estilo (Emagrecer / Fortificar / Trincar)
+    // 5. v14.56: protocolo do estilo (HIIT & Queima e afins) DESLIGADO
+    // na tela da corrida — um "Esteira" so, sem aba duplicada. Codigo e
+    // dados (STYLE_TAB_CONFIG/painel) ficam guardados, so nao aparecem.
     var stTabs = document.getElementById("styleTimerTabs");
     var objTabs = document.getElementById("objSubTabs");
     var cfg = STYLE_TAB_CONFIG[m];
+    if (stTabs) stTabs.style.display = "none";
+    setStyleTimerSubTab("esteira");
+    var btnRuaTaf = document.getElementById("btnRuaTaf");
+    if (btnRuaTaf) btnRuaTaf.style.display = isTaf ? "" : "none";
     if (isTaf || !cfg) {
-      if (stTabs) stTabs.style.display = "none";
       if (objTabs) objTabs.style.display = "none";
-      setStyleTimerSubTab("esteira");
       setObjSubTab("painel");
     } else {
-      if (stTabs) {
-        stTabs.style.display = "flex";
-        var pTab = document.getElementById("btnStyleProtoTab");
-        if (pTab) pTab.textContent = cfg.timerTab;
-      }
       var pTitle = document.getElementById("styleProtoTitle");
       var pBody = document.getElementById("styleProtoBody");
       if (pTitle) pTitle.textContent = cfg.protoTitle;
@@ -9588,8 +9657,8 @@ setTimeout(window.__apexHideSplash, 6000);
     if(timerInfo&&!isTaf)timerInfo.textContent="";
     document.body.setAttribute("data-model",m);
     var chs=document.getElementById("corridaHeadSub");
-    if(chs)chs.textContent=isTaf?"Esteira, GPS e atividades do TAF.":"Esteira, GPS e timer de treino.";
-    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.55":"ApexFit \u2022 Treino v14.55"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
+    if(chs)chs.textContent=isTaf?"Esteira, corrida de rua e atividades do TAF.":"Esteira ou corrida de rua — escolha a aba.";
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.56":"ApexFit \u2022 Treino v14.56"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -10880,21 +10949,34 @@ setTimeout(window.__apexHideSplash, 6000);
      (botao na Hoje, no resumo, ou atalho "ver treino"). Iniciar treino
      abre o resumo direto, nunca a ficha. */
   var _fichaAberta = false;
+  var _fichaScrollY = 0;
+  /* v14.56: ficha completa e um BALAO por cima da tela (foco 115 <
+     ficha 130 < catalogo/adicionar 150): fechar volta pra onde estava
+     (Hoje ou modo foco), com o scroll da pagina intacto. Adicionar
+     dentro do balao abre o catalogo ACIMA dele; ao fechar o catalogo,
+     o balao continua aberto com o exercicio destacado. */
   function setFichaAberta(aberta) {
-    _fichaAberta = !!aberta;
+    aberta = !!aberta;
+    if (aberta && !_fichaAberta) _fichaScrollY = window.scrollY || 0;
+    _fichaAberta = aberta;
     var box = document.getElementById("fichaCompleta");
     if (box) box.hidden = !_fichaAberta;
     var b = document.getElementById("btnVerFichaCompleta");
-    if (b) {
-      b.textContent = _fichaAberta ? "Ocultar ficha completa" : "Ver ficha completa";
-      b.setAttribute("aria-expanded", _fichaAberta ? "true" : "false");
+    if (b) b.setAttribute("aria-expanded", _fichaAberta ? "true" : "false");
+    if (!_fichaAberta) {
+      window.scrollTo(0, _fichaScrollY);
+      /* Foco/resumo atras do balao releem os dados (adicionado entra). */
+      if (typeof _tf !== "undefined" && _tf.open) {
+        if (_tf.phase === "resumo") renderTfResumo(); else renderTfFoco();
+      }
+      renderHoje();
     }
     return _fichaAberta;
   }
   function hojeScrollToList() {
     setFichaAberta(true);
-    var el = document.getElementById("exerciseList");
-    if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    var sheet = document.getElementById("fichaSheet");
+    if (sheet) sheet.scrollTop = 0;
   }
   /* v14.55 item 1: exercicio adicionado aparece NA TELA na hora: fecha o
      modal, abre a ficha, rola e destaca o card. Se o teto do motor o
@@ -10902,7 +10984,7 @@ setTimeout(window.__apexHideSplash, 6000);
      Dentro do foco/resumo, re-renderiza a superficie (total muda na hora). */
   function revelarExercicioNaTela(exId) {
     renderDayTabs(); renderExercises();
-    if (typeof _tf !== "undefined" && _tf.open) {
+    if (typeof _tf !== "undefined" && _tf.open && !_fichaAberta) {
       if (_tf.phase === "resumo") renderTfResumo(); else renderTfFoco();
       return "foco";
     }
@@ -11135,7 +11217,10 @@ setTimeout(window.__apexHideSplash, 6000);
 
       /* ---------- Bloco 1: Hoje acionável ---------- */
       html += '<div class="card hoje-hero" data-hoje-bloco="1">';
-      html += '<div class="hoje-greet">' + greet + nome + ' <span class="hoje-greet-sub">• ' + DAY_SHORT[todayId] + ' ' + new Date().getDate() + '</span></div>';
+      var treinouHoje = false;
+      try { treinouHoje = !!activeDatesMap()[getTodayDateStr()] || done > 0; } catch (e) {}
+      html += '<div class="hoje-hero-top"><div class="hoje-greet">' + greet + nome + ' <span class="hoje-greet-sub">• ' + DAY_SHORT[todayId] + ' ' + new Date().getDate() + '</span></div>'
+        + '<button id="btnHojeCal" type="button" class="' + (treinouHoje ? "treinou-hoje" : "") + '" aria-label="Calendário de treinos' + (treinouHoje ? " — você já treinou hoje" : "") + '" title="Calendário">📅</button></div>';
 
       if (isTaf) {
         var goals = getCombinedTafGoals();
@@ -11185,7 +11270,7 @@ setTimeout(window.__apexHideSplash, 6000);
             + '<div class="hoje-sub">Recuperação também é treino — e descanso planejado não quebra sua sequência.'
             + (next ? ' Próximo treino: <strong>' + escHtml(next.data.title || "Treino") + '</strong> ' + (next.emDias === 1 ? 'amanhã' : 'na ' + next.nome) + ' (' + hojeBonusVisibleCount(next.dk) + ' exercícios). Quer treinar hoje mesmo assim? Pode — conta na sequência e sua semana continua igual.' : '')
             + '</div>';
-          if (runner) html += '<button class="hoje-cta hoje-cta-run" id="btnHojeRun" type="button">▶ Correr GPS</button>';
+          if (runner) html += '<button class="hoje-cta hoje-cta-run" id="btnHojeRun" type="button">🏃 Corrida</button>';
           if (next) html += '<button class="' + (runner ? 'hoje-cta2 hoje-cta2-full' : 'hoje-cta') + '" id="btnHojeBonus" type="button">▶ Treinar hoje mesmo assim</button>'
             + '<div class="hoje-row2"><button class="hoje-cta2" id="btnHojeNext" type="button">Ver o treino de ' + next.nome + '</button></div>';
         }
@@ -11213,11 +11298,10 @@ setTimeout(window.__apexHideSplash, 6000);
           ? (sessionData.status === "paused" ? "▶ Treino — continuar (pausado)" : "▶ Treino — em andamento")
           : (done >= total ? "✓ Treino feito — rever resumo" : (done > 0 ? "▶ Treino — continuar" : "▶ Treino"));
         html += '<button class="hoje-cta" id="btnHojeStart" type="button">' + ctaLabel + '</button>';
-        if (runner && !isTaf) html += '<button class="hoje-cta hoje-cta-run" id="btnHojeRun" type="button">▶ Correr GPS</button>';
+        if (runner && !isTaf) html += '<button class="hoje-cta hoje-cta-run" id="btnHojeRun" type="button">🏃 Corrida</button>';
       }
       /* v14.54: o antigo Focar solto saiu — foco agora e pelo botao Treino. */
       html += '<div class="hoje-row2 hoje-hero-tools">'
-        + '<button class="hoje-cta2" id="btnHojeCal" type="button">📅 Calendário</button>'
         + '<button class="hoje-link" id="btnHojeReset" type="button">Limpar marcas</button></div>';
       html += '</div>';
       /* Blocos 2-5 vao DEPOIS da lista de exercicios (hojeRest): a lista
@@ -11243,9 +11327,8 @@ setTimeout(window.__apexHideSplash, 6000);
         var weekStart = new Date(monday); weekStart.setHours(0, 0, 0, 0); /* segunda 00:00, nao meio-dia */
         (state.runHistory || []).forEach(function (r) { if (r && (r.ts || 0) >= weekStart.getTime()) weekKm += (r.distM || 0) / 1000; });
         var semDado = !hojeHasAnyActive();
-        rest += '<div class="card hoje-bloco" data-hoje-bloco="2"><div class="hoje-bloco-head"><span>Minha semana</span>'
+        rest += '<div class="card hoje-bloco" data-hoje-bloco="2"><div class="hoje-bloco-head"><span>Minha sequência</span>'
           + '<strong>' + (semDado ? 'começa no 1º treino 🌱' : st.week + '/' + st.goal + ' dias ativos (' + st.pct + '%)') + '</strong></div>'
-          + '<div class="hoje-dots">' + dots + '</div>'
           + '<div class="hoje-sub">' + (semDado
               ? 'Nenhum treino ainda — e tudo bem: o primeiro acende a semana. Regra justa desde já: 1 falta por semana não zera sua sequência (graça), e seu recorde fica guardado.'
               : (st.frozen && st.streak > 0
@@ -11398,12 +11481,10 @@ setTimeout(window.__apexHideSplash, 6000);
       var bStart = document.getElementById("btnHojeStart");
       if (bStart) bStart.onclick = function () { openTreinoResumo(); };
       var bRun = document.getElementById("btnHojeRun");
+      /* v14.56: botao Corrida da principal so ENTRA na aba Corrida de
+         rua — iniciar e no Iniciar de la (com contagem 3-2-1). */
       if (bRun) bRun.onclick = function () {
-        switchPage("timer");
-        var g = document.getElementById("btnGpsToggle");
-        /* FISCAL: toggle com corrida ativa ENCERRA a corrida. So clica
-           se o botao estiver no estado de comecar; senao so mostra. */
-        if (g && /^Corrida GPS/.test(g.textContent || "")) g.click();
+        switchPage("timer"); setTimerSubTab("rua");
       };
       host.querySelectorAll("[data-hoje-checkin]").forEach(function (btn) {
         btn.onclick = function () {
@@ -11427,9 +11508,9 @@ setTimeout(window.__apexHideSplash, 6000);
         switchPage("comunidade");
       };
       var bGps = document.getElementById("btnHojeGps");
-      if (bGps) bGps.onclick = function () { switchPage("timer"); };
+      if (bGps) bGps.onclick = function () { switchPage("timer"); setTimerSubTab("rua"); };
       var bTimer = document.getElementById("btnHojeTimer");
-      if (bTimer) bTimer.onclick = function () { switchPage("timer"); };
+      if (bTimer) bTimer.onclick = function () { switchPage("timer"); setTimerSubTab("esteira"); };
       var bWarm = document.getElementById("btnHojeWarmup");
       if (bWarm) bWarm.onclick = function () {
         hojeGoToday();
@@ -11634,6 +11715,42 @@ setTimeout(window.__apexHideSplash, 6000);
     window.scrollTo(0, 0);
     return true;
   }
+  /* v14.56 foco: balao de certeza (pular sem dados / desistir). */
+  function tfConfirmSheet(title, body, cancelLabel, okLabel, onOk) {
+    var old = document.getElementById("tfConfirmOverlay");
+    if (old) old.remove();
+    var ov = document.createElement("div");
+    ov.id = "tfConfirmOverlay";
+    ov.className = "tf-confirm";
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-modal", "true");
+    ov.innerHTML = '<div class="tf-confirm-card"><h3></h3><p></p>' +
+      '<div class="tf-confirm-btns">' +
+      '<button class="btn-primary" type="button" data-tf-confirm-cancel></button>' +
+      '<button class="btn-secondary" type="button" data-tf-confirm-ok></button>' +
+      '</div></div>';
+    ov.querySelector("h3").textContent = title;
+    ov.querySelector("p").textContent = body;
+    ov.querySelector("[data-tf-confirm-cancel]").textContent = cancelLabel;
+    ov.querySelector("[data-tf-confirm-ok]").textContent = okLabel;
+    ov.querySelector("[data-tf-confirm-cancel]").onclick = function () { ov.remove(); };
+    ov.querySelector("[data-tf-confirm-ok]").onclick = function () { ov.remove(); onOk(); };
+    ov.addEventListener("click", function (ev) { if (ev.target === ov) ov.remove(); });
+    document.body.appendChild(ov);
+  }
+  /* Sem dados = nada anotado/marcado. Serie marcada sem kg NAO paga
+     pedagio; pre-preenchimento da ultima vez tambem nao conta como
+     anotacao de hoje. Ja pulado nao pergunta de novo. */
+  function tfExSemDados(ex) {
+    if (!ex || ex.done || ex.skippedReason) return false;
+    var logs = Array.isArray(ex.setLogs) ? ex.setLogs : [];
+    if (logs.some(function (s) { return s && s.done; })) return false;
+    var anotado = logs.some(function (s) {
+      return s && (String(s.load || "").trim() || String(s.reps || "").trim());
+    });
+    if (anotado && !ex.prefillNote) return false;
+    return true;
+  }
   function renderTfResumo() {
     var data = tfResumoData(_tf.dk);
     if (!data.total) { tfExit(true); return; }
@@ -11697,13 +11814,11 @@ setTimeout(window.__apexHideSplash, 6000);
         : (data.done || sessionData.status !== "idle"
         ? "▶ Começar — continuar de onde parei" : "▶ Começar"))) + '</button>'
       + '<div class="tf-link-row" style="justify-content:center;">'
-      + '<button class="hoje-link" id="btnTfAdd" type="button">+ Adicionar exercício</button>'
       + '<button class="hoje-link" id="btnTfFicha" type="button">Ver ficha completa</button></div>';
     document.getElementById("btnTfStart").onclick = function () { tfStart(); };
-    document.getElementById("btnTfFicha").onclick = function () {
-      tfExit(true); hojeScrollToList();
-    };
-    document.getElementById("btnTfAdd").onclick = function () { openCatalogModal(); };
+    /* v14.56: adicionar exercicio so na ficha completa (balao por cima;
+       fechar o balao volta pra este resumo). */
+    document.getElementById("btnTfFicha").onclick = function () { hojeScrollToList(); };
     document.querySelectorAll("[data-tf-item]").forEach(function (b) {
       b.onclick = function () {
         _tf.idx = parseInt(b.getAttribute("data-tf-item"), 10) || 0;
@@ -11809,9 +11924,10 @@ setTimeout(window.__apexHideSplash, 6000);
       + '<div class="tf-link-row">'
       + '<button class="hoje-link" id="btnTfHow" type="button">Como fazer / vídeo</button>'
       + '<button class="hoje-link" id="btnTfSwap" type="button">Trocar exercício</button>'
-      + '<button class="hoje-link" id="btnTfAddEx" type="button">+ Adicionar exercício</button>'
       + '<button class="hoje-link" id="btnTfFicha2" type="button">Ver ficha completa</button>'
-      + (_tf.review ? '' : '<button class="hoje-link" id="btnTfFinishEarly" type="button">Concluir treino agora</button>')
+      + (_tf.review ? '' :
+        '<details class="tf-menu"><summary aria-label="Mais opções do treino">⋯</summary>' +
+        '<div class="tf-menu-box"><button id="btnTfFinishEarly" type="button">Concluir treino agora (saída antecipada)</button></div></details>')
       + '</div>';
     document.getElementById("tfBody").innerHTML = html;
     var last = _tf.idx >= data.total - 1;
@@ -11823,13 +11939,27 @@ setTimeout(window.__apexHideSplash, 6000);
         : "Próximo exercício →") + '</button></div>';
     document.getElementById("btnTfPrev").onclick = function () { tfGo(_tf.idx - 1); };
     document.getElementById("btnTfNext").onclick = function () {
-      if (last) { if (_tf.review) tfExit(false); else tfFinish(); }
-      else tfGo(_tf.idx + 1);
+      var avancar = function () {
+        if (last) { if (_tf.review) tfExit(false); else tfFinish(); }
+        else tfGo(_tf.idx + 1);
+      };
+      if (!_tf.review && tfExSemDados(ex)) {
+        tfConfirmSheet("Pular este exercício?",
+          "Você não anotou nada em " + ex.name + " (nenhuma série marcada). " +
+          (last ? "Pular e concluir o treino mesmo assim?" : "Pular mesmo assim?"),
+          "Voltar e anotar", last ? "Pular e concluir" : "Pular exercício",
+          function () {
+            ex.skippedReason = "pulado no foco";
+            ex.setsDate = getTodayDateStr();
+            saveState(); avancar();
+          });
+        return;
+      }
+      avancar();
     };
     document.getElementById("btnTfHow").onclick = function () { openExDetail(ex.id); };
     document.getElementById("btnTfSwap").onclick = function () { openExerciseModal(ex.id, "swap"); };
-    document.getElementById("btnTfAddEx").onclick = function () { openCatalogModal(); };
-    document.getElementById("btnTfFicha2").onclick = function () { tfExit(true); hojeScrollToList(); };
+    document.getElementById("btnTfFicha2").onclick = function () { hojeScrollToList(); };
     var finishEarly = document.getElementById("btnTfFinishEarly");
     if (finishEarly) finishEarly.onclick = function () { tfFinish(); };
     var more = document.getElementById("btnTfRestMore");
@@ -11868,6 +11998,7 @@ setTimeout(window.__apexHideSplash, 6000);
         var sLog = ex.setLogs[parseInt(inp.getAttribute("data-tf-load"), 10)];
         if (!sLog) return;
         sLog.load = inp.value; ex.load = inp.value;
+        ex.prefillNote = "";
         ex.setsDate = getTodayDateStr();
         if (sLog.done) recordExerciseSession(ex);
         saveState();
@@ -11878,6 +12009,7 @@ setTimeout(window.__apexHideSplash, 6000);
         var sLog = ex.setLogs[parseInt(inp.getAttribute("data-tf-reps"), 10)];
         if (!sLog) return;
         sLog.reps = inp.value;
+        ex.prefillNote = "";
         ex.setsDate = getTodayDateStr();
         if (sLog.done) recordExerciseSession(ex);
         saveState();
@@ -11922,6 +12054,7 @@ setTimeout(window.__apexHideSplash, 6000);
     renderDayTabs(); renderExercises();
   }
   window.__apexTreinoFoco = { openResumo: openTreinoResumo,
+    exSemDados: tfExSemDados,
     resumoData: tfResumoData, start: tfStart, go: tfGo, exit: tfExit,
     finish: tfFinish, togglePause: tfTogglePause,
     groupLabel: tfGroupLabel, orderItems: tfOrderItems,
@@ -12594,9 +12727,25 @@ setTimeout(window.__apexHideSplash, 6000);
     drawBox(50, 322, 295, 138, (r.avgPace || "--:--") + " /km", "PACE M\u00c9DIO", "#fb923c");
     drawBox(375, 322, 295, 138, (r.avgKmh || 0).toFixed(1) + " km/h", "VELOCIDADE M\u00c9DIA", "#38bdf8");
 
-    ctx.fillStyle = "#8b9bb0";
-    ctx.font = "600 16px Arial, sans-serif";
-    ctx.fillText("Treino registrado automaticamente pela esteira", 50, 496);
+    /* D3 print: aviso na imagem do resumo; sem trecho, rodape normal. */
+    var printAviso = (typeof apexTrechoEstimadoTxt === "function")
+      ? apexTrechoEstimadoTxt(r) : "";
+    if (printAviso) {
+      ctx.fillStyle = "#fcd34d";
+      ctx.font = "800 16px Arial, sans-serif";
+      var pWords = ("⚠ " + printAviso).split(" "), pLines = [], pCur = "";
+      pWords.forEach(function (w) {
+        var cand = pCur ? pCur + " " + w : w;
+        if (ctx.measureText(cand).width > 620 && pCur) { pLines.push(pCur); pCur = w; }
+        else pCur = cand;
+      });
+      if (pCur) pLines.push(pCur);
+      pLines.slice(0, 2).forEach(function (l, i) { ctx.fillText(l, 50, 486 + i * 22); });
+    } else {
+      ctx.fillStyle = "#8b9bb0";
+      ctx.font = "600 16px Arial, sans-serif";
+      ctx.fillText("Treino registrado automaticamente pela esteira", 50, 496);
+    }
 
     var link = document.createElement("a");
     link.download = "apexfit-corrida-" + getTodayDateStr() + ".png";
@@ -13367,18 +13516,26 @@ setTimeout(window.__apexHideSplash, 6000);
     var titulo = document.getElementById("btCardTitle");
     if (titulo) titulo.textContent = ativa
       ? (gpsPaused ? "Corrida GPS \u2014 pausada" : "Corrida GPS")
-      : "Esteira Bluetooth";
+      : (_corridaAba === "rua" ? "Corrida de rua (GPS)" : "Esteira Bluetooth");
     var sub = document.getElementById("corridaHeadSub");
     if (sub) sub.textContent = ativa
       ? (gpsPaused ? "Corrida GPS pausada \u2014 retome quando quiser."
                    : "Corrida GPS em andamento.")
-      : "Esteira, GPS e timer de treino.";
+      : "Esteira ou corrida de rua \u2014 escolha a aba.";
     var expandBtn = document.getElementById("btnExpandirEsteira");
     if (expandBtn && !expandBtn.__apexBound) {
       expandBtn.__apexBound = true;
-      expandBtn.onclick = function () {
-        document.body.classList.toggle("esteira-expandida");
-      };
+      expandBtn.onclick = function () { setTimerSubTab("esteira"); };
+      var verRua = document.getElementById("btnVerCorridaRua");
+      if (verRua && !verRua.__apexBound) {
+        verRua.__apexBound = true;
+        verRua.onclick = function () { setTimerSubTab("rua"); };
+      }
+      var ruaTaf = document.getElementById("btnRuaTaf");
+      if (ruaTaf && !ruaTaf.__apexBound) {
+        ruaTaf.__apexBound = true;
+        ruaTaf.onclick = function () { setTimerSubTab("taf"); };
+      }
     }
     var bar = document.getElementById("gpsPausedBar");
     if (bar) {
@@ -13709,8 +13866,8 @@ setTimeout(window.__apexHideSplash, 6000);
     releaseGpsWakeLock();
     var btnGps = document.getElementById("btnGpsToggle");
     if (btnGps) {
-      btnGps.textContent = "Corrida GPS (Rua)";
-      btnGps.className = "btn-orange";
+      btnGps.textContent = "\u25B6 Iniciar corrida (GPS)";
+      btnGps.className = "btn-orange big-run-btn rua-aba-so";
     }
     var box = document.getElementById("gpsRunControls");
     if (box) box.style.display = "none";
@@ -13786,24 +13943,80 @@ setTimeout(window.__apexHideSplash, 6000);
     };
   } catch (e) {}
 
+  /* v14.56: Iniciar no GPS = contagem 3-2-1 grande, cancelavel, com o
+     GPS aquecendo (watch temporario descartado: tempo/distancia so
+     contam do zero). Retomada de corrida guardada NAO passa pela
+     contagem (volta na hora, como antes). */
+  var _gpsCountdown = null;
+  function gpsCountdownCancel(msg) {
+    if (!_gpsCountdown) return;
+    clearInterval(_gpsCountdown.timer);
+    if (_gpsCountdown.warmId !== null && navigator.geolocation)
+      navigator.geolocation.clearWatch(_gpsCountdown.warmId);
+    _gpsCountdown = null;
+    var ov = document.getElementById("gpsCountdown");
+    if (ov) ov.classList.remove("show");
+    if (msg) showToast(msg);
+  }
+  function gpsCountdownStart() {
+    var ov = document.getElementById("gpsCountdown");
+    var num = document.getElementById("gpsCountdownNum");
+    var txt = document.getElementById("gpsCountdownTxt");
+    if (!ov || !num) { startGpsRunNow(); return; }
+    var left = 3;
+    _gpsCountdown = { timer: null, warmId: null };
+    num.textContent = "3";
+    if (txt) txt.textContent = "Preparando o GPS\u2026 a corrida come\u00e7a no zero.";
+    ov.classList.add("show");
+    var cancelBtn = document.getElementById("btnGpsCountdownCancel");
+    if (cancelBtn) cancelBtn.onclick = function () {
+      gpsCountdownCancel("Contagem cancelada \u2014 corrida n\u00e3o come\u00e7ou.");
+    };
+    try {
+      _gpsCountdown.warmId = navigator.geolocation.watchPosition(
+        function () {
+          if (_gpsCountdown && txt)
+            txt.textContent = "GPS localizado \u2713 \u2014 a corrida come\u00e7a no zero.";
+        },
+        function (err) {
+          if (err && err.code === 1)
+            gpsCountdownCancel("Permiss\u00e3o de localiza\u00e7\u00e3o negada \u2014 corrida n\u00e3o come\u00e7ou.");
+        },
+        { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 });
+    } catch (e) {}
+    _gpsCountdown.timer = setInterval(function () {
+      left -= 1;
+      if (left > 0) { num.textContent = String(left); return; }
+      gpsCountdownCancel("");
+      startGpsRunNow();
+    }, 1000);
+  }
   function toggleGpsRun() {
     var btnGps = document.getElementById("btnGpsToggle");
+    if (_gpsCountdown) {
+      gpsCountdownCancel("Contagem cancelada \u2014 corrida n\u00e3o come\u00e7ou.");
+      return;
+    }
     if (gpsWatchId !== null) {
       if (gpsHeroLock.isLocked()) { showToast("Tela travada. Segure o cadeado por 1s para destravar."); return; } /* v14.51 */
       finishGpsRun("Corrida GPS");
       return;
     }
-
     if (!navigator.geolocation) {
       showToast("Seu navegador n\u00e3o suporta GPS / Geolocaliza\u00e7\u00e3o.");
       return;
     }
-
     if (!window.__apexRecovering && apexRunPendingInfo()) {
       apexRunDismissedFor = null;
       apexRunRecoveryCheck(true);
       return;
     }
+    if (window.__apexRecovering) { startGpsRunNow(); return; }
+    gpsCountdownStart();
+  }
+  function startGpsRunNow() {
+    var btnGps = document.getElementById("btnGpsToggle");
+    setTimerSubTab("rua");
     setRunMetricsMode("gps");
     if (typeof tmClock !== "undefined" && tmClock.phase() !== "idle") tmClock.finish("Esteira parada (salvo antes do GPS)", Date.now());
     if (typeof tmResetAll === "function") tmResetAll();
@@ -13844,7 +14057,7 @@ setTimeout(window.__apexHideSplash, 6000);
     document.getElementById("btStatusText").textContent = "Buscando sinal de GPS...";
     if (btnGps) {
       btnGps.textContent = "Parar e Salvar GPS";
-      btnGps.className = "btn-primary";
+      btnGps.className = "btn-primary big-run-btn rua-aba-so";
     }
 
     if (navigator.wakeLock && typeof navigator.wakeLock.request === "function") {
@@ -14733,6 +14946,7 @@ setTimeout(window.__apexHideSplash, 6000);
   // aparelho seguem ditas no how de cada item.
   var FIX_MAP = [
     { area: "Entrada / Hoje", items: [
+      { s:"pend", t:"Calendário embaixo e semana ocupando a Hoje; checklist escondido", ver:"v14.56", how:"Candidata v14.56, aguardando Fiscal/publicação: botão de calendário no canto superior direito da Hoje, verde se já treinou hoje e normal se não, abrindo o calendário de passados e futuros; a semana (bolinhas) sai debaixo, sequência e lembrete opt-in continuam alcançáveis no bloco da sequência. Botãozinho Checklist na lateral, em cima do Iniciar, abre o checklist diário. Aparelho real é a checagem que resta." },
       { s:"ok",   t:"Não nasce mais TAF — nada pré-marcado no onboarding", ver:"v14.36", how:"Objetivo, sexo e nível começam vazios; Continuar sem escolher avisa." },
       { s:"ok",   t:"Valor antes de conta, com splash na abertura", ver:"v14.36", how:"Primeira tela é treino de exemplo. Ressalva: em rede muito ruim o splash pode demorar a aparecer (fatia 3)." },
       { s:"ok",   t:"Sequência conta corrida e meta usa seus dias", ver:"v14.38", how:"Corrida entra na sequência; quem treina 3x vê 3/3 = 100%, nunca /7." },
@@ -14746,6 +14960,7 @@ setTimeout(window.__apexHideSplash, 6000);
       { s:"ok",   t:"Fonte 2x colapsava a navegação em 320px e a pílula sumia atrás da barra", ver:"v14.50", how:"Barra inferior com teto de altura e rótulo em até 2 linhas, pílula de estatísticas acima da barra e grades sem vazamento à direita em 1,3x/2x — provado em render 320px claro/escuro; a fonte real do sistema só o aparelho confirma." }
     ]},
     { area: "Treino", items: [
+      { s:"pend", t:"Ficha completa inline e foco com pedágio/saídas soltas", ver:"v14.56", how:"Candidata v14.56, aguardando Fiscal/publicação: Ver ficha completa abre como balão por cima da tela (fechar volta pra onde estava, Hoje ou foco; adicionar dentro abre o catálogo acima do balão e volta com o exercício destacado, conferido em 320px). Foco: Próximo sem nada anotado/marcado pede certeza de pular (série marcada sem kg não paga pedágio), adicionar exercício só na ficha completa, Concluir só no último no botão principal (saída antecipada no ⋯) e voltar pergunta desistir dizendo que o anotado fica salvo. Aparelho real é a checagem que resta." },
       { s:"ok",   t:"Adicionar exercício entrava atrás do modal e duplicava; ficha de musculação sempre aberta", ver:"v14.55", how:"Publicado na v14.55: adicionar fecha o modal e mostra o exercício na tela na hora (destaque na ficha; fora da sessão pelo teto vem rotulado), já na lista vira Adicionado ✓ sem duplicar (tocar de novo remove o adicionado ou aplica outro preset — preset/edição que reduziria séries anotadas/feitas pede confirmação antes de apagar anotação; ficha do personal intocável). Ficha escondida: só abre em Ver ficha completa, iniciar treino abre o resumo direto, e anotar/trocar/adicionar seguem alcançáveis no foco/resumo/ficha. Uso real no aparelho é a checagem que resta." },
       { s:"ok",   t:"Botão grande Treino na Hoje com resumo rápido e modo foco", ver:"v14.54", how:"Botão Treino abre resumo da ficha do dia (exercícios, grupamento, séries, tempo estimado) e Começar entra no modo foco: um exercício por vez, anotar série/carga nos mesmos dados da ficha, descanso por timestamp (pulado/encerrado não ressuscita ao voltar, concluir para o timer), próximo exercício, sair/pausar sem perder o anotado, posição guardada por modelo/conta, rever treino feito sem iniciar sessão nova e concluir pelo fluxo normal (salva 1x, sequência/Hoje). Descanso não inventa treino; TAF/corrida da ficha aparecem rotulados. Publicado na v14.54; uso real no aparelho é a checagem que resta." },
       { s:"ok",   t:"Motor montava sessao gigante (10 musculacao + 2 TAF, ~38 series, tecnicas empilhadas e shuttle no fim)", ver:"v14.48", how:"Mente de treinador por regras auditaveis: teto de exercicios/series por nivel com o TAF dentro do teto (substitui, nao soma), maximo 2 exercicios por padrao de movimento, no maximo 1 tecnica avancada por sessao (nenhuma no iniciante), explosivo no inicio, check-in dentro do teto, frequencia e volume semanal por grupamento respeitados, descanso por tipo e retorno apos falta com carga reduzida. Nenhuma prova do edital some em 2-4x (1x/semana cada prova, declarado na ficha); teto semanal tambem vale pro iniciante; tecnica do personal conta no orcamento; bi-set/conjugado conta series e padroes dos dois movimentos (definicao declarada); check-in Leve reduz exercicios e series. Corrigido e publicado na v14.48 (Fiscal verde)." },
@@ -14768,8 +14983,9 @@ setTimeout(window.__apexHideSplash, 6000);
       { s:"ok",   t:"Link do personal levava 1 dia e o reenvio não removia nem respeitava a carga prescrita", ver:"v14.50", how:"Link novo leva a ficha completa (todos os dias, na ordem, com carga prescrita; item TAF prescrito vai junto e TAF de sistema fica fora com aviso). Reenvio casa renomeio sem duplicar, remove o que o personal retirou (preview lista o que sai), mantém exercício próprio do aluno e a carga prescrita nunca é sobrescrita por pré-preenchimento nem progressão. Link antigo de 1 dia continua abrindo sem apagar os outros dias." }
     ]},
     { area: "Corrida / GPS", items: [
+      { s:"pend", t:"Corrida misturada: Esteira duplicada, HIIT & Queima e GPS sem contagem", ver:"v14.56", how:"Candidata v14.56, aguardando Fiscal/publicação: abas Esteira | Corrida de rua com um Esteira só, Conectar Esteira só na aba dela e Iniciar (GPS) só na de rua, com contagem 3-2-1 grande e cancelável e GPS aquecendo durante (tempo/distância só do zero; retomada de corrida guardada não espera contagem). HIIT & Queima sai da tela (código/dados ficam), relógio/frequência cardíaca dentro de Mais opções, botão Corrida da principal só entra na aba sem iniciar, e o TAF (timer de tiros) segue alcançável e rotulado no modo TAF (aba TAF e botão na Corrida de rua). Esteira/GPS reais são a checagem que resta." },
       { s:"ok",   t:"Corrida postava duplicado/sem estado e outros atletas apareciam zerados no ranking", ver:"v14.55", how:"Publicado na v14.55: post da corrida uma vez só, amarrado ao runId estável no automático, no card e no manual/importado, com Postado ✓ conferível no servidor (apagado em outro aparelho/ADM reposta num toque, sem duplicar) e enviando travado virando Tentar novamente após 60s (relógio adiantado não trava) e conferir Postado legado com distância atualizada não duplica — o doc do estado casa por identidade; botão do ranking honesto por causa (Entre na conta / Ative a participação / Tentar novamente só rede) e retry só do ranking. Outros zerados: chave de semana legada ou documento sem chaves de período não casava com o período atual — legado de ciclo só vale com updatedAt dentro da semana atual (vencido zera, sem inventar km) e sem mexer na conta de totais. GPS ativo/pausado com título Corrida GPS, esteira recolhida expansível e sessão pausada visível/alcançável em qualquer aba, acima de foco/modal/card. Aparelho real é a checagem que resta." },
-      { s:"ok",   t:"Corrida recuperada/degradada parecia medição exata", ver:"v14.55", how:"Publicado na v14.55: gap de GPS, trecho degradado ou corrida recuperada do registro guardado mostram “trecho estimado — …; não é medição exata” na tela ao vivo, no resumo, na lista Postar corrida, na legenda do card e no cartão de recuperação, com a marca guardada no resumo/histórico. Distância, pace, ranking e post não mudam: gap continua não contado, nenhuma distância é inventada. Post na Comunidade e imagem do card ainda sem o aviso. Aparelho real (GPS/APK, iPhone) é a checagem que resta." },
+      { s:"ok",   t:"Corrida recuperada/degradada parecia medição exata", ver:"v14.55+v14.56", how:"Publicado: gap de GPS, trecho degradado ou corrida recuperada mostram “trecho estimado — …; não é medição exata” na tela ao vivo, no resumo, na lista Postar corrida, na legenda do card e no cartão de recuperação (v14.55), e também no post da Comunidade, na imagem do card e no print do resumo (v14.56). Distância, pace, ranking e post não mudam: gap continua não contado, nenhuma distância é inventada. Aparelho real (GPS/APK, iPhone) é a checagem que resta." },
       { s:"ok",   t:"Esteira: 3min virava 5min no telefone (creep/tela bloqueada)", ver:"v14.49", how:"Tempo vem do relogio da propria esteira (FTMS) ancorado na sessao, com relogio de parede de reserva — nunca soma de pacotes. Parada/creep de 0,1km/h sustentado encerra e salva uma vez; pausa curta retoma com a pausa fora do pace; silencio/tela bloqueada reconcilia ao voltar. Falta confirmar na esteira real com o telefone bloqueado." },
       { s:"ok",   t:"Ranking nao enviava no iPhone/Bluefy e fingia que enviou", ver:"v14.49", how:"Envio com fila guardada no aparelho: pendente visivel, sucesso so apos confirmacao do servidor, reenvio automatico (internet/login/abrir Classificacao) e botao Enviar agora. No Bluefy, entrar com e-mail e senha dentro do app (link abre o Safari e nao volta). Corrida nunca some: total recuperado do historico sem duplicar. Falta confirmar no iPhone do colega." },
       { s:"ok",   t:"Parado conta 0m e tela bloqueada registra", ver:"v14.40/APK v10", how:"Filtro anti-jitter no APK e agora também no navegador/PWA: parado ~0m nos dois." },
@@ -14790,6 +15006,7 @@ setTimeout(window.__apexHideSplash, 6000);
       { s:"ok",   t:"TAF de quem treina em casa/pista recebia ficha de academia e simulado na véspera da prova", ver:"v14.50", how:"Local de treino no cadastro (academia ou casa/pista): em casa a ficha TAF troca aparelho/esteira por pista, flexão, remada invertida, peso corporal e garrafas/mochila. Polimento ancorado na data da prova: véspera é ativação leve (sem simulado, tiro forte nem barra máxima) e a semana da prova reduz volume/intensidade, declarado no dia. Ressalva: casa adapta o modelo TAF; outros objetivos em casa seguem ficha de academia por enquanto." }
     ]},
     { area: "Comunidade", items: [
+      { s:"pend", t:"Card “Entre em um desafio e convide” ocupando a tela de Desafios", ver:"v14.56", how:"Candidata v14.56, aguardando Fiscal/publicação: card desativado (sai da tela) e Convidar amigos mora dentro do Criar desafio — convite genérico antes de criar e, ao criar, o desafio abre já com o Convidar amigos dele. Uso real é a checagem que resta." },
       { s:"ok",   t:"Feed fora do padrão de rede social (resultado em cima, botões grandes, seguir solto)", ver:"v14.55", how:"Publicado na v14.55: nome/hora em cima, avatar com bolinha + pra seguir (alvo de toque 44px; sem login/participação avisa em vez de botão morto; já segue = sem +), ⋯ no canto com seguir/deixar, apagar só dono/ADM, denunciar e bloquear, resultado no centro e botoezinhos curtir/comentar/compartilhar embaixo. Envio do post não mudou." },
       { s:"ok",   t:"Seguir, curtir e postar liberados", ver:"v14.35", how:"Regras do servidor publicadas e verificadas: tudo respondendo 200." },
       { s:"ok",   t:"Erro não culpa o usuário e post avisa se falhar", ver:"v14.35", how:"“NÃO foi postado” com tentar de novo, sem duplicar." },
@@ -14802,6 +15019,7 @@ setTimeout(window.__apexHideSplash, 6000);
       { s:"ok",   t:"Abrir 1 exercício baixava o pacote de imagens inteiro (~2,0 MB)", ver:"v14.44", how:"Agora baixa só a imagem daquele exercício (dezenas de KB, cache de mídia mantido); com economia de dados o vídeo não baixa sozinho. Publicado na v14.44; medição no aparelho é checagem de uso real." }
     ]},
     { area: "Conta / Sync", items: [
+      { s:"pend", t:"Sincronizar perguntando e restaurar como caminho normal; Mapa aberto pra todos", ver:"v14.56", how:"Candidata v14.56, aguardando Fiscal/publicação: sincronizar vira rotina — os dois lados mudaram, junta sozinho (união sem duplicar) com cópia de segurança dos dois lados antes, sem modal perguntando. Restaurar sai do caminho normal e fica escondido como emergência recolhida em Conta e nuvem, sem apagar cópias nem a função. Mapa de correções só o ADM verificado vê e abre (botão escondido e rota bloqueada pros demais). Conta real nos dois aparelhos é a checagem que resta." },
       { s:"ok",   t:"Login Google nativo e folha que fecha sozinha", ver:"APK v5/v6", how:"Seletor de contas do Android; logou, cai direto no app." },
       { s:"ok",   t:"Sync não apaga treino feito offline", ver:"v14.35", how:"Mescla por item ou pergunta antes, com cópia de segurança." },
       { s:"ok",   t:"Erros em português e login enxuto", ver:"v14.36", how:"Google primeiro, secundários recolhidos, nenhum código cru em inglês." },
@@ -14814,7 +15032,7 @@ setTimeout(window.__apexHideSplash, 6000);
   ];
   function renderFixMap() {
     var host = document.getElementById("fixMapAreas");
-    if (!host) return;
+    if (!host || !isVerifiedAdmin()) return;
     host.innerHTML = FIX_MAP.map(function (a, i) {
       var ok = a.items.filter(function (x) { return x.s === "ok"; }).length;
       var items = a.items.map(function (x) {
@@ -14840,6 +15058,7 @@ setTimeout(window.__apexHideSplash, 6000);
 
   function switchPage(pageId) {
     if (!pageId) return;
+    if (pageId === "mapa" && !isVerifiedAdmin()) pageId = "rotina";
     if (pageId.indexOf("adm-") === 0 && !adminMode) pageId = "treino";
     if (focusModeActive && pageId !== "treino" && typeof setFocusMode === "function") setFocusMode(false);
     if (pageId === "evolucao" && !_visitedPages.evolucao) setEvoSubTab(state.activeModel === "taf" ? "taf" : "objetivo");
@@ -14857,13 +15076,34 @@ setTimeout(window.__apexHideSplash, 6000);
   }
 
 
+  /* v14.56: abas Esteira | Corrida de rua (| TAF no modo TAF). Esteira e
+     rua dividem o mesmo painel de dados (ids/handlers intactos); a aba
+     so mostra os botoes dela. TAF (timer de tiros) segue alcancavel e
+     rotulado: aba TAF + botao na Corrida de rua, so no modo TAF. */
+  var _corridaAba = "esteira";
   function setTimerSubTab(subId) {
+    if (subId !== "esteira" && subId !== "rua" && subId !== "taf") subId = "esteira";
+    if (subId !== "taf") _corridaAba = subId;
+    var page = document.getElementById("page-timer");
+    if (page) page.setAttribute("data-corrida-aba", _corridaAba);
     document.querySelectorAll("#timerSubTabs .chip").forEach(function (c) {
-      c.classList.toggle("active", c.getAttribute("data-tsub") === subId);
+      var on = c.getAttribute("data-tsub") === subId;
+      c.classList.toggle("active", on);
+      c.setAttribute("aria-selected", on ? "true" : "false");
     });
     document.querySelectorAll(".timer-subpane").forEach(function (p) {
-      p.classList.toggle("active", p.id === "tsub-" + subId);
+      p.classList.toggle("active",
+        p.id === (subId === "taf" ? "tsub-taf" : "tsub-esteira"));
     });
+    var titulo = document.getElementById("btCardTitle");
+    var gpsAtiva = typeof gpsWatchId !== "undefined" && gpsWatchId !== null;
+    if (titulo && !gpsAtiva) titulo.textContent =
+      _corridaAba === "rua" ? "Corrida de rua (GPS)" : "Esteira Bluetooth";
+    var sub = document.getElementById("corridaHeadSub");
+    if (sub && !gpsAtiva) sub.textContent =
+      (state.activeModel === "taf")
+        ? "Esteira, corrida de rua e atividades do TAF."
+        : "Esteira ou corrida de rua — escolha a aba.";
   }
 
 
@@ -19894,8 +20134,42 @@ var ANIM_TARGET = {
     if(kind==="corrida"){
       var stats=data.stats.filter(function(s){return show[s.key]!==false;}).slice(0,4);
       var showRoute=show.rota!==false&&data.track&&data.track.length>=2;
+      /* aviso antes da grade: no quadrado a grade encolhe p/ caber */
+      var avisoTxt=data.trechoEstimado?("⚠ "+data.trechoEstimado):"";
+      var avisoH=0;
+      if(avisoTxt){
+        /* D3 card: o aviso vai NA IMAGEM (nao so na legenda), faixa com
+           fundo contrastante logo abaixo da data, fonte grande p/ ler
+           reduzido a 320px, quebra em ate 3 linhas sem cortar o texto.
+           Nao muda distancia/pace/ranking; sem trecho, sem faixa. */
+        var avisoW=W-M*2, avisoFont=stories?36:32, avisoLines=[];
+        var wrapAviso=function(size){
+          ctx.font="800 "+size+"px Arial, Helvetica, sans-serif";
+          var words=avisoTxt.split(" "),lines=[],cur="";
+          words.forEach(function(w){
+            var cand=cur?cur+" "+w:w;
+            if(ctx.measureText(cand).width>avisoW-56&&cur){lines.push(cur);cur=w;}
+            else cur=cand;
+          });
+          if(cur)lines.push(cur);
+          return lines;
+        };
+        avisoLines=wrapAviso(avisoFont);
+        while(avisoLines.length>3&&avisoFont>26){avisoFont-=2;avisoLines=wrapAviso(avisoFont);}
+        var avisoLineH=Math.round(avisoFont*1.28);
+        avisoH=avisoLines.length*avisoLineH+36;
+        var avisoY=stories?262:204;
+        ctx.fillStyle=opts.theme==="claro"?"rgba(255,251,235,.94)":"rgba(0,0,0,.62)";
+        roundRectPath(ctx,M,avisoY,avisoW,avisoH,24);ctx.fill();
+        ctx.strokeStyle="#f59e0b";ctx.lineWidth=3;ctx.stroke();
+        ctx.fillStyle=opts.theme==="claro"?"#92400e":"#fcd34d";
+        ctx.font="800 "+avisoFont+"px Arial, Helvetica, sans-serif";
+        avisoLines.forEach(function(l,i){
+          ctx.fillText(l,M+28,avisoY+18+avisoFont+i*avisoLineH);
+        });
+      }
       var baseY=stories?H-300:H-190; // base do bloco de stats
-      var statH=stories?190:164;
+      var statH=stories?190:(avisoTxt?132:164);
       // grade de stats 2 colunas
       var cols=2,cellW=(W-M*2-24)/2;
       var rows=Math.ceil(stats.length/cols);
@@ -19908,7 +20182,7 @@ var ANIM_TARGET = {
         ctx.fillText(s.label,cx+30,cy+(stories?52:46));
         ctx.fillStyle=theme.text;
         var val=s.value+(s.unit?" "+s.unit:"");
-        fitFont(ctx,val,"900",stories?72:56,cellW-56);
+        fitFont(ctx,val,"900",stories?72:(avisoTxt?44:56),cellW-56);
         ctx.fillText(val,cx+30,cy+statH-(stories?52:40));
       });
       // distância gigante acima da grade
@@ -19921,12 +20195,13 @@ var ANIM_TARGET = {
       var dw=ctx.measureText(data.distKm).width;
       ctx.fillStyle=theme.accent;ctx.font="900 84px Arial, Helvetica, sans-serif";
       ctx.fillText("km",M+dw+22,distY);
-      // rota mini-mapa
+      // rota mini-mapa (aviso de trecho estimado tem prioridade de espaco)
       if(showRoute){
         var routeH=stories?430:300;
-        var routeY=(stories?330:250);
-        if(routeY+routeH<distY-(stories?300:240))
-          drawRouteMini(ctx,data.track,M,routeY,W-M*2,routeH,theme);
+        var routeY=(stories?330:250)+(avisoH?avisoH+28:0);
+        var routeAvail=distY-(stories?300:240)-routeY;
+        if(routeAvail>180)
+          drawRouteMini(ctx,data.track,M,routeY,W-M*2,Math.min(routeH,routeAvail),theme);
       }
     }else{
       // progresso: título + linhas grandes
@@ -20611,7 +20886,17 @@ var ANIM_TARGET = {
     // Focus mode events (independent of session timer)
     document.getElementById("btnEnterFocus").onclick = function () { openTreinoResumo(state.activeDay); };
     document.getElementById("btnExitFocus").onclick = function () { setFocusMode(false); };
-    document.getElementById("btnTfExit").onclick = function () { tfExit(false); };
+    document.getElementById("btnTfExit").onclick = function () {
+      if (_tf.open && _tf.phase === "foco" && !_tf.review) {
+        tfConfirmSheet("Desistir do treino agora?",
+          "O que você já anotou fica salvo na ficha — nada se perde. " +
+          "Dá pra continuar depois pelo botão Treino, de onde parou.",
+          "Continuar treinando", "Sair — anotado fica salvo",
+          function () { tfExit(false); });
+        return;
+      }
+      tfExit(false);
+    };
     document.getElementById("btnTfPause").onclick = function () { tfTogglePause(); };
     document.getElementById("btnFocusGoTimer").onclick = function () { switchPage("timer"); };
 
@@ -20620,9 +20905,22 @@ var ANIM_TARGET = {
        Comecar do resumo); ficha so via Ver ficha completa. */
     document.getElementById("btnSessionStart").onclick = function () { openTreinoResumo(); };
     var _btnFicha = document.getElementById("btnVerFichaCompleta");
-    if (_btnFicha) _btnFicha.onclick = function () {
-      setFichaAberta(!_fichaAberta);
-      if (_fichaAberta) hojeScrollToList();
+    if (_btnFicha) _btnFicha.onclick = function () { hojeScrollToList(); };
+    var _btnFichaFechar = document.getElementById("btnFichaFechar");
+    if (_btnFichaFechar) _btnFichaFechar.onclick = function () { setFichaAberta(false); };
+    var _fichaBox = document.getElementById("fichaCompleta");
+    if (_fichaBox) _fichaBox.addEventListener("click", function (ev) {
+      if (ev.target === _fichaBox) setFichaAberta(false);
+    });
+    var _btnChecklist = document.getElementById("btnChecklistLateral");
+    if (_btnChecklist) _btnChecklist.onclick = function () {
+      switchPage("rotina"); setAccountSubTab("perfil");
+      var card = document.getElementById("checklistCard");
+      var det = card && card.closest ? card.closest("details") : null;
+      if (det) det.open = true;
+      var alvo = det || card;
+      if (alvo && alvo.scrollIntoView)
+        setTimeout(function () { alvo.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
     };
     document.getElementById("btnSessionPause").onclick = pauseWorkoutSession;
     document.getElementById("btnSessionFinish").onclick = function () {
@@ -21428,7 +21726,7 @@ var ANIM_TARGET = {
     var startX = 0, startY = 0, startTime = 0, tracking = false;
     function mainOrder() { return adminMode ? ["adm-painel", "adm-clientes", "adm-ranking", "adm-saude"] : ["treino", "timer", "comunidade", "evolucao", "rotina"]; }
     function getEvoOrder() { return state.activeModel === "taf" ? ["taf", "corrida", "peso", "objetivo"] : ["corrida", "peso", "objetivo"]; }
-    function getTimerOrder() { return state.activeModel === "taf" ? ["esteira", "taf"] : ["esteira"]; }
+    function getTimerOrder() { return state.activeModel === "taf" ? ["esteira", "rua", "taf"] : ["esteira", "rua"]; }
     function getAcctOrder() { return ["perfil", "treino", "config"]; }
 
     function getActiveMainPage() {
@@ -21439,7 +21737,8 @@ var ANIM_TARGET = {
     function getActiveSubTab(pageId) {
       if (pageId === "timer") {
         var elT = document.querySelector(".timer-subpane.active");
-        return elT ? elT.id.replace("tsub-", "") : "esteira";
+        if (elT && elT.id === "tsub-taf") return "taf";
+        return _corridaAba || "esteira";
       }
       if (pageId === "evolucao") {
         var el = document.querySelector(".evo-subpane.active");
@@ -21902,6 +22201,11 @@ var ANIM_TARGET = {
     if (run.elapsedSec) parts.push(fmtSec(run.elapsedSec));
     if (run.avgPace) parts.push("pace " + run.avgPace + "/km");
     if (run.hrAvg) parts.push("FC média " + Math.round(run.hrAvg) + " bpm");
+    /* D3 post: aviso no proprio post (summary pre-line no feed), nao so
+       na legenda do card. Distancia/pace/ranking intactos. */
+    var trechoTxt = (typeof apexTrechoEstimadoTxt === "function")
+      ? apexTrechoEstimadoTxt(run) : "";
+    if (trechoTxt) parts.push("\n⚠ " + trechoTxt);
     return {
       uid: uid,
       displayName: commCleanText(displayName, 40) || "Atleta",
@@ -21909,7 +22213,7 @@ var ANIM_TARGET = {
       runId: run.runId ? String(run.runId).slice(0, 80) : "",
       model: "corrida",
       title: "Corrida de " + km + " km",
-      summary: parts.join(" • ").slice(0, 1200),
+      summary: parts.join(" • ").replace(" • \n", "\n").slice(0, 1200),
       visibility: "public",
       authorPhotoDataUrl: commValidPhoto(ensureCommunityState().photoDataUrl, COMM_PROFILE_PHOTO_MAX) ? ensureCommunityState().photoDataUrl : "",
       likeCount: 0,
@@ -23005,11 +23309,18 @@ var ANIM_TARGET = {
       '<textarea id="commChDesc" maxlength="300" placeholder="Ex.: Quero um desafio de 30 flexões por dia, sendo provada com vídeo no feed, dentro do desafio"></textarea>' +
       '<div class="comm-ch-examples">' + examples.map(function (e) { return '<button class="mini-btn swap" type="button" data-ch-example="' + escHtml(e) + '">' + escHtml(e) + '</button>'; }).join("") + '</div>' +
       '<button class="btn-primary" id="btnChParse" type="button" style="width:100%;">Interpretar desafio ✨</button>' +
+      '<button class="btn-secondary" id="btnChCreatorInvite" type="button" style="width:100%;margin-top:8px;">⇪ Convidar amigos</button>' +
       '<div id="commChParsed"></div>');
     if (!sheet) return;
     sheet.querySelectorAll("[data-ch-example]").forEach(function (b) {
       b.onclick = function () { sheet.querySelector("#commChDesc").value = b.getAttribute("data-ch-example"); };
     });
+    var creatorInvite = sheet.querySelector("#btnChCreatorInvite");
+    if (creatorInvite) creatorInvite.onclick = function () {
+      commDoShare({ title: "ApexFit",
+        text: "Bora treinar comigo no ApexFit? Vou criar um desafio na Comunidade e quero você nele 🏆",
+        url: commShareBase() });
+    };
     sheet.querySelector("#btnChParse").onclick = function () {
       var text = sheet.querySelector("#commChDesc").value;
       if (!commCleanText(text, 300)) { showToast("Descreva o desafio primeiro."); return; }
@@ -23061,8 +23372,9 @@ var ANIM_TARGET = {
         }).catch(function () {
           showToast("Desafio salvo neste aparelho; sem conexão pra publicar agora.");
         });
-        commChModalClose();
         renderCommChallengeList();
+        /* Criou: abre o desafio (la dentro tem Convidar amigos dele). */
+        commOpenCustomChallenge(ch.id);
       };
     };
   }
@@ -24261,7 +24573,10 @@ var ANIM_TARGET = {
     if (!post) return;
     var text = (post.displayName || "Atleta") + " no ApexFit: " +
       (post.title || "Treino concluído") +
-      (post.summary ? " \u2014 " + String(post.summary).split("\n")[0] : "");
+      (post.summary ? " \u2014 " + String(post.summary).split("\n")[0] +
+        (String(post.summary).indexOf("trecho estimado") >= 0
+          ? "\n⚠ " + String(post.summary).split("\n").slice(1).join(" ").replace(/^⚠\s*/, "")
+          : "") : "");
     commDoShare({ title: "ApexFit", text: text,
       url: commDestinoUrl(commShareBase(), "perfil", post.uid) });
   }
@@ -24471,9 +24786,10 @@ var ANIM_TARGET = {
     // Treino: jornada/plano sai da frente dos exercícios do dia
     archWrap([document.getElementById("jornadaCard")], "Jornada e plano", "Meta, fases e semana atual");
     // Corrida: conectar e métricas na frente; relógio e extras dentro de botões
-    archWrap([archRowOf("btnHrConnectTimer")], "Relógio e frequência cardíaca", "Pulseira, relógio ou cinta Bluetooth");
-    archWrap([archRowOf("btnResetBtDist"), archRowOf("btnBtReconnect"), document.getElementById("manualRunBox")],
-      "Mais opções da corrida", "Modo manual, zerar distância e ajuda para conectar");
+    /* v14.56: relogio/FC mora dentro de Mais opcoes, junto do resto. */
+    archWrap([archRowOf("btnHrConnectTimer"), archRowOf("btnResetBtDist"),
+              archRowOf("btnBtReconnect"), document.getElementById("manualRunBox")],
+      "Mais opções", "Relógio e frequência cardíaca, modo manual, zerar distância e ajuda para conectar");
     // Evolução: resumo e gráfico principal na frente; detalhe e postar dentro de botões
     archWrap([document.getElementById("tafIndividualChartsCard")], "Gráficos detalhados por prova", "Histórico de cada prova, um por um");
     archWrap([document.getElementById("runShareCard")], "Postar corrida", "Card para Stories e Feed");
