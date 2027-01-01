@@ -1,6 +1,6 @@
-/* ApexFit service worker v14.57 (corrida: sem botoes recolhida, pontinho de sessao no chip da aba; candidato, Fiscal antes de publicar)
+/* ApexFit service worker v14.62 (teto so automatico + aquecimento na area de Treino; candidato local, Fiscal antes de publicar)
  *
- * - App shell versionado (apexfit-shell-v14-57): troca a cada versão.
+ * - App shell versionado (apexfit-shell-v14-62): troca a cada versão.
  * - Mídia (apexfit-media-v5): vídeos/imagens dos exercícios e SDK do
  *   Firebase. v14.47 adicionou 28 vídeos/posters e trocou o farmer (mesmo nome
  *   de arquivo): cache de mídia novo pra não servir o farmer sintético antigo;
@@ -10,7 +10,7 @@
  * - Mídia: cache-first + revalida em segundo plano (stale-while-
  *   revalidate), com teto de itens (limpeza dos mais antigos).
  */
-const SHELL_CACHE = "apexfit-shell-v14-57";
+const SHELL_CACHE = "apexfit-shell-v14-62";
 const MEDIA_CACHE = "apexfit-media-v5"; /* rodada2: tbarRow reeditado (trim tela vermelha), mesmo nome de arquivo */
 const MEDIA_MAX_ITEMS = 220;
 const NAV_TIMEOUT_MS = 3000;
