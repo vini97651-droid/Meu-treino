@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino v14.57</title>
+<title>ApexFit &bull; Treino v14.62</title>
 <script>
 /* RODADA4-UI bug 11: tema salvo aplicado ANTES da primeira pintura.
    applyTheme grava a chave rapida apexfit_theme_v1; aparelho antigo sem
@@ -1633,7 +1633,7 @@ body[data-model]:not([data-model="taf"]) #evoSubTabs{grid-template-columns:repea
 #timerSubTabs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;overflow:visible}
 body[data-model]:not([data-model="taf"]) #timerSubTabs{grid-template-columns:1fr}
 #timerSubTabs .chip{width:100%}
-#styleTimerTabs .chip,#objSubTabs .chip{flex:1}
+#objSubTabs .chip{flex:1}
 .ex-opts-grid>*:last-child{grid-column:1/-1}
 
 /* ===== FATIA2: primeira impressão ===== */
@@ -2001,6 +2001,35 @@ img,video,canvas,svg{max-width:100%}
   .floating-stats-pill{right:8px}
   .floating-session-dock{right:8px}
 }
+/* ===== Fase1 v14.58: header vivo + nav sem partir + corrida casando ===== */
+/* 1 header: os 3 botoes existiam com display:none no pai. Voltam em
+   linha propria no celular (320px nao cabe marca + 3 pilulas), cada
+   um com efeito real: objetivo abre o modal, Entrar abre login/conta,
+   Instalar dispara o prompt (ou a instrucao honesta do Chrome). */
+.app-header{flex-wrap:wrap}
+.brand{min-width:0;flex:1 1 auto}
+.brand>div{min-width:0}
+.brand-title,.brand-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.header-actions{flex:1 1 100%;gap:6px}
+.header-actions .pill-btn,.header-actions .cloud-pill{flex:1 1 0;min-width:0;min-height:44px;justify-content:center;text-align:center;overflow-wrap:anywhere}
+@media (min-width:600px){.header-actions{flex:0 1 auto}.header-actions .pill-btn,.header-actions .cloud-pill{flex:0 1 auto}}
+/* 3 nav 320px/fonte grande: rotulo numa linha so, sem partir a palavra
+   (antes overflow-wrap:anywhere + line-clamp partia "Comunidad/e").
+   A fonte do rotulo encolhe na proporcao da fonte do sistema
+   (--apex-font-scale, sonda __apexFontScale): barra fixa legivel sem
+   estourar a coluna de 64px em 320px, mesmo a 200%. */
+#mainNav .nav-btn>span:not(.nav-icon):not(.comm-nav-badge),#adminNav .nav-btn>span:not(.nav-icon):not(.comm-nav-badge){
+  display:block;width:100%;max-width:100%;min-width:0;text-align:center;
+  white-space:nowrap;overflow:visible;overflow-wrap:normal;word-break:keep-all;hyphens:none;
+  font-size:calc(clamp(8.5px,2.85vw,11px) / var(--apex-font-scale,1));letter-spacing:-.2px;line-height:1.1}
+.nav-btn{overflow-wrap:normal}
+/* 4 corrida: sessao do outro lado nao vaza parciais/status na aba
+   acesa; pontinho no chip continua avisando a sessao. */
+body.gps-corrida-ativa #page-timer[data-corrida-aba="esteira"] #runLiveInfo,
+body.gps-corrida-ativa #page-timer[data-corrida-aba="esteira"] #runSplits,
+body.esteira-sessao-ativa #page-timer[data-corrida-aba="rua"] #runLiveInfo,
+body.esteira-sessao-ativa #page-timer[data-corrida-aba="rua"] #runSplits{display:none!important}
+#styleProtoDetails .arch-body{padding:0 16px 14px}
 </style>
 </head>
 <body>
@@ -2052,8 +2081,8 @@ setTimeout(window.__apexHideSplash, 6000);
       <button class="ob-back-btn hidden" id="btnObBack" type="button">&#8592;</button>
       <div class="ob-progress-wrap">
         <div class="ob-step-meta">
-          <span id="obStepLabel">Passo 1 de 5</span>
-          <span id="obStepPct">20%</span>
+          <span id="obStepLabel">Passo 1 de 2</span>
+          <span id="obStepPct">50%</span>
         </div>
         <div class="ob-prog-track"><div class="ob-prog-fill" id="obProgFill"></div></div>
       </div>
@@ -2061,7 +2090,7 @@ setTimeout(window.__apexHideSplash, 6000);
 
     <!-- STEP 1: FOCO DO CLIENTE -->
     <div class="ob-step active" id="ob-step-1">
-      <div class="ob-hero-badge">&#9889; Avalia&ccedil;&atilde;o R&aacute;pida &bull; 1 min</div>
+      <div class="ob-hero-badge">&#9889; Plano em 2 passos &bull; menos de 1 min</div>
       <h1 class="ob-title">Qual &eacute; o seu foco principal agora?</h1>
       <p class="ob-sub">Escolha seu objetivo para montarmos seu treino, descanso e metas do jeito certo. Sem escolha, a gente n&atilde;o presume nada por voc&ecirc;.</p>
 
@@ -2107,26 +2136,23 @@ setTimeout(window.__apexHideSplash, 6000);
 
       <div class="ob-warn" id="obWarn1" role="alert"></div>
       <div class="ob-footer">
-        <button class="ob-next-btn" id="btnObNext1" type="button">Continuar Avalia&ccedil;&atilde;o &rarr;</button>
+        <button class="ob-next-btn" id="btnObNext1" type="button">Continuar &rarr;</button>
         <button class="ob-skip-btn" id="btnObSkipLater" type="button">Agora n&atilde;o &mdash; quero s&oacute; olhar o app primeiro</button>
       </div>
     </div>
 
     <!-- STEP 2: IDENTIFICACAO & EXPERIENCIA -->
     <div class="ob-step" id="ob-step-2">
-      <div class="ob-hero-badge">&#128075; Prazer em te conhecer</div>
-      <h1 class="ob-title">Como podemos te chamar?</h1>
-      <p class="ob-sub">Personalizamos seu painel e o ritmo do treino para o seu objetivo.</p>
+      <div class="ob-hero-badge">&#127919; &Uacute;ltimo passo</div>
+      <h1 class="ob-title">Seu n&iacute;vel e seus dias</h1>
+      <p class="ob-sub">S&oacute; isso monta seu plano. Nome, medidas e sa&uacute;de voc&ecirc; refina depois do primeiro treino &mdash; sem n&uacute;mero inventado.</p>
 
-      <div class="field">
-        <label for="obName">Seu primeiro nome</label>
-        <input class="input" id="obName" type="text" placeholder="Ex: Seu nome" style="padding:13px;font-size:16px;font-weight:700;" />
-      </div>
-
-      <div class="section-label" style="margin:10px 0 6px;">Sexo biol&oacute;gico (gasto cal&oacute;rico e metas)</div>
-      <div class="ob-sex-grid">
-        <button class="ob-choice-btn" data-sex="M" type="button">&#9794; Masculino</button>
-        <button class="ob-choice-btn" data-sex="F" type="button">&#9792; Feminino</button>
+      <div id="obSexBox" style="display:none;">
+        <div class="section-label" style="margin:10px 0 6px;">Sexo (os &iacute;ndices do TAF mudam por sexo)</div>
+        <div class="ob-sex-grid">
+          <button class="ob-choice-btn" data-sex="M" type="button">&#9794; Masculino</button>
+          <button class="ob-choice-btn" data-sex="F" type="button">&#9792; Feminino</button>
+        </div>
       </div>
 
       <div class="section-label" style="margin:10px 0 6px;">Seu n&iacute;vel atual na academia</div>
@@ -2136,14 +2162,14 @@ setTimeout(window.__apexHideSplash, 6000);
         <button class="ob-choice-btn" data-level="avancado" type="button" style="font-size:12px;padding:11px 6px;">Avan&ccedil;ado</button>
       </div>
 
-      <div class="section-label" style="margin:14px 0 6px;">Quantos dias por semana voc&ecirc; consegue treinar? (opcional)</div>
+      <div class="section-label" style="margin:14px 0 6px;">Quantos dias por semana voc&ecirc; consegue treinar?</div>
       <div class="ob-days-grid" id="obDaysGrid">
         <button class="ob-choice-btn" data-days="2" type="button">2 dias</button>
         <button class="ob-choice-btn" data-days="3" type="button">3 dias</button>
         <button class="ob-choice-btn" data-days="4" type="button">4 dias</button>
         <button class="ob-choice-btn" data-days="5" type="button">5+ dias</button>
       </div>
-      <div style="font-size:11.5px;color:var(--muted);">Quem est&aacute; come&ccedil;ando monta a ficha com esses dias (sem escolher, s&atilde;o 3). D&aacute; pra mudar depois.</div>
+      <div style="font-size:11.5px;color:var(--muted);">A ficha &eacute; montada com esses dias. D&aacute; pra mudar depois.</div>
 
       <div class="section-label" style="margin:14px 0 6px;">Onde voc&ecirc; treina? (opcional)</div>
       <div class="ob-sex-grid">
@@ -2152,24 +2178,45 @@ setTimeout(window.__apexHideSplash, 6000);
       </div>
       <div style="font-size:11.5px;color:var(--muted);">Casa/pista troca esteira e m&aacute;quinas por peso corporal e pista no TAF.</div>
 
+      <details class="card arch-details" id="obHealthDetails" style="margin-top:14px;">
+        <summary><span><span class="arch-title">Dor ou condi&ccedil;&atilde;o de sa&uacute;de?</span><div class="arch-sub">Opcional agora &mdash; d&aacute; pra informar depois do 1&ordm; treino</div></span><span class="arch-chev">&#9662;</span></summary>
+        <div class="arch-body" style="padding:0 16px 14px;">
+          <div style="font-size:12.5px;line-height:1.55;margin-bottom:10px;">O ApexFit monta treinos por regras de programa&ccedil;&atilde;o e <strong>n&atilde;o substitui</strong> profissional de educa&ccedil;&atilde;o f&iacute;sica, m&eacute;dico ou fisioterapeuta, nem faz diagn&oacute;stico. Dor no peito, falta de ar fora do normal, tontura ou desmaio: pare e procure atendimento.</div>
+          <button class="btn-secondary" id="btnObHealthNow" type="button" style="width:100%;padding:12px;">Informar dor/condi&ccedil;&atilde;o agora</button>
+        </div>
+      </details>
+
       <div class="ob-warn" id="obWarn2" role="alert"></div>
       <div class="ob-footer">
-        <button class="ob-next-btn" id="btnObNext2" type="button">Pr&oacute;ximo: Suas Medidas &rarr;</button>
+        <button class="ob-next-btn" id="btnObNext2" type="button">Montar Meu Plano &#10024;</button>
       </div>
     </div>
 
     <!-- STEP 3: PESO, ALTURA, IDADE -->
     <div class="ob-step" id="ob-step-3">
-      <div class="ob-hero-badge">&#128207; Biometria Inteligente</div>
-      <h1 class="ob-title">Ajuste suas medidas atuais</h1>
-      <p class="ob-sub">Arraste os controles e veja suas metas calculadas em tempo real.</p>
+      <div class="ob-hero-badge">&#128207; Refinar meu plano</div>
+      <h1 class="ob-title">Nome e medidas (opcional)</h1>
+      <p class="ob-sub">S&oacute; preencha o que quiser: campo vazio continua &ldquo;n&atilde;o informado&rdquo;, sem n&uacute;mero inventado. Metas de &aacute;gua/prote&iacute;na/IMC s&oacute; aparecem com a sua medida.</p>
+
+      <div class="field">
+        <label for="obName">Seu primeiro nome</label>
+        <input class="input" id="obName" type="text" placeholder="Ex: Seu nome" style="padding:13px;font-size:16px;font-weight:700;" />
+      </div>
+
+      <div id="obSexBoxRefino">
+        <div class="section-label" style="margin:10px 0 6px;">Sexo (gasto cal&oacute;rico e metas)</div>
+        <div class="ob-sex-grid">
+          <button class="ob-choice-btn" data-sex-refino="M" type="button">&#9794; Masculino</button>
+          <button class="ob-choice-btn" data-sex-refino="F" type="button">&#9792; Feminino</button>
+        </div>
+      </div>
 
       <div class="slider-card">
         <div class="slider-head">
           <span class="section-label">Peso Atual</span>
           <div class="row" style="gap:6px;">
-            <input class="input" id="obWeightInput" type="number" min="40" max="160" step="0.5" value="70.0" style="width:84px;padding:5px 8px;font-size:13px;font-weight:800;text-align:right;" />
-            <span class="slider-val" style="font-size:15px;"><span id="obWeightVal">70.0</span> kg</span>
+            <input class="input" id="obWeightInput" type="number" min="40" max="160" step="0.5" placeholder="kg" style="width:84px;padding:5px 8px;font-size:13px;font-weight:800;text-align:right;" />
+            <span class="slider-val" style="font-size:15px;"><span id="obWeightVal">não informado</span></span>
           </div>
         </div>
         <input class="range-inp" id="obWeightSlider" type="range" min="40" max="160" step="0.5" value="70" />
@@ -2179,8 +2226,8 @@ setTimeout(window.__apexHideSplash, 6000);
         <div class="slider-head">
           <span class="section-label">Altura</span>
           <div class="row" style="gap:6px;">
-            <input class="input" id="obHeightInput" type="number" min="140" max="210" step="1" value="170" style="width:84px;padding:5px 8px;font-size:13px;font-weight:800;text-align:right;" />
-            <span class="slider-val" style="font-size:15px;"><span id="obHeightVal">170</span> cm</span>
+            <input class="input" id="obHeightInput" type="number" min="140" max="210" step="1" placeholder="cm" style="width:84px;padding:5px 8px;font-size:13px;font-weight:800;text-align:right;" />
+            <span class="slider-val" style="font-size:15px;"><span id="obHeightVal">não informado</span></span>
           </div>
         </div>
         <input class="range-inp" id="obHeightSlider" type="range" min="140" max="210" step="1" value="170" />
@@ -2190,8 +2237,8 @@ setTimeout(window.__apexHideSplash, 6000);
         <div class="slider-head">
           <span class="section-label">Idade</span>
           <div class="row" style="gap:6px;">
-            <input class="input" id="obAgeInput" type="number" min="16" max="75" step="1" value="25" style="width:84px;padding:5px 8px;font-size:13px;font-weight:800;text-align:right;" />
-            <span class="slider-val" style="font-size:15px;"><span id="obAgeVal">25</span> anos</span>
+            <input class="input" id="obAgeInput" type="number" min="16" max="75" step="1" placeholder="anos" style="width:84px;padding:5px 8px;font-size:13px;font-weight:800;text-align:right;" />
+            <span class="slider-val" style="font-size:15px;"><span id="obAgeVal">não informado</span></span>
           </div>
         </div>
         <input class="range-inp" id="obAgeSlider" type="range" min="16" max="75" step="1" value="25" />
@@ -2199,21 +2246,22 @@ setTimeout(window.__apexHideSplash, 6000);
 
       <div class="live-stats-strip">
         <div class="live-stat-box">
-          <div class="live-stat-num" id="obLiveImc">24.2</div>
+          <div class="live-stat-num" id="obLiveImc">—</div>
           <div class="live-stat-lbl" id="obLiveImcLbl">IMC</div>
         </div>
         <div class="live-stat-box">
-          <div class="live-stat-num" id="obLiveWater" style="color:var(--accent);">2.5 L</div>
+          <div class="live-stat-num" id="obLiveWater" style="color:var(--accent);">—</div>
           <div class="live-stat-lbl">&Aacute;gua / dia</div>
         </div>
         <div class="live-stat-box">
-          <div class="live-stat-num" id="obLiveProt" style="color:var(--orange);">126 g</div>
+          <div class="live-stat-num" id="obLiveProt" style="color:var(--orange);">—</div>
           <div class="live-stat-lbl">Prote&iacute;na alvo</div>
         </div>
       </div>
 
       <div class="ob-footer">
-        <button class="ob-next-btn" id="btnObNext3" type="button">Pr&oacute;ximo: Sa&uacute;de &amp; Cuidados &rarr;</button>
+        <button class="ob-next-btn" id="btnObNext3" type="button">Pr&oacute;ximo: Sa&uacute;de &rarr;</button>
+        <button class="ob-skip-btn" id="btnObRefinoSkip" type="button">Agora n&atilde;o &mdash; refino depois</button>
       </div>
     </div>
 
@@ -2221,10 +2269,10 @@ setTimeout(window.__apexHideSplash, 6000);
     <div class="ob-step" id="ob-step-4">
       <div class="ob-hero-badge">&#129658; Seguran&ccedil;a no Treino</div>
       <h1 class="ob-title">Alguma condi&ccedil;&atilde;o de sa&uacute;de ou dor?</h1>
-      <p class="ob-sub">Marque se houver algo que possa prejudicar algum exerc&iacute;cio. O app destaca alertas e trocas seguras.</p>
+      <p class="ob-sub">Marque se houver algo que possa prejudicar algum exerc&iacute;cio &mdash; ou &ldquo;Nenhuma restri&ccedil;&atilde;o&rdquo; se n&atilde;o houver. Sem marcar, fica &ldquo;n&atilde;o informado&rdquo;. O app destaca alertas e trocas seguras.</p>
 
       <div class="health-grid" id="obHealthGrid">
-        <button class="health-chip none-chip selected" data-health="nenhuma" type="button">&#9989; Nenhuma restri&ccedil;&atilde;o</button>
+        <button class="health-chip none-chip" data-health="nenhuma" type="button">&#9989; Nenhuma restri&ccedil;&atilde;o</button>
         <button class="health-chip" data-health="joelho" type="button">&#129461; Dor no joelho</button>
         <button class="health-chip" data-health="lombar" type="button">&#129460; Lombar / H&eacute;rnia</button>
         <button class="health-chip" data-health="ombro" type="button">&#128170; Dor no ombro</button>
@@ -2258,7 +2306,7 @@ setTimeout(window.__apexHideSplash, 6000);
         <h2 style="margin:0 0 6px;font-size:20px;font-weight:900;">Personalizando seu app...</h2>
         <p style="margin:0 0 18px;font-size:13px;color:var(--muted);">Ajustando exerc&iacute;cios, descanso e seguran&ccedil;a</p>
         <div class="ob-build-item" id="buildStep1">&#9203; Definindo ficha semanal e descansos</div>
-        <div class="ob-build-item" id="buildStep2">&#9203; Calculando metas de &aacute;gua, prote&iacute;na e IMC</div>
+        <div class="ob-build-item" id="buildStep2">&#9203; Conferindo o que voc&ecirc; informou</div>
         <div class="ob-build-item" id="buildStep3">&#9203; Sincronizando seu plano e alertas de sa&uacute;de</div>
       </div>
 
@@ -2285,10 +2333,10 @@ setTimeout(window.__apexHideSplash, 6000);
       <div class="brand-sub" id="headerSub">Plano Personalizado</div>
     </div>
   </div>
-  <div class="header-actions" style="display:none;">
-    <button class="pill-btn accent" id="btnModeBadge" type="button">TAF &#9662;</button>
-    <button class="cloud-pill local" id="btnCloudStatus" type="button">&#9729;&#65039; Entrar</button>
-    <button class="pill-btn blue" id="btnHeaderInstall" type="button">Instalar</button>
+  <div class="header-actions">
+    <button class="pill-btn accent" id="btnModeBadge" type="button" aria-label="Trocar objetivo de treino">Objetivo &#9662;</button>
+    <button class="cloud-pill local" id="btnCloudStatus" type="button" aria-label="Entrar na conta ou ver sincronização">&#9729;&#65039; Entrar</button>
+    <button class="pill-btn blue" id="btnHeaderInstall" type="button" aria-label="Instalar o ApexFit na tela inicial">Instalar</button>
   </div>
 </header>
 
@@ -2363,6 +2411,10 @@ setTimeout(window.__apexHideSplash, 6000);
 
 
 
+    <!-- v14.62: aquecimento na area de Treino (ficha), antes da lista;
+         tambem no topo do resumo do botao Treino. Nao fica mais no
+         fim da tela inicial. -->
+    <div id="warmupCard"></div>
     <div id="exerciseList"></div>
 
     <button class="add-ex-btn" id="btnOpenCatalog" type="button">+ Adicionar exerc&iacute;cio</button>
@@ -2373,7 +2425,6 @@ setTimeout(window.__apexHideSplash, 6000);
     <div id="hojeRest" style="margin-top:14px;"></div>
     <div id="firstRunBanner"></div>
     <div id="beginnerBanner"></div>
-    <div id="warmupCard"></div>
     <div id="jornadaCard"></div>
   </section>
 
@@ -2387,11 +2438,7 @@ setTimeout(window.__apexHideSplash, 6000);
     </div>
 
     <div class="timer-subpane active" id="tsub-esteira">
-      <div class="h-scroll" id="styleTimerTabs" style="display:none;margin-bottom:10px;">
-        <button class="chip blue-chip active" data-stsub="esteira" type="button">Esteira</button>
-        <button class="chip" data-stsub="protocolo" type="button" id="btnStyleProtoTab">Protocolo</button>
-      </div>
-      <div class="style-timer-pane active" id="stsub-esteira">
+      <div id="stsub-esteira">
       <div class="card bt-box">
       <div class="row" style="margin-bottom:8px;">
         <div>
@@ -2472,15 +2519,15 @@ setTimeout(window.__apexHideSplash, 6000);
         <button class="mini-btn" id="btnSaveRunFromBt" data-taf-only type="button" style="flex:1;padding:9px;">Salvar dist&acirc;ncia no TAF</button>
 
       </div>
-      <div class="row-wrap" style="gap:8px;margin-top:6px;">
+      <div class="row-wrap esteira-aba-so" style="gap:8px;margin-top:6px;">
         <button class="mini-btn" id="btnResetBtDist" type="button" style="flex:1;padding:9px;">Zerar dist.</button>
         <button class="mini-btn swap" id="btnToggleDiag" type="button" style="flex:1;padding:9px;">Como conectar?</button>
       </div>
-      <div class="row-wrap" style="gap:8px;margin-top:6px;">
+      <div class="row-wrap esteira-aba-so" style="gap:8px;margin-top:6px;">
         <button class="mini-btn" id="btnBtReconnect" type="button" style="flex:1;padding:9px;display:none;">Reconectar última esteira</button>
         <button class="mini-btn" id="btnManualRun" type="button" style="flex:1;padding:9px;">Modo manual (sem Bluetooth)</button>
       </div>
-      <div id="manualRunBox" style="display:none;margin-top:10px;">
+      <div id="manualRunBox" class="esteira-aba-so" style="display:none;margin-top:10px;">
         <div class="grid-3" style="gap:8px;">
           <div class="field"><label for="inpManualSpeed">Velocidade (km/h)</label><input class="input" id="inpManualSpeed" type="number" step="0.1" min="0" placeholder="Ex: 10" /></div>
           <div class="field"><label for="inpManualDist">Distância (m)</label><input class="input" id="inpManualDist" type="number" step="1" min="0" placeholder="Ex: 2400" /></div>
@@ -2537,12 +2584,13 @@ setTimeout(window.__apexHideSplash, 6000);
       </div>
     </div>
       </div>
-      <div class="style-timer-pane" id="stsub-protocolo" style="display:none;">
-        <div class="card">
-          <div class="section-label accent" style="margin-bottom:6px;" id="styleProtoTitle">Protocolo do Estilo</div>
-          <div style="font-size:13px;color:var(--text);" id="styleProtoBody"></div>
+      <details class="card arch-details" id="styleProtoDetails" style="display:none;">
+        <summary><span><span class="arch-title" id="styleProtoSummary">Guia do seu objetivo</span><div class="arch-sub">Como usar a corrida no seu objetivo — toque para abrir</div></span><span class="arch-chev">&#9662;</span></summary>
+        <div class="arch-body">
+          <div class="section-label accent" style="margin-bottom:6px;" id="styleProtoTitle">Guia do seu objetivo</div>
+          <div style="font-size:13px;color:var(--text);line-height:1.55;" id="styleProtoBody"></div>
         </div>
-      </div>
+      </details>
     </div>
 
     <div class="timer-subpane" id="tsub-taf" data-taf-only>
@@ -2803,6 +2851,51 @@ setTimeout(window.__apexHideSplash, 6000);
         </div>
       </div>
     </div>
+    <details class="card share-import" id="corridaRelogioCard" style="margin-top:14px;">
+      <summary><span><span class="si-title">⌚ Relógio, pulseira e importar corrida</span><span class="si-sub" style="display:block;">FC ao vivo, arquivo FIT/TCX/GPX, lançamento manual e exportar histórico</span></span><span class="si-chev">&#9662;</span></summary>
+      <div class="si-body">
+<div class="si-group" id="wearableHub">
+          <div class="si-group-title">&#8986; Receber dados do rel&oacute;gio/pulseira</div>
+          <div class="hint">3 jeitos de trazer os dados: <strong>1)</strong> conectar a frequ&ecirc;ncia card&iacute;aca ao vivo por Bluetooth (igual &agrave; esteira); <strong>2)</strong> importar o arquivo do treino exportado pelo app do rel&oacute;gio (FIT, TCX ou GPX); <strong>3)</strong> lan&ccedil;ar na m&atilde;o os n&uacute;meros que o rel&oacute;gio mostrou. Depois de salvar, o card de postagem abre pronto.</div>
+          <div class="row" style="gap:8px;align-items:center;margin:8px 0;">
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:15px;font-weight:900;">&#10084;&#65039; <span id="hrBpmHub">-- bpm</span></div>
+              <div style="font-size:11.5px;color:var(--muted);" id="hrStatusHub">Nenhum sensor conectado</div>
+              <div style="font-size:11.5px;color:var(--muted);" id="hrZonesHub"></div>
+            </div>
+          </div>
+          <div class="si-actions">
+            <button class="btn-primary" id="btnHrConnect" type="button">Conectar rel&oacute;gio/pulseira (FC)</button>
+            <button class="btn-secondary" id="btnHrReconnect" type="button" style="display:none;">Reconectar &uacute;ltimo sensor</button>
+            <button class="btn-secondary" id="btnHrDisconnect" type="button" style="display:none;">Desconectar FC</button>
+            <button class="btn-secondary" id="btnImportWatchFile" type="button">Importar arquivo do rel&oacute;gio (FIT/TCX/GPX)</button>
+          </div>
+          <div class="hint" style="margin-top:8px;">Para o Bluetooth ao vivo, o rel&oacute;gio/pulseira precisa <strong>transmitir a frequ&ecirc;ncia card&iacute;aca</strong>: em muitos modelos isso fica em configura&ccedil;&otilde;es de sensores, &ldquo;transmitir FC&rdquo; ou ao iniciar um treino. Cintas de peito Bluetooth tamb&eacute;m funcionam. No Android use o Chrome; no iPhone, o navegador Bluefy. Se o seu rel&oacute;gio n&atilde;o transmite, use o arquivo exportado ou o lan&ccedil;amento manual. O ApexFit &eacute; um app web (PWA) e n&atilde;o consegue ler direto o Health Connect/Apple Sa&uacute;de &mdash; por isso os 3 jeitos acima.</div>
+          <div style="margin-top:12px;">
+            <div class="si-group-title">Lan&ccedil;ar corrida do rel&oacute;gio na m&atilde;o</div>
+            <div class="grid-2" style="gap:8px;">
+              <div class="field"><label for="inpWatchDistKm">Dist&acirc;ncia (km)</label><input class="input" id="inpWatchDistKm" type="text" inputmode="decimal" placeholder="Ex: 5,20" /></div>
+              <div class="field"><label for="inpWatchTimeMin">Tempo (min)</label><input class="input" id="inpWatchTimeMin" type="text" inputmode="decimal" placeholder="Ex: 28" /></div>
+              <div class="field"><label for="inpWatchHrAvg">FC m&eacute;dia (bpm)</label><input class="input" id="inpWatchHrAvg" type="number" step="1" min="0" placeholder="Ex: 152" /></div>
+              <div class="field"><label for="inpWatchHrMax">FC m&aacute;xima (bpm)</label><input class="input" id="inpWatchHrMax" type="number" step="1" min="0" placeholder="Ex: 178" /></div>
+              <div class="field"><label for="inpWatchCalories">Calorias (kcal)</label><input class="input" id="inpWatchCalories" type="number" step="1" min="0" placeholder="Ex: 340" /></div>
+              <div class="field"><label for="inpWatchWhen">Data e hora</label><input class="input" id="inpWatchWhen" type="datetime-local" /></div>
+            </div>
+            <button class="btn-primary" id="btnSaveWatchManual" type="button" style="width:100%;padding:12px;">Salvar corrida do rel&oacute;gio e montar card</button>
+          </div>
+        </div>
+        <div class="si-group">
+          <div class="si-group-title">Importar e exportar</div>
+          <div class="hint">CSV do Strong/Hevy ou corrida GPX/TCX/FIT do rel&oacute;gio, com pr&eacute;via antes de importar. Nada sai do aparelho.</div>
+          <div class="si-actions">
+            <button class="btn-secondary" id="btnImportFile" type="button">Importar CSV / GPX / TCX / FIT</button>
+            <button class="btn-secondary" id="btnExportCsv" type="button">Exportar histórico (CSV)</button>
+            <input type="file" id="importFileInput" accept=".csv,.gpx,.tcx,.fit,text/csv,application/gpx+xml" style="display:none;" />
+          </div>
+          <div id="importHost"></div>
+        </div>
+      </div>
+    </details>
   </section>
 
   <!-- PAGE 3: EVOLUCAO (SUB-ABAS) -->
@@ -2922,7 +3015,6 @@ setTimeout(window.__apexHideSplash, 6000);
         <div class="section-label" style="margin-bottom:6px;">Postar corrida</div>
         <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Monte o card da corrida com sua foto, quilometragem, pace e hora — pronto pra Stories ou Feed.</div>
         <div id="runShareList"></div>
-        <button class="btn-secondary" id="btnOpenWearableHub" type="button" style="width:100%;margin-top:10px;">&#8986; Receber dados do rel&oacute;gio/pulseira</button>
       </div>
     </div>
 
@@ -3063,7 +3155,7 @@ setTimeout(window.__apexHideSplash, 6000);
     </div>
     <details class="card share-import" id="shareImportCard">
       <summary>
-        <span><span class="si-title">Compartilhar e importar</span><span class="si-sub" style="display:block;">Card de progresso, link de treino, rel&oacute;gio/pulseira, CSV/GPX/FIT/TCX</span></span>
+        <span><span class="si-title">Compartilhar e importar</span><span class="si-sub" style="display:block;">Card de progresso e link de treino</span></span>
         <span class="si-chev">&#9662;</span>
       </summary>
       <div class="si-body">
@@ -3092,53 +3184,58 @@ setTimeout(window.__apexHideSplash, 6000);
             <button class="btn-secondary" id="btnCopyRoutine" type="button">Copiar link</button>
           </div>
         </div>
-        <div class="si-group" id="wearableHub">
-          <div class="si-group-title">&#8986; Receber dados do rel&oacute;gio/pulseira</div>
-          <div class="hint">3 jeitos de trazer os dados: <strong>1)</strong> conectar a frequ&ecirc;ncia card&iacute;aca ao vivo por Bluetooth (igual &agrave; esteira); <strong>2)</strong> importar o arquivo do treino exportado pelo app do rel&oacute;gio (FIT, TCX ou GPX); <strong>3)</strong> lan&ccedil;ar na m&atilde;o os n&uacute;meros que o rel&oacute;gio mostrou. Depois de salvar, o card de postagem abre pronto.</div>
-          <div class="row" style="gap:8px;align-items:center;margin:8px 0;">
-            <div style="flex:1;min-width:0;">
-              <div style="font-size:15px;font-weight:900;">&#10084;&#65039; <span id="hrBpmHub">-- bpm</span></div>
-              <div style="font-size:11.5px;color:var(--muted);" id="hrStatusHub">Nenhum sensor conectado</div>
-              <div style="font-size:11.5px;color:var(--muted);" id="hrZonesHub"></div>
-            </div>
-          </div>
-          <div class="si-actions">
-            <button class="btn-primary" id="btnHrConnect" type="button">Conectar rel&oacute;gio/pulseira (FC)</button>
-            <button class="btn-secondary" id="btnHrReconnect" type="button" style="display:none;">Reconectar &uacute;ltimo sensor</button>
-            <button class="btn-secondary" id="btnHrDisconnect" type="button" style="display:none;">Desconectar FC</button>
-            <button class="btn-secondary" id="btnImportWatchFile" type="button">Importar arquivo do rel&oacute;gio (FIT/TCX/GPX)</button>
-          </div>
-          <div class="hint" style="margin-top:8px;">Para o Bluetooth ao vivo, o rel&oacute;gio/pulseira precisa <strong>transmitir a frequ&ecirc;ncia card&iacute;aca</strong>: em muitos modelos isso fica em configura&ccedil;&otilde;es de sensores, &ldquo;transmitir FC&rdquo; ou ao iniciar um treino. Cintas de peito Bluetooth tamb&eacute;m funcionam. No Android use o Chrome; no iPhone, o navegador Bluefy. Se o seu rel&oacute;gio n&atilde;o transmite, use o arquivo exportado ou o lan&ccedil;amento manual. O ApexFit &eacute; um app web (PWA) e n&atilde;o consegue ler direto o Health Connect/Apple Sa&uacute;de &mdash; por isso os 3 jeitos acima.</div>
-          <div style="margin-top:12px;">
-            <div class="si-group-title">Lan&ccedil;ar corrida do rel&oacute;gio na m&atilde;o</div>
-            <div class="grid-2" style="gap:8px;">
-              <div class="field"><label for="inpWatchDistKm">Dist&acirc;ncia (km)</label><input class="input" id="inpWatchDistKm" type="text" inputmode="decimal" placeholder="Ex: 5,20" /></div>
-              <div class="field"><label for="inpWatchTimeMin">Tempo (min)</label><input class="input" id="inpWatchTimeMin" type="text" inputmode="decimal" placeholder="Ex: 28" /></div>
-              <div class="field"><label for="inpWatchHrAvg">FC m&eacute;dia (bpm)</label><input class="input" id="inpWatchHrAvg" type="number" step="1" min="0" placeholder="Ex: 152" /></div>
-              <div class="field"><label for="inpWatchHrMax">FC m&aacute;xima (bpm)</label><input class="input" id="inpWatchHrMax" type="number" step="1" min="0" placeholder="Ex: 178" /></div>
-              <div class="field"><label for="inpWatchCalories">Calorias (kcal)</label><input class="input" id="inpWatchCalories" type="number" step="1" min="0" placeholder="Ex: 340" /></div>
-              <div class="field"><label for="inpWatchWhen">Data e hora</label><input class="input" id="inpWatchWhen" type="datetime-local" /></div>
-            </div>
-            <button class="btn-primary" id="btnSaveWatchManual" type="button" style="width:100%;padding:12px;">Salvar corrida do rel&oacute;gio e montar card</button>
-          </div>
-        </div>
-        <div class="si-group">
-          <div class="si-group-title">Importar e exportar</div>
-          <div class="hint">CSV do Strong/Hevy ou corrida GPX/TCX/FIT do rel&oacute;gio, com pr&eacute;via antes de importar. Nada sai do aparelho.</div>
-          <div class="si-actions">
-            <button class="btn-secondary" id="btnImportFile" type="button">Importar CSV / GPX / TCX / FIT</button>
-            <button class="btn-secondary" id="btnExportCsv" type="button">Exportar histórico (CSV)</button>
-            <input type="file" id="importFileInput" accept=".csv,.gpx,.tcx,.fit,text/csv,application/gpx+xml" style="display:none;" />
-          </div>
-          <div id="importHost"></div>
-        </div>
-      </div>
+              </div>
     </details>
   </section>
 
-  <!-- PAGE: CLASSIFICAÇÃO -->
-  <section class="page" id="page-classificacao">
-    <div class="page-head"><h2>Classificação</h2><p>Ranking de corrida e exercícios.</p></div>
+  <!-- PAGE: COMUNIDADE (v14.18) -->
+  <section class="page" id="page-comunidade">
+    <div id="commProfileView" style="display:none;"></div>
+    <div id="commGate"></div>
+    <div id="commMain" style="display:none;">
+      <div class="comm-topbar">
+        <h2>Comunidade</h2>
+        <button class="comm-icon-btn comm-bell-btn" id="btnCommBell" type="button" aria-label="Avisos">🔔<span class="comm-bell-badge" id="commBellBadge" hidden></span></button>
+        <button class="comm-icon-btn" id="btnCommSearchTop" type="button" aria-label="Buscar atletas">🔍</button>
+        <button class="comm-icon-btn" id="btnCommProfileTop" type="button" aria-label="Meu perfil"><span id="commTopAvatar">AF</span></button>
+      </div>
+      <nav class="comm-nav" id="commNav" aria-label="Comunidade">
+        <button type="button" data-comm-nav="feed" class="active">Feed</button>
+        <button type="button" data-comm-nav="desafios">Desafios</button>
+        <button type="button" data-comm-nav="ranking">🏆 Ranking</button>
+      </nav>
+      <div class="comm-pane" id="commPaneFeed">
+        <div id="commComposer"></div>
+        <div class="h-scroll" id="commTabs" style="margin-bottom:12px;">
+          <button class="chip active" data-comm-tab="todos" type="button">Todos</button>
+          <button class="chip" data-comm-tab="seguindo" type="button">Seguindo</button>
+        </div>
+        <div id="commFeedHost">
+          <div id="commStatus"></div>
+          <div id="commFeed"></div>
+          <button class="btn-secondary" id="btnCommMore" type="button" style="display:none;margin-bottom:14px;">Carregar mais posts</button>
+        </div>
+      </div>
+      <div class="comm-pane" id="commPaneDescobrir" hidden>
+        <div class="card" id="commPeopleCard">
+          <div class="section-label" style="margin-bottom:4px;">Buscar atletas</div>
+          <div class="hint" style="margin-bottom:10px;">Procure gente nova para seguir e ver os treinos dela no Feed, em Seguindo.</div>
+          <input class="input comm-search" id="commPeopleSearch" type="search" placeholder="Buscar atleta pelo nome" autocomplete="off" aria-label="Buscar atleta pelo nome" />
+          <div id="commPeople"><div class="hint">Carregando...</div></div>
+        </div>
+      </div>
+      <div class="comm-pane" id="commPaneDesafios" hidden>
+        <div class="row" style="align-items:center;margin-bottom:12px;">
+          <div style="flex:1;font-size:17px;font-weight:900;">Meus desafios</div>
+          <button class="pill-btn" id="btnCommCreateChallenge" type="button" style="padding:12px 18px;">+ Criar desafio</button>
+        </div>
+        <div id="commChallengeCard"></div>
+        <div class="section-label" style="margin:16px 2px 10px;">Desafios da comunidade</div>
+        <div id="commChallengeList"><div class="hint">Carregando desafios...</div></div>
+        <div id="commClubs"></div>
+      </div>
+      <div class="comm-pane" id="commPaneRanking" hidden>
+        <div id="commRankHost">
     <div id="rankOptInGate" class="rank-gate-card">
       <div style="font-size:38px;">&#127942;</div>
       <div class="section-label">Classificação</div>
@@ -3181,60 +3278,7 @@ setTimeout(window.__apexHideSplash, 6000);
         <div id="rankBoardList"></div>
       </div>
     </div>
-  </section>
-
-  <!-- PAGE: COMUNIDADE (v14.18) -->
-  <section class="page" id="page-comunidade">
-    <div class="page-head" id="commPageHead"><h2>Comunidade</h2><p>Atletas e treinos. Toque num atleta para ver o perfil.</p></div>
-    <div id="commProfileView" style="display:none;"></div>
-    <div id="commGate"></div>
-    <div id="commMain" style="display:none;">
-      <div class="comm-topbar">
-        <h2>Comunidade</h2>
-        <button class="comm-icon-btn comm-bell-btn" id="btnCommBell" type="button" aria-label="Avisos">🔔<span class="comm-bell-badge" id="commBellBadge" hidden></span></button>
-        <button class="comm-icon-btn" id="btnCommSearchTop" type="button" aria-label="Buscar atletas">🔍</button>
-        <button class="comm-icon-btn" id="btnCommProfileTop" type="button" aria-label="Meu perfil"><span id="commTopAvatar">AF</span></button>
-      </div>
-      <nav class="comm-nav" id="commNav" aria-label="Comunidade">
-        <button type="button" data-comm-nav="feed" class="active">Feed</button>
-        <button type="button" data-comm-nav="desafios">Desafios</button>
-      </nav>
-      <div class="comm-pane" id="commPaneFeed">
-        <div id="commComposer"></div>
-        <div class="h-scroll" id="commTabs" style="margin-bottom:12px;">
-          <button class="chip active" data-comm-tab="todos" type="button">Todos</button>
-          <button class="chip" data-comm-tab="seguindo" type="button">Seguindo</button>
         </div>
-        <div id="commFeedHost">
-          <div id="commStatus"></div>
-          <div id="commFeed"></div>
-          <button class="btn-secondary" id="btnCommMore" type="button" style="display:none;margin-bottom:14px;">Carregar mais posts</button>
-        </div>
-      </div>
-      <div class="comm-pane" id="commPaneDescobrir" hidden>
-        <div class="card" id="commPeopleCard">
-          <div class="section-label" style="margin-bottom:4px;">Buscar atletas</div>
-          <div class="hint" style="margin-bottom:10px;">Procure gente nova para seguir e ver os treinos dela no Feed, em Seguindo.</div>
-          <input class="input comm-search" id="commPeopleSearch" type="search" placeholder="Buscar atleta pelo nome" autocomplete="off" aria-label="Buscar atleta pelo nome" />
-          <div id="commPeople"><div class="hint">Carregando...</div></div>
-        </div>
-      </div>
-      <div class="comm-pane" id="commPaneDesafios" hidden>
-        <div class="row" style="align-items:center;margin-bottom:12px;">
-          <div style="flex:1;font-size:17px;font-weight:900;">Meus desafios</div>
-          <button class="pill-btn" id="btnCommCreateChallenge" type="button" style="padding:12px 18px;">+ Criar desafio</button>
-        </div>
-        <div id="commChallengeCard"></div>
-        <div class="section-label" style="margin:16px 2px 10px;">Desafios da comunidade</div>
-        <div id="commChallengeList"><div class="hint">Carregando desafios...</div></div>
-        <div class="comm-invite" hidden aria-hidden="true" style="display:none;">
-          <b>Entre no desafio da semana e convide seus amigos!</b>
-          <button id="btnCommInviteChallenge" type="button">⇪ Convide seus amigos</button>
-          <button id="btnCommInviteView" type="button" style="background:#111;color:#facc15;margin-top:10px;">Ver o desafio da semana</button>
-        </div>
-        <div id="commClubs"></div>
-        <div class="section-label" style="margin:18px 2px 10px;">Classificação</div>
-        <div id="commRankHost"></div>
       </div>
       <div class="comm-pane" id="commPaneAvisos" hidden>
         <div id="commAvisosHost"></div>
@@ -3304,6 +3348,7 @@ setTimeout(window.__apexHideSplash, 6000);
           <div>
             <div class="section-label">Checklist diário</div>
             <div style="font-size:12px;color:var(--muted);">Metas calculadas para o seu peso e objetivo</div>
+            <button class="mini-btn" id="btnChecklistVolta" type="button" style="display:none;margin-top:8px;min-height:44px;">← Voltar pra Hoje</button>
           </div>
           <span class="badge info">Auto-renova 00h</span>
         </div>
@@ -3322,13 +3367,10 @@ setTimeout(window.__apexHideSplash, 6000);
       <div class="checkin-card" id="checkinCard">
         <div class="row">
           <div class="section-label">Como você está hoje?</div>
-          <span style="font-size:11px;color:var(--muted);font-weight:700;" id="checkinActiveLbl">exerc&iacute;cios no total</span>
+          <span style="font-size:11px;color:var(--muted);font-weight:700;" id="checkinActiveLbl">esforço de hoje</span>
         </div>
-        <div class="checkin-grid" id="checkinGrid">
-          <button class="checkin-btn" data-checkin="6" type="button">&#128564; Leve<span>menos exerc&iacute;cios</span></button>
-          <button class="checkin-btn active" data-checkin="8" type="button">&#128170; Normal<span>sess&atilde;o padr&atilde;o</span></button>
-          <button class="checkin-btn" data-checkin="10" type="button">&#128293; No g&aacute;s<span>teto do n&iacute;vel</span></button>
-        </div>
+        <div style="font-size:13px;margin:8px 0;" id="cfgCheckinStatus">Normal (sessão padrão do seu nível)</div>
+        <button class="btn-secondary" id="btnCheckinHoje" type="button" style="width:100%;padding:12px;">Ajustar na tela Hoje</button>
       </div>
 
       <div class="card" id="modeGuideCard" style="display:none;"></div>
@@ -3407,7 +3449,8 @@ setTimeout(window.__apexHideSplash, 6000);
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.57</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.62</div>
+      <div style="text-align:center;font-size:10.5px;color:var(--muted);margin:0 0 4px;line-height:1.5;">Créditos de vídeo: <a href="https://ymove.app" target="_blank" rel="noopener" style="color:var(--accent);font-weight:800;">Your Move</a>, Wikimedia Commons (CC BY 3.0 FitnessScape/DeltaBolic; CC BY-SA 4.0 Taco fleur, derivado sob a mesma licença), domínio público CDC, Pexels e Mixkit. Fontes completas em CREDITOS-VIDEOS.md.</div>
     </div>
 
     <!-- CONTA/NUVEM + ADMIN (movidos para Configurações via JS) -->
@@ -3458,7 +3501,7 @@ setTimeout(window.__apexHideSplash, 6000);
       </div>
     </div>
     <div class="fm-phone" aria-label="Esboço das telas do app">
-      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.57</span></div>
+      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.62</span></div>
       <div class="fm-sketch">
         <div class="sk"><b>Entrada / Hoje?</b>primeira tela, sem nascer TAF</div>
         <div class="sk"><b>Treino</b>ficha do dia e anotar série</div>
@@ -3471,7 +3514,7 @@ setTimeout(window.__apexHideSplash, 6000);
     </div>
     <div class="fm-legend"><span><span class="fm-ok">&#10003;</span> corrigido e publicado</span><span><span class="fm-pend">&#9679;</span> pendente</span><span>Toque num cartão pra abrir/fechar.</span></div>
     <div id="fixMapAreas"></div>
-    <div class="fm-note"><b style="color:var(--text);">Leitura rápida:</b> as fatias 1–3 estão fechadas e publicadas — <b style="color:var(--text);">confiança</b> (fatia 1), <b style="color:var(--text);">primeira impressão</b> (fatia 2) e <b style="color:var(--text);">ficar/pagar</b> (fatia 3). A <b style="color:var(--text);">rodada 3</b> de testes entrou nas v14.42–v14.44 (personal intocável, Hoje/sequência/lembrete, convite/sino e abertura leve). Na <b style="color:var(--text);">v14.48</b> o motor/mente de treinador passou a limitar a sessão por tetos auditáveis; na <b style="color:var(--text);">v14.49</b>, o tempo da esteira (relógio do equipamento, tela bloqueada) e o envio ao ranking no iPhone — as confirmações na esteira e no iPhone reais seguem ditas nos itens. A <b style="color:var(--text);">rodada 4</b> de testes (10 agentes) entrou na <b style="color:var(--text);">v14.50</b>: piso por grupamento e progressão só do exercício exato no motor, TAF em casa/pista com polimento antes da prova, saúde adaptando a seleção, GPS degradado rotulado sem penhasco de precisão, esteira sem duplicar km ao pausar, ficha do personal completa e intocável, graça da sequência visível na manhã pós-falta, tema que restaura ao abrir e fonte grande sem colapsar a navegação — ressalvas de aparelho ditas em cada item. Na <b style="color:var(--text);">v14.51</b> a corrida GPS ganhou tela própria de corrida: duração gigante em movimento, distância em km, calorias estimadas rotuladas (sem peso, sem número), ritmo médio, GPS no topo com degradado/fraco rotulados e PAUSA/cadeado/CONCLUIR grandes — cadeado trava contra toque acidental e destrava segurando 1s. Na <b style="color:var(--text);">v14.52</b> a própria linha da Classificação voltou a mostrar a distância gravada (GPS e esteira) nos 4 períodos — antes aparecia zerada na tela do próprio atleta, embora o valor enviado estivesse certo e os outros vissem o número. Na <b style="color:var(--text);">v14.55</b> entram a lista confirmada e o trecho estimado honesto: adicionar exercício aparecendo na hora sem duplicar, corrida postando uma vez só por runId com ranking honesto, gap/degradado/recuperada rotulados sem inventar distância, GPS recolhendo a esteira com pausada visível, feed no padrão de rede social e ficha escondida atrás de Ver ficha completa. Na <b style="color:var(--text);">v14.56</b> entra a lista 2: corrida em abas Esteira | Corrida de rua com contagem 3-2-1 no GPS e HIIT &amp; Queima fora da tela (TAF rotulado e alcançável), ficha completa como balão por cima, calendário no canto da Hoje (verde se treinou), card de convite de desafio desativado com Convidar amigos dentro do Criar desafio, sincronizar como rotina com restaurar só em emergência escondida, Mapa só do ADM verificado, botão Checklist lateral e modo foco sem pedágio (pular sem dados confirma, adicionar só na ficha, concluir só no último e voltar pergunta desistir com o anotado salvo); o aviso de trecho estimado também entra no post, na imagem do card e no print. Na <b style="color:var(--text);">v14.57</b> os botões “Esteira recolhida” e “Corrida GPS em andamento” saem da tela da corrida (só repetiam o toque na aba) e o chip da aba com sessão ativa/pausada ganha um pontinho, dos dois lados, com o estado dito no rótulo acessível. Na <b style="color:var(--text);">v14.54</b> a Hoje ganha o botão grande <b style="color:var(--text);">Treino</b>: resumo rápido da ficha do dia e Começar no modo foco, um exercício por vez anotando nos mesmos dados da ficha, sem perder nada ao sair/pausar. Na <b style="color:var(--text);">v14.53</b> entrar pelo aplicativo e pelo link parou de perguntar toda vez como juntar os dados: sendo a mesma conta/atleta, o app junta os dois lados sozinho com cópia de segurança dos dois antes, sem duplicar treino/corrida e com os totais do ranking juntados; na v14.56 sincronizar vira rotina e junta sozinho, com cópias dos dois lados. O que só o aparelho confirma está dito em cada entrega.<br><br>Créditos de vídeo: Exercise video by <a href="https://ymove.app" target="_blank" rel="noopener" style="color:var(--accent);font-weight:800;">Your Move</a> (remada baixa, stiff/terra, mesa flexora, elevação lateral e lateral na polia, supino e supino máquina, crucifixo, puxada neutra, agachamento e goblet, leg press, extensora, rosca e martelo, serrote, swing, kickback, woodchop, face pull e tríceps). Wikimedia Commons CC BY 3.0: FitnessScape (remada cavalinho T-bar, remada curvada, desenvolvimento barra, infra suspenso) e DeltaBolic (puxada aberta); CC BY-SA 4.0: Taco fleur (farmer walk — vídeo editado/recortado para o app; o derivado é licenciado sob a mesma CC BY-SA 4.0, ShareAlike); domínio público: CDC (cadeira flexora). Demais vídeos: Pexels e Mixkit. Fontes completas em CREDITOS-VIDEOS.md.</div>
+    <div class="fm-note" id="fixMapNote"></div>
   </section>
 
   <!-- ==================== MODO ADM (abas trocam no login do administrador) ==================== -->
@@ -3869,28 +3912,6 @@ setTimeout(window.__apexHideSplash, 6000);
 </div>
 
 <!-- MODAL CENTRALIZADO: CHECK-IN DIARIO -->
-<div class="modal-backdrop centered" id="modalDailyCheckin">
-  <div class="modal-card-center">
-    <div style="font-size:28px;margin-bottom:4px;">&#9889;</div>
-    <div class="section-label accent">Check-in de Hoje</div>
-    <h2 style="margin:6px 0 4px;font-size:20px;font-weight:900;">Como voc&ecirc; est&aacute; pra treinar hoje?</h2>
-    <p style="margin:0;font-size:12.5px;color:var(--muted);">Ajustamos a quantidade de exerc&iacute;cios do seu treino automaticamente.</p>
-    <div class="checkin-modal-grid" id="checkinModalGrid">
-      <button class="checkin-modal-btn" data-checkin="6" type="button">
-        <span>&#128564; Mais fraco / Leve</span><small>menos exerc&iacute;cios e s&eacute;ries</small>
-      </button>
-      <button class="checkin-modal-btn active" data-checkin="8" type="button">
-        <span>&#128170; Normal</span><small>sess&atilde;o padr&atilde;o</small>
-      </button>
-      <button class="checkin-modal-btn" data-checkin="10" type="button">
-        <span>&#128293; Forte / No g&aacute;s</span><small>teto do n&iacute;vel</small>
-      </button>
-    </div>
-    <div style="font-size:11px;color:var(--muted);">Se clicar errado, pode alterar depois em <strong>Conta &rarr; Configura&ccedil;&otilde;es</strong>.</div>
-  </div>
-</div>
-
-
 <div class="card-editor-overlay" id="cardEditorOverlay" role="dialog" aria-modal="true" aria-label="Editor de card para postar">
   <div class="card-editor-box">
     <div class="row" style="margin-bottom:4px;">
@@ -4157,6 +4178,18 @@ setTimeout(window.__apexHideSplash, 6000);
     updateCompactStats();
     pushStateToCloud(true);
     showWorkoutSummaryModal(totalSec);
+    /* Fase1: 1o treino feito e refino pendente -> oferece uma vez,
+       sem bloquear o resumo (card na Hoje continua alcancavel). */
+    try {
+      if (anyDone && state.onboarded && state.profile && state.profile.refinoPendente &&
+          !state.profile.refinoOfertaVista) {
+        state.profile.refinoOfertaVista = true; saveState();
+        setTimeout(function () {
+          if (window.confirm("Primeiro treino feito! Quer refinar seu plano agora (nome, medidas e saúde, 1 minuto)? Sem isso, nenhuma meta é inventada."))
+            openRefinamento();
+        }, 600);
+      }
+    } catch (e) {}
   }
 
   function updateCompactStats() {
@@ -6078,8 +6111,14 @@ setTimeout(window.__apexHideSplash, 6000);
     var exCap = Math.min(lim.ex, opts.exCap || lim.ex);
     var serCap = Math.floor(lim.series * (opts.seriesFactor || 1));
     var list = (items || []).slice();
-    var forced = list.filter(function (x) { return x.prescribed || x.done; });
-    var common = list.filter(function (x) { return !(x.prescribed || x.done); });
+    /* v14.62 (dono 01/01): teto vale SO pro treino automatico. Manual
+       (userAdded, adicionado pela pessoa) entra sempre, por cima, sem
+       consumir orcamento de exercicios/series/padrao/tecnica/bi-set —
+       senao adicionar um faria outro sumir da sessao. Prescrito/feito
+       seguem consumindo o orcamento, como antes. */
+    var manual = list.filter(function (x) { return x.userAdded; });
+    var forced = list.filter(function (x) { return (x.prescribed || x.done) && !x.userAdded; });
+    var common = list.filter(function (x) { return !(x.prescribed || x.done || x.userAdded); });
     var seen = {}, patternCount = {}, tech = 0, series = 0;
     forced.forEach(function (x) {
       series += motorSeriesOf(x);
@@ -6090,7 +6129,7 @@ setTimeout(window.__apexHideSplash, 6000);
        ordem original para "primeiro do padrao" ser o principal. */
     var seenOrd = {};
     var scored = common.map(function (x, i) {
-      var t = motorTier(x, seenOrd) - (x.userAdded ? 10 : 0); /* v14.55: adicionado pela pessoa entra na sessao dentro dos tetos */
+      var t = motorTier(x, seenOrd);
       motorPatterns(x).forEach(function (p) { seenOrd[p] = 1; });
       return { x: x, i: i, t: t };
     }).sort(function (a, b) { return a.t - b.t || a.i - b.i; });
@@ -6113,7 +6152,7 @@ setTimeout(window.__apexHideSplash, 6000);
       picked.push(x); series += ser; if (tc) tech++;
       pats.forEach(function (p) { patternCount[p] = (patternCount[p] || 0) + 1; });
     });
-    var out = forced.concat(picked);
+    var out = forced.concat(picked, manual); /* manual por cima, sem teto */
     /* Ordem de execucao: explosivo, TAF forca, composto, isolador,
        core, cardio. Estavel dentro da classe. */
     function ordem(x) {
@@ -6138,15 +6177,20 @@ setTimeout(window.__apexHideSplash, 6000);
   /* Auditoria de uma sessao ja montada (prova/Fiscal). */
   function motorAuditDay(items, level) {
     var lim = MOTOR_LIMITS[level] || MOTOR_LIMITS.intermediario;
-    var pats = {}, tech = [], series = 0;
-    (items || []).forEach(function (x) {
-      series += motorSeriesOf(x);
+    /* v14.62: violacao de teto e so do automatico; manual conta no
+       total da sessao, nunca como violacao. */
+    var auto = (items || []).filter(function (x) { return !x.userAdded; });
+    var manuais = (items || []).length - auto.length;
+    var pats = {}, tech = [], series = 0, seriesAuto = 0;
+    (items || []).forEach(function (x) { series += motorSeriesOf(x); });
+    auto.forEach(function (x) {
+      seriesAuto += motorSeriesOf(x);
       motorPatterns(x).forEach(function (p) { pats[p] = (pats[p] || 0) + 1; });
       var tc = motorTechniqueOf(x); if (tc) tech.push(x.name + " (" + tc + ")");
     });
     var viol = [];
-    if ((items || []).length > lim.ex) viol.push("exercicios " + items.length + ">" + lim.ex);
-    if (series > lim.series) viol.push("series " + series + ">" + lim.series);
+    if (auto.length > lim.ex) viol.push("exercicios automaticos " + auto.length + ">" + lim.ex);
+    if (seriesAuto > lim.series) viol.push("series automaticas " + seriesAuto + ">" + lim.series);
     Object.keys(pats).forEach(function (p) {
       var cap = p === "cardio" ? 1 : lim.padrao;
       if (pats[p] > cap) viol.push("padrao " + p + " x" + pats[p]);
@@ -6155,7 +6199,8 @@ setTimeout(window.__apexHideSplash, 6000);
     var explIdx = (items || []).findIndex(function (x) { return motorIsExplosive(x); });
     if (explIdx > 0) viol.push("explosivo fora do inicio (pos " + (explIdx + 1) + ")");
     return { exercicios: (items || []).length, series: series, padroes: pats,
-             tecnicas: tech, violacoes: viol };
+             tecnicas: tech, violacoes: viol, automaticos: auto.length,
+             manuais: manuais, seriesAutomaticas: seriesAuto };
   }
   /* Volume semanal ponderado por grupamento (direto 1, indireto 0,5). */
   function motorWeeklyVolume(daysItems) {
@@ -6183,7 +6228,7 @@ setTimeout(window.__apexHideSplash, 6000);
     var trainDays = { 2: ["seg", "qui"], 3: ["seg", "qua", "sex"],
                       4: ["seg", "ter", "qua", "qui"], 5: ["seg", "ter", "qua", "qui", "sex"] }[d];
     function stripDayTechniques(items) {
-      var techItems = items.filter(function (x) { return motorTechniqueOf(x); });
+      var techItems = items.filter(function (x) { return !x.userAdded && motorTechniqueOf(x); });
       if (techItems.length <= lim.tecnica) return;
       var keep = lim.tecnica === 0 ? null : (techItems.filter(function (x) {
         return motorPatterns(x).every(function (pp) { return MOTOR_ISOLATION[pp]; });
@@ -6281,8 +6326,10 @@ setTimeout(window.__apexHideSplash, 6000);
   function motorTrimWeeklyModel(modelObj, level) {
     var lim = MOTOR_LIMITS[level] || MOTOR_LIMITS.intermediario;
     for (var guard = 0; guard < 200; guard++) {
+      /* v14.62: volume do teto semanal e so do automatico; manual nao
+         faz o motor aparar/remover automatico nem e aparado. */
       var vol = motorWeeklyVolume(["seg", "ter", "qua", "qui", "sex"].map(function (dk) {
-        return (modelObj[dk] || {}).items || [];
+        return ((modelObj[dk] || {}).items || []).filter(function (x) { return !x.userAdded; });
       }));
       var over = Object.keys(vol).filter(function (g) {
         return ["costas", "peito", "biceps", "triceps", "ombros", "pernas"].indexOf(g) !== -1 &&
@@ -6292,7 +6339,7 @@ setTimeout(window.__apexHideSplash, 6000);
       var cands = [];
       ["seg", "ter", "qua", "qui", "sex"].forEach(function (dk, di) {
         ((modelObj[dk] || {}).items || []).forEach(function (x, i) {
-          if (x.prescribed || x.done || x.isTaf) return;
+          if (x.prescribed || x.done || x.isTaf || x.userAdded) return;
           var contrib = 0;
           motorPatterns(x).forEach(function (pp) {
             if (MOTOR_GROUP[pp] === over) contrib += parseSetCount(x.sets);
@@ -6342,11 +6389,11 @@ setTimeout(window.__apexHideSplash, 6000);
         Object.keys(state.models[model] || {}).forEach(function (dk) {
           var items = (state.models[model][dk] || {}).items || [];
           var forcedTech = items.filter(function (x) {
-            return (x.prescribed || x.done) && motorTechniqueOf(x);
+            return (x.prescribed || x.done) && !x.userAdded && motorTechniqueOf(x);
           }).length;
           var budget = Math.max(0, lim.tecnica - forcedTech);
           var tech = items.filter(function (x) {
-            return !x.prescribed && !x.done && motorTechniqueOf(x);
+            return !x.prescribed && !x.done && !x.userAdded && motorTechniqueOf(x);
           });
           if (tech.length <= budget) return;
           var keep = budget === 0 ? null : (tech.filter(function (x) {
@@ -6446,7 +6493,9 @@ setTimeout(window.__apexHideSplash, 6000);
           vis[dk] = motorSelectDay((modelObj[dk] || {}).items || [],
             { level: "iniciante", exCap: lim.ex, seriesFactor: 1 });
         });
-        var vol = motorWeeklyVolume(["seg", "ter", "qua", "qui", "sex"].map(function (dk) { return vis[dk]; }));
+        var vol = motorWeeklyVolume(["seg", "ter", "qua", "qui", "sex"].map(function (dk) {
+          return vis[dk].filter(function (x) { return !x.userAdded; });
+        }));
         var over = Object.keys(vol).filter(function (g) {
           return ["costas", "peito", "biceps", "triceps", "ombros", "pernas"].indexOf(g) !== -1 &&
                  vol[g] > lim.semanaGrupo;
@@ -6455,7 +6504,7 @@ setTimeout(window.__apexHideSplash, 6000);
         var cands = [];
         ["seg", "ter", "qua", "qui", "sex"].forEach(function (dk, di) {
           vis[dk].forEach(function (x) {
-            if (x.prescribed || x.done || x.isTaf) return;
+            if (x.prescribed || x.done || x.isTaf || x.userAdded) return;
             var contrib = 0;
             motorPatterns(x).forEach(function (pp) {
               if (MOTOR_GROUP[pp] === over) contrib += parseSetCount(x.sets);
@@ -6612,7 +6661,7 @@ setTimeout(window.__apexHideSplash, 6000);
             motorPatterns(y).forEach(function (pp) { if (pp === pat) patDay++; });
           });
           items.forEach(function (x, i) {
-            if (x.prescribed || x.done || x.isTaf || x.userSwapped) return;
+            if (x.prescribed || x.done || x.isTaf || x.userSwapped || x.userAdded) return;
             if (/^piso_/.test(x.id || "")) return;
             if (x.name === nome) return;
             var pats = motorPatterns(x);
@@ -6809,7 +6858,7 @@ setTimeout(window.__apexHideSplash, 6000);
      guardado; sem adaptacao ativa, restaura o original. */
   function motorAdaptItem(ex, opts) {
     opts = opts || {};
-    if (!ex || ex.prescribed || ex.done || ex.userSwapped) return ex;
+    if (!ex || ex.prescribed || ex.done || ex.userSwapped || ex.userAdded) return ex;
     var base = ex._motorBase || { name: ex.name, sets: ex.sets,
       note: ex.note || "", alts: (ex.alts || []).slice() };
     var name = base.name, sets = base.sets, alts = (base.alts || []).slice(), notes = [];
@@ -7377,10 +7426,12 @@ setTimeout(window.__apexHideSplash, 6000);
   }
 
   function calcMetrics(weightKg, heightCm) {
-    var hM = (heightCm || 170) / 100.0;
-    var imc = weightKg / (hM * hM);
-    var imcLabel = "Peso normal";
-    if (imc < 18.5) imcLabel = "Abaixo do peso";
+    if (!(Number(weightKg) > 0)) return { imc: null, imcLabel: "IMC", waterL: null, protG: null };
+    var hM = Number(heightCm) > 0 ? Number(heightCm) / 100.0 : null;
+    var imc = hM ? weightKg / (hM * hM) : null;
+    var imcLabel = "IMC";
+    if (imc === null) imcLabel = "IMC (informe a altura)";
+    else if (imc < 18.5) imcLabel = "Abaixo do peso";
     else if (imc < 25) imcLabel = "Peso normal";
     else if (imc < 30) imcLabel = "Sobrepeso";
     else imcLabel = "Foco em perda de peso";
@@ -7428,7 +7479,7 @@ setTimeout(window.__apexHideSplash, 6000);
     /* FATIA2-C6: nasce SEM objetivo/sexo/nível presumidos. activeModel
        "fortificar" aqui é só o treino de exemplo pra olhar o app antes de
        escolher (banner avisa); não é o objetivo da pessoa. */
-    var p = { name: "", sex: "", level: "", daysPerWeek: null, weight: 70.0, height: 170, age: 25, health: ["nenhuma"], healthNote: "", trainLocation: "academia" };
+    var p = { name: "", sex: "", level: "", daysPerWeek: null, weight: null, height: null, age: null, health: [], healthNote: "", trainLocation: "academia", refinoPendente: false };
     return {
       onboarded: false,
       lastActiveDate: getTodayDateStr(),
@@ -7548,7 +7599,7 @@ setTimeout(window.__apexHideSplash, 6000);
       var p = o.profile || {};
       if (p.name || p.healthNote) return true;
       if ((p.health || []).some(function (h) { return h !== "nenhuma"; })) return true;
-      if (Number(p.weight) !== 70 || Number(p.height) !== 170 || Number(p.age) !== 25) return true;
+      if ((Number(p.weight) > 0 && Number(p.weight) !== 70) || (Number(p.height) > 0 && Number(p.height) !== 170) || (Number(p.age) > 0 && Number(p.age) !== 25)) return true;
       var models = o.models || {};
       return Object.keys(models).some(function (mk) {
         return ["seg","ter","qua","qui","sex","sab","dom"].some(function (dk) {
@@ -7588,7 +7639,7 @@ setTimeout(window.__apexHideSplash, 6000);
     if (!out.profile || typeof out.profile !== "object") out.profile = def.profile;
     ["name","sex","level","healthNote"].forEach(function(k){ if (typeof out.profile[k] !== "string") out.profile[k] = def.profile[k]; });
     ["weight","height","age"].forEach(function(k){ var v = Number(out.profile[k]); out.profile[k] = (isFinite(v) && v > 0) ? v : def.profile[k]; });
-    if (!Array.isArray(out.profile.health)) out.profile.health = ["nenhuma"];
+    if (!Array.isArray(out.profile.health)) out.profile.health = [];
     if (["taf","emagrecer","fortificar","trincar"].indexOf(out.activeModel) === -1) out.activeModel = out.onboarded ? "taf" : "fortificar";
     if (!out.models || typeof out.models !== "object") out.models = def.models;
     ["taf","emagrecer","fortificar","trincar"].forEach(function(mk){
@@ -8749,21 +8800,10 @@ setTimeout(window.__apexHideSplash, 6000);
   }
   function isRestDayKey(dk) {
     var d = state.models && state.models[state.activeModel] && state.models[state.activeModel][dk];
-    return !d || !(d.items || []).some(function (it) { return !it.isTaf; });
+    return !d || !(d.items || []).some(function (it) { return !it.isTaf || it.userAdded || it.prescribed; });
   }
-  function openDailyCheckinModal() {
-    updateCheckinUI();
-    var m = document.getElementById("modalDailyCheckin");
-    if (m) m.classList.add("open");
-  }
-  /* Abertura automática: nunca em dia de descanso. Editar na mão pela
-     Conta continua possível (toque explícito da pessoa). */
-  function maybeOpenDailyCheckin() {
-    /* ETAPA B v14.39: check-in virou chips inline na tela Hoje.
-       Nenhum modal antes do primeiro exercicio; a abertura automatica
-       foi aposentada. Editar pela Conta continua sendo toque explicito. */
-    return;
-  }
+  /* Fase1 v14.60: check-in mora so na Hoje (chips inline). Modal e
+     grade da Conta eram duplicacao/fantasma e sairam. */
 
 
   function applyTheme(themeId) {
@@ -8811,28 +8851,10 @@ setTimeout(window.__apexHideSplash, 6000);
                    10: "Forte / No gás (teto do seu nível)" };
     var spanMap = { 6: "menos e mais leve", 8: "sessão padrão",
                     10: "teto do nível" };
-    document.querySelectorAll("#checkinGrid .checkin-btn").forEach(function (b) {
-      var sp = b.querySelector("span");
-      if (sp) sp.textContent = spanMap[parseInt(b.getAttribute("data-checkin"), 10)] || sp.textContent;
-    });
-    document.querySelectorAll("#checkinModalGrid .checkin-modal-btn").forEach(function (b) {
-      var sm = b.querySelector("small");
-      if (sm) sm.textContent = spanMap[parseInt(b.getAttribute("data-checkin"), 10)] || sm.textContent;
-    });
     var cfgLbl = document.getElementById("cfgCheckinStatus");
     if (cfgLbl) cfgLbl.textContent = lblMap[checkinChoice()] || lblMap[8];
     var activeLbl = document.getElementById("checkinActiveLbl");
     if (activeLbl) activeLbl.textContent = "esforço de hoje (dentro do teto do nível)";
-    document.querySelectorAll("#checkinGrid .checkin-btn").forEach(function (b) {
-      var on = parseInt(b.getAttribute("data-checkin"), 10) === checkinChoice();
-      b.classList.toggle("active", on);
-      b.setAttribute("aria-pressed", on ? "true" : "false");
-    });
-    document.querySelectorAll("#checkinModalGrid .checkin-modal-btn").forEach(function (b) {
-      var on = parseInt(b.getAttribute("data-checkin"), 10) === checkinChoice();
-      b.classList.toggle("active", on);
-      b.setAttribute("aria-pressed", on ? "true" : "false");
-    });
   }
 
   function applyCheckinToDay(dayKey) {
@@ -8851,7 +8873,8 @@ setTimeout(window.__apexHideSplash, 6000);
     var extras = CHECKIN_EXTRAS[dKey] || [];
     for (var i = 0; i < extras.length; i++) {
       var visible = motorSelectDay(dayObj.items, { exCap: target, seriesFactor: motorDayFactor() });
-      if (visible.length >= target) break;
+      /* v14.62: alvo do check-in e do automatico; manual entra por cima. */
+      if (visible.filter(function (x) { return !x.userAdded; }).length >= target) break;
       var cand = extras[i];
       var exists = dayObj.items.some(function (it) { return it.id === cand.id || it.name === cand.name; });
       if (exists) continue;
@@ -8869,7 +8892,8 @@ setTimeout(window.__apexHideSplash, 6000);
       if (test.indexOf(novo) === -1 || test.length <= visible.length) continue;
       var weekItems = ["seg", "ter", "qua", "qui", "sex"].map(function (dk2) {
         var d2 = state.models[state.activeModel][dk2];
-        return visibleDayItemsFor((d2 && d2.items) || [], dk2);
+        return visibleDayItemsFor((d2 && d2.items) || [], dk2)
+          .filter(function (x) { return !x.userAdded; });
       });
       var vol = motorWeeklyVolume(weekItems.concat([[novo]]));
       var capSemana = MOTOR_LIMITS[motorLevel()].semanaGrupo;
@@ -8889,8 +8913,8 @@ setTimeout(window.__apexHideSplash, 6000);
   function visibleDayItemsFor(items, dk) {
     if (!items.length) return [];
     var pool = items.filter(function (x) {
-      if (x.isTaf && !x.prescribed && state.activeModel !== "taf") return false;
-      if ((dk === "sab" || dk === "dom") && x.isTaf && !x.prescribed) return false;
+      if (x.isTaf && !x.prescribed && !x.userAdded && state.activeModel !== "taf") return false;
+      if ((dk === "sab" || dk === "dom") && x.isTaf && !x.prescribed && !x.userAdded) return false;
       return true;
     });
     return motorSelectDay(pool, { exCap: getCheckinTarget(), seriesFactor: motorDayFactor() });
@@ -8906,7 +8930,7 @@ setTimeout(window.__apexHideSplash, 6000);
        que substitui a função anterior não pode apagar a idempotência) */
     var goals = getCombinedTafGoals();
     var tafModel = state.models.taf;
-    function ehPrescrito(it) { return !!(it && it.prescribed); }
+    function ehPrescrito(it) { return !!(it && (it.prescribed || it.userAdded)); } /* manual tambem intocavel no sync */
     if (!goals.list.length) {
       /* Sem edital escolhido não existe bloco TAF na ficha. */
       ["seg", "ter", "qua", "qui", "sex", "sab", "dom"].forEach(function (dKey) {
@@ -9093,7 +9117,7 @@ setTimeout(window.__apexHideSplash, 6000);
         var quota = Math.max(0, 5 - tafKeep.length);
         var gymKeep = [];
         gymOnly.forEach(function (it) {
-          if (ehPrescrito(it)) { gymKeep.push(it); }
+          if (ehPrescrito(it) || it.userAdded) { gymKeep.push(it); } /* v14.62: manual fora da cota */
           else if (quota > 0) { gymKeep.push(it); quota--; }
         });
         dayObj.items = gymKeep.concat(tafKeep);
@@ -9126,9 +9150,37 @@ setTimeout(window.__apexHideSplash, 6000);
   var obDraft = {
     step: 1, goal: null, editais: [],
     name: "", sex: null, level: null, daysPerWeek: null,
-    weight: 70.0, height: 170, age: 25,
-    health: ["nenhuma"], healthNote: "", trainLocation: null
+    weight: null, height: null, age: null,
+    health: [], healthNote: "", trainLocation: null
   };
+  /* Fase1 v14.59: dois modos no mesmo overlay. "plano" = objetivo ->
+     nivel+dias e monta. "refino" = nome/sexo/medidas/saude, depois do
+     1o treino (ou quando a pessoa quiser). Medida nao tocada = null,
+     nunca 70/170/25 presumidos. */
+  var obMode = "plano";
+  var obHealthFromPlano = false;
+  function obDraftFromProfile() {
+    var p = state.profile || {};
+    obDraft.goal = state.activeModel || null;
+    obDraft.editais = (state.activeEditais || []).slice();
+    obDraft.name = p.name || "";
+    obDraft.sex = p.sex || null;
+    obDraft.level = p.level || null;
+    obDraft.daysPerWeek = p.daysPerWeek || null;
+    obDraft.weight = (typeof realWeightKg === "function") ? realWeightKg() : null;
+    obDraft.height = (typeof realHeightCm === "function") ? realHeightCm() : null;
+    obDraft.age = Number(p.age) > 0 ? Number(p.age) : null;
+    obDraft.health = Array.isArray(p.health) ? p.health.slice() : [];
+    obDraft.healthNote = p.healthNote || "";
+    obDraft.trainLocation = p.trainLocation || null;
+  }
+  function openRefinamento() {
+    obMode = "refino"; obHealthFromPlano = false;
+    obDraftFromProfile();
+    syncOnboardingUI();
+    document.getElementById("onboardingOverlay").classList.add("open");
+    setObStep(3);
+  }
   function obWarn(id, msg) {
     var el = document.getElementById(id);
     if (!el) return;
@@ -9138,20 +9190,10 @@ setTimeout(window.__apexHideSplash, 6000);
   }
 
   function openOnboarding(prefill) {
+    obMode = "plano"; obHealthFromPlano = false;
     obDraft.step = 1;
     if (prefill && state.onboarded && state.profile) {
-      obDraft.goal = state.activeModel || null;
-      obDraft.editais = (state.activeEditais || []).slice();
-      obDraft.name = state.profile.name || "";
-      obDraft.sex = state.profile.sex || null;
-      obDraft.level = state.profile.level || null;
-      obDraft.daysPerWeek = state.profile.daysPerWeek || null;
-      obDraft.weight = state.profile.weight || 70.0;
-      obDraft.height = state.profile.height || 170;
-      obDraft.age = state.profile.age || 25;
-      obDraft.health = (state.profile.health && state.profile.health.length) ? state.profile.health.slice() : ["nenhuma"];
-      obDraft.healthNote = state.profile.healthNote || "";
-      obDraft.trainLocation = state.profile.trainLocation || null;
+      obDraftFromProfile();
     } else {
       obDraft.goal = null;
       obDraft.editais = [];
@@ -9159,10 +9201,10 @@ setTimeout(window.__apexHideSplash, 6000);
       obDraft.sex = null;
       obDraft.level = null;
       obDraft.daysPerWeek = null;
-      obDraft.weight = 70.0;
-      obDraft.height = 170;
-      obDraft.age = 25;
-      obDraft.health = ["nenhuma"];
+      obDraft.weight = null;
+      obDraft.height = null;
+      obDraft.age = null;
+      obDraft.health = [];
       obDraft.healthNote = "";
       obDraft.trainLocation = null;
     }
@@ -9250,9 +9292,12 @@ setTimeout(window.__apexHideSplash, 6000);
     document.querySelectorAll("[data-days]").forEach(function (b) { b.classList.toggle("selected", parseInt(b.getAttribute("data-days"), 10) === obDraft.daysPerWeek); });
     document.querySelectorAll("[data-local]").forEach(function (b) { b.classList.toggle("selected", b.getAttribute("data-local") === obDraft.trainLocation); });
     obWarn("obWarn1", ""); obWarn("obWarn2", "");
-    document.getElementById("obWeightSlider").value = obDraft.weight;
-    document.getElementById("obHeightSlider").value = obDraft.height;
-    document.getElementById("obAgeSlider").value = obDraft.age;
+    var sexBox = document.getElementById("obSexBox");
+    if (sexBox) sexBox.style.display = obDraft.goal === "taf" ? "block" : "none";
+    document.querySelectorAll("[data-sex-refino]").forEach(function (b) { b.classList.toggle("selected", b.getAttribute("data-sex-refino") === obDraft.sex); });
+    if (obDraft.weight) document.getElementById("obWeightSlider").value = obDraft.weight;
+    if (obDraft.height) document.getElementById("obHeightSlider").value = obDraft.height;
+    if (obDraft.age) document.getElementById("obAgeSlider").value = obDraft.age;
     updateObBiometrics();
     document.querySelectorAll("#obHealthGrid .health-chip").forEach(function (btn) {
       btn.classList.toggle("selected", obDraft.health.indexOf(btn.getAttribute("data-health")) !== -1);
@@ -9262,23 +9307,22 @@ setTimeout(window.__apexHideSplash, 6000);
   }
 
   function updateObBiometrics() {
-    obDraft.weight = parseFloat(document.getElementById("obWeightSlider").value) || 70;
-    obDraft.height = parseInt(document.getElementById("obHeightSlider").value, 10) || 170;
-    obDraft.age = parseInt(document.getElementById("obAgeSlider").value, 10) || 25;
+    /* Fase1: slider so vira medida quando a pessoa toca (oninput marca
+       obDraft). Aqui so espelha o que ja e real; vazio = nao informado. */
     var wInp = document.getElementById("obWeightInput");
     var hInp = document.getElementById("obHeightInput");
     var aInp = document.getElementById("obAgeInput");
-    if (wInp && document.activeElement !== wInp) wInp.value = obDraft.weight.toFixed(1);
-    if (hInp && document.activeElement !== hInp) hInp.value = obDraft.height;
-    if (aInp && document.activeElement !== aInp) aInp.value = obDraft.age;
-    document.getElementById("obWeightVal").textContent = obDraft.weight.toFixed(1);
-    document.getElementById("obHeightVal").textContent = obDraft.height;
-    document.getElementById("obAgeVal").textContent = obDraft.age;
+    if (wInp && document.activeElement !== wInp) wInp.value = obDraft.weight ? obDraft.weight.toFixed(1) : "";
+    if (hInp && document.activeElement !== hInp) hInp.value = obDraft.height || "";
+    if (aInp && document.activeElement !== aInp) aInp.value = obDraft.age || "";
+    document.getElementById("obWeightVal").textContent = obDraft.weight ? obDraft.weight.toFixed(1) + " kg" : "não informado";
+    document.getElementById("obHeightVal").textContent = obDraft.height ? obDraft.height + " cm" : "não informado";
+    document.getElementById("obAgeVal").textContent = obDraft.age ? obDraft.age + " anos" : "não informado";
     var m = calcMetrics(obDraft.weight, obDraft.height);
-    document.getElementById("obLiveImc").textContent = m.imc.toFixed(1);
+    document.getElementById("obLiveImc").textContent = m.imc ? m.imc.toFixed(1) : "—";
     document.getElementById("obLiveImcLbl").textContent = m.imcLabel;
-    document.getElementById("obLiveWater").textContent = m.waterL.toFixed(1) + " L";
-    document.getElementById("obLiveProt").textContent = m.protG + " g";
+    document.getElementById("obLiveWater").textContent = m.waterL ? m.waterL.toFixed(1) + " L" : "—";
+    document.getElementById("obLiveProt").textContent = m.protG ? m.protG + " g" : "—";
   }
 
   function setObStep(n) {
@@ -9287,11 +9331,21 @@ setTimeout(window.__apexHideSplash, 6000);
       var el = document.getElementById("ob-step-" + i);
       if (el) el.classList.toggle("active", i === n);
     }
-    var pct = n * 20;
-    document.getElementById("obStepLabel").textContent = n < 5 ? "Passo " + n + " de 5" : "Plano Finalizado";
+    var lbl, pct;
+    if (obMode === "refino") {
+      lbl = n === 3 ? "Refino 1 de 2" : "Refino 2 de 2";
+      pct = n === 3 ? 50 : 100;
+    } else if (n === 5) { lbl = "Plano pronto"; pct = 100; }
+    else if (n === 4) { lbl = "Saúde (opcional)"; pct = 100; }
+    else { lbl = "Passo " + n + " de 2"; pct = n * 50; }
+    document.getElementById("obStepLabel").textContent = lbl;
     document.getElementById("obStepPct").textContent = pct + "%";
     document.getElementById("obProgFill").style.width = pct + "%";
-    document.getElementById("btnObBack").classList.toggle("hidden", n === 1 || n === 5);
+    document.getElementById("btnObBack").classList.toggle("hidden",
+      n === 5 || (obMode === "plano" && n === 1) || (obMode === "refino" && n === 3));
+    var fin = document.getElementById("btnObFinish");
+    if (fin) fin.textContent = obMode === "refino" ? "Salvar refinamento ✓"
+      : "Montar Meu Plano Personalizado ✨";
     document.getElementById("onboardingOverlay").scrollTop = 0;
   }
 
@@ -9305,7 +9359,7 @@ setTimeout(window.__apexHideSplash, 6000);
     [s1, s2, s3].forEach(function (el) { el.classList.remove("done"); });
 
     setTimeout(function () { s1.classList.add("done"); s1.innerHTML = "&#9989; Ficha " + (MODELS_META[obDraft.goal] ? MODELS_META[obDraft.goal].name : "") + " calibrada!"; }, 320);
-    setTimeout(function () { s2.classList.add("done"); s2.innerHTML = "&#9989; Metas de &aacute;gua e prote&iacute;na calculadas!"; }, 780);
+    setTimeout(function () { s2.classList.add("done"); s2.innerHTML = obDraft.weight ? "&#9989; Metas de &aacute;gua e prote&iacute;na calculadas!" : "&#9989; Sem medida inventada: metas depois do refino"; }, 780);
     setTimeout(function () { s3.classList.add("done"); s3.innerHTML = obDraft.goal === "taf" ? "&#9989; Editais TAF e alertas de sa&uacute;de prontos!" : "&#9989; Descanso e alertas de sa&uacute;de prontos!"; }, 1250);
     setTimeout(function () {
       applyOnboardingToState();
@@ -9320,12 +9374,14 @@ setTimeout(window.__apexHideSplash, 6000);
     var prevLevel = state.profile ? state.profile.level : "";
     var prevGoal = state.activeModel;
     var hadRealUse = stateHasRealUse(state);
+    var prevProfile = state.profile || {};
     state.profile = {
-      name: (obDraft.name || "").trim() || "Atleta",
-      sex: obDraft.sex, level: obDraft.level, daysPerWeek: obDraft.daysPerWeek,
-      weight: obDraft.weight, height: obDraft.height, age: obDraft.age,
+      name: (obDraft.name || "").trim() || prevProfile.name || "",
+      sex: obDraft.sex || prevProfile.sex || null, level: obDraft.level, daysPerWeek: obDraft.daysPerWeek,
+      weight: obDraft.weight || null, height: obDraft.height || null, age: obDraft.age || null,
       health: obDraft.health.slice(), healthNote: (obDraft.healthNote || "").trim(),
-      trainLocation: obDraft.trainLocation || "academia"
+      trainLocation: obDraft.trainLocation || "academia",
+      refinoPendente: !(obDraft.name || obDraft.weight || obDraft.height || obDraft.health.length)
     };
     state.activeModel = obDraft.goal;
     state.activeEditais = obDraft.goal === "taf" ? obDraft.editais.slice() : [];
@@ -9347,16 +9403,45 @@ setTimeout(window.__apexHideSplash, 6000);
     }
     state.onboarded = true;
     state.routine = buildRoutineForProfile(state.profile);
-    if (!state.weights || state.weights.length <= 1) state.weights = [{ date: "In\u00edcio", val: obDraft.weight }];
+    if (obDraft.weight && (!state.weights || state.weights.length <= 1)) state.weights = [{ date: "In\u00edcio", val: obDraft.weight }];
+    if (!obDraft.weight && state.weights && state.weights.length === 1 && Number(state.weights[0].val) === 70 && !state.weights[0].ts) state.weights = [];
     renderAll();
+  }
+
+  function saveRefinamento() {
+    var p = state.profile || (state.profile = {});
+    var nome = (document.getElementById("obName").value || "").trim();
+    if (nome) p.name = nome;
+    if (obDraft.sex) p.sex = obDraft.sex;
+    if (obDraft.weight) {
+      var mudou = Math.abs(obDraft.weight - (Number(p.weight) || 0)) > 0.001;
+      p.weight = obDraft.weight;
+      if (mudou) {
+        ensureV14();
+        state.weights.push({ date: fmtDateBR(getTodayDateStr()).slice(0, 5), ts: Date.now(), val: obDraft.weight });
+        if (state.weights.length > 365) state.weights = state.weights.slice(-365);
+      }
+    }
+    if (obDraft.height) p.height = obDraft.height;
+    if (obDraft.age) p.age = obDraft.age;
+    p.health = obDraft.health.slice();
+    p.healthNote = (document.getElementById("obHealthNote").value || "").trim();
+    p.refinoPendente = false;
+    var _doneIds = {};
+    (state.routine || []).forEach(function (r) { if (r.done) _doneIds[r.id] = true; });
+    state.routine = buildRoutineForProfile(p);
+    state.routine.forEach(function (r) { if (_doneIds[r.id]) r.done = true; });
+    saveState(); renderAll(); closeOnboarding();
+    showToast("Plano refinado! Metas e alertas atualizados.");
   }
 
   function renderOnboardingSummary() {
     var p = state.profile, m = calcMetrics(p.weight, p.height), meta = MODELS_META[state.activeModel], flags = getActiveHealthFlags();
-    document.getElementById("obSumGreeting").textContent = "Bora pra cima, " + p.name + "!";
+    document.getElementById("obSumGreeting").textContent = p.name ? "Bora pra cima, " + p.name + "!" : "Seu plano está pronto!";
     document.getElementById("obSumSubtitle").textContent = "Seu plano " + meta.title + " est\u00e1 pronto.";
     var activeNames = state.activeEditais.map(function (id) { var t = findTafById(id); return t ? t.name : id; }).join(" + ");
-    var healthTxt = flags.length ? flags.map(function (f) { return HEALTH_LABELS[f] || f; }).join(", ") : "Sem restri\u00e7\u00f5es";
+    var healthTxt = flags.length ? flags.map(function (f) { return HEALTH_LABELS[f] || f; }).join(", ")
+      : ((p.health || []).indexOf("nenhuma") !== -1 ? "Sem restri\u00e7\u00f5es (voc\u00ea informou)" : "N\u00e3o informado ainda");
     var tafLine = state.activeModel === "taf" && activeNames ? '<div class="alt-item"><span>Concursos TAF</span><strong style="color:var(--orange);">' + activeNames + '</strong></div>' : '';
     var lvlNames = { iniciante: "Iniciante (adaptação)", intermediario: "Intermediário", avancado: "Avançado" };
     var diasTxt = [2,3,4,5].indexOf(Number(p.daysPerWeek)) !== -1 ? " • " + p.daysPerWeek + " dias/semana" : (p.level === "iniciante" ? " • 3 dias/semana" : "");
@@ -9364,8 +9449,9 @@ setTimeout(window.__apexHideSplash, 6000);
       (p.level === "iniciante" ? '<div class="alt-item"><span>Ficha</span><strong>4-5 exercícios/dia, sem HIIT/drop/falha</strong></div>' : '');
     document.getElementById("obSumCard").innerHTML =
       '<div class="alt-item"><span>Objetivo</span><strong style="color:var(--accent);">' + meta.title + '</strong></div>' + tafLine + levelLine +
-      '<div class="alt-item"><span>Medidas &amp; IMC</span><strong>' + p.weight.toFixed(1) + ' kg &bull; ' + p.height + ' cm (IMC ' + m.imc.toFixed(1) + ')</strong></div>' +
-      '<div class="alt-item"><span>Metas Di&aacute;rias</span><strong style="color:var(--blue);">' + m.waterL.toFixed(1) + 'L &aacute;gua &bull; ' + m.protG + 'g prote&iacute;na</strong></div>' +
+      (p.weight ? '<div class="alt-item"><span>Medidas &amp; IMC</span><strong>' + p.weight.toFixed(1) + ' kg' + (p.height ? ' &bull; ' + p.height + ' cm (IMC ' + m.imc.toFixed(1) + ')' : '') + '</strong></div>' +
+      '<div class="alt-item"><span>Metas Di&aacute;rias</span><strong style="color:var(--blue);">' + m.waterL.toFixed(1) + 'L &aacute;gua &bull; ' + m.protG + 'g prote&iacute;na</strong></div>'
+      : '<div class="alt-item"><span>Nome, medidas e sa&uacute;de</span><strong>Refine depois do 1&ordm; treino &mdash; sem n&uacute;mero inventado</strong></div>') +
       '<div class="alt-item" style="margin-bottom:0;"><span>Sa&uacute;de</span><strong style="color:' + (flags.length ? 'var(--yellow)' : 'var(--green)') + ';">' + healthTxt + '</strong></div>';
   }
 
@@ -9463,21 +9549,21 @@ setTimeout(window.__apexHideSplash, 6000);
   var STYLE_TAB_CONFIG = {
     emagrecer: {
       timerTab: "HIIT & Queima",
-      protoTitle: "Protocolo Emagrecer",
+      protoTitle: "Como correr para emagrecer",
       protoBody: "Descanso curto (30-45s), bi-sets metabólicos e HIIT de 15-20 min após o treino.",
       evoTabs: ["Painel", "Déficit & Cardio", "Meta Peso"],
       goalsBody: "Mantenha déficit calórico leve, proteína alta e 3+ sessões de cardio na semana."
     },
     fortificar: {
       timerTab: "Descanso Pesado",
-      protoTitle: "Protocolo Fortificar",
+      protoTitle: "Como correr para fortificar",
       protoBody: "Descanso de 90-120s entre séries compostas para recuperar força e subir carga.",
       evoTabs: ["Cargas", "Recordes", "Progressão"],
       goalsBody: "Priorize sobrecarga progressiva (6-10 reps) e registre suas cargas no painel de Fortificar."
     },
     trincar: {
       timerTab: "Zona 2 & Drop",
-      protoTitle: "Protocolo Trincar",
+      protoTitle: "Como correr para trincar",
       protoBody: "Combine drop-sets/bi-sets com 25-30 min de esteira inclinada em Zona 2.",
       evoTabs: ["Medidas", "Cortes", "Definição"],
       goalsBody: "Preserve a massa magra no cutting acompanhando cintura, braço, peito e coxa."
@@ -9566,15 +9652,6 @@ setTimeout(window.__apexHideSplash, 6000);
     });
   }
 
-  function setStyleTimerSubTab(subId) {
-    document.querySelectorAll("#styleTimerTabs .chip").forEach(function (c) {
-      c.classList.toggle("active", c.getAttribute("data-stsub") === subId);
-    });
-    document.querySelectorAll(".style-timer-pane").forEach(function (p) {
-      p.style.display = (p.id === "stsub-" + subId) ? "block" : "none";
-    });
-  }
-
   var _shareTafDefaultModel = null;
   function syncTafModeVisibility() {
     var m = state.activeModel || "fortificar";
@@ -9609,14 +9686,16 @@ setTimeout(window.__apexHideSplash, 6000);
     var btnSaveRunTaf = document.getElementById("btnSaveRunFromBt");
     if (btnSaveRunTaf) btnSaveRunTaf.style.display = isTaf ? "" : "none";
 
-    // 5. v14.56: protocolo do estilo (HIIT & Queima e afins) DESLIGADO
-    // na tela da corrida — um "Esteira" so, sem aba duplicada. Codigo e
-    // dados (STYLE_TAB_CONFIG/painel) ficam guardados, so nao aparecem.
-    var stTabs = document.getElementById("styleTimerTabs");
+    // 5. Fase1 v14.58: o antigo "Protocolo" (sub-aba fantasma,
+    // desligada desde a v14.56) vira guia recolhido com nome que se
+    // entende, abaixo do card da corrida. TAF nao ve (guia e do
+    // objetivo de academia; TAF tem as atividades proprias).
+    var protoDet = document.getElementById("styleProtoDetails");
     var objTabs = document.getElementById("objSubTabs");
     var cfg = STYLE_TAB_CONFIG[m];
-    if (stTabs) stTabs.style.display = "none";
-    setStyleTimerSubTab("esteira");
+    if (protoDet) protoDet.style.display = (!isTaf && cfg) ? "" : "none";
+    var protoSum = document.getElementById("styleProtoSummary");
+    if (protoSum && cfg) protoSum.textContent = "Guia do seu objetivo: " + cfg.timerTab;
     var btnRuaTaf = document.getElementById("btnRuaTaf");
     if (btnRuaTaf) btnRuaTaf.style.display = isTaf ? "" : "none";
     if (isTaf || !cfg) {
@@ -9657,9 +9736,8 @@ setTimeout(window.__apexHideSplash, 6000);
     var timerInfo=document.getElementById("timerTargetInfo");
     if(timerInfo&&!isTaf)timerInfo.textContent="";
     document.body.setAttribute("data-model",m);
-    var chs=document.getElementById("corridaHeadSub");
-    if(chs)chs.textContent=isTaf?"Esteira, corrida de rua e atividades do TAF.":"Esteira ou corrida de rua — escolha a aba.";
-    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.57":"ApexFit \u2022 Treino v14.57"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
+    if (typeof renderCorridaCardStatus === "function") renderCorridaCardStatus();
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.62":"ApexFit \u2022 Treino v14.62"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -10586,8 +10664,12 @@ setTimeout(window.__apexHideSplash, 6000);
     document.getElementById("headerLogo").textContent = (p.name || "AF").trim().slice(0, 2).toUpperCase();
     document.getElementById("headerTitle").textContent = p.name ? "Ol\u00e1, " + p.name : "ApexFit";
     var lvlLbl = { iniciante: "Iniciante", intermediario: "Intermedi\u00e1rio", avancado: "Avan\u00e7ado" }[p.level];
+    var _hw = (typeof realWeightKg === "function") ? realWeightKg() : null;
+    var _hh = (typeof realHeightCm === "function") ? realHeightCm() : null;
     document.getElementById("headerSub").textContent = state.onboarded
-      ? p.weight.toFixed(1) + " kg \u2022 " + p.height + " cm" + (lvlLbl ? " \u2022 " + lvlLbl : "")
+      ? ((_hw ? _hw.toFixed(1) + " kg" : "") + (_hw && _hh ? " \u2022 " : "") + (_hh ? _hh + " cm" : "")
+         + ((_hw || _hh) && lvlLbl ? " \u2022 " : "") + (lvlLbl || "")
+         || "Plano montado \u2022 refine nome e medidas")
       : "Treino de exemplo \u2022 monte o seu em 1 min";
     document.getElementById("btnModeBadge").textContent = meta.name + " \u25BE";
   }
@@ -10732,7 +10814,7 @@ setTimeout(window.__apexHideSplash, 6000);
       for (var di = 1; di <= 7; di++) {
         var dkNext = ordemDias[(idxAtual + di) % 7];
         var dNext = state.models[state.activeModel][dkNext];
-        if (dNext && (dNext.items || []).some(function (it) { return !it.isTaf; })) {
+        if (dNext && (dNext.items || []).some(function (it) { return !it.isTaf || it.userAdded || it.prescribed; })) {
           nextWorkout = { dk: dkNext, nome: nomesDias[dkNext], data: dNext, emDias: di };
           document.getElementById("daySubtitle").textContent =
             (dayData.sub || "Recuperação também é treino") + " • Próximo treino: " + nomesDias[dkNext];
@@ -10826,14 +10908,14 @@ setTimeout(window.__apexHideSplash, 6000);
       visibleItems.filter(function (x) { return motorIsExplosive(x); }), true);
     appendGroup("Muscula\u00e7\u00e3o",
       visibleItems.filter(function (x) { return !x.isTaf && !motorIsExplosive(x); }), false);
-    appendGroup("Bloco TAF (dentro do teto da sessao)",
+    appendGroup(state.activeModel === "taf" ? "Bloco TAF (dentro do teto da sessao)" : "Adicionados por voce",
       visibleItems.filter(function (x) { return x.isTaf && !motorIsExplosive(x); }), true);
     /* RODADA4-UI bug 18: exercicio que o teto da sessao deixou fora nao
        some calado — 1 linha nomeia o corte e diz que continua na ficha.
        TAF fora do modo TAF/fim de semana nao e corte do motor: fora da conta. */
     var _poolCorte = (dayData.items || []).filter(function (x) {
-      if (x.isTaf && !x.prescribed && state.activeModel !== "taf") return false;
-      if ((state.activeDay === "sab" || state.activeDay === "dom") && x.isTaf && !x.prescribed) return false;
+      if (x.isTaf && !x.prescribed && !x.userAdded && state.activeModel !== "taf") return false;
+      if ((state.activeDay === "sab" || state.activeDay === "dom") && x.isTaf && !x.prescribed && !x.userAdded) return false;
       return true;
     });
     var _cortados = _poolCorte.filter(function (x) { return visibleItems.indexOf(x) === -1; });
@@ -10847,6 +10929,19 @@ setTimeout(window.__apexHideSplash, 6000);
       _notaCorte.textContent = "Fora da sessão de hoje pelo teto do seu nível: " + _nomesCorte
         + ". Continua na sua ficha — volta quando couber (check-in maior ou ficha menor), nada foi apagado.";
       listEl.appendChild(_notaCorte);
+    }
+    /* v14.62: aviso discreto, sem barrar — manual fica porque a pessoa
+       colocou; o teto do motor vale so pro treino automatico. */
+    var _manuaisVis = visibleItems.filter(function (x) { return x.userAdded; });
+    if (_manuaisVis.length) {
+      var _notaManual = document.createElement("div");
+      _notaManual.className = "hint";
+      _notaManual.setAttribute("data-manual-livre", "1");
+      _notaManual.style.cssText = "margin:10px 2px 4px;font-size:12.5px;line-height:1.45;";
+      _notaManual.textContent = "Você adicionou " + _manuaisVis.length +
+        (_manuaisVis.length === 1 ? " exercício" : " exercícios") +
+        " por conta própria — entra sempre na sessão. O teto do motor vale só pro treino automático; se a sessão ficar pesada, é só remover o que você colocou.";
+      listEl.appendChild(_notaManual);
     }
     try { renderHoje(); } catch (e) { console.warn("hoje", e); }
   }
@@ -10877,7 +10972,7 @@ setTimeout(window.__apexHideSplash, 6000);
     for (var di = 1; di <= 7; di++) {
       var dk = ordem[(idx + di) % 7];
       var d = state.models && state.models[state.activeModel] && state.models[state.activeModel][dk];
-      if (d && (d.items || []).some(function (it) { return !it.isTaf; })) {
+      if (d && (d.items || []).some(function (it) { return !it.isTaf || it.userAdded || it.prescribed; })) {
         return { dk: dk, nome: nomes[dk], data: d, emDias: di };
       }
     }
@@ -10899,7 +10994,7 @@ setTimeout(window.__apexHideSplash, 6000);
   function hojeBonusToday() {
     var b = state.bonusWorkout;
     if (!b || b.date !== getTodayDateStr() || !b.dk) return null;
-    return hojeDayItems(b.dk).some(function (it) { return !it.isTaf; }) ? b : null;
+    return hojeDayItems(b.dk).some(function (it) { return !it.isTaf || it.userAdded || it.prescribed; }) ? b : null;
   }
   /* FISCAL1443 ressalva 2: a contagem anunciada no convite do bonus tem
      que ser a da lista que abre. Abrir a lista chama applyCheckinToDay
@@ -10916,7 +11011,7 @@ setTimeout(window.__apexHideSplash, 6000);
         var extras = CHECKIN_EXTRAS[dk] || [];
         for (var i = 0; i < extras.length; i++) {
           var vis0 = motorSelectDay(items, { exCap: target, seriesFactor: motorDayFactor() });
-          if (vis0.length >= target) break;
+          if (vis0.filter(function (x) { return !x.userAdded; }).length >= target) break;
           var cand = extras[i];
           var exists = items.some(function (it) { return it.id === cand.id || it.name === cand.name; });
           if (exists) continue;
@@ -11032,7 +11127,7 @@ setTimeout(window.__apexHideSplash, 6000);
   }
   function reminderPlannedDays() {
     return ["seg","ter","qua","qui","sex","sab","dom"].filter(function (dk) {
-      return hojeDayItems(dk).some(function (it) { return !it.isTaf; });
+      return hojeDayItems(dk).some(function (it) { return !it.isTaf || it.userAdded || it.prescribed; });
     });
   }
   function reminderNext(cfg, from) {
@@ -11319,7 +11414,7 @@ setTimeout(window.__apexHideSplash, 6000);
         var dots = ordem.map(function (dk, i) {
           var dd = new Date(monday); dd.setDate(monday.getDate() + i);
           var ds = dateStrOf(dd);
-          var planned = hojeDayItems(dk).some(function (it) { return !it.isTaf; });
+          var planned = hojeDayItems(dk).some(function (it) { return !it.isTaf || it.userAdded || it.prescribed; });
           var cls = dates[ds] ? "done" : (!planned ? "rest" : (ds < getTodayDateStr() ? "missed" : "todo"));
           var mark = dates[ds] ? "✓" : (!planned ? "·" : "○");
           return '<div class="hoje-dot ' + cls + (dk === todayId ? ' today' : '') + '" title="' + DAY_SHORT[dk] + (dates[ds] ? ' — feito' : (!planned ? ' — descanso' : '')) + '"><span>' + DAY_SHORT[dk].charAt(0) + '</span><b>' + mark + '</b></div>';
@@ -11428,18 +11523,22 @@ setTimeout(window.__apexHideSplash, 6000);
           + '<div class="hoje-prog-txt">' + chHtml + '</div><span class="hoje-chev">›</span></button>';
       }
 
+      if (state.onboarded && state.profile && state.profile.refinoPendente) {
+        rest += '<button class="card hoje-bloco hoje-comm-card" data-hoje-bloco="refino" id="btnHojeRefino" type="button">'
+          + '<div class="hoje-prog-txt"><strong>✏️ Refinar meu plano</strong><span>Nome, medidas e saúde em 1 minuto — metas de água/proteína e alertas certos pra você, sem número inventado.</span></div><span class="hoje-chev">›</span></button>';
+      }
+
       /* ---------- Bloco 5: Atalhos miúdos + amanhã nomeado ---------- */
       var amanhaTxt = "";
       if (state.onboarded) {
         var ordem5 = ["seg", "ter", "qua", "qui", "sex", "sab", "dom"];
         var dkAmanha = ordem5[(ordem5.indexOf(todayId) + 1) % 7];
         var dAmanha = state.models && state.models[state.activeModel] && state.models[state.activeModel][dkAmanha];
-        var temAmanha = dAmanha && (dAmanha.items || []).some(function (it) { return !it.isTaf; });
+        var temAmanha = dAmanha && (dAmanha.items || []).some(function (it) { return !it.isTaf || it.userAdded || it.prescribed; });
         amanhaTxt = temAmanha ? "Amanhã: " + (dAmanha.title || "Treino") : "Amanhã: descanso";
       }
       rest += '<div class="hoje-atalhos" data-hoje-bloco="5">'
-        + '<button class="hoje-atalho" id="btnHojeGps" type="button">🏃 Corrida GPS</button>'
-        + '<button class="hoje-atalho" id="btnHojeTimer" type="button">⏱ Timer/esteira</button>'
+        + '<button class="hoje-atalho" id="btnHojeCorrida" type="button">🏃 Corrida</button>'
         + '<button class="hoje-atalho" id="btnHojeWarmup" type="button">🔥 Aquecimento</button>'
         + '<button class="hoje-atalho" id="btnHojeWeight" type="button">' + (isTaf ? '🎯 Registrar teste' : '⚖ Registrar peso') + '</button>'
         + '</div>'
@@ -11508,21 +11607,24 @@ setTimeout(window.__apexHideSplash, 6000);
         try { commNav = "desafios"; } catch (e) {}
         switchPage("comunidade");
       };
-      var bGps = document.getElementById("btnHojeGps");
-      if (bGps) bGps.onclick = function () { switchPage("timer"); setTimerSubTab("rua"); };
-      var bTimer = document.getElementById("btnHojeTimer");
-      if (bTimer) bTimer.onclick = function () { switchPage("timer"); setTimerSubTab("esteira"); };
+      /* Fase1 v14.60: uma porta de corrida na Hoje. Se o heroi ja tem
+         o botao Corrida (descanso/corredor), o atalho some; senao ele
+         e a porta unica pra aba Corrida (Esteira | Corrida de rua). */
+      var bCorrida = document.getElementById("btnHojeCorrida");
+      if (bCorrida) {
+        if (document.getElementById("btnHojeRun")) bCorrida.style.display = "none";
+        else bCorrida.onclick = function () { switchPage("timer"); };
+      }
       var bWarm = document.getElementById("btnHojeWarmup");
       if (bWarm) bWarm.onclick = function () {
         hojeGoToday();
-        var w = document.getElementById("warmupCard");
-        if (w && !(w.textContent || "").trim()) { showToast("Hoje é descanso — aquecimento volta no próximo treino."); return; }
-        if (w) {
-          var det = w.closest ? w.closest("details") : null;
-          if (det) det.open = true;
-          w.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
+        /* v14.62: aquecimento mora na area de Treino (topo do resumo e
+           da ficha), nao no fim da tela inicial; atalho abre o Treino.
+           Dia de descanso: openTreinoResumo avisa sem inventar treino. */
+        openTreinoResumo();
       };
+      var bRefino = document.getElementById("btnHojeRefino");
+      if (bRefino) bRefino.onclick = function () { openRefinamento(); };
       var bWeight = document.getElementById("btnHojeWeight");
       if (bWeight) bWeight.onclick = function () { switchPage("evolucao"); };
     } catch (e) {
@@ -11547,7 +11649,7 @@ setTimeout(window.__apexHideSplash, 6000);
     biceps: "Bíceps", triceps: "Tríceps", pernas: "Pernas", core: "Core",
     antebraco: "Antebraço", cardio: "Cardio", taf: "TAF", outro: "" };
   function tfGroupLabel(ex) {
-    if (ex && ex.isTaf) return "TAF";
+    if (ex && ex.isTaf) return state.activeModel === "taf" ? "TAF" : "Cardio";
     var seen = {}, out = [];
     motorPatterns(ex || {}).forEach(function (p) {
       var g = MOTOR_GROUP[p] || "outro";
@@ -11586,7 +11688,7 @@ setTimeout(window.__apexHideSplash, 6000);
       setsTotal: setsTotal,
       estMin: setsTotal ? Math.max(10, Math.round(setsTotal * 2.5 / 5) * 5) : 0,
       groups: groups,
-      tafCount: items.filter(function (x) { return x.isTaf; }).length,
+      tafCount: items.filter(function (x) { return x.isTaf && !x.userAdded; }).length,
       cardioOnly: items.length > 0 && items.every(function (x) {
         return x.isTaf || motorPatterns(x).indexOf("cardio") !== -1; }),
       gymCount: items.filter(function (x) { return !x.isTaf; }).length };
@@ -11793,6 +11895,8 @@ setTimeout(window.__apexHideSplash, 6000);
         (data.tafCount === 1 ? " item do bloco TAF" : " itens do bloco TAF") +
         '</strong>, dentro do teto da sessão — anotar a marca é no mesmo lugar da carga.</div>';
     }
+    /* v14.62: aquecimento no topo da area de Treino, antes da lista. */
+    html += warmupCardHtml(_tf.dk);
     html += '<div class="tf-list">' + data.items.map(function (ex, i) {
       var feito = exIsDoneToday(ex);
       var meta = [tfGroupLabel(ex), ex.sets || ""].filter(Boolean).join(" • ");
@@ -11806,6 +11910,7 @@ setTimeout(window.__apexHideSplash, 6000);
         + '<span aria-hidden="true">›</span></button>';
     }).join("") + '</div>';
     document.getElementById("tfBody").innerHTML = html;
+    wireWarmupDone(document.getElementById("tfBody"), _tf.dk);
     var allDone = data.done >= data.total;
     var foot = document.getElementById("tfFoot");
     foot.innerHTML = '<button class="btn-primary tf-next" id="btnTfStart" type="button" ' +
@@ -12115,7 +12220,7 @@ setTimeout(window.__apexHideSplash, 6000);
       pane.appendChild(lbl);
       catOpts.slice(0, 12).forEach(function (co) {
         var row = document.createElement("div"); row.className = "alt-item";
-        row.innerHTML = '<div><div style="font-size:14px;font-weight:700;">' + escHtml(co.n) + '</div><div style="font-size:11px;color:var(--muted);">' + escHtml(co.g) + '</div></div>';
+        row.innerHTML = '<div><div style="font-size:14px;font-weight:700;">' + escHtml(co.n) + '</div><div style="font-size:11px;color:var(--muted);">' + escHtml(typeof catGroupLabel === "function" ? catGroupLabel(co.g) : co.g) + '</div></div>';
         var btn = document.createElement("button");
         btn.type = "button"; btn.className = "mini-btn swap"; btn.textContent = "Usar este";
         btn.onclick = function () {
@@ -12163,10 +12268,14 @@ setTimeout(window.__apexHideSplash, 6000);
     });
   }
   function catGroupLabel(g){ return (g==="TAF & Cardio" && state.activeModel!=="taf") ? "Cardio" : g; }
-  function catItemVisible(item){
-    if(state.activeModel==="taf")return true;
-    return !/simulado|shuttle|salto|impuls|tiro|nata|barra fixa pronada/i.test(item.n);
+  /* Decisao do dono: na lista de adicionar aparece tudo, inclusive
+     exercicio de TAF fora do modo TAF (grupo rotulado Cardio, layout
+     sem TAF). Esconder e so do automatico/layout, nunca da procura. */
+  function catItemIsTaf(item){
+    return catGroup==="TAF & Cardio" &&
+      /simulado|shuttle|salto|impuls|tiro|nata|barra fixa pronada/i.test(item.n);
   }
+  function catItemVisible(item){ return true; }
   function renderCatGroups() {
     var cont = document.getElementById("catGroups"); cont.innerHTML = "";
     Object.keys(CATALOG).forEach(function (g) {
@@ -12245,14 +12354,14 @@ setTimeout(window.__apexHideSplash, 6000);
         var items = state.models[state.activeModel][state.activeDay].items;
         var ex = catExistingEntry(item.n);
         if (!ex) {
-          ex = mkEx("u_" + Date.now() + "_" + Math.floor(Math.random() * 999), item.n, setsVal, "", item.a.slice(), false);
+          ex = mkEx("u_" + Date.now() + "_" + Math.floor(Math.random() * 999), item.n, setsVal, "", item.a.slice(), catItemIsTaf(item));
           ex.userAdded = true; ex.addedViaCatalog = true;
           items.push(ex);
           saveState(); closeModals();
-          var onde = revelarExercicioNaTela(ex.id);
-          showToast(onde === "corte"
-            ? "Adicionado \u00e0 ficha: " + item.n + " (fora da sess\u00e3o de hoje pelo teto do n\u00edvel)"
-            : "Adicionado: " + item.n);
+          revelarExercicioNaTela(ex.id);
+          /* v14.62: manual entra sempre (teto e so do automatico) —
+             toast nunca fala em corte/teto para o que a pessoa adicionou. */
+          showToast("Adicionado: " + item.n);
           return;
         }
         if (ex.prescribed) {
@@ -12271,7 +12380,7 @@ setTimeout(window.__apexHideSplash, 6000);
             }
             catApplySets(ex, setsVal, true);
           }
-          ex.userAdded = true;
+          ex.userAdded = true; if (catItemIsTaf(item)) ex.isTaf = true;
           saveState(); closeModals(); revelarExercicioNaTela(ex.id);
           showToast("Preset atualizado: " + item.n + " \u2022 " + setsVal);
           return;
@@ -12474,32 +12583,63 @@ setTimeout(window.__apexHideSplash, 6000);
     // Silent diagnostic log
   }
 
-  function setBtBadgeState(connected, labelText) {
+  /* Fase1 v14.58: titulo/status/selo do card da Corrida sao DA ABA
+     acesa. Antes o card era compartilhado e o status vazava: aba
+     Corrida de rua mostrava "Conectado: Esteira", aba Esteira durante
+     GPS mostrava titulo/status de GPS. Agora cada fonte guarda o seu
+     status e a tela mostra o da aba; a sessao do outro lado avisa
+     pelo pontinho no chip (v14.57), sem virar card na aba errada. */
+  var _statusEsteira = { txt: "Desconectada \u2022 Pronta para parear", badge: "Offline", cls: "info" };
+  var _statusGps = { txt: "Pronta para iniciar \u2014 toque em Iniciar corrida (GPS).", badge: "Offline", cls: "info" };
+  var _corridaSub = "esteira";
+  function renderCorridaCardStatus() {
+    var aba = (typeof _corridaAba !== "undefined" && _corridaAba) ? _corridaAba : "esteira";
+    var gpsAtiva = typeof gpsWatchId !== "undefined" && gpsWatchId !== null;
+    var titulo = document.getElementById("btCardTitle");
+    var status = document.getElementById("btStatusText");
     var badge = document.getElementById("btBadge");
+    var sub = document.getElementById("corridaHeadSub");
+    var st = aba === "rua" ? _statusGps : _statusEsteira;
+    if (titulo) titulo.textContent = aba === "rua"
+      ? (gpsAtiva ? (gpsPaused ? "Corrida GPS \u2014 pausada" : "Corrida GPS") : "Corrida de rua (GPS)")
+      : "Esteira Bluetooth";
+    if (status) status.textContent = st.txt;
+    if (badge) { badge.textContent = st.badge; badge.className = "badge " + st.cls; }
+    if (sub) sub.textContent = _corridaSub === "taf"
+      ? "Atividades do TAF \u2014 tiros e provas no timer."
+      : aba === "rua"
+        ? (gpsAtiva ? (gpsPaused ? "Corrida GPS pausada \u2014 retome quando quiser." : "Corrida GPS em andamento.")
+                    : "Corrida de rua com GPS \u2014 inicie quando estiver pronto.")
+        : "Esteira Bluetooth ou modo manual \u2014 conecte e corra.";
+  }
+  function corridaStatusTxt(source, txt) {
+    if (source === "gps") _statusGps.txt = txt; else _statusEsteira.txt = txt;
+    renderCorridaCardStatus();
+  }
+  function setBtBadgeState(connected, labelText) {
     var btnConnect = document.getElementById("btnBtConnect");
-    var srcLbl = activeRunSource === "gps" ? "GPS" : "Esteira";
-    if (badge) {
-      // C1: sinal degradado/pausado tem rotulo proprio — nunca "conectado"
-      // contando 0m calado.
-      if (connected && activeRunSource === "gps" && typeof gpsPaused !== "undefined" && gpsPaused) {
-        badge.textContent = "Pausado"; badge.className = "badge warn";
-      } else if (connected && activeRunSource === "gps" && typeof gpsSignalState !== "undefined" &&
-                 (gpsSignalState === "fraco" || gpsSignalState === "sem-sinal")) {
-        badge.textContent = "GPS fraco"; badge.className = "badge warn";
-      } else {
-        badge.textContent = connected ? (srcLbl + " conectado") : "Offline";
-        badge.className = "badge " + (connected ? "apto" : "info");
-      }
+    var st = activeRunSource === "gps" ? _statusGps : _statusEsteira;
+    // C1: sinal degradado/pausado/buscando tem rotulo proprio — nunca
+    // "conectado" contando 0m calado.
+    if (connected && activeRunSource === "gps" && typeof gpsPaused !== "undefined" && gpsPaused) {
+      st.badge = "Pausado"; st.cls = "warn";
+    } else if (connected && activeRunSource === "gps" && typeof gpsSignalState !== "undefined" &&
+               (gpsSignalState === "fraco" || gpsSignalState === "sem-sinal")) {
+      st.badge = "GPS fraco"; st.cls = "warn";
+    } else if (connected && activeRunSource === "gps" && typeof gpsSignalState !== "undefined" &&
+               gpsSignalState === "buscando") {
+      st.badge = "Buscando GPS"; st.cls = "warn";
+    } else if (connected) {
+      st.badge = activeRunSource === "gps" ? "GPS conectado" : "Esteira conectada";
+      st.cls = "apto";
+    } else {
+      st.badge = "Offline"; st.cls = "info";
     }
-    if (btnConnect) {
-      if (connected && activeRunSource === "esteira") {
-        btnConnect.textContent = "Conectado Esteira \u2713";
-        btnConnect.className = "btn-primary big-run-btn esteira-aba-so";
-      } else {
-        btnConnect.textContent = "Conectar Esteira";
-        btnConnect.className = "btn-blue big-run-btn esteira-aba-so";
-      }
+    if (btnConnect && activeRunSource === "esteira") {
+      btnConnect.textContent = connected ? "Conectado Esteira \u2713" : "Conectar Esteira";
+      btnConnect.className = (connected ? "btn-primary" : "btn-blue") + " big-run-btn esteira-aba-so";
     }
+    renderCorridaCardStatus();
   }
 
   /* D3 (trecho estimado): gap/degradado/recuperado nunca vira medicao
@@ -13082,20 +13222,20 @@ setTimeout(window.__apexHideSplash, 6000);
       try { if (device.name) localStorage.setItem("apexfit_last_treadmill", device.name); } catch (e) {}
       var recBtn = document.getElementById("btnBtReconnect");
       if (recBtn && device.name) { recBtn.style.display = ""; recBtn.textContent = "Reconectar: " + device.name; }
-      document.getElementById("btStatusText").textContent = "Conectando a " + (device.name || "Esteira") + "...";
+      corridaStatusTxt("esteira", "Conectando a " + (device.name || "Esteira") + "...");
       if (!device.__apexTmDisconnectBound) {
         device.__apexTmDisconnectBound = true;
         device.addEventListener("gattserverdisconnected", function () {
         if (tmClock.phase() !== "idle") { try { tmClock.finish("Esteira desconectada (salvo automático)", Date.now()); } catch (e) {} }
         btAutoStarted = false;
-        document.getElementById("btStatusText").textContent = "Desconectada";
+        corridaStatusTxt("esteira", "Desconectada \u2022 Pronta para parear");
         setBtBadgeState(false, "Offline");
         });
       }
       return device.gatt.connect();
     }).then(function (server) {
       setBtBadgeState(true, "Conectado");
-      document.getElementById("btStatusText").textContent = "Conectado: " + (btDevice.name || "Esteira");
+      corridaStatusTxt("esteira", "Conectado: " + (btDevice.name || "Esteira"));
       return server.getPrimaryService(0x1826).then(function (svc) {
         return svc.getCharacteristic(0x2ACD).then(function (ch) {
           if (!ch.__apexTmBound) { ch.__apexTmBound = true; ch.addEventListener("characteristicvaluechanged", function (ev) { parseFtmsTreadmill(ev.target.value); }); }
@@ -13112,7 +13252,7 @@ setTimeout(window.__apexHideSplash, 6000);
     }).then(function () { showToast("Esteira conectada! Ao correr, pace e tempo iniciam juntos."); }).catch(function (err) {
       btLog("Falha na esteira: " + ((err && err.name) || "") + " " + ((err && err.message) || err));
       setBtBadgeState(false, "Offline");
-      document.getElementById("btStatusText").textContent = "Não consegui conectar na esteira. Confira se o Bluetooth dela está ligado e tente de novo.";
+      corridaStatusTxt("esteira", "Não consegui conectar na esteira. Confira se o Bluetooth dela está ligado e tente de novo.");
       var diag = document.getElementById("diagPanel");
       if (diag) diag.style.display = "block";
       showToast("Não consegui conectar na esteira. Veja as dicas na tela.");
@@ -13518,6 +13658,7 @@ setTimeout(window.__apexHideSplash, 6000);
     var tmFase = (typeof tmClock !== "undefined" && tmClock && tmClock.phase)
       ? tmClock.phase() : "idle";
     var tmEstado = tmFase === "moving" ? "ativa" : (tmFase === "stopped" ? "pausada" : "");
+    if (document.body) document.body.classList.toggle("esteira-sessao-ativa", !!tmEstado);
     [["esteira", "Esteira", tmEstado], ["rua", "Corrida de rua", gpsEstado]]
       .forEach(function (cfg) {
         var chip = document.querySelector('#timerSubTabs .chip[data-tsub="' + cfg[0] + '"]');
@@ -13550,15 +13691,7 @@ setTimeout(window.__apexHideSplash, 6000);
     var ativa = gpsWatchId !== null;
     document.body.classList.toggle("gps-corrida-ativa", ativa);
     document.body.classList.toggle("gps-pausada", ativa && !!gpsPaused);
-    var titulo = document.getElementById("btCardTitle");
-    if (titulo) titulo.textContent = ativa
-      ? (gpsPaused ? "Corrida GPS \u2014 pausada" : "Corrida GPS")
-      : (_corridaAba === "rua" ? "Corrida de rua (GPS)" : "Esteira Bluetooth");
-    var sub = document.getElementById("corridaHeadSub");
-    if (sub) sub.textContent = ativa
-      ? (gpsPaused ? "Corrida GPS pausada \u2014 retome quando quiser."
-                   : "Corrida GPS em andamento.")
-      : "Esteira ou corrida de rua \u2014 escolha a aba.";
+    renderCorridaCardStatus(); /* Fase1: titulo/status da aba acesa */
     bindRuaTafBtn(); /* v14.57: desaninhado do botao removido */
     atualizarPontinhosCorrida();
     var bar = document.getElementById("gpsPausedBar");
@@ -13673,7 +13806,7 @@ setTimeout(window.__apexHideSplash, 6000);
   }
 
   function gpsSetSignalUI() {
-    var st = document.getElementById("btStatusText");
+    var st = { set textContent(v) { _statusGps.txt = v; } };
     var sig = document.getElementById("gpsSignalText");
     var accTxt = gpsAccuracyM ? ("\u00b1" + Math.round(gpsAccuracyM) + "m") : "";
     if (gpsPaused) {
@@ -13702,6 +13835,7 @@ setTimeout(window.__apexHideSplash, 6000);
       if (sig) sig.textContent = "";
     }
     if (gpsWatchId !== null) setBtBadgeState(true, "GPS Ativo");
+    renderCorridaCardStatus();
     try { renderGpsHero(); } catch (e) {} /* v14.51 TELA-CORRIDA */
   }
 
@@ -13916,7 +14050,7 @@ setTimeout(window.__apexHideSplash, 6000);
     stopBtSim();
     btState.speedKmh = 0;
     setBtBadgeState(false, "Offline");
-    document.getElementById("btStatusText").textContent = "Corrida GPS finalizada e salva!";
+    corridaStatusTxt("gps", "Corrida GPS finalizada e salva!");
     updateBtUI();
     showToast(savedRun ? (toastMsg || "Corrida GPS salva no resumo, gr\u00e1fico e ranking!")
       : "Corrida encerrada (curta demais pra salvar no resumo).");
@@ -13941,8 +14075,8 @@ setTimeout(window.__apexHideSplash, 6000);
             // nem apaga o registro — fica guardado e o cartao avisa.
             stopBtSim();
             setBtBadgeState(false, "Offline");
-            document.getElementById("btStatusText").textContent =
-              "Corrida parada pela notifica\u00e7\u00e3o e guardada no aparelho.";
+            corridaStatusTxt("gps",
+              "Corrida parada pela notifica\u00e7\u00e3o e guardada no aparelho.");
             showToast("Parada pela notifica\u00e7\u00e3o: corrida guardada, toque em Salvar o registrado.");
             apexRunRecoveryCheck(true);
             return;
@@ -14078,7 +14212,7 @@ setTimeout(window.__apexHideSplash, 6000);
     updateBtUI();
 
     setBtBadgeState(true, "GPS Ativo");
-    document.getElementById("btStatusText").textContent = "Buscando sinal de GPS...";
+    corridaStatusTxt("gps", "Buscando sinal de GPS...");
     if (btnGps) {
       btnGps.textContent = "Parar e Salvar GPS";
       btnGps.className = "btn-primary big-run-btn rua-aba-so";
@@ -14111,7 +14245,7 @@ setTimeout(window.__apexHideSplash, 6000);
       if (hadDist) { try { saveLastRunSnapshot("GPS interrompido (salvo autom\u00e1tico)"); apexRunFinishAfterSave(); } catch (e) {} }
       setBtBadgeState(false, "Offline");
       var msg = (err && err.code === 1) ? "Permiss\u00e3o de localiza\u00e7\u00e3o negada." : "Erro ao obter sinal de GPS.";
-      document.getElementById("btStatusText").textContent = msg;
+      corridaStatusTxt("gps", msg);
       showToast(msg);
     }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 });
 
@@ -14968,117 +15102,28 @@ setTimeout(window.__apexHideSplash, 6000);
   // Integracao rodada 4 (candidato v14.50): itens das 3 frentes viraram
   // s:"ok" ver:"v14.50" — a publicacao e que confirma; ressalvas de
   // aparelho seguem ditas no how de cada item.
-  var FIX_MAP = [
-    { area: "Entrada / Hoje", items: [
-      { s:"ok",   t:"Calendário embaixo e semana ocupando a Hoje; checklist escondido", ver:"v14.56", how:"Publicado na v14.56: botão de calendário no canto superior direito da Hoje, verde se já treinou hoje e normal se não, abrindo o calendário de passados e futuros; a semana (bolinhas) sai debaixo, sequência e lembrete opt-in continuam alcançáveis no bloco da sequência. Botãozinho Checklist na lateral, em cima do Iniciar, abre o checklist diário. Aparelho real é a checagem que resta." },
-      { s:"ok",   t:"Não nasce mais TAF — nada pré-marcado no onboarding", ver:"v14.36", how:"Objetivo, sexo e nível começam vazios; Continuar sem escolher avisa." },
-      { s:"ok",   t:"Valor antes de conta, com splash na abertura", ver:"v14.36", how:"Primeira tela é treino de exemplo. Ressalva: em rede muito ruim o splash pode demorar a aparecer (fatia 3)." },
-      { s:"ok",   t:"Sequência conta corrida e meta usa seus dias", ver:"v14.38", how:"Corrida entra na sequência; quem treina 3x vê 3/3 = 100%, nunca /7." },
-      { s:"ok",   t:"Tela inicial “Hoje” fundida ao Treino", ver:"v14.39", how:"Primeira aba virou Hoje: treino do dia com Começar em 1 toque, check-in inline sem modal, semana, progresso, desafio e atalhos — navegação continua com 5 itens." },
-      { s:"ok",   t:"Descanso mostra o próximo treino, sem “0/0”", ver:"v14.38", how:"Sábado/descanso mostra próximo treino, semana e convite — nunca tela vazia." },
-      { s:"ok",   t:"Cadastro termina em descanso e cai em tela morta", ver:"v14.43", how:"primeiro treino liberado hoje em qualquer dia, sem bagunçar a semana; novato não vê 0/3 (0%). Publicado na v14.43; uso real no aparelho é a checagem que resta." },
-      { s:"ok",   t:"Uma falta zera a sequência inteira", ver:"v14.43", how:"1 graça por semana (congela e retoma) e recorde sempre visível. Publicado na v14.43; a manhã pós-falta ganhou item próprio na rodada 4, abaixo." },
-      { s:"ok",   t:"Sem lembrete de treino", ver:"v14.43", how:"lembrete opt-in com horário/dias da pessoa. Publicado na v14.43. No navegador toca com app aberto; com app fechado depende do APK instalado — confirmar no Redmi é checagem de aparelho." },
-      { s:"ok",   t:"Iniciar pequeno sobrepondo a tela e fonte grande quebrando", ver:"v14.43", how:"Iniciar ≥44px sem sobrepor, Hoje sem overflow, herói sem card duplicado e corredor visível com 1 corrida. Publicado na v14.43; fonte 2x em 320px ganhou item próprio na rodada 4, abaixo." },
-      { s:"ok",   t:"Graça da sequência zerava na manhã pós-falta e só voltava depois de treinar", ver:"v14.50", how:"Sequência congelada aparece congelada (não zero) antes de treinar, com a copy dizendo que a falta usou a graça da semana; duas faltas ou sumir a semana inteira zera de verdade." },
-      { s:"ok",   t:"Fonte 2x colapsava a navegação em 320px e a pílula sumia atrás da barra", ver:"v14.50", how:"Barra inferior com teto de altura e rótulo em até 2 linhas, pílula de estatísticas acima da barra e grades sem vazamento à direita em 1,3x/2x — provado em render 320px claro/escuro; a fonte real do sistema só o aparelho confirma." }
-    ]},
-    { area: "Treino", items: [
-      { s:"ok",   t:"Ficha completa inline e foco com pedágio/saídas soltas", ver:"v14.56", how:"Publicado na v14.56: Ver ficha completa abre como balão por cima da tela (fechar volta pra onde estava, Hoje ou foco; adicionar dentro abre o catálogo acima do balão e volta com o exercício destacado, conferido em 320px). Foco: Próximo sem nada anotado/marcado pede certeza de pular (série marcada sem kg não paga pedágio), adicionar exercício só na ficha completa, Concluir só no último no botão principal (saída antecipada no ⋯) e voltar pergunta desistir dizendo que o anotado fica salvo. Aparelho real é a checagem que resta." },
-      { s:"ok",   t:"Adicionar exercício entrava atrás do modal e duplicava; ficha de musculação sempre aberta", ver:"v14.55", how:"Publicado na v14.55: adicionar fecha o modal e mostra o exercício na tela na hora (destaque na ficha; fora da sessão pelo teto vem rotulado), já na lista vira Adicionado ✓ sem duplicar (tocar de novo remove o adicionado ou aplica outro preset — preset/edição que reduziria séries anotadas/feitas pede confirmação antes de apagar anotação; ficha do personal intocável). Ficha escondida: só abre em Ver ficha completa, iniciar treino abre o resumo direto, e anotar/trocar/adicionar seguem alcançáveis no foco/resumo/ficha. Uso real no aparelho é a checagem que resta." },
-      { s:"ok",   t:"Botão grande Treino na Hoje com resumo rápido e modo foco", ver:"v14.54", how:"Botão Treino abre resumo da ficha do dia (exercícios, grupamento, séries, tempo estimado) e Começar entra no modo foco: um exercício por vez, anotar série/carga nos mesmos dados da ficha, descanso por timestamp (pulado/encerrado não ressuscita ao voltar, concluir para o timer), próximo exercício, sair/pausar sem perder o anotado, posição guardada por modelo/conta, rever treino feito sem iniciar sessão nova e concluir pelo fluxo normal (salva 1x, sequência/Hoje). Descanso não inventa treino; TAF/corrida da ficha aparecem rotulados. Publicado na v14.54; uso real no aparelho é a checagem que resta." },
-      { s:"ok",   t:"Motor montava sessao gigante (10 musculacao + 2 TAF, ~38 series, tecnicas empilhadas e shuttle no fim)", ver:"v14.48", how:"Mente de treinador por regras auditaveis: teto de exercicios/series por nivel com o TAF dentro do teto (substitui, nao soma), maximo 2 exercicios por padrao de movimento, no maximo 1 tecnica avancada por sessao (nenhuma no iniciante), explosivo no inicio, check-in dentro do teto, frequencia e volume semanal por grupamento respeitados, descanso por tipo e retorno apos falta com carga reduzida. Nenhuma prova do edital some em 2-4x (1x/semana cada prova, declarado na ficha); teto semanal tambem vale pro iniciante; tecnica do personal conta no orcamento; bi-set/conjugado conta series e padroes dos dois movimentos (definicao declarada); check-in Leve reduz exercicios e series. Corrigido e publicado na v14.48 (Fiscal verde)." },
-      { s:"ok",   t:"Iniciante leve de verdade", ver:"v14.36", how:"Máx. 5 exercícios/dia, 2–3 séries, sem HIIT nem “até a falha”." },
-      { s:"ok",   t:"Anotar série cabe em tela de 320px", ver:"v14.36", how:"Linha de série refeita e provada em 320px e 360px." },
-      { s:"ok",   t:"Treino marcado não some sem Encerrar", ver:"v14.38", how:"Exercício/série marcados entram no histórico na hora e a virada do dia confirma ontem." },
-      { s:"ok",   t:"Check-in do iniciante coerente e selecionado", ver:"v14.38", how:"Botões mostram 4/5/5 (teto), o escolhido fica marcado e descanso não abre modal." },
-      { s:"ok",   t:"Link de treino do personal corta exercícios sem avisar", ver:"v14.41", how:"Link leva a ficha inteira (sem corte do check-in), o dia/modelo certo, carga, alternativas e instruções; reenvio atualiza o que já existe. Link antigo continua abrindo." },
-      { s:"ok",   t:"Rotação semanal renomeia exercício do personal e apaga a nota dele", ver:"v14.42", how:"RODADA3-A-MAPA: exercício importado vira prescrito intocável (rotação/check-in não renomeiam, escondem nem apagam descanso/RPE/cadência); carga só acompanha o mesmo exercício; reenvio do link atualiza sem duplicar." },
-      { s:"ok",   t:"Vídeos mal produzidos dos exercícios", ver:"v14.45", how:"Auditoria dos 40 padrões: 17 bons ficaram, 20 trocados por vídeo real licenciado da internet (Pexels, estúdio Your Move e CC0 — fontes em CREDITOS-VIDEOS.md; Fiscal barrou 5 candidatos na 1ª rodada e eles foram refeitos). Elevação pélvica: demonstração é glute bridge no solo com mini-band, variação do padrão — no hip thrust com barra as costas apoiam no banco e a barra vai sobre o quadril. Abdução: demonstração em pé com mini-band, não é máquina." },
-      { s:"ok",   t:"Boneco/modelo anatômico nos exercícios (foto do dono: puxada frontal neutra)", ver:"v14.46", how:"Varredura de 310 nomes abríveis: 18 padrões trocados por vídeo de gente real licenciada (supino, inclinado, crucifixo, barra fixa, puxada, agachamento, leg press, extensora, rosca, mergulho, face pull, tríceps x2, abdominal, elevação de pernas, prancha lateral, flexão, posterior de ombro). Boneco SVG apagado do código: carregando/erro mostra foto real ou aviso honesto com tentar de novo, nunca boneco. Poster dos 40 padrões é frame do próprio vídeo. Ressalvas: rosca no cabo com corda, crucifixo é crossover, puxada pegada neutra, inclinado preto-e-branco cintura pra cima, elevação de pernas alternada, posterior sentado cintura pra cima." },
-      { s:"ok",   t:"Vídeo repetido em exercício diferente (ex.: remada cavalinho abria remada baixa no triângulo)", ver:"v14.47", how:"Desduplicação: padrões novos com vídeo próprio (cavalinho T-bar separado do triângulo, puxada aberta separada da neutra/fechada, serrote, curvada, martelo, lateral na polia, supino máquina, desenvolvimento barra, goblet, terra, stiff halteres, swing, kickback, woodchop, leg press horizontal, cadeira flexora, passada, afundo reverso, panturrilha no step, infra suspenso x2, caminhada esteira, corrida rua, air bike, salto na caixa com a caixa visível, salto horizontal, alongamento posterior) e farmer walk real no lugar do sintético. Recontagem nos 301 nomes alcançáveis (342 movimentos) pelo texto realmente exibido na tela (rodada 6 pós-Fiscal, método abaixo): vídeo exato limpo 93 nomes (135 movimentos), variação/nota/opções declaradas na tela 149 nomes (187 movimentos, com a diferença de execução escrita — inclui salto horizontal com aproximação declarado para o TAF parado, sprint/tiros/HIIT/intervalado de esteira com corrida moderada declarada, trote leve, panturrilha pesado sem carga visível, rosca direta na polia (vídeo é corda neutra) e caminhada segurando nas barras com nota para caminhar sem se apoiar), conjugados 38 nomes mostrando os dois movimentos + 2 colapsados declarados (peck deck + crossover, mesmo vídeo; desenvolvimento + elevação frontal, frontal ainda sem vídeo declarado na tela), sem vídeo honesto 19 nomes, vídeo errado sem declaração: 0. Remada cavalinho sem a tela vermelha inicial (trim com loop limpo). Nome com “ou”/“/” só afirma “mostra as duas em sequência” (e rotula Movimento 1/2) quando há dois vídeos reais distintos; com um vídeo só + opção sem vídeo, a tela nomeia quem tem vídeo e quem ainda não tem (ex.: elevação lateral ou frontal), sem sequência falsa. Opções do mesmo movimento base mostram o vídeo da base com a declaração das opções, e parte solta herda o tronco do nome, inclusive a inicial (ex.: “Scott ou Rosca concentrada” = rosca Scott). Rodada 3 pós-Fiscal: nome livre de personal que não é exatamente um exercício conhecido/exato e mostra vídeo exibe declaração automática verdadeira (“Vídeo do movimento base: <o que o vídeo mostra>. Se a sua variação muda pegada, equipamento, ângulo ou ritmo, ajuste a execução conforme o nome do exercício.”) mais a instrução específica quando há regra — voador borboleta/máquina não é natação (borboleta só com contexto de piscina/nado), puxada fechada/supinada atrás da nuca declarada conforme a pegada do vídeo, afundo lateral com o texto certo, intensidade de esteira por sinônimo (velocidade máxima, corrida máxima, 400m forte, repetições de velocidade), corrida/caminhada em parque/pista/orla e estacionária declaradas sem fingir esteira, tiros/fartlek de bike/elíptico declarados, prefixo bíceps seguindo as regras de rosca, rosca martelo na polia/cabo, puxada triângulo/unilateral/pegada mista e pulldown unilateral declarados, pistol/unilateral, panturrilha máquina/barra, leg press vertical, stiff unilateral e prancha Copenhagen declarados; remo ergômetro, escada e levantamento olímpico sem vídeo honesto, nunca corrida. Nome exato conhecido continua limpo, sem caixa, e a recontagem dos 301 não muda. Rodada 4 pós-Fiscal: cada uma das 193 regras específicas declara para quais padrões vale (pats) e o texto específico (“Vídeo da variação”/dica/nota/sem-vídeo) só anexa se compatível com o padrão do vídeo realmente exibido — regra incompatível é pulada para uma compatível posterior ou cai na declaração automática verdadeira, sem texto falso contradizendo o vídeo (ex.: bíceps martelo com halteres não diz mais polia/corda, crucifixo inverso com halteres não diz crossover, abdutora com mini-band não traz dica de cadeira, goblet no Smith não diz agachamento livre). Rodada 5 pós-Fiscal: dica específica amarrada ao equipamento/posição do nome, com sinônimos — voador com halteres/halter/cabo/polia/unilateral fora da dica do peck deck (dica do equipamento nomeado), crucifixo inverso com halter/dumbbell/peso livre/cabo/polia/elástico/unilateral fora da dica da máquina, flexão diamante com pés elevados na regra da diamante declinada (mãos juntas); guarda semântica pula qualquer dica que afirme equipamento/posição contrário ao nome e cai em regra compatível ou na declaração automática. Parte solta de nome com “ou”/“/” herda o tronco (Rosca concentrada ou Scott = rosca Scott com vídeo declarado, Supino fechado ou máquina, Supino declinado ou articulado idem, sem “sem vídeo ainda” falso) e separador dentro de parênteses não parte o nome (HIIT Esteira (1 min forte / 1 min leve) é um exercício só, com declaração de ritmo). Recontagem pelo texto exibido confirma: exato limpo 93, declarada 149, sem vídeo honesto 19, conjugados 38 + 2 colapsados declarados — método: nome conjugado é o que tem “+” fora de parênteses; sem vídeo é a caixa exibida dizendo “sem vídeo ainda”; exato limpo é caixa exibida vazia; declarada é qualquer outro texto exibido (automática, específica, nota ou “duas opções” com dois vídeos); movimento é cada parte “+” fora de parênteses, classificada pelo texto exibido para aquela parte. Rodada 6 pós-Fiscal: sufixo de opções e sequência só com vídeos reais (elevação lateral/frontal nos dois sentidos, rosca punho ou martelo, cadeira adutora ou abdutora, remada alta ou baixa e isometria ou barra fixa nomeiam a opção com vídeo e a ainda sem vídeo, sem Movimento 1/2 falso); herança de tronco também para a parte solta inicial (“Scott ou Rosca concentrada” = rosca Scott com vídeo declarado); guarda/regras com “pesos livres/pesos” = peso livre e “de bruços/de barriga” = deitado, plurais e sinônimos em todas as categorias de equipamento/posição (voador/borboleta/crucifixo inverso/abdutora/hip thrust com pesos livres fora da dica de máquina/barra, crucifixo inverso de bruços fora da dica sentado/máquina); tríceps testa unilateral e elevação lateral unilateral na máquina um braço de cada vez. Rodada 7 pós-Fiscal: guarda de posição reconhece verbos das dicas (“você senta/sente/sentado”, “deita/deite/deitado”, “fica/fique em pé” e apoios que implicam posição — costas/peito apoiados, braços na almofada da Scott, joelhos no chão, pendurado/apoiado nos antebraços; “sentir” não é sentado), então borboleta de bruços/em pé, cadeira abdutora de bruços e elevação lateral máquina de bruços ficam fora da dica sentado; parte solta conhecida tem nome próprio e herança só com tronco compatível/conhecido (“Punho ou martelo” = rosca punho sem vídeo x rosca martelo, “Scott ou martelo” = rosca Scott com dica própria x rosca martelo, nunca “mesmo movimento base” falso; duas soltas “Frontal ou lateral” mostra Elevação lateral com frontal sem vídeo e “Adutora ou abdutora” idem, sem nome trocado); contagem dinâmica em caixa, passo e legenda — 3+ opções/movimentos dizem “três opções/movimentos”, nunca “duas/dois”, inclusive misto com opção sem vídeo. Rodada 8 pós-Fiscal: solta “curvada” é remada curvada sempre (nunca herda cavalinho/serrote/puxada) e demais soltas substantivas têm nome próprio (cavalinho, serrote, australiana, militar, Arnold, búlgaro, pistol, donkey, hack, graviton, nórdica, Copenhagen, escalador); guarda de posição com sinônimos e subtipos — de joelhos/de quatro apoios = ajoelhado, natação costas/de costas = deitado de costas (nome sentado/em pé/de bruços não recebe dica de nadar de costas, de bruços ≠ de costas); equipamento “barra guiada” = Smith e TRX/fita suspensa é categoria própria, nunca dica de máquina/barra livre para nome TRX/guiada; apoio implícito inferido (hack/búlgaro/donkey em pé, graviton suspenso/ajoelhado, adutora em pé sem vídeo honesto com dica em pé), dica em pé não anexa a nome sentado/deitado/de bruços; passo a passo também com guarda de posição/equipamento — passo do padrão base não manda posição contrária ao nome (borboleta em pé/de bruços, cadeira abdutora de bruços), vira passo genérico adaptado ao nome com declaração da base; “puxada baixa” é remada baixa horizontal declarada sobre o vídeo da remada baixa, nunca puxada alta aberta, e “puxada alta ou baixa” mostra os dois vídeos em sequência sem “mesmo movimento base” falso. Rodada 9 pós-Fiscal: princípio estrutural fail-closed — dica específica e passo específico só anexam a nome conhecido (built-in) ou quando todo modificador do nome livre (posição, apoio, equipamento, local, pegada, ritmo) está contabilizado pela regra/padrão; modificador extra não reconhecido cai na declaração automática verdadeira + passo genérico adaptado ao nome, na dúvida automática. Classes fechadas: “de joelho” singular = ajoelhado, agachado/de cócoras é posição, apoio no chão/na parede/na bola na guarda da caixa e do passo, argolas/fita de suspensão = TRX (categoria própria), “de lado” vence o estilo costas da natação; built-ins mantêm caixa/passo e a recontagem 93/149/19/38+2, e nome livre limpo (puxada aberta, cavalinho, martelo) mantém a dica. Rodada 10 pós-Fiscal: default invertido — nome livre não-conhecido com qualquer token fora do tronco/regra contabilizada (apoio doméstico sofá/cama/cadeira/mesa/corrimão/bosu, equipamento caseiro garrafa/mochila/galão/vassoura/toalha/extensor/mola — “cabo de vassoura” não é polia —, pegada estreita/larga/por baixo/supinação/mãos juntas, perna única/lado, acocorado/de gatinhas/rosto para baixo, areia, atrás/acima da cabeça, impulso/kipping/roubada/balanço ou qualquer palavra desconhecida) cai na declaração automática verdadeira + passo genérico adaptado; dica/passo específico só com nome conhecido ou com todos os tokens contabilizados (tronco, regra, padrão, conectivos), e o léxico de modificadores vira só apoio de sinônimo/frase. Built-ins e nome livre limpo mantêm caixa/passo e a recontagem 93/149/19/38+2. Rodada 11 pós-Fiscal: token só contabiliza no sentido/frase do nome (inversa/reversa não é “para trás” de cotovelo/calcanhar, tronco ereto não é coluna neutra/peito aberto, calcanhares elevados não é banco/parede, trilha não é trilho, de frente para a polia/em pé no banco/abdutora com band só com a frase afirmada na instrução, número+graus é o ângulo do nome — supino inclinado a 90 graus não recebe a nota/passo de 30-45) e passo específico só quando concorda com a caixa exibida (mesma regra/padrão/posição/equipamento/local/pegada; na dúvida declaração automática + passo adaptado também no passo, inclusive built-in) — puxada inversa/invertida é supinada (nunca “copie a pegada aberta”), flexão nórdica reversa é quadríceps ajoelhado inclinando para trás, rosca direta pegada neutra não recebe dica supinada, mountain climber/abdominal e crucifixo/voador de frente para a polia/caminhada praia e ao ar livre/abdutora com band/supino cotovelos fechados/hack na trilha/mesa flexora em pé no banco com caixa e passo concordantes, e remada alta built-in com passo próprio de puxar até o peito alto com cotovelos acima das mãos, nunca o passo do encolhimento. Built-ins e recontagem 93/149/19/38+2 mantidos. Rodada 12 pós-Fiscal: objeto composto/frase substantiva (“prancha de equilíbrio” em cima de/sobre/com, disco/plataforma de equilíbrio, bola suíça, corda naval, roda abdominal, banco romano, barra paralela, banco inclinado, polia alta/baixa, pés paralelos, mãos juntas, com rotação/pausa/salto e parte do corpo no apoio) só contabiliza se a instrução exibida afirma a frase nesse sentido — palavra solta (“para equilíbrio”, “coxas paralelas”) não conta, senão declaração automática verdadeira + passo adaptado, e o objeto não rouba o padrão do tronco (agachamento sobre prancha de equilíbrio é agachamento); guarda de negação — instrução “sem X/não X” não anexa a nome que pede X (caminhada segurando nas barras, inclinada ou na esteira segurando, não recebe dica/passo que mandam caminhar sem se apoiar, com braços livres/balançando; o segurando do vídeo não é instrução afirmando o apoio) e nome “sem X” não recebe instrução que manda X (salto sem corda, escada/panturrilha sem apoio). Built-ins e recontagem 93/149/19/38+2 mantidos. Rodada 13 pós-Fiscal: guarda de negação completa — nome “sem <equipamento/frase>”/“não <X>” nunca recebe dica/passo que manda o negado, mesmo quando o token negado disparou a regra (sem polia, sem elástico, sem encosto, sem pausa, não apoiado, sem apoio das mãos; sinônimo do negado também barra: band/faixa = elástico, banco/costas apoiadas = encosto, segurando 1 segundo = pausa, cabo = polia), e token/frase negada não contabiliza como afirmada — só contabiliza se a instrução concorda com a negação (“sem corda”, “sem peso”, apoio apenas opcional), senão declaração automática verdadeira + passo adaptado e sem sufixo de equipamento negado; frase substantiva contraditória não mantém dica/passo específico (tríceps testa atrás da nuca, goblet joelhos juntos, goblet cotovelos para fora, leg press com um pé no banco — parte do corpo singular no apoio e joelhos/cotovelos/nuca só contabilizam afirmados na frase). Built-ins e recontagem 93/149/19/38+2 mantidos. Rodada 14 pós-Fiscal: joelhos/pontas para dentro só contabiliza afirmado sem negação/antônimo no passo (agachamento/pistol joelhos ou pontas para dentro não recebem o passo “joelhos/pontas para fora” + “sem deixar os joelhos caírem para dentro”: declaração automática verdadeira + passo adaptado; antônimo afirmado no passo barra o passo específico e a dica, antônimo só negado não barra o nome para fora); concordância de negação exige negação do mesmo objeto/ação — leg press e leg press horizontal sem banco não recebem o passo “sem tirar o quadril do banco”/“quadril não saia do banco” como concordância (negar tirar/sair afirma o banco: passo adaptado), e flexão sem tocar o chão/solo não recebe o passo “mãos no chão, peito quase tocar o chão, empurre o chão” (contato com o chão afirmado: passo adaptado; “sem tocar o peito no chão” nega o peito e não é o mesmo conceito). Built-ins e recontagem 93/149/19/38+2 mantidos. Rodada 15 pós-Fiscal: negação de ação não anexa dica/passo que manda o negado — “sem travar” não recebe “até (quase) travar/trave” (extensora/terra; “sem travar os joelhos”/“não trave” na dica/passo concorda e mantém), “sem ficar em pé” não recebe “até ficar em pé/em pé” e “sem tocar o banco/a barra” não recebe dica/passo de contato com o objeto (búlgaro sem tocar o banco sem “peito do pé apoia no banco”, flexão declinada sem tocar o banco sem “pés elevados num banco”); antônimo/frase em outro sentido só contabiliza afirmado na frase, sem antônimo afirmado — peito fechado ≠ peito aberto (nem pegada fechada), cotovelos altos ≠ cotovelos para baixo, quadril para frente ≠ para trás, tronco para frente/trás ≠ tronco ereto, coluna flexionada ≠ coluna neutra, até o peito ≠ até o umbigo/abdômen, francês até a testa ≠ atrás da cabeça, pés abertos ≠ pés na largura do quadril/ombros (afirmado mantém: face pull cotovelos altos, puxada até o peito, remada até o umbigo, francês atrás da cabeça); isométrico/isométrica só contabiliza se a instrução afirma isometria/sustentação da posição (“segure 1 segundo/segure a barra” não conta: supino/extensora/panturrilha no step isométricos viram declaração automática + passo adaptado); pausa/segure N segundos, o número do nome manda — pausa/segure 5 segundos não recebe o passo “segure 1 segundo”/“pausa curta” (panturrilha no step/extensora), e o número afirmado mantém (pausa 1 segundo/com pausa); “na ponta dos pés” ≠ “joelhos seguindo a ponta dos pés” (goblet na ponta dos pés vira automática + adaptado; panturrilha na ponta dos pés, afirmado no passo, mantém). Built-ins e recontagem 93/149/19/38+2 mantidos. Farmer walk: vídeo de Taco fleur (Wikimedia Commons, CC BY-SA 4.0) editado/recortado para o app — o derivado segue sob a mesma licença CC BY-SA 4.0 (ShareAlike)." },
-      { s:"pend", t:"Sem vídeo ainda (honesto, sem mostrar exercício errado): elevação frontal, encolhimento, rosca punho, isometria/sustentação na barra, cadeira adutora e remada alta", ver:"v14.47", how:"Sem fonte real licenciada do exato (Pexels/YMove/Wikimedia/Coverr/Mixkit tentados). A tela diz “sem vídeo ainda” e traz a instrução de execução; adutora não mostra abdução (movimento oposto), isometria não mostra barra fixa subindo e remada alta não mostra remada para as costas. Farmer walk saiu da lista na v14.47 (vídeo real). Nome livre de personal sem palavra conhecida também mostra “sem vídeo ainda”, nunca boneco. Remo ergômetro, escada e levantamento olímpico (nome livre) idem: sem vídeo honesto com instrução, nunca vídeo de corrida ou de outro levantamento." },
-      { s:"ok",   t:"Exercício cortado pelo teto do motor sumia da sessão sem explicação", ver:"v14.50", how:"A ficha nomeia em 1 linha o que ficou fora da sessão de hoje pelo teto do nível e avisa que continua na ficha, nada apagado." },
-      { s:"ok",   t:"Grupamento principal zerado na semana (pernas/ombros/costas sumiam conforme o objetivo)", ver:"v14.50", how:"Piso por grupamento na geração, no pós-sync TAF e na ficha já salva, dentro dos tetos do nível: 4x mantém pernas e ombros (seg–qui), iniciante 2x não fica sem pernas e o corte semanal não apaga o único exercício direto. Ressalva: no TAF 2x/3x intermediário/avançado a elevação lateral direta continua fora da sessão visível (as provas lotam o teto; ombros entram via desenvolvimento/indireto) — 4x/5x têm lateral." },
-      { s:"ok",   t:"Progressão herdava carga de outro exercício (Leg Press 180 virava sugestão no agachamento)", ver:"v14.50", how:"Histórico e progressão só do exercício exato: exercício novo na rotação começa leve e pede anotar a carga, sem número herdado; o exato com histórico segue progredindo." },
-      { s:"ok",   t:"Marcação de saúde não mudava a seleção (joelho/pressão/asma recebiam HIIT e salto máximos)", ver:"v14.50", how:"Joelho/pressão/asma tiram HIIT/tiro/salto máximos (viram técnica leve/ritmo controlado), joelho tira agachamento pesado, lombar tira stiff/cavalinho e ombro tira desenvolvimento — cada item diz que foi adaptado pela marcação, sem diagnóstico. Prescrito pelo personal e troca manual ficam intactos; desmarcar restaura. Dor escrita em texto livre não é interpretada, só as marcações." },
-      { s:"ok",   t:"Chip Leve/Normal/Forte prometia número de exercícios que a sessão não entregava", ver:"v14.50", how:"Chip sem número prometido (menos e mais leve / sessão padrão / teto do nível) na Hoje, na configuração e no modal; o aviso anuncia a contagem real da lista entregue." },
-      { s:"ok",   t:"Semana de deload da jornada não reduzia a sessão de verdade", ver:"v14.50", how:"Deload da jornada ativa aplica no motor (teto de séries reduzido) e o card/subtítulo do dia declaram que está aplicado." },
-      { s:"ok",   t:"Link do personal levava 1 dia e o reenvio não removia nem respeitava a carga prescrita", ver:"v14.50", how:"Link novo leva a ficha completa (todos os dias, na ordem, com carga prescrita; item TAF prescrito vai junto e TAF de sistema fica fora com aviso). Reenvio casa renomeio sem duplicar, remove o que o personal retirou (preview lista o que sai), mantém exercício próprio do aluno e a carga prescrita nunca é sobrescrita por pré-preenchimento nem progressão. Link antigo de 1 dia continua abrindo sem apagar os outros dias." }
-    ]},
-    { area: "Corrida / GPS", items: [
-      { s:"ok",   t:"Botões “Esteira recolhida”/“Corrida GPS em andamento” repetindo o toque na aba", ver:"v14.57", how:"Na v14.57: os dois botões saem (só chamavam a troca de aba, igual ao chip) e o CSS morto deles sai junto. No lugar, o chip da aba com sessão ativa/pausada ganha um pontinho dos dois lados — GPS ativa/pausada avisa no chip Corrida de rua mesmo na aba Esteira, e esteira ativa/pausada avisa no chip Esteira mesmo na aba de rua — com o estado no rótulo acessível (“Corrida de rua, sessão ativa/pausada”). O clique do botão TAF (timer de tiros), que estava amarrado dentro do bloco do botão removido, passa a ser ligado sozinho na abertura, sem depender de o GPS ter rodado. Esteira/GPS reais são a checagem que resta." },
-      { s:"ok",   t:"Corrida misturada: Esteira duplicada, HIIT & Queima e GPS sem contagem", ver:"v14.56", how:"Publicado na v14.56: abas Esteira | Corrida de rua com um Esteira só, Conectar Esteira só na aba dela e Iniciar (GPS) só na de rua, com contagem 3-2-1 grande e cancelável e GPS aquecendo durante (tempo/distância só do zero; retomada de corrida guardada não espera contagem). HIIT & Queima sai da tela (código/dados ficam), relógio/frequência cardíaca dentro de Mais opções, botão Corrida da principal só entra na aba sem iniciar, e o TAF (timer de tiros) segue alcançável e rotulado no modo TAF (aba TAF e botão na Corrida de rua). Esteira/GPS reais são a checagem que resta." },
-      { s:"ok",   t:"Corrida postava duplicado/sem estado e outros atletas apareciam zerados no ranking", ver:"v14.55", how:"Publicado na v14.55: post da corrida uma vez só, amarrado ao runId estável no automático, no card e no manual/importado, com Postado ✓ conferível no servidor (apagado em outro aparelho/ADM reposta num toque, sem duplicar) e enviando travado virando Tentar novamente após 60s (relógio adiantado não trava) e conferir Postado legado com distância atualizada não duplica — o doc do estado casa por identidade; botão do ranking honesto por causa (Entre na conta / Ative a participação / Tentar novamente só rede) e retry só do ranking. Outros zerados: chave de semana legada ou documento sem chaves de período não casava com o período atual — legado de ciclo só vale com updatedAt dentro da semana atual (vencido zera, sem inventar km) e sem mexer na conta de totais. GPS ativo/pausado com título Corrida GPS, esteira recolhida expansível e sessão pausada visível/alcançável em qualquer aba, acima de foco/modal/card. Aparelho real é a checagem que resta." },
-      { s:"ok",   t:"Corrida recuperada/degradada parecia medição exata", ver:"v14.55+v14.56", how:"Publicado: gap de GPS, trecho degradado ou corrida recuperada mostram “trecho estimado — …; não é medição exata” na tela ao vivo, no resumo, na lista Postar corrida, na legenda do card e no cartão de recuperação (v14.55), e também no post da Comunidade, na imagem do card e no print do resumo (v14.56). Distância, pace, ranking e post não mudam: gap continua não contado, nenhuma distância é inventada. Aparelho real (GPS/APK, iPhone) é a checagem que resta." },
-      { s:"ok",   t:"Esteira: 3min virava 5min no telefone (creep/tela bloqueada)", ver:"v14.49", how:"Tempo vem do relogio da propria esteira (FTMS) ancorado na sessao, com relogio de parede de reserva — nunca soma de pacotes. Parada/creep de 0,1km/h sustentado encerra e salva uma vez; pausa curta retoma com a pausa fora do pace; silencio/tela bloqueada reconcilia ao voltar. Falta confirmar na esteira real com o telefone bloqueado." },
-      { s:"ok",   t:"Ranking nao enviava no iPhone/Bluefy e fingia que enviou", ver:"v14.49", how:"Envio com fila guardada no aparelho: pendente visivel, sucesso so apos confirmacao do servidor, reenvio automatico (internet/login/abrir Classificacao) e botao Enviar agora. No Bluefy, entrar com e-mail e senha dentro do app (link abre o Safari e nao volta). Corrida nunca some: total recuperado do historico sem duplicar. Falta confirmar no iPhone do colega." },
-      { s:"ok",   t:"Parado conta 0m e tela bloqueada registra", ver:"v14.40/APK v10", how:"Filtro anti-jitter no APK e agora também no navegador/PWA: parado ~0m nos dois." },
-      { s:"ok",   t:"App morto no meio da corrida não apaga o percurso", ver:"v14.35", how:"Ponto gravado na hora; ao reabrir oferece retomar ou salvar." },
-      { s:"ok",   t:"Pausa de corrida sem piorar o pace", ver:"v14.40/APK v10", how:"Pausar/retomar na tela e na notificação; pace usa só o tempo em movimento, retomada sem salto." },
-      { s:"ok",   t:"GPS fraco avisa na tela, sem inventar distância", ver:"v14.40/APK v10", how:"Precisão ruim/túnel mostra “GPS fraco — precisão ±Xm”; trecho sem sinal não é inventado e vem rotulado." },
-      { s:"ok",   t:"GPS com precisão 26–50m contava 0m (penhasco: ou perfeito ou nada)", ver:"v14.50", how:"Precisão 26–50m conta como distância degradada rotulada (aviso durante, segundos/metros degradados e pior precisão no resumo); acima de 50m não inventa — pausa e marca o gap. Parado com jitter continua 0m e a precisão que volta reancora sem salto. Ressalva: no APK, contar o degradado exige o mesmo limite de 50m na ponte nativa — o rótulo/aviso/resumo já saem pela tela, a contagem lá depende da ponte." },
-      { s:"ok",   t:"Pausar a esteira e retomar duplicava os km no histórico, na semana e no ranking", ver:"v14.50", how:"Identidade de sessão: pausar/retomar atualiza a mesma entrada em vez de somar snapshot + cumulativo, e o delta do ranking é amarrado à sessão (salvar de novo não soma de novo). Pausa longa que encerra e retoma continua ancorada no cumulativo do equipamento, só com o incremento." },
-      { s:"ok",   t:"Corrida GPS sem tela de corrida (número pequeno, sem trava contra toque acidental)", ver:"v14.51", how:"Tela própria durante a corrida GPS: duração gigante (tempo em movimento), distância em km com vírgula, calorias como estimativa rotulada pela mesma conta do card (peso real x km; sem peso informado mostra —, nunca número inventado), ritmo médio do tempo em movimento, estado do GPS no topo (bom/degradado/fraco/sem sinal, aviso honesto mantido) e PAUSA/RETOMAR + CONCLUIR grandes com cadeado no meio: tocar trava (botões inertes), segurar o cadeado por 1s destrava; clique puro de leitor de tela trava e, já travado, só anuncia segurar 1s (nunca destrava sem segurar). Pausa, degradado rotulado, ranking/fila e esteira Bluetooth intactos. O toque real no aparelho (bolso, fonte grande) é a checagem que resta." },
-      { s:"ok",   t:"Classificação mostrava 0 m na própria linha mesmo com a corrida gravada e enviada", ver:"v14.52", how:"A linha do próprio atleta era montada sem as chaves do período (dia/semana/mês/ano), então a tela zerava o valor nos 4 períodos e jogava a linha pro fim da lista — os outros atletas viam o valor certo, porque o envio já gravava as chaves. Agora a própria linha leva as chaves e mostra a distância gravada (GPS e esteira) na hora, mesmo antes da confirmação de envio. O que só o aparelho confirma: gravar uma corrida curta logado, com a participação no ranking ativa, e abrir a Classificação pra ver a distância na própria linha e o selo de enviado." }
-    ]},
-    { area: "TAF / Edital", items: [
-      { s:"ok",   t:"APTO só com a prova realmente feita", ver:"v14.35", how:"Sem tempo vira INCOMPLETO; projeção aparece rotulada como estimativa." },
-      { s:"ok",   t:"Parser de edital não inventa índice", ver:"v14.35", how:"Não achou = campo vazio pra conferir; tabela M/F respeita o sexo." },
-      { s:"ok",   t:"Digitação errada ainda pode dar APTO falso", ver:"v14.41", how:"Valor implausível (salto 205, tempo absurdo) pede conferência ao salvar e fica CONFERIR no semáforo — nunca APTO calado." },
-      { s:"ok",   t:"Ficha TAF não treina todas as provas do edital (salto, flexão, tiro, natação fora)", ver:"v14.42", how:"Ficha monta treino de todas as provas do edital escolhido e nenhuma fora dele; natação declarada na tela como não treinada aqui, com como preparar na piscina." },
-      { s:"ok",   t:"Parser de edital ignora faixa etária e pode dar APTO com índice de outra faixa", ver:"v14.42", how:"Com faixas no texto, lê só a faixa da sua idade; sem idade/faixa ambígua avisa e não preenche índice de outra faixa." },
-      { s:"ok",   t:"TAF de quem treina em casa/pista recebia ficha de academia e simulado na véspera da prova", ver:"v14.50", how:"Local de treino no cadastro (academia ou casa/pista): em casa a ficha TAF troca aparelho/esteira por pista, flexão, remada invertida, peso corporal e garrafas/mochila. Polimento ancorado na data da prova: véspera é ativação leve (sem simulado, tiro forte nem barra máxima) e a semana da prova reduz volume/intensidade, declarado no dia. Ressalva: casa adapta o modelo TAF; outros objetivos em casa seguem ficha de academia por enquanto." }
-    ]},
-    { area: "Comunidade", items: [
-      { s:"ok",   t:"Card “Entre em um desafio e convide” ocupando a tela de Desafios", ver:"v14.56", how:"Publicado na v14.56: card desativado (sai da tela) e Convidar amigos mora dentro do Criar desafio — convite genérico antes de criar e, ao criar, o desafio abre já com o Convidar amigos dele. Uso real é a checagem que resta." },
-      { s:"ok",   t:"Feed fora do padrão de rede social (resultado em cima, botões grandes, seguir solto)", ver:"v14.55", how:"Publicado na v14.55: nome/hora em cima, avatar com bolinha + pra seguir (alvo de toque 44px; sem login/participação avisa em vez de botão morto; já segue = sem +), ⋯ no canto com seguir/deixar, apagar só dono/ADM, denunciar e bloquear, resultado no centro e botoezinhos curtir/comentar/compartilhar embaixo. Envio do post não mudou." },
-      { s:"ok",   t:"Seguir, curtir e postar liberados", ver:"v14.35", how:"Regras do servidor publicadas e verificadas: tudo respondendo 200." },
-      { s:"ok",   t:"Erro não culpa o usuário e post avisa se falhar", ver:"v14.35", how:"“NÃO foi postado” com tentar de novo, sem duplicar." },
-      { s:"ok",   t:"Desafio sem progresso, ranking nem prazo", ver:"v14.41", how:"Progresso registrado por participante, ranking do desafio, prazo com conclusão/expiração e prova por foto ou vídeo curto (limite dito antes)." },
-      { s:"ok",   t:"Convite quebrado: compartilhar sem destino e “convide” que só abria o desafio", ver:"v14.44", how:"Link de perfil/desafio com destino (?perfil=/?desafio=), abrir cai direto lá e o convite não se perde no login/opt-in nem em aparelho novo (re-tratado após baixar a nuvem); abertura normal e logout não são sequestrados; convidar compartilha de verdade. Publicado na v14.44; confirmação entre contas reais é checagem de uso." },
-      { s:"ok",   t:"Sem sino/badge social", ver:"v14.44", how:"Sino com badge só de evento real (desafio perto do prazo/concluído, seguidor novo, curtida/comentário nos seus posts, inclusive a 1ª em post novo); aviso gerado fica guardado no sino — abrir zera o badge, não apaga a lista. Sem push prometido. Publicado na v14.44; confirmação do sino entre contas reais é checagem de uso." }
-    ]},
-    { area: "Celular fraco", items: [
-      { s:"ok",   t:"Firebase bloqueava a abertura antes da splash", ver:"v14.44", how:"SDK sai do topo da página e carrega depois da primeira pintura (ou ao tocar em entrar); sem rede o app abre com dado local. Publicado na v14.44; confirmação em aparelho fraco é checagem de uso real." },
-      { s:"ok",   t:"Abrir 1 exercício baixava o pacote de imagens inteiro (~2,0 MB)", ver:"v14.44", how:"Agora baixa só a imagem daquele exercício (dezenas de KB, cache de mídia mantido); com economia de dados o vídeo não baixa sozinho. Publicado na v14.44; medição no aparelho é checagem de uso real." }
-    ]},
-    { area: "Conta / Sync", items: [
-      { s:"ok",   t:"Sincronizar perguntando e restaurar como caminho normal; Mapa aberto pra todos", ver:"v14.56", how:"Publicado na v14.56: sincronizar vira rotina — os dois lados mudaram, junta sozinho (união sem duplicar) com cópia de segurança dos dois lados antes, sem modal perguntando. Restaurar sai do caminho normal e fica escondido como emergência recolhida em Conta e nuvem, sem apagar cópias nem a função. Mapa de correções só o ADM verificado vê e abre (botão escondido e rota bloqueada pros demais). Conta real nos dois aparelhos é a checagem que resta." },
-      { s:"ok",   t:"Login Google nativo e folha que fecha sozinha", ver:"APK v5/v6", how:"Seletor de contas do Android; logou, cai direto no app." },
-      { s:"ok",   t:"Sync não apaga treino feito offline", ver:"v14.35", how:"Mescla por item ou pergunta antes, com cópia de segurança." },
-      { s:"ok",   t:"Erros em português e login enxuto", ver:"v14.36", how:"Google primeiro, secundários recolhidos, nenhum código cru em inglês." },
-      { s:"ok",   t:"Sem peso/altura inventados na Evolução", ver:"v14.38", how:"Sem medida informada é “não informado”; caloria sem peso não chuta 70kg." },
-      { s:"ok",   t:"Fonte grande do sistema ignorada e tema claro fraco", ver:"v14.41/APK v11", how:"APK respeita o tamanho de fonte do Android, tema claro com contraste de verdade e alvos de toque de 44px." },
-      { s:"ok",   t:"Termos de uso e LGPD ainda não existem", ver:"v14.41", how:"Termos/privacidade na Conta e no cadastro; excluir conta apaga aparelho + nuvem (posts, perfil, ranking), com limites ditos no texto." },
-      { s:"ok",   t:"Tema claro não restaurava ao abrir o app", ver:"v14.50", how:"Tema salvo é aplicado antes da primeira pintura (sem flash escuro) e o boot reaplica a preferência, inclusive tema legado gravado no estado." },
-      { s:"ok",   t:"Mapa de correções com texto vencido (item ✓ dizendo que falta sair)", ver:"v14.50", how:"Textos limpos e leitura rápida com rodada 3/4, motor e esteira; nenhum item ✓ diz que falta sair e as ressalvas de aparelho seguem ditas." }
-    ]}
-  ];
+  /* Fase1 v14.61: Mapa so-ADM fora do caminho do cliente. Dados e
+     render moram em mapa-adm.js e so baixam quando o ADM verificado
+     abre o Mapa (cliente nunca baixa; rota ja bloqueada sem ADM). */
+  var _mapaAdmLoading = false;
   function renderFixMap() {
     var host = document.getElementById("fixMapAreas");
     if (!host || !isVerifiedAdmin()) return;
-    host.innerHTML = FIX_MAP.map(function (a, i) {
-      var ok = a.items.filter(function (x) { return x.s === "ok"; }).length;
-      var items = a.items.map(function (x) {
-        var mark = x.s === "ok" ? '<span class="fm-ok">&#10003;</span>' : '<span class="fm-pend">&#9679;</span>';
-        return '<div class="fm-item"><span class="fm-mark">' + mark + '</span><span>' + x.t +
-          '<span class="fm-ver">' + x.ver + '</span><small>' + x.how + '</small></span></div>';
-      }).join("");
-      return '<div class="card fm-area' + (i === 0 ? " open" : "") + '">' +
-        '<button class="fm-area-btn" type="button" data-fm-area="' + i + '" aria-expanded="' + (i === 0) + '">' +
-        '<span class="fm-name">' + a.area + '</span>' +
-        '<span class="fm-count">' + ok + '/' + a.items.length + ' corrigidos</span>' +
-        '<span class="fm-chev">&#8250;</span></button>' +
-        '<div class="fm-items">' + items + '</div></div>';
-    }).join("");
-    host.querySelectorAll("[data-fm-area]").forEach(function (btn) {
-      btn.onclick = function () {
-        var card = btn.parentElement;
-        card.classList.toggle("open");
-        btn.setAttribute("aria-expanded", card.classList.contains("open"));
-      };
-    });
+    if (window.__apexMapaAdm) { window.__apexMapaAdm.render(isVerifiedAdmin); return; }
+    host.innerHTML = '<div class="card adm-empty">Carregando o Mapa…</div>';
+    if (_mapaAdmLoading) return;
+    _mapaAdmLoading = true;
+    var sc = document.createElement("script");
+    sc.src = "mapa-adm.js?v=1461";
+    sc.onload = function () {
+      _mapaAdmLoading = false;
+      if (window.__apexMapaAdm) window.__apexMapaAdm.render(isVerifiedAdmin);
+    };
+    sc.onerror = function () {
+      _mapaAdmLoading = false;
+      host.innerHTML = '<div class="card adm-empty">Não consegui carregar o Mapa (sem conexão?). Toque em voltar e tente de novo.</div>';
+    };
+    document.head.appendChild(sc);
   }
 
   function switchPage(pageId) {
@@ -15087,7 +15132,7 @@ setTimeout(window.__apexHideSplash, 6000);
     if (pageId.indexOf("adm-") === 0 && !adminMode) pageId = "treino";
     if (focusModeActive && pageId !== "treino" && typeof setFocusMode === "function") setFocusMode(false);
     if (pageId === "evolucao" && !_visitedPages.evolucao) setEvoSubTab(state.activeModel === "taf" ? "taf" : "objetivo");
-    else if (pageId === "classificacao") { commNav = "desafios"; switchPage("comunidade"); return; }
+    else if (pageId === "classificacao") { commNav = "ranking"; switchPage("comunidade"); return; }
     else if (pageId === "rotina" && !_visitedPages.rotina) setAccountSubTab("perfil");
     else if (pageId === "timer" && !_visitedPages.timer) setTimerSubTab("esteira");
     else if (pageId === "treino") { try { renderHoje(); } catch (e) {} }
@@ -15108,6 +15153,7 @@ setTimeout(window.__apexHideSplash, 6000);
   var _corridaAba = "esteira";
   function setTimerSubTab(subId) {
     if (subId !== "esteira" && subId !== "rua" && subId !== "taf") subId = "esteira";
+    _corridaSub = subId;
     if (subId !== "taf") _corridaAba = subId;
     var page = document.getElementById("page-timer");
     if (page) page.setAttribute("data-corrida-aba", _corridaAba);
@@ -15120,15 +15166,7 @@ setTimeout(window.__apexHideSplash, 6000);
       p.classList.toggle("active",
         p.id === (subId === "taf" ? "tsub-taf" : "tsub-esteira"));
     });
-    var titulo = document.getElementById("btCardTitle");
-    var gpsAtiva = typeof gpsWatchId !== "undefined" && gpsWatchId !== null;
-    if (titulo && !gpsAtiva) titulo.textContent =
-      _corridaAba === "rua" ? "Corrida de rua (GPS)" : "Esteira Bluetooth";
-    var sub = document.getElementById("corridaHeadSub");
-    if (sub && !gpsAtiva) sub.textContent =
-      (state.activeModel === "taf")
-        ? "Esteira, corrida de rua e atividades do TAF."
-        : "Esteira ou corrida de rua — escolha a aba.";
+    renderCorridaCardStatus(); /* Fase1: card casa com a aba acesa */
     atualizarPontinhosCorrida(); /* v14.57 */
   }
 
@@ -15764,16 +15802,35 @@ setTimeout(window.__apexHideSplash, 6000);
     fortificar:{seg:"Mobilidade de ombro 2 min • supino só com a barra 2x10 • rotação externa leve 2x12",ter:"Mobilidade torácica 2 min • puxada leve 2x12 • ativação de escápula 2x10",qua:"Mobilidade de quadril/tornozelo 2 min • agachamento sem peso 2x8 • ponte de glúteo 2x12",qui:"Mobilidade de ombro 2 min • desenvolvimento leve 2x10 • face pull leve 2x12",sex:"Mobilidade geral 2 min • séries leves do primeiro exercício 2x8",sab:"Caminhada leve e mobilidade geral 5 min (descanso ativo)",dom:"Caminhada leve e mobilidade geral 5 min (descanso ativo)"},
     trincar:{seg:"Caminhada inclinada leve 3 min • mobilidade de ombro 2 min • flexões leves 2x8",ter:"Bike leve 3 min • mobilidade torácica 2 min • remada leve 2x10",qua:"Caminhada rápida 3 min • mobilidade de quadril 2 min • agachamento sem peso 2x10",qui:"Elíptico leve 3 min • elevação lateral leve 2x12 • prancha 2x20s",sex:"Caminhada inclinada 3 min • mobilidade geral 2 min • core leve 2x20s",sab:"Caminhada leve e mobilidade geral 5 min (descanso ativo)",dom:"Caminhada leve e mobilidade geral 5 min (descanso ativo)"}
   };
-  function warmupText(){var m=WARMUPS_BY_MODEL[state.activeModel]||WARMUPS_BY_MODEL.fortificar;return m[state.activeDay]||m.seg;}
+  function warmupTextFor(dk){var m=WARMUPS_BY_MODEL[state.activeModel]||WARMUPS_BY_MODEL.fortificar;return m[dk||state.activeDay]||m.seg;}
+  function warmupText(){return warmupTextFor(state.activeDay);}
+  /* v14.62: fonte unica do aquecimento (resumo do Treino + ficha).
+     Mesma chave de sempre (warm_<data>_<dia>): marcar num lugar vale
+     no outro, sem ID duplicado (botao por data-warmup-done). */
+  function warmupKey(dk){return "warm_"+getTodayDateStr()+"_"+(dk||state.activeDay);}
+  function warmupDone(dk){try{return localStorage.getItem(warmupKey(dk))==="1";}catch(e){return false;}}
+  function warmupCardHtml(dk){
+    var done=warmupDone(dk);
+    return '<div class="card warmup-card" data-warmup-card="1" style="margin-bottom:12px;"><div class="row"><div><div class="section-label orange">Aquecimento do dia (3–5 min)</div><div style="font-size:12.5px;color:var(--muted);margin-top:3px;">'+escHtml(warmupTextFor(dk))+'</div></div><button class="pill-btn '+(done?"accent":"")+'" data-warmup-done="1" type="button" aria-pressed="'+(done?"true":"false")+'">'+(done?"Feito ✓":"Marcar feito")+'</button></div></div>';
+  }
+  function wireWarmupDone(root,dk){
+    if(!root||!root.querySelectorAll)return;
+    root.querySelectorAll("[data-warmup-done]").forEach(function(b){
+      b.onclick=function(){
+        var done=warmupDone(dk);
+        try{localStorage.setItem(warmupKey(dk),done?"0":"1");}catch(e){}
+        renderWarmup();
+        if(typeof _tf!=="undefined"&&_tf.open&&_tf.phase==="resumo")renderTfResumo();
+        if(!done)showToast("Aquecimento feito. Bom treino!");
+      };
+    });
+  }
   function renderWarmup(){
     var host=document.getElementById("warmupCard");if(!host)return;
     var dayData=state.models[state.activeModel][state.activeDay]||{items:[]};
     if(!dayData.items.length){host.innerHTML="";return;}
-    var key="warm_"+getTodayDateStr()+"_"+state.activeDay;
-    var done=false;try{done=localStorage.getItem(key)==="1";}catch(e){}
-    host.innerHTML='<div class="card warmup-card" style="margin-bottom:12px;"><div class="row"><div><div class="section-label orange">Aquecimento do dia (3–5 min)</div><div style="font-size:12.5px;color:var(--muted);margin-top:3px;">'+escHtml(warmupText())+'</div></div><button class="pill-btn '+(done?"accent":"")+'" id="btnWarmupDone" type="button">'+(done?"Feito ✓":"Marcar feito")+'</button></div></div>';
-    var b=document.getElementById("btnWarmupDone");
-    if(b)b.onclick=function(){try{localStorage.setItem(key,done?"0":"1");}catch(e){}renderWarmup();if(!done)showToast("Aquecimento feito. Bom treino!");};
+    host.innerHTML=warmupCardHtml(state.activeDay);
+    wireWarmupDone(host,state.activeDay);
   }
 
   // ==================== v14.1: animações próprias + tela do exercício ====================
@@ -19041,7 +19098,7 @@ var ANIM_TARGET = {
     if([2,3,4,5].indexOf(chosen)!==-1)return chosen;
     var days=(state.models&&state.models[state.activeModel])||{};
     var planned=["seg","ter","qua","qui","sex","sab","dom"].filter(function(dk){
-      return days[dk]&&Array.isArray(days[dk].items)&&days[dk].items.some(function(it){return !it.isTaf;});
+      return days[dk]&&Array.isArray(days[dk].items)&&days[dk].items.some(function(it){return !it.isTaf||it.userAdded||it.prescribed;});
     }).length;
     return planned>0?planned:3;
   }
@@ -19565,7 +19622,7 @@ var ANIM_TARGET = {
       if(!dayObj)return;
       var items=[];
       (dayObj.items||[]).forEach(function(ex){
-        if(ex.isTaf&&!ex.prescribed){tafExcluded++;return;}
+        if(ex.isTaf&&!ex.prescribed&&!ex.userAdded){tafExcluded++;return;}
         items.push({pid:ex.prescribedId||ex.id||"",name:ex.name,sets:ex.sets,note:ex.note,
           load:ex.prescribedLoad||ex.load||"",alts:ex.alts||[],isTaf:!!ex.isTaf});
       });
@@ -20809,12 +20866,6 @@ var ANIM_TARGET = {
     var input=document.getElementById("importFileInput");
     if(imp&&input)imp.onclick=function(){input.click();};
     var man=document.getElementById("btnSaveWatchManual");if(man)man.onclick=saveWatchManual;
-    var open=document.getElementById("btnOpenWearableHub");
-    if(open)open.onclick=function(){
-      switchPage("evolucao");
-      var card=document.getElementById("shareImportCard");
-      if(card){card.open=true;setTimeout(function(){card.scrollIntoView({behavior:"smooth",block:"start"});},80);}
-    };
     renderHrUI();
   }
   window.__apexWearable={parseHeartRateMeasurement:parseHeartRateMeasurement,hrSummary:hrSummary,
@@ -20840,9 +20891,6 @@ var ANIM_TARGET = {
   function bindEvents() {
     try { bindRankingEvents(); } catch (e) { console.warn("bindRankingEvents error:", e); }
 
-    document.querySelectorAll("#styleTimerTabs .chip").forEach(function (c) {
-      c.onclick = function () { setStyleTimerSubTab(c.getAttribute("data-stsub")); };
-    });
     document.querySelectorAll("#objSubTabs .chip").forEach(function (c) {
       c.onclick = function () { setObjSubTab(c.getAttribute("data-osub")); };
     });
@@ -20865,49 +20913,21 @@ var ANIM_TARGET = {
     });
 
     // Inline check-in inside Estilo de Treino
-    document.querySelectorAll("#checkinGrid .checkin-btn").forEach(function (btn) {
-      btn.onclick = function () {
-        var val = parseInt(btn.getAttribute("data-checkin"), 10);
-        if (val === 6 || val === 8 || val === 10) {
-          state.dailyCheckin = val;
-          state.checkinDoneDate = getTodayDateStr();
-          applyCheckinToDay(state.activeDay);
-          updateCheckinUI();
-          renderDayTabs();
-          renderExercises();
-          saveState();
-          showToast("Salvo! Hoje são " + getVisibleDayItems().length + " exercícios na sua lista.");
-        }
-      };
-    });
+    var btnChkHoje = document.getElementById("btnCheckinHoje");
+    if (btnChkHoje) btnChkHoje.onclick = function () {
+      switchPage("treino");
+      setTimeout(function () {
+        var c = document.querySelector(".hoje-checkin");
+        if (c) c.scrollIntoView({ behavior: "smooth", block: "center" });
+        else showToast("Check-in aparece na Hoje em dia de treino.");
+      }, 80);
+    };
 
     // Theme selector in Configurações
     document.querySelectorAll("#themeGrid .theme-btn").forEach(function (btn) {
       btn.onclick = function () {
         applyTheme(btn.getAttribute("data-theme"));
         showToast("Tema atualizado!");
-      };
-    });
-
-    // Edit check-in from Conta -> Configurações
-    var btnEditChk = document.getElementById("btnEditCheckinCfg");
-    if (btnEditChk) btnEditChk.onclick = openDailyCheckinModal;
-
-    // Centered Daily readiness check-in modal (6 / 8 / 10 exercises)
-    document.querySelectorAll("#checkinModalGrid .checkin-modal-btn").forEach(function (btn) {
-      btn.onclick = function () {
-        var val = parseInt(btn.getAttribute("data-checkin"), 10);
-        if (val === 6 || val === 8 || val === 10) {
-          state.dailyCheckin = val;
-          state.checkinDoneDate = getTodayDateStr();
-          applyCheckinToDay(state.activeDay);
-          updateCheckinUI();
-          renderDayTabs();
-          renderExercises();
-          saveState();
-          closeModals();
-          showToast("Salvo! Hoje são " + getVisibleDayItems().length + " exercícios na sua lista.");
-        }
       };
     });
 
@@ -20940,9 +20960,15 @@ var ANIM_TARGET = {
     if (_fichaBox) _fichaBox.addEventListener("click", function (ev) {
       if (ev.target === _fichaBox) setFichaAberta(false);
     });
+    var _btnChecklistVolta = document.getElementById("btnChecklistVolta");
+    if (_btnChecklistVolta) _btnChecklistVolta.onclick = function () {
+      _btnChecklistVolta.style.display = "none";
+      switchPage("treino");
+    };
     var _btnChecklist = document.getElementById("btnChecklistLateral");
     if (_btnChecklist) _btnChecklist.onclick = function () {
       switchPage("rotina"); setAccountSubTab("perfil");
+      if (_btnChecklistVolta) _btnChecklistVolta.style.display = "";
       var card = document.getElementById("checklistCard");
       var det = card && card.closest ? card.closest("details") : null;
       if (det) det.open = true;
@@ -21254,6 +21280,7 @@ var ANIM_TARGET = {
         obWarn("obWarn1", "");
         document.querySelectorAll("#obGoalGrid .ob-goal-card").forEach(function (c) { c.classList.toggle("selected", c === card); });
         document.getElementById("obTafSubBox").style.display = obDraft.goal === "taf" ? "block" : "none";
+        var sb = document.getElementById("obSexBox"); if (sb) sb.style.display = obDraft.goal === "taf" ? "block" : "none";
       };
     });
     document.querySelectorAll("[data-days]").forEach(function (b) {
@@ -21279,20 +21306,30 @@ var ANIM_TARGET = {
     document.querySelectorAll("[data-level]").forEach(function (b) {
       b.onclick = function () { obDraft.level = b.getAttribute("data-level"); obWarn("obWarn2", ""); document.querySelectorAll("[data-level]").forEach(function (x) { x.classList.toggle("selected", x === b); }); };
     });
-    document.getElementById("obWeightSlider").oninput = updateObBiometrics;
-    document.getElementById("obHeightSlider").oninput = updateObBiometrics;
-    document.getElementById("obAgeSlider").oninput = updateObBiometrics;
+    document.getElementById("obWeightSlider").oninput = function () { obDraft.weight = parseFloat(this.value) || null; updateObBiometrics(); };
+    document.getElementById("obHeightSlider").oninput = function () { obDraft.height = parseInt(this.value, 10) || null; updateObBiometrics(); };
+    document.getElementById("obAgeSlider").oninput = function () { obDraft.age = parseInt(this.value, 10) || null; updateObBiometrics(); };
+    document.querySelectorAll("[data-sex-refino]").forEach(function (b) {
+      b.onclick = function () { obDraft.sex = b.getAttribute("data-sex-refino"); document.querySelectorAll("[data-sex-refino]").forEach(function (x) { x.classList.toggle("selected", x === b); }); };
+    });
+    var btnHealthNow = document.getElementById("btnObHealthNow");
+    if (btnHealthNow) btnHealthNow.onclick = function () {
+      if (!validarPasso2()) return;
+      obHealthFromPlano = true; setObStep(4);
+    };
+    var btnRefinoSkip = document.getElementById("btnObRefinoSkip");
+    if (btnRefinoSkip) btnRefinoSkip.onclick = function () { closeOnboarding(); };
     document.getElementById("obWeightInput").oninput = function () {
       var v = parseFloat(this.value);
-      if (!isNaN(v) && v >= 40 && v <= 160) { document.getElementById("obWeightSlider").value = v; updateObBiometrics(); }
+      if (!isNaN(v) && v >= 40 && v <= 160) { obDraft.weight = v; document.getElementById("obWeightSlider").value = v; updateObBiometrics(); }
     };
     document.getElementById("obHeightInput").oninput = function () {
       var v = parseInt(this.value, 10);
-      if (!isNaN(v) && v >= 140 && v <= 210) { document.getElementById("obHeightSlider").value = v; updateObBiometrics(); }
+      if (!isNaN(v) && v >= 140 && v <= 210) { obDraft.height = v; document.getElementById("obHeightSlider").value = v; updateObBiometrics(); }
     };
     document.getElementById("obAgeInput").oninput = function () {
       var v = parseInt(this.value, 10);
-      if (!isNaN(v) && v >= 16 && v <= 75) { document.getElementById("obAgeSlider").value = v; updateObBiometrics(); }
+      if (!isNaN(v) && v >= 16 && v <= 75) { obDraft.age = v; document.getElementById("obAgeSlider").value = v; updateObBiometrics(); }
     };
     document.querySelectorAll("#obHealthGrid .health-chip").forEach(function (btn) {
       btn.onclick = function () {
@@ -21302,14 +21339,14 @@ var ANIM_TARGET = {
           obDraft.health = obDraft.health.filter(function (x) { return x !== "nenhuma"; });
           var idx = obDraft.health.indexOf(key);
           if (idx !== -1) obDraft.health.splice(idx, 1); else obDraft.health.push(key);
-          if (!obDraft.health.length) obDraft.health = ["nenhuma"];
+          /* vazio = nao informado; "nenhuma" e toque explicito */
         }
         document.querySelectorAll("#obHealthGrid .health-chip").forEach(function (c) { c.classList.toggle("selected", obDraft.health.indexOf(c.getAttribute("data-health")) !== -1); });
         document.getElementById("obMedNotice").style.display = obDraft.health.some(function (h) { return h !== "nenhuma"; }) ? "block" : "none";
       };
     });
 
-    document.getElementById("btnObBack").onclick = function () { if (obDraft.step > 1 && obDraft.step < 5) setObStep(obDraft.step - 1); };
+    document.getElementById("btnObBack").onclick = function () { if (obMode === "refino") { if (obDraft.step === 4) setObStep(3); } else if (obDraft.step === 4) setObStep(2); else if (obDraft.step === 2) setObStep(1); };
     document.getElementById("btnObNext1").onclick = function () {
       if (!obDraft.goal) { obWarn("obWarn1", "Escolha um objetivo pra gente montar seu plano — pode trocar depois. Sem escolher, a gente não presume nada por você."); return; }
       setObStep(2);
@@ -21319,24 +21356,33 @@ var ANIM_TARGET = {
         pushStateToCloud(true);
         closeOnboarding();
         switchPage("treino");
-        showToast("Plano salvo na sua conta, " + state.profile.name + "!");
+        showToast(state.profile.name ? "Plano salvo na sua conta, " + state.profile.name + "!" : "Plano salvo na sua conta!");
       } else {
         openAuthModal();
       }
     };
-    document.getElementById("btnObNext2").onclick = function () {
-      if (!obDraft.sex || !obDraft.level) {
-        obWarn("obWarn2", !obDraft.sex && !obDraft.level
-          ? "Falta escolher sexo e nível — é isso que calibra metas e ficha (iniciante ganha adaptação de verdade)."
-          : (!obDraft.sex ? "Falta escolher o sexo — ele calibra metas" + (obDraft.goal === "taf" ? " e os índices do TAF." : ".")
-                          : "Falta escolher seu nível — iniciante ganha ficha de adaptação, sem exagero."));
-        return;
+    window.validarPasso2 = function () {
+      if (!obDraft.level || !obDraft.daysPerWeek || (obDraft.goal === "taf" && !obDraft.sex)) {
+        obWarn("obWarn2", !obDraft.level
+          ? "Falta escolher seu nível — iniciante ganha ficha de adaptação, sem exagero."
+          : (!obDraft.daysPerWeek ? "Falta escolher quantos dias por semana você treina — a ficha é montada com esses dias."
+                                  : "Falta escolher o sexo — os índices do TAF mudam por sexo."));
+        return false;
       }
-      obDraft.name = document.getElementById("obName").value.trim() || "Atleta"; setObStep(3);
+      obWarn("obWarn2", "");
+      return true;
+    };
+    document.getElementById("btnObNext2").onclick = function () {
+      if (!validarPasso2()) return;
+      runOnboardingBuildAnimation();
     };
     document.getElementById("btnObNext3").onclick = function () { setObStep(4); };
-    document.getElementById("btnObFinish").onclick = function () { obDraft.healthNote = document.getElementById("obHealthNote").value.trim(); runOnboardingBuildAnimation(); };
-    document.getElementById("btnObEnterApp").onclick = function () { closeOnboarding(); switchPage("treino"); showToast("Bem-vindo(a), " + state.profile.name + "!"); };
+    document.getElementById("btnObFinish").onclick = function () {
+      obDraft.healthNote = document.getElementById("obHealthNote").value.trim();
+      if (obMode === "refino") { saveRefinamento(); return; }
+      runOnboardingBuildAnimation();
+    };
+    document.getElementById("btnObEnterApp").onclick = function () { closeOnboarding(); switchPage("treino"); showToast(state.profile.name ? "Bem-vindo(a), " + state.profile.name + "!" : "Plano pronto — bom treino!"); };
 
     // TAF Finder Modal
     document.getElementById("btnOpenTafFinder").onclick = function () { openTafFinderModal("", false); };
@@ -21489,7 +21535,7 @@ var ANIM_TARGET = {
 
     // General Navigation & Modals
     document.getElementById("btnReopenOnboarding").onclick = function () { openOnboarding(true); };
-    document.getElementById("btnEditProfileQuick").onclick = function () { openOnboarding(true); };
+    document.getElementById("btnEditProfileQuick").onclick = function () { openRefinamento(); };
     document.getElementById("btnHeaderProfile").onclick = function () { switchPage("rotina"); };
     var btnFixMap = document.getElementById("btnOpenFixMap"); if (btnFixMap) btnFixMap.onclick = function () { switchPage("mapa"); };
     var btnFixMapBack = document.getElementById("btnFixMapBack"); if (btnFixMapBack) btnFixMapBack.onclick = function () { switchPage("rotina"); };
@@ -21562,10 +21608,10 @@ var ANIM_TARGET = {
       state.models[state.activeModel][state.activeDay].items.push(novoEx);
       document.getElementById("custName").value = ""; document.getElementById("custNote").value = "";
       saveState(); closeModals();
-      var ondeC = revelarExercicioNaTela(novoEx.id);
-      showToast(ondeC === "corte"
-        ? "Adicionado \u00e0 ficha: " + n + " (fora da sess\u00e3o de hoje pelo teto do n\u00edvel)"
-        : "Adicionado: " + n);
+      revelarExercicioNaTela(novoEx.id);
+      /* v14.62: manual entra sempre (teto e so do automatico) —
+         toast nunca fala em corte/teto para o que a pessoa adicionou. */
+      showToast("Adicionado: " + n);
     };
 
     document.getElementById("btnCloseModelsModal").onclick = closeModals;
@@ -21869,6 +21915,7 @@ var ANIM_TARGET = {
     }
     document.body.classList.toggle("fonte-grande", scale >= 1.25);
     document.body.classList.toggle("fonte-muito-grande", scale >= 1.6);
+    document.body.style.setProperty("--apex-font-scale", String(Math.max(1, scale)));
     document.body.setAttribute("data-font-scale", String(Math.round(scale * 100) / 100));
     return scale;
   };
@@ -21925,7 +21972,6 @@ var ANIM_TARGET = {
     closeModals();
     switchPage("treino");
     renderAll();
-    setTimeout(maybeOpenDailyCheckin, 450); /* ETAPA A: sem modal em descanso */
   };
   var btnInitLogin = document.getElementById("btnInitialOpenLogin");
   if (btnInitLogin) {
@@ -22636,7 +22682,7 @@ var ANIM_TARGET = {
     document.querySelectorAll("#commNav [data-comm-nav]").forEach(function (b) {
       b.classList.toggle("active", b.getAttribute("data-comm-nav") === commNav);
     });
-    var panes = { feed: "commPaneFeed", buscar: "commPaneDescobrir", desafios: "commPaneDesafios", perfil: "commPanePerfil", avisos: "commPaneAvisos" };
+    var panes = { feed: "commPaneFeed", buscar: "commPaneDescobrir", desafios: "commPaneDesafios", ranking: "commPaneRanking", perfil: "commPanePerfil", avisos: "commPaneAvisos" };
     Object.keys(panes).forEach(function (k) {
       var el = document.getElementById(panes[k]);
       if (el) el.hidden = k !== commNav;
@@ -22651,7 +22697,8 @@ var ANIM_TARGET = {
       if (feedHost && pane && feedHost.parentNode !== pane) pane.appendChild(feedHost);
       if (commNav === "feed" && commTab === "meus") { commTab = "todos"; loadCommunityFeed(true); }
       if (commNav === "buscar") { loadCommPeople(); }
-      if (commNav === "desafios") { commLoadClubs(); renderCommChallengeCard(); try { if (state.ranking && state.ranking.consent === true) publishRankingToCloud(); fetchRankingEntries(); renderRankingPage(); } catch (e) {} }
+      if (commNav === "desafios") { commLoadClubs(); renderCommChallengeCard(); }
+      if (commNav === "ranking") { var _rh = document.getElementById("commRankHost"); var _rp = document.getElementById("commPaneRanking"); if (_rh && _rp && _rh.parentNode !== _rp) _rp.appendChild(_rh); try { if (state.ranking && state.ranking.consent === true) publishRankingToCloud(); fetchRankingEntries(); renderRankingPage(); } catch (e) {} }
       if (commNav === "avisos") { renderCommAvisos(); commRefreshAvisos(true); }
     }
     document.querySelectorAll("#commTabs .chip").forEach(function (c) {
@@ -22791,7 +22838,7 @@ var ANIM_TARGET = {
     loadCommMyProfile();
     gate.style.display = "none";
     var rankHost2 = document.getElementById("commRankHost");
-    var compPane = document.getElementById("commPaneDesafios");
+    var compPane = document.getElementById("commPaneRanking");
     if (rankHost2 && compPane && rankHost2.parentNode !== compPane) compPane.appendChild(rankHost2);
     var myHost = document.getElementById("commMyProfile");
     if (myHost) myHost.innerHTML = gate.innerHTML;
@@ -24821,20 +24868,10 @@ var ANIM_TARGET = {
     // Evolução: resumo e gráfico principal na frente; detalhe e postar dentro de botões
     archWrap([document.getElementById("tafIndividualChartsCard")], "Gráficos detalhados por prova", "Histórico de cada prova, um por um");
     archWrap([document.getElementById("runShareCard")], "Postar corrida", "Card para Stories e Feed");
-    // Classificação mora em Comunidade > Desafios; busca de gente é pelo topo
-    var rankPage = document.getElementById("page-classificacao");
-    var rankHost = document.getElementById("commRankHost");
-    if (rankPage && rankHost) {
-      Array.prototype.slice.call(rankPage.children).forEach(function (n) {
-        if (!n.classList || !n.classList.contains("page-head")) rankHost.appendChild(n);
-      });
-      rankPage.style.display = "none";
-    }
+    // Classificação mora em Comunidade > Ranking (aba propria, v14.60)
     // Conta > Perfil: checklist diário recolhido, perfil na frente
     var routine = document.getElementById("routineList");
     archWrap([routine ? routine.closest(".card") : null], "Checklist diário", "Água, sono e metas do dia");
-    // Evolução: relógio/pulseira dentro de botão, gráfico na frente
-    archWrap([document.getElementById("btnOpenWearableHub")], "Relógio e pulseira", "Receber dados de FC e treino");
     // Conta > Configurações: conta na frente; tema, instalação e perigo recolhidos
     var themeBtn = document.querySelector("[data-theme]");
     archWrap([themeBtn ? themeBtn.closest(".card") : null], "Tema do app", "Cores da interface");
@@ -24872,10 +24909,6 @@ var ANIM_TARGET = {
     };
     var createCh = document.getElementById("btnCommCreateChallenge");
     if (createCh) createCh.onclick = commOpenChallengeCreator;
-    var inviteCh = document.getElementById("btnCommInviteChallenge");
-    if (inviteCh) inviteCh.onclick = function () { commShareWeeklyChallenge(); };
-    var inviteView = document.getElementById("btnCommInviteView");
-    if (inviteView) inviteView.onclick = commOpenChallengeDetail;
     var bell = document.getElementById("btnCommBell");
     if (bell) bell.onclick = function () { commNav = "avisos"; applyCommNav(); };
     var peopleSearch = document.getElementById("commPeopleSearch");
@@ -24953,7 +24986,6 @@ var ANIM_TARGET = {
     /* FATIA2: primeira tela é o app (valor antes de conta). Quem ainda
        não montou o plano vê treino de exemplo + convite; sem tela de
        login e sem onboarding forçado na abertura. */
-    setTimeout(maybeOpenDailyCheckin, 450); /* ETAPA A: sem modal em descanso */
   } catch (e) { console.warn("startup modal error:", e); }
   if (window.__apexHideSplash) window.__apexHideSplash();
 })();
