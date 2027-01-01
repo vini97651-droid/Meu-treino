@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23a3e635'/%3E%3Ctext x='256' y='325' font-family='Arial,sans-serif' font-weight='900' font-size='215' text-anchor='middle' fill='%230b0f14'%3EAF%3C/text%3E%3C/svg%3E" />
-<title>ApexFit &bull; Treino v14.62</title>
+<title>ApexFit &bull; Treino v14.63</title>
 <script>
 /* RODADA4-UI bug 11: tema salvo aplicado ANTES da primeira pintura.
    applyTheme grava a chave rapida apexfit_theme_v1; aparelho antigo sem
@@ -2030,6 +2030,29 @@ body.gps-corrida-ativa #page-timer[data-corrida-aba="esteira"] #runSplits,
 body.esteira-sessao-ativa #page-timer[data-corrida-aba="rua"] #runLiveInfo,
 body.esteira-sessao-ativa #page-timer[data-corrida-aba="rua"] #runSplits{display:none!important}
 #styleProtoDetails .arch-body{padding:0 16px 14px}
+
+/* ===== v14.63: tutorial de primeiro uso (folha sobre a Hoje) =====
+   Nao e tela cheia nem pedagio: a Hoje e a barra de abas continuam
+   visiveis, Pular fica sempre no topo e 1 toque fecha pra sempre. */
+.tut-sheet{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:90;max-width:560px;margin:0 auto;background:var(--card);border:1.5px solid rgba(163,230,53,.45);border-radius:20px;padding:14px 16px 16px;box-shadow:0 18px 48px rgba(0,0,0,.55);box-sizing:border-box;max-height:calc(100dvh - 190px);overflow-y:auto}
+.tut-sheet[hidden]{display:none!important}
+.tut-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tut-kicker{font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);min-width:0;overflow-wrap:anywhere}
+.tut-skip{min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid var(--border-hi);background:var(--card-2);color:var(--text);font-size:13.5px;font-weight:800;flex-shrink:0}
+.tut-icon{font-size:30px;line-height:1;margin:8px 0 6px}
+.tut-title{font-size:20px;font-weight:900;line-height:1.2;margin:0 0 6px;overflow-wrap:anywhere}
+.tut-title:focus{outline:none}
+.tut-text{font-size:14px;line-height:1.5;color:var(--muted);margin:0;overflow-wrap:anywhere}
+.tut-text strong{color:var(--text)}
+.tut-dots{display:flex;gap:6px;margin:14px 0 12px}
+.tut-dot{width:26px;height:6px;border-radius:99px;background:var(--card-2);border:1px solid var(--border)}
+.tut-dot.on{background:var(--accent);border-color:var(--accent)}
+.tut-foot{display:flex;gap:8px;flex-wrap:wrap}
+.tut-back{min-height:48px;padding:12px 16px;border-radius:14px;border:1px solid var(--border-hi);background:var(--card-2);color:var(--text);font-size:14px;font-weight:800}
+.tut-back[hidden]{display:none!important}
+.tut-next{flex:1 1 160px;min-height:48px;padding:12px 16px;border-radius:14px;background:var(--accent);color:#0b0f14;font-size:15px;font-weight:900;overflow-wrap:anywhere}
+@media (max-width:340px){.tut-sheet{left:8px;right:8px;padding:12px 14px 14px}.tut-title{font-size:18px}.tut-text{font-size:13.5px}}
+
 </style>
 </head>
 <body>
@@ -2321,6 +2344,23 @@ setTimeout(window.__apexHideSplash, 6000);
         </div>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- v14.63: tutorial de primeiro uso. Nasce escondido; so abre pra quem
+     nunca usou, sem login, sobre a Hoje ja visivel (valor antes). -->
+<div class="tut-sheet" id="tutorialSheet" role="dialog" aria-label="Tutorial de primeiro uso" hidden>
+  <div class="tut-top">
+    <span class="tut-kicker" id="tutKicker">Tutorial r&aacute;pido &middot; Passo 1/4</span>
+    <button class="tut-skip" id="btnTutSkip" type="button">Pular</button>
+  </div>
+  <div class="tut-icon" id="tutIcon" aria-hidden="true">&#127968;</div>
+  <h2 class="tut-title" id="tutTitle" tabindex="-1"></h2>
+  <p class="tut-text" id="tutText" aria-live="polite"></p>
+  <div class="tut-dots" id="tutDots" aria-hidden="true"><span class="tut-dot on"></span><span class="tut-dot"></span><span class="tut-dot"></span><span class="tut-dot"></span></div>
+  <div class="tut-foot">
+    <button class="tut-back" id="btnTutBack" type="button" hidden>&larr; Voltar</button>
+    <button class="tut-next" id="btnTutNext" type="button">Pr&oacute;ximo &rarr;</button>
   </div>
 </div>
 
@@ -3443,13 +3483,19 @@ setTimeout(window.__apexHideSplash, 6000);
         <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">O que o ApexFit guarda, onde guarda, com quem compartilha (ninguém — seus dados não são vendidos) e como apagar sua conta e seus dados.</div>
         <button class="btn-secondary" id="btnOpenTerms" type="button" style="padding:12px;">Ler termos de uso e privacidade</button>
       </div>
+            <div class="cfg-section-title">Ajuda</div>
+      <div class="card">
+        <div class="section-label" style="margin-bottom:6px;">Tutorial de primeiro uso</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">O caminho b&aacute;sico em 4 passos curtos: montar o plano, bot&atilde;o Treino, corrida e Comunidade.</div>
+        <button class="btn-secondary" id="btnReverTutorial" type="button" style="padding:12px;">Rever tutorial</button>
+      </div>
       <div class="cfg-section-title">Zona de perigo</div>
       <div class="card danger-zone">
         <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Excluir a conta apaga seus dados deste aparelho e da nuvem (perfil, treinos sincronizados, ranking, perfil da comunidade e seus posts). Essa ação pede confirmação e não tem volta.</div>
         <button class="mini-btn danger" id="btnDeleteAccount" type="button" style="width:100%;padding:12px;">Excluir conta</button>
         <button class="mini-btn danger" id="btnFactoryReset2" type="button" style="width:100%;padding:12px;margin-top:8px;">Resetar app neste aparelho</button>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.62</div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin:14px 0 4px;">ApexFit v14.63</div>
       <div style="text-align:center;font-size:10.5px;color:var(--muted);margin:0 0 4px;line-height:1.5;">Créditos de vídeo: <a href="https://ymove.app" target="_blank" rel="noopener" style="color:var(--accent);font-weight:800;">Your Move</a>, Wikimedia Commons (CC BY 3.0 FitnessScape/DeltaBolic; CC BY-SA 4.0 Taco fleur, derivado sob a mesma licença), domínio público CDC, Pexels e Mixkit. Fontes completas em CREDITOS-VIDEOS.md.</div>
     </div>
 
@@ -3501,7 +3547,7 @@ setTimeout(window.__apexHideSplash, 6000);
       </div>
     </div>
     <div class="fm-phone" aria-label="Esboço das telas do app">
-      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.62</span></div>
+      <div class="fm-phone-top"><span>APEXFIT</span><span>v14.63</span></div>
       <div class="fm-sketch">
         <div class="sk"><b>Entrada / Hoje?</b>primeira tela, sem nascer TAF</div>
         <div class="sk"><b>Treino</b>ficha do dia e anotar série</div>
@@ -5527,6 +5573,8 @@ setTimeout(window.__apexHideSplash, 6000);
           localStorage.removeItem(SYNC_BACKUP_CLOUD_KEY);
           localStorage.removeItem("apexfit_pending_destino"); /* FISCAL-v1444 */
           localStorage.removeItem("apexfit_destino_flow");
+          localStorage.removeItem("apexfit_tutorial_v1"); /* v14.63 */
+          localStorage.removeItem("apexfit_initial_auth_done");
         } catch (e) {}
         try { if (typeof commClearDestino === "function") commClearDestino(); } catch (e) {}
         state = createDefaultState();
@@ -5737,6 +5785,7 @@ setTimeout(window.__apexHideSplash, 6000);
            distingue login agora de abertura normal ja logado. */
         try { if (typeof commAfterAuth === "function") commAfterAuth(!!(wasInLoginFlow && currentUser)); } catch (e) {}
         if (currentUser) {
+          try { tutorialCloseForLogin(); } catch (e) {}
           if (initOv) initOv.classList.remove("open");
           if (authSheet) authSheet.classList.remove("open"); /* folha fecha sozinha ao logar */
           if (wasInLoginFlow) {
@@ -9217,6 +9266,165 @@ setTimeout(window.__apexHideSplash, 6000);
     document.getElementById("onboardingOverlay").classList.remove("open");
   }
 
+  /* ==================== v14.63: TUTORIAL DE PRIMEIRO USO ====================
+     Pedido do dono: quem abre pela 1a vez sem login aprende o caminho
+     basico (montar treino, botao Treino/modo foco, corrida esteira/rua,
+     Comunidade, onde fica cada coisa) sem pedagio: a folha abre SOBRE a
+     Hoje ja visivel (treino de exemplo + convite continuam atras), Pular
+     fica sempre no topo, 1 toque fecha e nao volta. Nao soma portao ao
+     onboarding de 2 passos: o fim do tutorial entrega direto nele.
+     Logado e quem ja usa (plano montado ou dado real) nunca ve; rever
+     fica discreto em Conta > Configuracoes > Ajuda. O texto nao cita
+     objetivo nenhum: nada vaza pra quem nao escolheu aquilo. */
+  var TUTORIAL_KEY = "apexfit_tutorial_v1";
+  var _tut = { step: 0, open: false, review: false, timer: null, startedAt: 0 };
+  var TUTORIAL_STEPS = [
+    { icon: "\uD83C\uDFE0", title: "Comece pela Hoje",
+      text: "A aba <strong>Hoje</strong> mostra o treino do dia \u2014 o de exemplo j\u00e1 est\u00e1 a\u00ed pra olhar. Toque em <strong>Montar meu plano (1 min)</strong> e responda objetivo, n\u00edvel e dias: s\u00f3 2 passos. Conta \u00e9 opcional; sem login, tudo fica neste aparelho." },
+    { icon: "\u25B6\uFE0F", title: "Bot\u00e3o Treino e modo foco",
+      text: "Com o plano pronto, o bot\u00e3o grande <strong>Treino</strong> na Hoje abre o resumo do dia. <strong>Come\u00e7ar</strong> entra no <strong>modo foco</strong>: um exerc\u00edcio por vez, anotando as s\u00e9ries. Sair ou pausar n\u00e3o perde o que voc\u00ea j\u00e1 marcou." },
+    { icon: "\uD83C\uDFC3", title: "Corrida: esteira ou rua",
+      text: "Na aba <strong>Corrida</strong>, escolha <strong>Esteira</strong> (Bluetooth ou modo manual) ou <strong>Corrida de rua</strong> (GPS). Na rua, o <strong>Iniciar</strong> de l\u00e1 tem contagem 3-2-1 pra voc\u00ea se preparar." },
+    { icon: "\uD83D\uDC65", title: "Comunidade e o resto",
+      text: "<strong>Comunidade</strong> tem feed e desafios \u2014 participar \u00e9 opcional e nada \u00e9 postado sem voc\u00ea ativar. <strong>Evolu\u00e7\u00e3o</strong> guarda seu progresso e peso. <strong>Conta</strong> tem perfil, configura\u00e7\u00f5es e este tutorial pra rever quando quiser." }
+  ];
+  function tutorialSeenStatus() {
+    try {
+      var raw = localStorage.getItem(TUTORIAL_KEY);
+      if (!raw) return "";
+      var p = JSON.parse(raw);
+      return (p && p.status) ? String(p.status) : "visto";
+    } catch (e) { return ""; }
+  }
+  function tutorialMarkSeen(status) {
+    try { localStorage.setItem(TUTORIAL_KEY, JSON.stringify({ status: status, at: Date.now() })); } catch (e) {}
+  }
+  function tutorialExistingUser() {
+    try { if (localStorage.getItem("apexfit_initial_auth_done") === "1") return true; } catch (e) {}
+    if (state.onboarded) return true;
+    try { return !!stateHasRealUse(state); } catch (e) { return true; /* na duvida, nao incomoda */ }
+  }
+  /* So a EXISTENCIA de sessao salva (nunca o valor): logado em aparelho
+     novo nao ve tutorial enquanto o login ainda esta resolvendo. */
+  function tutorialAuthHint() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf("firebase:authUser:") === 0) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  /* Decisao pura (testavel): show | wait | skip. Auth preguiçosa demora;
+     espera ate 8s por ela. Folha nao empilha sobre onboarding/login nem
+     fora da Hoje: espera ate 25s e desiste nesta abertura, sem marcar
+     visto (na proxima, se ainda for primeiro uso, mostra). */
+  function tutorialDecide(o) {
+    if (o.seen || o.existing || o.logged || o.destino) return "skip";
+    if (!o.authKnown && !o.loadFailed && o.waitedMs < 8000) return "wait";
+    if (!o.authKnown && o.authHint) return "skip";
+    if (o.busy) return o.waitedMs < 25000 ? "wait" : "skip";
+    return "show";
+  }
+  function tutorialBusy() {
+    if (document.querySelector(".modal-backdrop.open, .ob-overlay.open, .initial-login-overlay.open, .detail-overlay.open")) return true;
+    var page = document.querySelector(".page.active");
+    if (page && page.id !== "page-treino") return true;
+    if (typeof adminMode !== "undefined" && adminMode) return true;
+    return false;
+  }
+  function tutorialRender() {
+    var st = TUTORIAL_STEPS[_tut.step];
+    document.getElementById("tutKicker").textContent =
+      "Tutorial r\u00e1pido \u00b7 Passo " + (_tut.step + 1) + "/" + TUTORIAL_STEPS.length;
+    document.getElementById("tutIcon").textContent = st.icon;
+    document.getElementById("tutTitle").textContent = st.title;
+    document.getElementById("tutText").innerHTML = st.text;
+    var dots = document.querySelectorAll("#tutDots .tut-dot");
+    for (var i = 0; i < dots.length; i++) dots[i].classList.toggle("on", i <= _tut.step);
+    document.getElementById("btnTutBack").hidden = _tut.step === 0;
+    document.getElementById("btnTutSkip").textContent = _tut.review ? "Fechar" : "Pular";
+    var next = document.getElementById("btnTutNext");
+    if (_tut.step < TUTORIAL_STEPS.length - 1) next.textContent = "Pr\u00f3ximo \u2192";
+    else if (_tut.review) next.textContent = "Fechar \u2713";
+    else if (!state.onboarded) next.textContent = "Montar meu plano (1 min) \u2192";
+    else next.textContent = "Come\u00e7ar a usar \u2713";
+  }
+  function tutorialOpen(review) {
+    var el = document.getElementById("tutorialSheet");
+    if (!el) return false;
+    _tut.step = 0; _tut.open = true; _tut.review = !!review;
+    el.hidden = false;
+    el.classList.add("open");
+    tutorialRender();
+    try { document.getElementById("tutTitle").focus({ preventScroll: true }); } catch (e) {}
+    return true;
+  }
+  function tutorialClose(status) {
+    var el = document.getElementById("tutorialSheet");
+    if (el) { el.classList.remove("open"); el.hidden = true; }
+    _tut.open = false;
+    if (status) tutorialMarkSeen(status);
+  }
+  /* Login no meio: fecha sem marcar (logado nao e incomodado) e para o
+     agendamento desta abertura. */
+  function tutorialCloseForLogin() {
+    if (_tut.timer) { clearTimeout(_tut.timer); _tut.timer = null; }
+    if (_tut.open) tutorialClose(null);
+  }
+  function tutorialMaybeShowSoon() {
+    if (_tut.timer || _tut.open) return;
+    _tut.startedAt = Date.now();
+    var tick = function () {
+      var waited = Date.now() - _tut.startedAt;
+      var d = tutorialDecide({
+        seen: !!tutorialSeenStatus(),
+        existing: tutorialExistingUser(),
+        logged: !!currentUser,
+        destino: (typeof commPendingDestino === "function" && !!commPendingDestino()),
+        authKnown: (typeof firebaseAuthKnown !== "undefined" && !!firebaseAuthKnown),
+        loadFailed: (typeof firebaseLoadFailed !== "undefined" && !!firebaseLoadFailed),
+        authHint: tutorialAuthHint(),
+        busy: tutorialBusy(),
+        waitedMs: waited
+      });
+      if (d === "wait" && waited < 25000) { _tut.timer = setTimeout(tick, 300); return; }
+      _tut.timer = null;
+      if (d === "show") tutorialOpen(false);
+    };
+    _tut.timer = setTimeout(tick, 500);
+  }
+  (function tutorialWire() {
+    var skip = document.getElementById("btnTutSkip");
+    var back = document.getElementById("btnTutBack");
+    var next = document.getElementById("btnTutNext");
+    var rever = document.getElementById("btnReverTutorial");
+    if (skip) skip.onclick = function () { tutorialClose(_tut.review ? "visto" : "pulado"); };
+    if (back) back.onclick = function () {
+      if (_tut.step > 0) { _tut.step--; tutorialRender(); }
+    };
+    if (next) next.onclick = function () {
+      if (_tut.step < TUTORIAL_STEPS.length - 1) { _tut.step++; tutorialRender(); return; }
+      if (_tut.review) { tutorialClose("visto"); return; }
+      tutorialClose("visto");
+      switchPage("treino");
+      if (!state.onboarded) openOnboarding(false);
+    };
+    if (rever) rever.onclick = function () { tutorialOpen(true); };
+    document.addEventListener("keydown", function (ev) {
+      if (_tut.open && (ev.key === "Escape" || ev.key === "Esc"))
+        tutorialClose(_tut.review ? "visto" : "pulado");
+    });
+  })();
+  window.__apexTutorial = {
+    decide: tutorialDecide, open: tutorialOpen, close: tutorialClose,
+    seen: tutorialSeenStatus, existing: tutorialExistingUser,
+    maybeShow: tutorialMaybeShowSoon, KEY: TUTORIAL_KEY,
+    isOpen: function () { return _tut.open; },
+    step: function () { return _tut.step; }
+  };
+
+
   function renderObTafSearch() {
     var q = (document.getElementById("obTafSearchInput").value || "").trim();
     var pillsCont = document.getElementById("obSelectedTafPills");
@@ -9737,7 +9945,7 @@ setTimeout(window.__apexHideSplash, 6000);
     if(timerInfo&&!isTaf)timerInfo.textContent="";
     document.body.setAttribute("data-model",m);
     if (typeof renderCorridaCardStatus === "function") renderCorridaCardStatus();
-    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.62":"ApexFit \u2022 Treino v14.62"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
+    document.title=isTaf?"ApexFit \u2022 Treino & TAF Brasil v14.63":"ApexFit \u2022 Treino v14.63"; /* FATIA2-C6: TAF no título só pra quem escolheu TAF */
     ["cardDicasConcurseiro","cardEditaisStatus","tafRegistrarCard","tafChartCard","tafIndividualChartsCard","modoEditalCard"].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=isTaf?"block":"none";});
   }
 
@@ -19220,7 +19428,7 @@ var ANIM_TARGET = {
     if(on)on.onclick=function(){var b=document.getElementById("btnRankAuthorize");if(b)b.click();setTimeout(updateProfileCardV14,300);};
     if(off)off.onclick=function(){var b=document.getElementById("btnRankRevoke")||document.getElementById("btnRankDecline");if(b)b.click();setTimeout(updateProfileCardV14,300);};
     var fr=document.getElementById("btnFactoryReset2");
-    if(fr)fr.onclick=function(){var b=document.getElementById("btnFactoryReset");if(b)b.click();else if(window.confirm("Resetar tudo e refazer a tela inicial do zero?")){try{localStorage.removeItem(STORAGE_KEY);}catch(e){}location.reload();}};
+    if(fr)fr.onclick=function(){var b=document.getElementById("btnFactoryReset");if(b)b.click();else if(window.confirm("Resetar tudo e refazer a tela inicial do zero?")){try{localStorage.removeItem(STORAGE_KEY);localStorage.removeItem("apexfit_tutorial_v1");localStorage.removeItem("apexfit_initial_auth_done");}catch(e){}location.reload();}};
     updateProfileCardV14();
   }
 
@@ -21828,7 +22036,7 @@ var ANIM_TARGET = {
     function isInteractiveTarget(target) {
       if (!target) return false;
       if (document.querySelector(".modal-backdrop.open, .detail-overlay.open, .ob-overlay.open, .initial-login-overlay.open")) return true;
-      return !!target.closest("input, textarea, select, button, a, .ex-card, .routine-item, .h-scroll, .svg-chart, iframe, video, .modal-backdrop.open, .ob-overlay.open, .detail-overlay.open, table");
+      return !!target.closest("input, textarea, select, button, a, .ex-card, .routine-item, .h-scroll, .svg-chart, iframe, video, .modal-backdrop.open, .ob-overlay.open, .detail-overlay.open, .tut-sheet, table");
     }
 
     mainEl.addEventListener("touchstart", function (e) {
@@ -24986,6 +25194,8 @@ var ANIM_TARGET = {
     /* FATIA2: primeira tela é o app (valor antes de conta). Quem ainda
        não montou o plano vê treino de exemplo + convite; sem tela de
        login e sem onboarding forçado na abertura. */
+    /* v14.63: tutorial so pra primeiro uso sem login, sobre a Hoje. */
+    try { tutorialMaybeShowSoon(); } catch (e) { console.warn("tutorial", e); }
   } catch (e) { console.warn("startup modal error:", e); }
   if (window.__apexHideSplash) window.__apexHideSplash();
 })();
