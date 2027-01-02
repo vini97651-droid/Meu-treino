@@ -1,4 +1,4 @@
-/* ApexFit service worker v14.75 (integracao publicada: tutorial guiado v14.64 + labels v14.65 + mente com fontes v14.66 + alinhamento texto/equip aos videos v14.66-v14.73 + caixinha Peca um treino; Fiscal verde no hash final)
+/* ApexFit service worker v14.88 (publicada: pacote v14.87 do ciclo 09:25 (caixinha 3 correcoes + interina longJump) + interina dip/Mergulho (4 declaracoes de texto: mostra-base, dica da variante com lastro e mostra das variantes banco/maquina passam a declarar a anilha pendurada por corrente na cintura que o video ja mostra; video nao trocado); contem v14.76-v14.87 nao publicadas sobre a integracao publicada v14.75; videos pendentes de troca: bench/pulldownWide/longJump e demais da fila; publicada com o dono a postos; Fiscal no hash final)
  *
  * - App shell versionado (apexfit-shell-v14-64): troca a cada versão.
  * - Mídia (apexfit-media-v5): vídeos/imagens dos exercícios e SDK do
@@ -10,7 +10,7 @@
  * - Mídia: cache-first + revalida em segundo plano (stale-while-
  *   revalidate), com teto de itens (limpeza dos mais antigos).
  */
-const SHELL_CACHE = "apexfit-shell-v14-75";
+const SHELL_CACHE = "apexfit-shell-v14-88";
 const MEDIA_CACHE = "apexfit-media-v5"; /* rodada2: tbarRow reeditado (trim tela vermelha), mesmo nome de arquivo */
 const MEDIA_MAX_ITEMS = 220;
 const NAV_TIMEOUT_MS = 3000;
